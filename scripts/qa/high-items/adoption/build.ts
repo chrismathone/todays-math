@@ -62,7 +62,8 @@ export function batchesOf(
       key,
       families: b.familyIds.map((id) => {
         const f = byId.get(id);
-        if (!f) throw new Error(`${key}: 올린 묶음의 유형이 코드에 없다 — ${id}`);
+        if (!f)
+          throw new Error(`${key}: 올린 묶음의 유형이 코드에 없다 — ${id}`);
         byId.delete(id);
         return f;
       }),
@@ -71,7 +72,8 @@ export function batchesOf(
   if (rest.length) {
     const taken = new Set(out.map((b) => b.key));
     let n = 1;
-    const keyOf = () => (n === 1 ? `${lesson}/${format}` : `${lesson}-${n}/${format}`);
+    const keyOf = () =>
+      n === 1 ? `${lesson}/${format}` : `${lesson}-${n}/${format}`;
     while (taken.has(keyOf())) n++;
     out.push({ key: keyOf(), families: rest });
   }
@@ -83,7 +85,9 @@ export function batchesOf(
  * (`solution-heights.ts` 로 잰 값 · 2026-12-25 총괄 msg_afaad724dde2). 글을 줄이지 않고 행만 뺀다.
  */
 export const WITHHELD: ReadonlySet<string> = new Set(
-  (WITHHELD_JSON as { items: readonly { externalId: string }[] }).items.map((i) => i.externalId),
+  (WITHHELD_JSON as { items: readonly { externalId: string }[] }).items.map(
+    (i) => i.externalId,
+  ),
 );
 
 export async function buildManifest(
@@ -105,54 +109,61 @@ export async function buildManifest(
   const batches: Batch[] = [];
   for (const lesson of new Set(families.map((f) => f.high.lesson)))
     if (!only || only.has(lesson))
-    for (const format of Object.keys(FORMATS) as Format[]) {
-      const { chapter, section } = highLesson(lesson);
-      const unit = units.filter(
-        (u) => u.chapter === chapter && u.section === section,
-      );
-      if (unit.length !== 1)
-        throw new Error(`단원을 하나로 정할 수 없다: ${section}`);
-      const all = families.filter(
-        (f) => f.high.lesson === lesson && f.formats[0] === format,
-      );
-      if (!all.length) continue;
-      for (const part of batchesOf(lesson, format, all, frozen)) {
-      const mine = part.families;
-      const familyIds = mine.map((f) => f.id);
-      const sizeOf = (f: (typeof mine)[number]) =>
-        f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
-      const size = Math.max(...mine.map(sizeOf));
-      const batch: Batch = {
-        key: part.key,
-        lesson,
-        chapter,
-        section,
-        unitId: unit[0]!.id,
-        format,
-        familyIds,
-        recipes: [],
-        rows: [],
-        ...(edition && { edition }),
-      };
-      for (let seed = 0; seed < size; seed++) {
-        // 문항 수가 다른 유형이 섞이면 이 씨앗에서 아직 남은 유형만 부른다.
-        const ids = mine.filter((f) => sizeOf(f) > seed).map((f) => f.id);
-        const { digest, items: made } = await replay(ids, format, seed, families);
-        // 별책 풀이가 한 쪽을 넘어 이번 공개에서 뺀 문항(`withheld.json`)은 행을 두지 않는다. 씨앗의 지문은 그대로다.
-        const items = made.filter((i) => !WITHHELD.has(i.externalId));
-        const withheld = made.filter((i) => WITHHELD.has(i.externalId)).map((i) => i.externalId);
-        batch.recipes.push({
-          seed,
-          digest,
-          externalIds: items.map((i) => i.externalId),
-          ...(ids.length < familyIds.length && { familyIds: ids }),
-          ...(withheld.length && { withheld }),
-        });
-        batch.rows.push(...items.map((i) => rowOf(i, version)));
+      for (const format of Object.keys(FORMATS) as Format[]) {
+        const { chapter, section } = highLesson(lesson);
+        const unit = units.filter(
+          (u) => u.chapter === chapter && u.section === section,
+        );
+        if (unit.length !== 1)
+          throw new Error(`단원을 하나로 정할 수 없다: ${section}`);
+        const all = families.filter(
+          (f) => f.high.lesson === lesson && f.formats[0] === format,
+        );
+        if (!all.length) continue;
+        for (const part of batchesOf(lesson, format, all, frozen)) {
+          const mine = part.families;
+          const familyIds = mine.map((f) => f.id);
+          const sizeOf = (f: (typeof mine)[number]) =>
+            f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+          const size = Math.max(...mine.map(sizeOf));
+          const batch: Batch = {
+            key: part.key,
+            lesson,
+            chapter,
+            section,
+            unitId: unit[0]!.id,
+            format,
+            familyIds,
+            recipes: [],
+            rows: [],
+            ...(edition && { edition }),
+          };
+          for (let seed = 0; seed < size; seed++) {
+            // 문항 수가 다른 유형이 섞이면 이 씨앗에서 아직 남은 유형만 부른다.
+            const ids = mine.filter((f) => sizeOf(f) > seed).map((f) => f.id);
+            const { digest, items: made } = await replay(
+              ids,
+              format,
+              seed,
+              families,
+            );
+            // 별책 풀이가 한 쪽을 넘어 이번 공개에서 뺀 문항(`withheld.json`)은 행을 두지 않는다. 씨앗의 지문은 그대로다.
+            const items = made.filter((i) => !WITHHELD.has(i.externalId));
+            const withheld = made
+              .filter((i) => WITHHELD.has(i.externalId))
+              .map((i) => i.externalId);
+            batch.recipes.push({
+              seed,
+              digest,
+              externalIds: items.map((i) => i.externalId),
+              ...(ids.length < familyIds.length && { familyIds: ids }),
+              ...(withheld.length && { withheld }),
+            });
+            batch.rows.push(...items.map((i) => rowOf(i, version)));
+          }
+          batches.push(batch);
+        }
       }
-      batches.push(batch);
-      }
-    }
   const manifest: ItemManifest = {
     version,
     course: COURSE,
@@ -169,9 +180,43 @@ export async function buildManifest(
  * 읽기 전용으로 확인했다(HC10216 order 519 · HC10222 order 525, msg_b742f28f498f).
  * `--offline` 은 이 단원을 더해 그 차시까지 만든다.
  */
-export const FIRST_UNITS: readonly { id: string; chapter: string; section: string; lesson: string }[] = [
-  { id: "06c98940-7b9f-4cbb-b2dd-62041baf1812", chapter: "2. 방정식과 부등식", section: "삼차방정식의 근의 조건", lesson: "HC10216" },
-  { id: "13db45a2-8475-4d39-b13a-e6a6b726a188", chapter: "2. 방정식과 부등식", section: "부정방정식", lesson: "HC10222" },
+export const FIRST_UNITS: readonly {
+  id: string;
+  chapter: string;
+  section: string;
+  lesson: string;
+}[] = [
+  {
+    id: "06c98940-7b9f-4cbb-b2dd-62041baf1812",
+    chapter: "2. 방정식과 부등식",
+    section: "삼차방정식의 근의 조건",
+    lesson: "HC10216",
+  },
+  {
+    id: "13db45a2-8475-4d39-b13a-e6a6b726a188",
+    chapter: "2. 방정식과 부등식",
+    section: "부정방정식",
+    lesson: "HC10222",
+  },
+  // 2026-12-25 마지막 공개 묶음. ID 는 docs/reports/math-type-audit-20261018/unit-inventory.json(위 둘의 ID 와 같은 원천)
+  {
+    id: "749ab9c2-6981-4890-a8d7-0166e736e29d",
+    chapter: "2. 방정식과 부등식",
+    section: "삼차방정식의 근과 계수의 관계",
+    lesson: "HC10217",
+  },
+  {
+    id: "aaa0ecd9-de48-4fac-af41-eb1ee48fd3cb",
+    chapter: "2. 방정식과 부등식",
+    section: "절댓값(가우스) 기호를 포함한 이차부등식",
+    lesson: "HC10227",
+  },
+  {
+    id: "605a0248-9f37-43ee-991f-23ba7844e78e",
+    chapter: "2. 방정식과 부등식",
+    section: "이차방정식의 실근의 위치",
+    lesson: "HC10232",
+  },
 ];
 
 /**
@@ -179,9 +224,16 @@ export const FIRST_UNITS: readonly { id: string; chapter: string; section: strin
  * 명부에 없는 차시가 있으면 `buildManifest`가 «단원을 하나로 정할 수 없다»로 멈춘다.
  */
 export function unitsOf(m: ItemManifest) {
-  const seen = new Map<string, { id: string; chapter: string; section: string }>();
+  const seen = new Map<
+    string,
+    { id: string; chapter: string; section: string }
+  >();
   for (const b of m.batches)
-    seen.set(b.unitId, { id: b.unitId, chapter: b.chapter, section: b.section });
+    seen.set(b.unitId, {
+      id: b.unitId,
+      chapter: b.chapter,
+      section: b.section,
+    });
   return [...seen.values()];
 }
 
@@ -198,14 +250,31 @@ async function main() {
       gunzipSync(readFileSync(fresh ? MANIFEST_PATH : file)).toString("utf8"),
     ) as ItemManifest;
     // 공개한 판은 저장된 차시에 첫 공개 차시(`FIRST_UNITS`)를 더한다. 앞 차시의 묶음은 그대로다.
-    const first = edition ? [] : FIRST_UNITS.filter((u) => !saved.batches.some((b) => b.lesson === u.lesson));
+    const first = edition
+      ? []
+      : FIRST_UNITS.filter(
+          (u) => !saved.batches.some((b) => b.lesson === u.lesson),
+        );
+    // 늘린 판에 새 차시를 더할 때(마지막 공개 묶음 2026-12-25)는 그 차시의 단원이 늘린 판 명부에 없다 — 공개한 판의
+    // 단원을 함께 쓴다(같은 단원 ID 는 한 번만).
+    const units = new Map(unitsOf(saved).map((u) => [u.id, u]));
+    if (edition && !fresh)
+      for (const u of unitsOf(
+        JSON.parse(
+          gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8"),
+        ) as ItemManifest,
+      ))
+        if (!units.has(u.id)) units.set(u.id, u);
     return finish(
       file,
       edition,
-      [...unitsOf(saved), ...first],
+      [...units.values(), ...first],
       edition
         ? undefined
-        : new Set([...saved.batches.map((b) => b.lesson), ...first.map((u) => u.lesson)]),
+        : new Set([
+            ...saved.batches.map((b) => b.lesson),
+            ...first.map((u) => u.lesson),
+          ]),
     );
   }
   const client = new PrismaClient({

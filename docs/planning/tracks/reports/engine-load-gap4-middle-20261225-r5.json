@@ -1,0 +1,401 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261225-r5",
+      "at": "2026-12-25T14:57:43.064Z",
+      "count": 65
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v0|단답형",
+      "problemId": "0b19047c-b526-452e-b7ca-b18932c7885e",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v2|객관식",
+      "problemId": "d601aeb7-2f69-4be6-bdab-40d777ee56d1",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v5|단답형",
+      "problemId": "41666594-88f3-4d9b-9e11-6f733470311b",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v9|객관식",
+      "problemId": "956a6fa7-c1d0-42a3-8fba-93c2f10da3f5",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v11|객관식",
+      "problemId": "856df7e9-201e-4a0c-bae9-954b2a26ac83",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v12|단답형",
+      "problemId": "8f24ca7c-de79-40a2-9b52-054368d6ab79",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v14|객관식",
+      "problemId": "0c3c5d29-4a6e-48a4-9239-71dbeab15ec1",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v18|단답형",
+      "problemId": "7b77768f-acbc-4bd9-a9a8-fb4f7176a451",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v19|단답형",
+      "problemId": "0b49465b-c550-4944-b70a-471b6e46f102",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v21|단답형",
+      "problemId": "47317c51-1338-4f27-a241-2fe4a1f49837",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v22|객관식",
+      "problemId": "43bc1b78-ca2d-49ca-ad16-5af66cf2c2ba",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|인수분해의 응용|M3-143|s20261225|v29|객관식",
+      "problemId": "4e10dded-b98d-4214-a6cb-106ebf2068ad",
+      "origin": "중등 gap-20261222|인수분해의 응용|M3-143 거듭제곱의 차를 거듭 인수분해해 찾는 약수",
+      "unitKey": "중3 / 인수분해의 응용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v0|단답형",
+      "problemId": "63351b11-dd29-43fc-b29d-815b61986732",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v1|단답형",
+      "problemId": "d62f47ea-fe41-4cfd-93d6-256e85cdeb9a",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v1|객관식",
+      "problemId": "73beb446-2f17-49f6-9e01-3f689d43e0a1",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v2|단답형",
+      "problemId": "004e0b4e-4fe1-492f-b898-e13a6b137843",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v3|단답형",
+      "problemId": "101bc723-f4c4-458b-ad0d-8d1f9b796620",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v4|단답형",
+      "problemId": "0ad05f8a-07c8-4d88-8297-ee19bb453c91",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v4|객관식",
+      "problemId": "272771f8-f9a5-499d-8ad7-46c654e12c2a",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v7|단답형",
+      "problemId": "1dff2e2f-f125-416e-b984-67d144734b08",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v8|단답형",
+      "problemId": "9fa03035-81c3-4296-8307-2ad7f8ce114f",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v9|단답형",
+      "problemId": "fb024250-ab02-4439-966a-dcefafc4b8b6",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v9|객관식",
+      "problemId": "62b28ab1-3790-437f-9aac-53e2da6a4dc3",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v10|단답형",
+      "problemId": "51888d1f-03df-409e-b675-c8dc9a89f188",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v16|단답형",
+      "problemId": "1c2c55d6-e3f7-469e-98c8-57a4d83cd59d",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v16|객관식",
+      "problemId": "d6716dda-0025-4259-b301-e9937e2146b9",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v18|단답형",
+      "problemId": "f5f29414-b58c-4966-b7f6-c20206aebdb5",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v18|객관식",
+      "problemId": "e653b618-5ca7-4b31-af7a-c26d69fcdff3",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v32|단답형",
+      "problemId": "3956f977-3643-48d8-b80a-c1bb6a2a2de3",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144|s20261225|v32|객관식",
+      "problemId": "fd2f6369-9e2f-4bce-a283-17ab372368f3",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144 사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v0|단답형",
+      "problemId": "7a48e5ed-dfcb-4f6a-bef2-fcb53eeb59fc",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v1|단답형",
+      "problemId": "cfb7213d-39a6-4442-8999-21660dd9b523",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v2|단답형",
+      "problemId": "4e07bbbd-4f3b-48b1-b4ed-bb7ebe0caea2",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v3|객관식",
+      "problemId": "1818b190-1ec7-422c-bbeb-193d84312774",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v5|단답형",
+      "problemId": "d2b31e24-416d-4b76-9e31-11e23f69a0ff",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v7|단답형",
+      "problemId": "649153c3-070d-4a63-aa45-d21dd3a2bca1",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v11|객관식",
+      "problemId": "2bf7c5f8-2519-4338-b79e-7b10d82375a3",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v12|객관식",
+      "problemId": "b048f31b-886b-483a-a70f-61e8b600a342",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v31|단답형",
+      "problemId": "06bbba71-d3d3-4e87-81f0-7862c991e81d",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v32|객관식",
+      "problemId": "ed7fb804-2d0c-4c50-97b6-c98901d1e5a5",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v38|객관식",
+      "problemId": "d7168a2d-d98d-4e01-91ad-ff38d7d8e309",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수와 그래프|M3-145|s20261225|v86|객관식",
+      "problemId": "0eac515c-b464-4fe5-afc6-3eaedbc6236a",
+      "origin": "중등 gap-20261222|이차함수와 그래프|M3-145 주사위의 눈으로 정하는 평행이동과 확률",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v0|단답형",
+      "problemId": "b6d612f0-d07e-4628-b83d-8f014163bea7",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v0|객관식",
+      "problemId": "f36ccc7e-a2bd-49d1-a371-9c06cf5a5de3",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v1|단답형",
+      "problemId": "bbe576cf-7a03-4ed4-b656-7d958142cd7b",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v1|객관식",
+      "problemId": "f8c57fe1-cdc3-4b4f-99a9-a1017db05d1b",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v2|단답형",
+      "problemId": "28a157c3-5d89-4ffb-ba08-4b01aa39b87f",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v2|객관식",
+      "problemId": "b86cc13e-ed17-4724-b771-49e0910e5402",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v3|단답형",
+      "problemId": "b2bb857b-a160-42ef-a3f7-d6b53f8b3e8e",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v3|객관식",
+      "problemId": "b23fdc2b-0754-4e69-8541-ce0061ee53e2",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v6|단답형",
+      "problemId": "8a7dff6e-6727-488e-8ea8-58b64f661254",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v6|객관식",
+      "problemId": "6aca3949-26f8-4eb1-9f7b-7e320996f379",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v8|단답형",
+      "problemId": "de62aa83-f72b-4268-8ed7-f793ae7a271b",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v8|객관식",
+      "problemId": "07a0ed09-1c4b-4f31-bdff-f9e3da63ebc9",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v11|단답형",
+      "problemId": "944eb1e8-c54f-47eb-9941-59f039f9d824",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v11|객관식",
+      "problemId": "5f68354c-dc0c-4f4c-81f4-d73bf5a97529",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v15|단답형",
+      "problemId": "a79cd3b6-4d0b-4812-a181-14649c78e41e",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v15|객관식",
+      "problemId": "a7aaa21b-6dce-4c7d-8736-227b12a22418",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v19|단답형",
+      "problemId": "c85e2ec3-396d-4784-8b78-a229f8ef3891",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v19|객관식",
+      "problemId": "2d094cd9-ad6a-4f3e-8db1-95ce8ee8a3d7",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v31|단답형",
+      "problemId": "9775f8f5-af0b-4ce9-914d-9336f8fa452f",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v40|단답형",
+      "problemId": "eff59111-0917-4d41-97ce-620ea736594b",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v40|객관식",
+      "problemId": "dbc1b79c-c524-40eb-9cb0-9b6831664eda",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v59|단답형",
+      "problemId": "64a4e93c-c21f-4071-b751-9a1858d6842a",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146|s20261225|v59|객관식",
+      "problemId": "ddfcd3cc-df75-4233-af52-98aea5158c50",
+      "origin": "중등 gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146 증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    }
+  ]
+}

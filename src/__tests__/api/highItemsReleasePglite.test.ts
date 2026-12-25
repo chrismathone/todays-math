@@ -240,7 +240,9 @@ it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지
     "UPDATE problem SET direct_use_allowed = false WHERE external_id = $1",
     [id],
   );
-  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow(
+    "다른 상태",
+  );
   await pg.query(
     "UPDATE problem SET direct_use_allowed = true WHERE external_id = $1",
     [id],
@@ -249,11 +251,15 @@ it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지
     "UPDATE problem SET answer = answer || ' ' WHERE external_id = $1",
     [id],
   );
-  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow(
+    "다른 상태",
+  );
   await expect(revertBatch(host, b, ledger)).rejects.toThrow("다른 상태");
   expect(await statusOf(b)).toEqual({ pending: 50, approved: 0 });
   await pg.query("DELETE FROM problem WHERE external_id = $1", [id]);
-  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("넣지 않은 행");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow(
+    "넣지 않은 행",
+  );
   expect(await write(b)).toEqual({ created: 1, existing: 49 });
 }, 240_000);
 
@@ -271,11 +277,15 @@ it("그림이 있는 문항은 엔진이 그린 그림 그대로일 때만 열�
     ]);
   for (const wrong of [null, "scan"]) {
     await set("figure_source", wrong);
-    await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
+    await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow(
+      "다른 상태",
+    );
   }
   await set("figure_source", "engine");
   await set("figure_svg", `${figureSvg} `);
-  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow(
+    "다른 상태",
+  );
   // 그림을 고친 행은 형식 판정도 함께 지워진다. 지우고 다시 넣으면 열린다.
   await pg.query("DELETE FROM problem WHERE external_id = $1", [externalId]);
   expect(await write(b)).toEqual({ created: 1, existing: 49 });
@@ -374,17 +384,38 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
   expect(mine.every((u) => span.includes(u))).toBe(true);
   for (const u of mine) {
     expect(u.problemCount).toBeGreaterThanOrEqual(
-      batches.filter((b) => b.unitId === u.id).reduce((n, b) => n + b.rows.length, 0),
+      batches
+        .filter((b) => b.unitId === u.id)
+        .reduce((n, b) => n + b.rows.length, 0),
     );
     // 별책 풀이가 한 쪽을 넘어 모든 문항을 뺀 유형(withheld.json — HC10216 셋 · HC10222 하나)은 그 차시에 행이 없다.
     const emptied = batches
       .filter((b) => b.unitId === u.id)
-      .reduce((n, b) => n + b.familyIds.filter((f) => !b.rows.some((r) => r.familyId === f)).length, 0);
-    for (const d of DIFFICULTIES)
+      .reduce(
+        (n, b) =>
+          n +
+          b.familyIds.filter((f) => !b.rows.some((r) => r.familyId === f))
+            .length,
+        0,
+      );
+    // HC10232(첫 공개 — 2026-12-25)는 칸마다 유형 수가 정해져 있다(`highItems.test.ts` 의 HC10232_CELLS — 심화상 단답형은 비고
+    // 유형 하나인 칸이 있다). 그 차시는 행이 있는 유형의 수를 그대로 기대한다.
+    const own = batches.filter((b) => b.unitId === u.id);
+    const fixedCells = own.some((b) => b.lesson === "HC10232");
+    for (const d of DIFFICULTIES) {
+      const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[d];
       // «연산» 난도의 원작은 없다. 나머지 난도마다 여섯 유형이다.
       expect(u.families![d]).toBeGreaterThanOrEqual(
-        QUICK_CREATE_DIFFICULTIES[d].filter((t) => t !== "연산").length * 6 - emptied,
+        fixedCells
+          ? new Set(
+              own
+                .flatMap((b) => b.rows)
+                .filter((r) => tiers.includes(r.difficulty))
+                .map((r) => r.familyId),
+            ).size
+          : tiers.filter((t) => t !== "연산").length * 6 - emptied,
       );
+    }
   }
 
   for (const difficulty of DIFFICULTIES) {

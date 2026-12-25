@@ -1,0 +1,48 @@
+{
+  "label": "gap4-middle-20261225-r3",
+  "seedBase": 20261225,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 활용",
+      "typeKeys": ["gap-20261222|이차방정식의 활용|M3-129"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-130"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-131"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-132"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "typeKeys": ["gap-20261222|제곱근의 뜻과 성질|M3-133"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "typeKeys": ["gap-20261222|무리수와 실수|M3-134"],
+      "variants": 12
+    }
+  ]
+}

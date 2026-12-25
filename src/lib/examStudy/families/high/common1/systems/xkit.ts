@@ -11,7 +11,19 @@
  *   k의 부호, 두 식의 상수배만 지운다.
  * - 활용(길이 · 속력): 답이 되는 두 수의 비를 `same.ts`의 `pair`로 쓴다.
  */
-import { E, Q, matches, minus, pieceOf, plus, put, q, rat, times, type Sum } from "../../check";
+import {
+  E,
+  Q,
+  matches,
+  minus,
+  pieceOf,
+  plus,
+  put,
+  q,
+  rat,
+  times,
+  type Sum,
+} from "../../check";
 import { template, type Checked, type HighCase } from "../../spec";
 import { reduce } from "../equations/check";
 import { solveSystem, side } from "./check";
@@ -38,7 +50,9 @@ function primitive(f: Sum): string {
   const den = list.reduce((l, [, c]) => lcmB(l, c.d), BigInt(1));
   const num = list.reduce((g, [, c]) => gcdB(g, (c.n * den) / c.d), BigInt(0));
   const sign = list[0][1].n < BigInt(0) ? BigInt(-1) : BigInt(1);
-  return list.map(([k, c]) => `${k}:${(sign * c.n * den) / c.d / num}`).join(";");
+  return list
+    .map(([k, c]) => `${k}:${(sign * c.n * den) / c.d / num}`)
+    .join(";");
 }
 const X = E("x");
 const Y = E("y");
@@ -67,7 +81,8 @@ function smallest(fs: readonly Sum[], withK: boolean): string {
   ).sort()[0];
 }
 /** 값의 항마다의 계수(근호 · 허수 부분 포함) */
-const parts = (z: Sum): Q[] => [...reduce(z).values()].filter((c) => c.n !== BigInt(0));
+const parts = (z: Sum): Q[] =>
+  [...reduce(z).values()].filter((c) => c.n !== BigInt(0));
 /** 유리수이면 그 값 */
 function rational(z: Sum): Q | undefined {
   const r = reduce(z);
@@ -92,8 +107,18 @@ function keyOfSystem(eqs: readonly string[]): string {
     const sols = solveSystem(fs[0], fs[1]);
     if (!sols.length) return `s0:${smallest(fs, false)}`;
     const k = rat(q(1, sols.length));
-    let cx = rational(times(sols.reduce((s, p) => plus(s, p[0]), rat(q(0))), k));
-    let cy = rational(times(sols.reduce((s, p) => plus(s, p[1]), rat(q(0))), k));
+    let cx = rational(
+      times(
+        sols.reduce((s, p) => plus(s, p[0]), rat(q(0))),
+        k,
+      ),
+    );
+    let cy = rational(
+      times(
+        sols.reduce((s, p) => plus(s, p[1]), rat(q(0))),
+        k,
+      ),
+    );
     if (!cx || !cy) throw Error("무게중심이 유리수가 아님");
     // 해가 한 쌍뿐이면 옮기지 않고 그 해의 좌표로 배수를 지운다(옮기면 배수를 지울 수가 없다).
     if (sols.length === 1) [cx, cy] = [q(0), q(0)];
@@ -107,7 +132,11 @@ function keyOfSystem(eqs: readonly string[]): string {
     const lam = num ? new Q(num, den) : q(1);
     const shifted = fs.map((f) =>
       put(
-        put(put(put(f, "x", U), "y", V), "u", plus(times(X, rat(lam)), rat(cx))),
+        put(
+          put(put(f, "x", U), "y", V),
+          "u",
+          plus(times(X, rat(lam)), rat(cx)),
+        ),
         "v",
         plus(times(Y, rat(lam)), rat(cy)),
       ),
@@ -122,12 +151,24 @@ function keyOfSystem(eqs: readonly string[]): string {
  * 를 바꾸어, 뺀 자리에 다른 조건이 저절로 들어오지 않게 한다. 남긴 조건은 그 전 판이 고른 그대로 적는다.
  */
 /** 해설과 채점 기준의 모든 글에서 `re` 에 맞는 곳을 `fn` 으로 바꾼다(`retext` 의 함수 판). */
-export function retextBy(item: HighCase, re: RegExp, fn: (all: string, ...groups: string[]) => string): HighCase {
-  const f = (t: string) => t.replace(re, (all: string, ...g: unknown[]) => fn(all, ...(g.filter((v) => typeof v === "string") as string[])));
+export function retextBy(
+  item: HighCase,
+  re: RegExp,
+  fn: (all: string, ...groups: string[]) => string,
+): HighCase {
+  const f = (t: string) =>
+    t.replace(re, (all: string, ...g: unknown[]) =>
+      fn(all, ...(g.filter((v) => typeof v === "string") as string[])),
+    );
   return {
     ...item,
     steps: item.steps.map((l) =>
-      typeof l === "string" ? f(l) : ([...l.slice(0, 4).map((t) => f(t as string)), ...l.slice(4)] as unknown as typeof l),
+      typeof l === "string"
+        ? f(l)
+        : ([
+            ...l.slice(0, 4).map((t) => f(t as string)),
+            ...l.slice(4),
+          ] as unknown as typeof l),
     ),
   };
 }
@@ -144,7 +185,11 @@ const rowsOf = (keep: Keep, key: string, lesson: string) => {
   if (!rows) throw Error(`${lesson} ${key}: 고정표에 조건이 없습니다.`);
   return rows;
 };
-export function keepAll<M extends Record<string, unknown>>(more: M, keep: Keep, lesson: string): M {
+export function keepAll<M extends Record<string, unknown>>(
+  more: M,
+  keep: Keep,
+  lesson: string,
+): M {
   return Object.fromEntries(
     Object.entries(more).map(([k, m]) => {
       const rows = rowsOf(keep, k, lesson);
@@ -152,16 +197,33 @@ export function keepAll<M extends Record<string, unknown>>(more: M, keep: Keep, 
     }),
   ) as M;
 }
-export function keepSpecs<S extends { key: string; more?: unknown }>(specs: readonly S[], keep: Keep, lesson: string): S[] {
-  return specs.map((s) => {
-    if (!s.more) return s;
+export function keepSpecs<S extends { key: string; more?: unknown }>(
+  specs: readonly S[],
+  keep: Keep,
+  lesson: string,
+): S[] {
+  return specs.flatMap((s) => {
+    if (!s.more) return [s];
     const rows = rowsOf(keep, s.key, lesson);
-    return { ...s, more: { ...(s.more as object), each: () => rows, count: rows.length } };
+    // 새 구조의 표가 비면(검토 뒤 모두 뺌) 그 유형을 내지 않는다 — 공개 문항이 없어 빈 유형이 된다.
+    return rows.length
+      ? [
+          {
+            ...s,
+            more: {
+              ...(s.more as object),
+              each: () => rows,
+              count: rows.length,
+            },
+          },
+        ]
+      : [];
   });
 }
 
 /** 상수 k가 남은 연립방정식의 열쇠(옮기지 않는다). k 말고 다른 문자도 상수로 본다. */
-export const familyKey = (eqs: readonly string[]): string => `f:${smallest(eqs.map(side), true)}`;
+export const familyKey = (eqs: readonly string[]): string =>
+  `f:${smallest(eqs.map(side), true)}`;
 
 /**
  * `More.same`으로 쓸 함수를 만든다. 열쇠를 만들다 던지는 조건(풀이 함수가 거절하는 조건)은 «!»로 시작하는 열쇠를
@@ -180,10 +242,16 @@ export const keys =
 /** 변조 시험(`scripts/qa/high-items/mutations.ts`)의 바꾼 글: 수 하나에 1을 더한 것, 부호 하나를 뒤집은 것 */
 function changed(slot: string): string[] {
   const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
-    (m) => slot.slice(0, m.index) + String(Number(m[0]) + 1) + slot.slice(m.index + m[0].length),
+    (m) =>
+      slot.slice(0, m.index) +
+      String(Number(m[0]) + 1) +
+      slot.slice(m.index + m[0].length),
   );
   const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
-    (m) => slot.slice(0, m.index) + (m[0] === "+" ? "-" : "+") + slot.slice(m.index + 1),
+    (m) =>
+      slot.slice(0, m.index) +
+      (m[0] === "+" ? "-" : "+") +
+      slot.slice(m.index + 1),
   );
   return [...numbers, ...signs];
 }
@@ -204,11 +272,15 @@ export function steady(spec: {
   prompt: string | readonly string[];
 }) {
   // `.map(template)` 은 번호를 둘째 인자(signed)로 넘겼다 — 형 검사만 맞추고 동작은 그대로 둔다(둘째 틀부터 signed).
-  const forms = (typeof spec.prompt === "string" ? [spec.prompt] : spec.prompt).map((p, i) =>
-    template(p, i > 0),
-  );
+  const forms = (
+    typeof spec.prompt === "string" ? [spec.prompt] : spec.prompt
+  ).map((p, i) => template(p, i > 0));
   const make = spec.make as (...a: unknown[]) => Drafted;
-  const check = spec.check as (slots: readonly string[], form: number, choices: readonly string[]) => Checked;
+  const check = spec.check as (
+    slots: readonly string[],
+    form: number,
+    choices: readonly string[],
+  ) => Checked;
   return (...args: unknown[]): string | false => {
     let item: Drafted;
     try {
@@ -218,19 +290,26 @@ export function steady(spec: {
     }
     const form = item.form ?? 0;
     const slots = item.slots.map(String);
-    const solution = item.steps.map((s) => (typeof s === "string" ? s : s[0])).join("\n");
+    const solution = item.steps
+      .map((s) => (typeof s === "string" ? s : s[0]))
+      .join("\n");
     for (let i = 0; i < slots.length; i++)
       for (const next of changed(slots[i])) {
         let read: string[] | undefined;
         try {
-          read = forms[form].read(forms[form].print(slots.map((v, j) => (i === j ? next : v))));
+          read = forms[form].read(
+            forms[form].print(slots.map((v, j) => (i === j ? next : v))),
+          );
         } catch {
           continue;
         }
         if (!read) continue;
         try {
           const r = check(read, form, []);
-          if (matches(item.answer, r.answer) && r.facts.flat().every((x) => pieceOf(solution, x)))
+          if (
+            matches(item.answer, r.answer) &&
+            r.facts.flat().every((x) => pieceOf(solution, x))
+          )
             return `변조를 통과시킴: ${slots[i]} → ${next}`;
         } catch {
           continue;
@@ -245,7 +324,10 @@ export function steady(spec: {
  * — 확장 시험 «HC10104 d77aaeef4 재검토 5»와 같은 규칙. 짝이 그것뿐이면 정답이 드러난다).
  */
 export function lonePair(spec: { make: unknown }) {
-  const make = spec.make as (...a: unknown[]) => { answer: string; wrong?: readonly (readonly [unknown, string])[] };
+  const make = spec.make as (...a: unknown[]) => {
+    answer: string;
+    wrong?: readonly (readonly [unknown, string])[];
+  };
   return (...args: unknown[]): string | false => {
     let item;
     try {
@@ -259,7 +341,12 @@ export function lonePair(spec: { make: unknown }) {
     if (vals.length !== 5 || vals.some((v) => Number.isNaN(v))) return false;
     const a = vals[0];
     const pairs = vals.filter((v) => v > 0 && vals.includes(-v)).length;
-    return a !== 0 && vals.includes(-a) && pairs < 2 && "부호만 다른 짝이 정답과 그 부호를 바꾼 값뿐";
+    return (
+      a !== 0 &&
+      vals.includes(-a) &&
+      pairs < 2 &&
+      "부호만 다른 짝이 정답과 그 부호를 바꾼 값뿐"
+    );
   };
 }
 
@@ -270,7 +357,10 @@ type Made = { slots: readonly unknown[] };
  */
 export function slotKey(
   spec: { make: unknown },
-  eqs: (slots: readonly unknown[]) => readonly string[] = (s) => [String(s[0]), String(s[1])],
+  eqs: (slots: readonly unknown[]) => readonly string[] = (s) => [
+    String(s[0]),
+    String(s[1]),
+  ],
   family = false,
 ) {
   const make = spec.make as (...a: unknown[]) => Made;

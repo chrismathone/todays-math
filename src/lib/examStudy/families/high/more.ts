@@ -44,15 +44,18 @@ export function scaledKey(stem: string): { key: string; unit: number } {
   // 식 안에서 지운 계수 1을 되살린다: `x^2+2x-3`과 `2x^2+4x-6`이 같은 꼴이 되게.
   // 홀로 쓴 `$x$`나 `x=1`처럼 식의 항이 아닌 자리는 건드리지 않는다.
   const shape = stemKey(stem)
-    .replace(/(^|[=+\-(])(?=[a-z](?:\^|[+\-)]))/g, (_, lead: string) => `${lead}1`)
     .replace(
-    /(\^\{?)?([+-]?)(\d+)/g,
-    (all, hat: string | undefined, sign: string, d: string) => {
-      if (hat) return all;
-      nums.push(Number(`${sign}${d}`));
-      return "#";
-    },
-  );
+      /(^|[=+\-(])(?=[a-z](?:\^|[+\-)]))/g,
+      (_, lead: string) => `${lead}1`,
+    )
+    .replace(
+      /(\^\{?)?([+-]?)(\d+)/g,
+      (all, hat: string | undefined, sign: string, d: string) => {
+        if (hat) return all;
+        nums.push(Number(`${sign}${d}`));
+        return "#";
+      },
+    );
   const g = nums.reduce((a, v) => gcd(a, Math.abs(v)), 0) || 1;
   const first = nums.find((v) => v !== 0) ?? 1;
   const unit = Math.sign(first) * g;
@@ -91,13 +94,16 @@ export function shapeKey(stem: string): string {
             const sum = "s" in side ? side.s : side;
             const terms = [...sum.entries()].map(([k, c]) => {
               const letters = k.split("|")[1];
-              const odd = (l: string) => [...letters].filter((v) => v === l).length % 2;
+              const odd = (l: string) =>
+                [...letters].filter((v) => v === l).length % 2;
               const sign = (odd("x") ? sx : 1) * (odd("y") ? sy : 1);
               return [k, (sign * Number(c.n)) / Number(c.d)] as const;
             });
             terms.sort((a, b) => (a[0] < b[0] ? -1 : 1));
             const first = raw ? 1 : terms[0][1];
-            return terms.map(([k, v]) => `${k}:${+(v / first).toFixed(9)}`).join(";");
+            return terms
+              .map(([k, v]) => `${k}:${+(v / first).toFixed(9)}`)
+              .join(";");
           })
           .join(""),
       )
@@ -159,7 +165,9 @@ export function echoes(answer: string, stem: string): boolean {
   const m = /^\$(-?\d+)\$$/.exec(answer.trim());
   if (!m) return false;
   // 부호는 보지 않는다: 발문의 «x-3»에서 3을 읽고 답 −3을 고를 수 있다.
-  const nums = stem.replace(/\^\{?\d+\}?/g, " ").match(/(?<![\d.])\d+(?![\d.])/g);
+  const nums = stem
+    .replace(/\^\{?\d+\}?/g, " ")
+    .match(/(?<![\d.])\d+(?![\d.])/g);
   return (nums ?? []).some((t) => Number(t) === Math.abs(Number(m[1])));
 }
 
@@ -190,7 +198,9 @@ export function realWrong(item: HighCase): boolean {
  * «…을 잘못 계산했다», «계산이 틀렸다», «잘못 셌다», «빠뜨리거나 더 셌다»가 설명의 전부인 것.
  */
 export const vague = (because: string): boolean =>
-  /^[^.]*(잘못 (계산했|셌|구했)다|계산이 틀렸다|빠뜨리거나 더 셌다)\.?$/.test(because.trim());
+  /^[^.]*(잘못 (계산했|셌|구했)다|계산이 틀렸다|빠뜨리거나 더 셌다)\.?$/.test(
+    because.trim(),
+  );
 
 /** 인쇄되면 안 되는 기계 표기. 수식 안만 본다(이차함수 차시의 시험과 같은 규칙). */
 const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
@@ -218,7 +228,8 @@ export function machine(text: string, solution = false): string[] {
 /** `more.twin`의 열쇠들. 없으면 빈 목록. */
 export function twinKeys(s: HighSpec, args: readonly unknown[]): string[] {
   const t = (
-    s.more?.twin as ((...a: unknown[]) => string | readonly string[]) | undefined
+    s.more?.twin as
+      ((...a: unknown[]) => string | readonly string[]) | undefined
   )?.(...args);
   return t === undefined ? [] : typeof t === "string" ? [t] : [...t];
 }
@@ -258,15 +269,23 @@ export function remark(
   return { ...item, steps: item.steps.map((l, i) => (i === at ? next : l)) };
 }
 /** 서술형 채점 줄 `at`이 기대는 앞 채점 줄(0부터)을 정한다. 앞 값을 쓰지 않는 기준은 `[]`. */
-export function reafter(item: HighCase, at: number, after: readonly number[]): HighCase {
+export function reafter(
+  item: HighCase,
+  at: number,
+  after: readonly number[],
+): HighCase {
   const line = item.steps[at];
   if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
   const next = [line[0], line[1], line[2], line[3], after] as const;
   return { ...item, steps: item.steps.map((l, i) => (i === at ? next : l)) };
 }
 /** `More.same`의 열쇠들. 없으면 빈 목록. */
-export function sameKeys(s: HighSpec, args: readonly unknown[]): readonly string[] {
-  const f = s.more?.same as ((...a: unknown[]) => readonly string[]) | undefined;
+export function sameKeys(
+  s: HighSpec,
+  args: readonly unknown[],
+): readonly string[] {
+  const f = s.more?.same as
+    ((...a: unknown[]) => readonly string[]) | undefined;
   return f ? f(...args) : [];
 }
 /** 채점 줄이 아닌 줄 `at`을 바꾼다. */
@@ -288,7 +307,10 @@ export function retext(
     steps: item.steps.map((l) =>
       typeof l === "string"
         ? f(l)
-        : ([...l.slice(0, 4).map((t) => f(t as string)), ...l.slice(4)] as unknown as typeof l),
+        : ([
+            ...l.slice(0, 4).map((t) => f(t as string)),
+            ...l.slice(4),
+          ] as unknown as typeof l),
     ),
   };
 }
@@ -326,7 +348,10 @@ export function aim(item: HighCase, below: number): HighCase {
   const k = Math.max(4 - hi.length, Math.min(below, lo.length));
   if (k < 0 || k > lo.length) return item;
   const head = [...lo.slice(0, k), ...hi.slice(0, 4 - k)];
-  return { ...item, wrong: [...head, ...list.filter((w) => !head.includes(w))] };
+  return {
+    ...item,
+    wrong: [...head, ...list.filter((w) => !head.includes(w))],
+  };
 }
 /**
  * `aim`의 목표를 고친다: 목표가 ①이 아닌데 `aim`이 정답을 ④에 놓게 되고 정답보다 작은 실제 잘못이 넷 이상이면
@@ -364,12 +389,21 @@ export function rise(item: HighCase, below: number): number {
  */
 export function signSafe(item: HighCase, below: number): HighCase {
   const out = aim(item, below);
-  const v = [out.answer, ...(out.wrong ?? []).filter((w) => !vague(w[1])).slice(0, 4).map((w) => w[0])].map(numOf);
+  const v = [
+    out.answer,
+    ...(out.wrong ?? [])
+      .filter((w) => !vague(w[1]))
+      .slice(0, 4)
+      .map((w) => w[0]),
+  ].map(numOf);
   const a = v[0];
   if (a === null || a === 0) return out;
   const pairs = v.filter((x) => x !== null && x > 0 && v.includes(-x)).length;
   if (!v.includes(-a) || pairs >= 2) return out;
-  return aim({ ...item, wrong: (item.wrong ?? []).filter((w) => numOf(w[0]) !== -a) }, below);
+  return aim(
+    { ...item, wrong: (item.wrong ?? []).filter((w) => numOf(w[0]) !== -a) },
+    below,
+  );
 }
 /** 조건마다 정해지는 0~4의 수. `aim`의 목표로 쓴다. */
 export function seat(args: readonly unknown[]): number {
@@ -383,7 +417,11 @@ export function seat(args: readonly unknown[]): number {
  * 거꾸로 읽었는지를 적는다(오답 설명이 그 보기의 값에 이른다). 처음 자리는 조건의 해시로 돌려 정답 번호가
  * 한곳에 몰리지 않게 한다.
  */
-export function rebox(item: HighCase, ok: readonly boolean[], args: readonly unknown[]): HighCase {
+export function rebox(
+  item: HighCase,
+  ok: readonly boolean[],
+  args: readonly unknown[],
+): HighCase {
   const names = ["ㄱ", "ㄴ", "ㄷ"];
   const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
   const say = (s: number[]) => s.map((i) => names[i]).join(", ");
@@ -409,14 +447,23 @@ export function rebox(item: HighCase, ok: readonly boolean[], args: readonly unk
  * 발문의 수 하나를 1 키우거나 부호 하나를 바꾸어도 «읽는 값»이 그대로인 조건이 있는가. 그런 수는 답에 닿지
  * 않아 문항의 조건이 되지 못한다. read 가 던지면 그 바꿈은 읽을 수 없는 발문이므로 세지 않는다.
  */
-export function idle(slots: readonly string[], read: (slots: string[]) => string): boolean {
+export function idle(
+  slots: readonly string[],
+  read: (slots: string[]) => string,
+): boolean {
   const base = read([...slots]);
   return slots.some((slot, i) => {
     const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
-      (m) => slot.slice(0, m.index) + String(Number(m[0]) + 1) + slot.slice(m.index + m[0].length),
+      (m) =>
+        slot.slice(0, m.index) +
+        String(Number(m[0]) + 1) +
+        slot.slice(m.index + m[0].length),
     );
     const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
-      (m) => slot.slice(0, m.index) + (m[0] === "+" ? "-" : "+") + slot.slice(m.index + 1),
+      (m) =>
+        slot.slice(0, m.index) +
+        (m[0] === "+" ? "-" : "+") +
+        slot.slice(m.index + 1),
     );
     return [...numbers, ...signs].some((next) => {
       try {
@@ -443,16 +490,23 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
+    // 확장 판의 발문 틀 · 난이도 근거(공개한 판은 그대로 — HC10304 · HC10403 검토, 81ceebf88 · 0da39d001).
+    ...(m.prompt && { prompt: m.prompt }),
+    ...(m.why && { why: m.why }),
     ...((guard || recheck) && {
       check: ((slots: string[], ...rest: unknown[]) => {
-        if (guard && !guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (guard && !guard(slots))
+          throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
         if (recheck) return recheck(slots);
-        return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
+        return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(
+          slots,
+          ...rest,
+        );
       }) as HighSpec["check"],
     }),
-    ...({
+    ...{
       make: (...args: unknown[]) => fix(s.make(...args), ...args),
-    }),
+    },
   };
 }
 
@@ -465,8 +519,7 @@ export function amend(
 ): (item: HighCase, ...args: unknown[]) => HighCase {
   const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
   const patch = m.patch as
-    | ((item: HighCase, ...a: unknown[]) => HighCase)
-    | undefined;
+    ((item: HighCase, ...a: unknown[]) => HighCase) | undefined;
   return (made, ...args) => {
     let item = made;
     if (extra) {
@@ -475,7 +528,8 @@ export function amend(
       item = { ...item, wrong: [...own, ...extra(...args)] };
     }
     // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
-    if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
+    if (item.wrong)
+      item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
     return patch ? patch(item, ...args) : item;
   };
 }
@@ -489,7 +543,10 @@ export type Look = {
   shape: string;
 };
 /** 조건 하나로 문항을 가볍게 만들어 본다. 풀이 함수가 던지면 `undefined`. */
-export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined {
+export function lookAt(
+  s: HighSpec,
+  args: readonly unknown[],
+): Look | undefined {
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(
     (p) => template(p, s.signed),
   );
@@ -589,7 +646,7 @@ export function pickMore(
     );
     let picked = false;
     for (const b of order) {
-      if ((branches.get(b) ?? 0) >= half) continue;
+      if ((branches.get(b) ?? 0) >= (more.caps?.[b] ?? half)) continue;
       const lane = lanes.get(b)!;
       // 앞에서부터 쓸 수 있는 후보를 POOL개까지 모으고, 객관식이면 정답 번호가 가장 적게 쓰인 것을 고른다
       // (앞 묶음 검토의 흠 10 — 정답 번호 쏠림). 버린 후보는 다시 보지 않는다.
@@ -599,7 +656,7 @@ export function pickMore(
         twin: string;
         t: readonly string[];
       }[] = [];
-      for (let i = 0; i < lane.length && pool.length < (places ? POOL : 1); ) {
+      for (let i = 0; i < lane.length && pool.length < (places ? POOL : 1);) {
         const c = lane[i];
         const t = own(c.args);
         const verdict =
@@ -609,11 +666,16 @@ export function pickMore(
           (lessonSame && sameKeys(s, c.args).some((k) => lessonSame.has(k)))
             ? false
             : judge(c);
-        if (verdict === false || (verdict.twin && twins.has(`c:${verdict.twin}`))) {
+        if (
+          verdict === false ||
+          (verdict.twin && twins.has(`c:${verdict.twin}`))
+        ) {
           lane.splice(i, 1);
           continue;
         }
-        pool.push({ c, mark: verdict.mark, twin: verdict.twin, t });
+        // 고를 때만 쓰는 정답 번호(`More.pickMark` — 5f3de374b)가 있으면 그것으로 센다.
+        const mark = more.pickMark?.(...(c.args as never[])) ?? verdict.mark;
+        pool.push({ c, mark, twin: verdict.twin, t });
         i++;
       }
       if (!pool.length) continue;
@@ -623,7 +685,8 @@ export function pickMore(
       const best = pool.reduce((x, y) => (score(y) < score(x) ? y : x));
       lane.splice(lane.indexOf(best.c), 1);
       taken.add(best.c.look);
-      if (lessonSame) for (const k of sameKeys(s, best.c.args)) lessonSame.add(k);
+      if (lessonSame)
+        for (const k of sameKeys(s, best.c.args)) lessonSame.add(k);
       add(branches, b);
       add(answers, best.c.look.answer);
       for (const k of best.t) twins.add(`t:${k}`);
@@ -638,6 +701,19 @@ export function pickMore(
       throw Error(
         `${s.key} 확장 조건이 모자랍니다. ${out.length}/${more.count} ${JSON.stringify(Object.fromEntries(branches))}`,
       );
+  }
+  // 뺀 문항의 정답 번호(`More.keepMarks` — 5f3de374b)를 차시 전체의 수에 더한다.
+  if (places) for (const m of more.keepMarks ?? []) add(places, m);
+  // 고정표(`More.pinned`): 고른 것이 표와 같은지 보고 표의 차례로 낸다(검토를 지난 문항을 다시 뽑지 않는다 — 1caef2a98).
+  if (more.pinned) {
+    const key = (a: readonly unknown[]) => JSON.stringify(a);
+    const got = new Set(out.map(key));
+    if (
+      got.size !== more.pinned.length ||
+      more.pinned.some((a) => !got.has(key(a)))
+    )
+      throw Error(`${s.key} 고른 조건이 고정표와 다릅니다.`);
+    return more.pinned.map((a) => [...a]);
   }
   return out;
 }

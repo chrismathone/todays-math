@@ -49,9 +49,18 @@ type Surd = [u: number, v: number];
 const surdT = ([u, v]: Surd, k: number) => {
   if (!v) return fx(u);
   const tail = `${Math.abs(v) === 1 ? "" : fx(Math.abs(v))}\\sqrt{${k}}`;
-  return u ? `${fx(u)}${v > 0 ? "+" : "-"}${tail}` : `${v < 0 ? "-" : ""}${tail}`;
+  return u
+    ? `${fx(u)}${v > 0 ? "+" : "-"}${tail}`
+    : `${v < 0 ? "-" : ""}${tail}`;
 };
 const surdV = ([u, v]: Surd, k: number) => u + v * Math.sqrt(k);
+/** √k에서 제곱인수를 근호 밖으로 낸 글(√8 → 2√2) */
+const rootT = (k: number) => {
+  let s = 1;
+  for (let i = 2; i * i <= k; i++) if (k % (i * i) === 0) s = i;
+  const b = k / (s * s);
+  return `${s === 1 ? "" : s}\\sqrt{${b}}`;
+};
 
 export const upper: readonly HighSpec[] = [
   spec({
@@ -133,7 +142,8 @@ export const upper: readonly HighSpec[] = [
     key: "distinct-real-sum-of-product-with-shifted-copy",
     format: "객관식",
     difficulty: "심화상",
-    title: "삼차식과 그 식에 일차식을 넣은 식의 곱이 0인 방정식의 서로 다른 실근의 합",
+    title:
+      "삼차식과 그 식에 일차식을 넣은 식의 곱이 0인 방정식의 서로 다른 실근의 합",
     ability: "reasoning",
     plan: "삼차식을 인수정리로 풀어 실근을 찾고, 일차식을 넣은 식의 실근을 옮겨 구한 뒤 두 묶음에서 겹치는 근과 허근을 가려 더한다.",
     why: "곱이 0이 되는 경우를 둘로 나누어야 하고, 넣은 일차식으로 근을 옮겨야 하며, 두 묶음에서 겹치는 근과 허근을 가려야 한다.",
@@ -150,7 +160,9 @@ export const upper: readonly HighSpec[] = [
     make(r: number, s: number, t: number, c: number, place: number) {
       const cs = mulc([1, -r], [1, s, t]);
       const z = quadRoots(1, s, t);
-      const own = (z.kind === "imaginary" ? [r] : [r, ...z.list.map(Number)]).sort((u, w) => u - w);
+      const own = (
+        z.kind === "imaginary" ? [r] : [r, ...z.list.map(Number)]
+      ).sort((u, w) => u - w);
       const moved = own.map((x) => x + c);
       const all = [...new Set([...own, ...moved])].sort((u, w) => u - w);
       const v = all.reduce((p, x) => p + x, 0);
@@ -166,7 +178,10 @@ export const upper: readonly HighSpec[] = [
           v,
           [
             [add(own) + add(moved), "두 묶음에서 겹치는 근을 두 번 더했다."],
-            [add([...new Set([...own, ...own.map((x) => x - c)])]), "일차식을 넣은 식의 근을 반대 방향으로 옮겼다."],
+            [
+              add([...new Set([...own, ...own.map((x) => x - c)])]),
+              "일차식을 넣은 식의 근을 반대 방향으로 옮겼다.",
+            ],
             [add(own), "$P(x)=0$의 실근만 더했다."],
             [add(moved), "일차식을 넣은 식의 실근만 더했다."],
             [2 * (r - s) + 3 * c, "허근까지 넣어 모든 근을 더했다."],
@@ -228,7 +243,7 @@ export const upper: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           one.text,
-          `$${poly(quad)}=0$의 근은 $x=${m}\\pm\\sqrt{${k}}$로 무리수이고 $x=${r}$는 정수이므로, $\\alpha$는 이 이차방정식의 근이다. 따라서 $\\alpha^2${tm(-2 * m, "\\alpha")}${sgn(c)}=0$, 곧 $\\alpha^2=${tm(2 * m, "\\alpha", true)}${sgn(-c)}$이다.`,
+          `$${poly(quad)}=0$의 근은 $x=${m}\\pm${rootT(k)}$로 무리수이고 $x=${r}$는 정수이므로, $\\alpha$는 이 이차방정식의 근이다. 따라서 $\\alpha^2${tm(-2 * m, "\\alpha")}${sgn(c)}=0$, 곧 $\\alpha^2=${tm(2 * m, "\\alpha", true)}${sgn(-c)}$이다.`,
           `$\\alpha^3=\\alpha\\times \\alpha^2=${tm(2 * m, "\\alpha^2", true)}${tm(-c, "\\alpha")}=${2 * m}(${tm(2 * m, "\\alpha", true)}${sgn(-c)})${tm(-c, "\\alpha")}=${tm(p, "\\alpha", true)}${sgn(v)}$이다.`,
           `따라서 $\\alpha^3-${p}\\alpha=${v}$이다.`,
         ],
@@ -238,7 +253,9 @@ export const upper: readonly HighSpec[] = [
       const roots = rootsOf(sideOf(s));
       const odd = reals(roots).filter((z) => !rational(z));
       need(odd.length === 2);
-      const [u, w] = odd.map((z) => reduce(omegaValue(`\\alpha^{3}-${p}\\alpha`, z, "\\alpha")));
+      const [u, w] = odd.map((z) =>
+        reduce(omegaValue(`\\alpha^{3}-${p}\\alpha`, z, "\\alpha")),
+      );
       need(same(u, w));
       return res(u, roots.filter(rational).map(whole));
     },
@@ -247,7 +264,8 @@ export const upper: readonly HighSpec[] = [
     key: "extreme-real-roots-product-of-non-monic-quartic",
     format: "단답형",
     difficulty: "심화상",
-    title: "최고차항의 계수가 2인 사차방정식의 가장 큰 실근과 가장 작은 실근의 곱",
+    title:
+      "최고차항의 계수가 2인 사차방정식의 가장 큰 실근과 가장 작은 실근의 곱",
     ability: "calculation",
     plan: "정수인 근으로 한 번 나누고, 남은 삼차식은 분수인 근의 후보로 다시 나눈 뒤, 남은 이차방정식의 근을 실근과 허근으로 가려 크기를 비교한다.",
     why: "정수인 근과 분수인 근을 차례로 찾아야 하고, 남은 이차방정식의 근이 실근인지 가린 뒤 무리수를 어림하여 가장 큰 것과 가장 작은 것을 골라야 한다.",
@@ -272,10 +290,23 @@ export const upper: readonly HighSpec[] = [
       const m = -b / 2;
       const k = m * m - c;
       const list: Surd[] =
-        z.kind === "imaginary" ? [[q, 0], [half, 0]] : [[q, 0], [half, 0], [m, 1], [m, -1]];
+        z.kind === "imaginary"
+          ? [
+              [q, 0],
+              [half, 0],
+            ]
+          : [
+              [q, 0],
+              [half, 0],
+              [m, 1],
+              [m, -1],
+            ];
       const sorted = [...list].sort((x, y) => surdV(x, k) - surdV(y, k));
       const [lo, hi] = [sorted[0], sorted[sorted.length - 1]];
-      const prod: Surd = [lo[0] * hi[0] + lo[1] * hi[1] * k, lo[0] * hi[1] + hi[0] * lo[1]];
+      const prod: Surd = [
+        lo[0] * hi[0] + lo[1] * hi[1] * k,
+        lo[0] * hi[1] + hi[0] * lo[1],
+      ];
       const answer = `$${surdT(prod, k)}$`;
       const f = Math.floor(Math.sqrt(k));
       return {
@@ -303,7 +334,8 @@ export const upper: readonly HighSpec[] = [
     key: "two-valid-cut-sides-of-rectangle-sheet-box",
     format: "서술형",
     difficulty: "심화상",
-    title: "직사각형 종이로 만든 상자의 부피에서 구하는 잘라 낸 정사각형의 한 변의 길이",
+    title:
+      "직사각형 종이로 만든 상자의 부피에서 구하는 잘라 낸 정사각형의 한 변의 길이",
     ability: "problem_solving",
     plan: "잘라 낸 길이를 미지수로 두어 부피의 삼차방정식을 세우고, 인수정리로 정수인 근을 찾은 뒤 몫의 이차방정식에서 무리수인 근을 구하고, 종이의 짧은 변으로 정해지는 범위에 맞는 근을 모두 고른다.",
     why: "길이의 범위를 짧은 변으로 정해야 하고, 최고차항의 계수가 4인 삼차방정식을 인수정리와 근의 공식으로 풀어야 하며, 무리수인 두 근을 범위의 양 끝과 견주어 하나는 남기고 하나는 버려야 한다.",
@@ -327,7 +359,10 @@ export const upper: readonly HighSpec[] = [
       const k = m * m - C / 4;
       const half = W / 2;
       const gap = half - m;
-      need(k > 0 && k < m * m && gap >= 0 && k > gap * gap, "무리수인 근을 범위로 가를 수 없습니다.");
+      need(
+        k > 0 && k < m * m && gap >= 0 && k > gap * gap,
+        "무리수인 근을 범위로 가를 수 없습니다.",
+      );
       const lo = `${m}-\\sqrt{${k}}`;
       const hi = `${m}+\\sqrt{${k}}`;
       const loV = m - Math.sqrt(k);
@@ -335,7 +370,10 @@ export const upper: readonly HighSpec[] = [
       const answer = orList(list);
       const quad = [1, -2 * m, m * m - k];
       return {
-        branch: loV < x1 ? "무리수인 근이 정수인 근보다 작음" : "무리수인 근이 정수인 근보다 큼",
+        branch:
+          loV < x1
+            ? "무리수인 근이 정수인 근보다 작음"
+            : "무리수인 근이 정수인 근보다 큼",
         slots: [W, H, V],
         answer,
         steps: [
@@ -369,9 +407,14 @@ export const upper: readonly HighSpec[] = [
     },
     check([W, H, V]) {
       const [w, h] = [Number(W), Number(H)];
-      const f = minus(times([E("x"), E(`${w}-2x`), E(`${h}-2x`)]), n(Number(V)));
+      const f = minus(
+        times([E("x"), E(`${w}-2x`), E(`${h}-2x`)]),
+        n(Number(V)),
+      );
       const roots = ascending(reals(rootsOf(f)));
-      const good = roots.filter((z) => size(z) > 0 && size(z) < Math.min(w, h) / 2);
+      const good = roots.filter(
+        (z) => size(z) > 0 && size(z) < Math.min(w, h) / 2,
+      );
       need(good.length === 2);
       const bad = roots.filter((z) => !good.includes(z));
       return res(rootsText(good), [rat(q(Math.min(w, h), 2))], [f], roots, bad);
@@ -406,7 +449,8 @@ export const upper: readonly HighSpec[] = [
       const line = `${tm(m, "x", true)}${sgn(k)}`;
       const answer = orList([t, ...z.list]);
       return {
-        branch: z.kind === "imaginary" ? "나머지 근이 허근" : "나머지 근이 무리수",
+        branch:
+          z.kind === "imaginary" ? "나머지 근이 허근" : "나머지 근이 무리수",
         slots: [a, ys[0], b, ys[1], c, ys[2]],
         answer,
         steps: [
@@ -437,7 +481,9 @@ export const upper: readonly HighSpec[] = [
                 ? `$${poly(quad)}=0$에서 $x^2=${-quad[2]}$이므로 ${orList(z.list)}이다.`
                 : `$${poly(quad)}=0$에서 근의 공식으로 ${orList(z.list)}이다.`,
             `이차방정식을 풀었으나 두 근 가운데 하나만 바르게 구했다.`,
-            quad[1] === 0 ? `근의 공식으로 풀어도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
+            quad[1] === 0
+              ? `근의 공식으로 풀어도 된다.`
+              : `완전제곱식으로 고쳐 풀어도 된다.`,
             quad[1] === 0
               ? z.kind === "imaginary"
                 ? `$x^2=${-quad[2]}$을 만족하는 수가 없다고 하여 허근을 빠뜨렸다.`
@@ -469,8 +515,16 @@ export const upper: readonly HighSpec[] = [
       const ra = roots.filter(rational);
       need(ra.length === 1);
       const rest = roots.filter((z) => !rational(z));
-      const order = imags(rest).length ? byImag(rest) : ascending(rest).reverse();
-      return res(rootsText([ra[0], ...order]), [line], [P], [eq("x", ra[0])], order);
+      const order = imags(rest).length
+        ? byImag(rest)
+        : ascending(rest).reverse();
+      return res(
+        rootsText([ra[0], ...order]),
+        [line],
+        [P],
+        [eq("x", ra[0])],
+        order,
+      );
     },
   }),
 ];
@@ -478,4 +532,5 @@ export const upper: readonly HighSpec[] = [
 /** 곱의 앞 인수: 항이 둘이면 괄호 */
 const front = (t: string) => (/[+-]/.test(t.slice(1)) ? `(${t})` : t);
 /** 곱의 뒤 인수: 음수이거나 항이 둘이면 괄호 */
-const back = (t: string) => (t.startsWith("-") || /[+-]/.test(t.slice(1)) ? `(${t})` : t);
+const back = (t: string) =>
+  t.startsWith("-") || /[+-]/.test(t.slice(1)) ? `(${t})` : t;

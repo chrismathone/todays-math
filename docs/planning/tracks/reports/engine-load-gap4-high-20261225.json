@@ -1,0 +1,563 @@
+{
+  "runs": [
+    {
+      "label": "gap4-high-20261225",
+      "at": "2026-12-25T12:50:15.822Z",
+      "count": 92
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v0|단답형",
+      "problemId": "a04f784e-3ad7-4d8e-b878-e7c3340f3b5e",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v0|객관식",
+      "problemId": "c4a42208-4442-43d9-a071-4bfbaee7455b",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v2|단답형",
+      "problemId": "65b468c4-26ac-4ac2-a5c6-4af5442577d9",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v2|객관식",
+      "problemId": "fd61d6cc-68d6-454d-b14b-48119542693a",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v4|단답형",
+      "problemId": "a7c04b02-90b3-4db2-ab6d-b6544cfd37b9",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v4|객관식",
+      "problemId": "6883b801-b7a7-45ae-8d35-f4d7b7f9650c",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v5|단답형",
+      "problemId": "6f52cb6b-a0e9-4703-9d29-0a63c6124579",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v5|객관식",
+      "problemId": "53aa7cb6-9d52-4fdb-85ce-1cd2ae42c171",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v6|단답형",
+      "problemId": "1434fad0-16d6-4253-adbd-dce67b19c808",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v6|객관식",
+      "problemId": "cff8d724-3821-4c6b-b0a3-10ccabd6bf50",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v7|단답형",
+      "problemId": "83c051a0-4f45-4144-b26f-c8f7d46d300f",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v7|객관식",
+      "problemId": "ea50366f-b563-440c-9e76-b2f8fc9de8f7",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v10|단답형",
+      "problemId": "2a90bd79-3b63-43f8-bf5b-a35a07bd412d",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v10|객관식",
+      "problemId": "2c11cb48-790f-41ff-8a3b-8f390ff95903",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v12|단답형",
+      "problemId": "f8d81929-5ecc-4fb1-b303-fd3230104ec9",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v12|객관식",
+      "problemId": "a51f5fbf-6cde-4437-9443-cd204bb2bcbf",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v17|단답형",
+      "problemId": "567bf88b-efd4-4eb3-8163-ebcda3cf8390",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v17|객관식",
+      "problemId": "4ab832bd-2618-4081-92ed-3d7540a28d86",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v28|단답형",
+      "problemId": "7f8fdd33-dbc4-4de8-aa9f-1ed11baba0e5",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-111|s20261225|v28|객관식",
+      "problemId": "88fe84c4-1a6f-4e68-b888-559ec91639e6",
+      "origin": "고등 high-gap-20261222|나머지와 인수정리(2)|H1-111 P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기",
+      "unitKey": "공통수학1 / 나머지와 인수정리(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v0|단답형",
+      "problemId": "dd99128f-0750-4373-95e7-5692104ed7e0",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v0|객관식",
+      "problemId": "46485685-f20b-4393-8d92-bc0411aac84a",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v1|단답형",
+      "problemId": "1a382a4c-2fde-4eb3-971f-54d3c61edd54",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v1|객관식",
+      "problemId": "67b6c33a-d9d1-4a47-94be-e01e61bd8b36",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v2|단답형",
+      "problemId": "0f09e1a0-4c38-4ce6-b244-151f6da75cd9",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v2|객관식",
+      "problemId": "74be90a7-1c7b-4b9d-bf65-17949fb012a7",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v3|단답형",
+      "problemId": "a9a93c0f-d91b-4706-b9a5-ca362a9212d4",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v3|객관식",
+      "problemId": "49236a63-c699-4059-8296-6c4db63ad8ba",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v4|단답형",
+      "problemId": "66a678d4-e439-4287-86d4-f6a1ed7618a5",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v4|객관식",
+      "problemId": "9b021c4a-13a9-4e0b-bcd8-ca3502729073",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v5|단답형",
+      "problemId": "bf5f08c7-3c18-4dbb-8324-276d932cd2de",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v5|객관식",
+      "problemId": "ad42a77e-bf8d-4e5a-a98d-bcdd58813ab5",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v6|단답형",
+      "problemId": "29533ff3-2dea-4062-9e23-b2bfb5ae54e1",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v6|객관식",
+      "problemId": "93c05732-9e5d-43d5-aff2-e2ea17cf4e38",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v7|단답형",
+      "problemId": "6500e4f7-64b0-4d7b-bab0-d047c2a7b07e",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v7|객관식",
+      "problemId": "3ce039b7-3595-4b93-aabc-8c4544be44c4",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v15|단답형",
+      "problemId": "e4724297-a0bb-4d55-905a-f91e44f90533",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v15|객관식",
+      "problemId": "010be182-af70-4b44-becd-11921bd160c2",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v16|단답형",
+      "problemId": "b435be63-0cf6-4201-92da-1261cfb894ad",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v16|객관식",
+      "problemId": "0d6c8a03-c571-45ab-921e-b7840fd77e7e",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v22|단답형",
+      "problemId": "9af2d687-9ce2-44ad-bad3-bcd223122f78",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v22|객관식",
+      "problemId": "fd97ef9e-fa47-48fa-ae29-919bab5a0851",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v38|단답형",
+      "problemId": "dea80217-6171-4264-91a6-f6209a9edd1c",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-112|s20261225|v38|객관식",
+      "problemId": "61aafefa-2a85-424c-97fd-c81fe8436043",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-112 두 이차함수와 실근의 개수 h(t)",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v0|단답형",
+      "problemId": "fc1c3348-283b-46cc-ba2b-c61edb212456",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v0|객관식",
+      "problemId": "21870306-4a3e-4967-8f6b-429bbbf2ad56",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v1|단답형",
+      "problemId": "b469b6f6-ae0a-4f33-ba88-309adacec6e2",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v1|객관식",
+      "problemId": "2f32f793-5eff-403e-8273-453bb5b26dcf",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v2|단답형",
+      "problemId": "ef5f33b2-ee79-4b43-ae3b-64f444b16050",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v2|객관식",
+      "problemId": "71c1f8f9-f82d-4226-b81e-b275a60ecf14",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v4|단답형",
+      "problemId": "d9cbb634-d5c4-42a8-b0d8-60b40d8e1db6",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v4|객관식",
+      "problemId": "1f741c39-ffa2-4490-a819-5e1d2664f688",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v5|단답형",
+      "problemId": "66ffe5ac-6145-4496-bcfa-dc5858dffad3",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v5|객관식",
+      "problemId": "35c37f3a-44f4-48e7-b374-ace471993854",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v6|단답형",
+      "problemId": "14f2b99b-d76c-4e3d-bdbd-9f4253a000b8",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v6|객관식",
+      "problemId": "0fd841cc-6b00-49ce-984d-59e22f6defbc",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v9|단답형",
+      "problemId": "5190f751-507d-40e8-a2f7-8dba59881d19",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v9|객관식",
+      "problemId": "6241d24b-8b4d-4338-9ce4-af9292322d1c",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v10|단답형",
+      "problemId": "0bb717ed-c395-4e0f-9ba6-d6c3660235c7",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v10|객관식",
+      "problemId": "e7f12b64-68c2-4099-90fc-406cedead5c0",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v12|단답형",
+      "problemId": "3af29186-8401-44f2-8055-fa9b88936626",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v12|객관식",
+      "problemId": "82ac5d2d-0d22-4dab-93db-10d849e6a213",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v15|단답형",
+      "problemId": "b62381fe-b201-48c2-a013-ce1b51389562",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v15|객관식",
+      "problemId": "c31d2425-7c34-4ef8-9339-183f7e5be7ff",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v17|단답형",
+      "problemId": "29afb555-5d60-4a54-bcc9-cbade51c7504",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v17|객관식",
+      "problemId": "4a704df5-4bd9-4737-a668-e2ffd7e6c772",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v20|단답형",
+      "problemId": "42bbc046-cb07-4811-a910-1f1656b64106",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-113|s20261225|v20|객관식",
+      "problemId": "a065f441-aba3-4174-9118-74c66173cc0a",
+      "origin": "고등 high-gap-20261222|이차방정식과 이차함수의 관계|H1-113 포물선과 직선이 만드는 삼각형 OAB의 넓이로 계수 · 기울기 구하기",
+      "unitKey": "공통수학1 / 이차방정식과 이차함수의 관계"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v0|단답형",
+      "problemId": "ca946953-a744-448a-88a8-404d661ee431",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v0|객관식",
+      "problemId": "b5b3ba0a-9917-43b0-a6b7-106b1c6ff55f",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v1|단답형",
+      "problemId": "cb1acc8c-50bd-479e-af76-46ac81fe0dde",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v1|객관식",
+      "problemId": "a4a2d89b-aa20-4010-a861-d7b8f83a27f1",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v2|단답형",
+      "problemId": "11b4df80-528a-4d56-ac2c-ccf8c06342ef",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v2|객관식",
+      "problemId": "6521119d-8720-4c55-b054-f8c8465104c8",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v3|단답형",
+      "problemId": "973c9391-ce75-499f-a99f-8284d35daf57",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v3|객관식",
+      "problemId": "d4c01643-3885-4330-853b-3165f3b40ab7",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v4|단답형",
+      "problemId": "e04c0b6c-2a4d-4cb2-8104-575cad6fb0ab",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v4|객관식",
+      "problemId": "4de3c314-145a-4042-a4e5-a01ff6c2ef49",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v6|단답형",
+      "problemId": "f928ccdc-6fb1-4e59-9392-b4fa23c5cf31",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v6|객관식",
+      "problemId": "4b44375d-4281-4594-bc02-cd3fb9867969",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v7|단답형",
+      "problemId": "d0fbc58e-7a22-4702-9670-fa230d20688f",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v7|객관식",
+      "problemId": "a4a94966-d88a-493a-996b-080253b76f82",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v10|단답형",
+      "problemId": "78d57336-c830-4bc9-8932-f629083e0857",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v10|객관식",
+      "problemId": "229db335-f0e4-4b77-a950-77c678a938de",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v16|단답형",
+      "problemId": "79c054fe-dcf1-42b1-99e8-474c76e5d0e1",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v16|객관식",
+      "problemId": "02208c51-0ee6-4ecd-8d0b-1d0396b81115",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v24|단답형",
+      "problemId": "869fcf57-df55-4940-888c-6f5906313375",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v24|객관식",
+      "problemId": "f3e84da8-29ab-4f06-8342-8674e338e432",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v30|단답형",
+      "problemId": "ea6ef48d-ea29-4ac7-b85f-4eb6f292b6dd",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v30|객관식",
+      "problemId": "7ceafd96-dc10-45b3-b69f-82624ed4422d",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v36|단답형",
+      "problemId": "c616e599-e05d-42d7-8844-1fd9cfc11d64",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-114|s20261225|v36|객관식",
+      "problemId": "3515cc94-2e65-4c5d-bafc-7fa0c6d52976",
+      "origin": "고등 high-gap-20261222|이차함수의 최대·최소(2)|H1-114 두 교점 사이를 움직이는 점 P와 삼각형 PAB의 넓이의 최댓값",
+      "unitKey": "공통수학1 / 이차함수의 최대·최소(2)"
+    }
+  ]
+}

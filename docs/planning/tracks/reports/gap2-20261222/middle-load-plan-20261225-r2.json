@@ -1,0 +1,48 @@
+{
+  "label": "gap4-middle-20261225-r2",
+  "seedBase": 20261225,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "typeKeys": ["gap-20261222|다항식의 곱셈|M3-122"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "typeKeys": ["gap-20261222|인수분해|M3-123"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "typeKeys": ["gap-20261222|이차방정식의 풀이|M3-124"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "typeKeys": ["gap-20261222|이차방정식의 풀이|M3-125"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "typeKeys": ["gap-20261222|이차방정식의 근의 공식과 응용|M3-126"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "typeKeys": ["gap-20261222|이차방정식의 근의 공식과 응용|M3-127"],
+      "variants": 12
+    }
+  ]
+}

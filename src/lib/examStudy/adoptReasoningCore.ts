@@ -129,7 +129,19 @@ function checkFigure(item: ExamStudyItem, family: ExamStudyFamily) {
   )
     throw new Error("그림의 도형이 빠졌습니다.");
   const labels = labelTexts(svg);
-  const expected: unknown[] = Object.values(spec.labels ?? {});
+  // The size written at an angle is a drawn label too; it lives on the angle, not in `labels`.
+  const expected: unknown[] = [
+    ...Object.values(spec.labels ?? {}),
+    ...Object.values(spec.angles ?? {}).flatMap((angle: unknown) =>
+      angle &&
+      typeof angle === "object" &&
+      "label" in angle &&
+      typeof angle.label === "string" &&
+      angle.label
+        ? [{ text: angle.label }]
+        : [],
+    ),
+  ];
   if (labels.length !== expected.length)
     throw new Error("그림 표기의 수가 일치하지 않습니다.");
   for (const label of expected) {
