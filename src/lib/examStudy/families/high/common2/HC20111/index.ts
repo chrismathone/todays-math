@@ -11,6 +11,7 @@ import { kBothAxes } from "./kBothAxes";
 import { pointBoth } from "./pointBoth";
 import { pointCenters } from "./pointCenters";
 import { axisTwoPoints } from "./axisTwoPoints";
+import { lineBothAxes } from "./lineBothAxes";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20111",
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     pointBoth,
     pointCenters,
     axisTwoPoints,
+    lineBothAxes,
   ],
 };
