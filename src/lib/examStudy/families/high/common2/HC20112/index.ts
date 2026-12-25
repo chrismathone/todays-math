@@ -6,5 +6,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { ratioCircle } from "./ratioCircle";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20112", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20112",
+  specs: [ratioCircle],
+};
