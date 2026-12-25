@@ -548,7 +548,7 @@ export class BatchRun {
           );
       const flagged = guessedIn(issues);
       const guessed = [
-        ...new Set([...flagged, ...guessedBefore(record.rounds)]),
+        ...new Set([...flagged, ...guessedBefore(record.rounds, draft)]),
       ].filter((q) => slot.questions.some((one) => one.q === q));
       const weak = guessed.length
         ? await this.weakPicks(slot, draft, guessed)

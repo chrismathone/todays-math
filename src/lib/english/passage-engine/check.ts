@@ -281,19 +281,35 @@ export interface WeakPicks {
 /** 반을 넘겨 맞혔는가 */
 export const overGuessed = ({ hits, of }: WeakPicks) => hits * 2 > of;
 /**
- * 마지막으로 쟀을 때 반을 넘긴 문항들. 검수자가 이번에 말하지 않아도 다시 잰다 —
+ * 마지막으로 쟀을 때 반을 넘겼는데 보기가 그대로인 문항들. 검수자가 이번에 말하지 않아도 다시 잰다 —
  * 막힌 글을 다시 열기만 했는데 검수자가 잠자코 있어 지난 글이 있었다(중3-9-25 · 고2-12-12).
+ * 보기를 고친 문항은 넣지 않는다. 평가원 문항도 반은 글 없이 찍히므로 지적 없이 비율만으로 되돌리지 않는다.
  */
 export function guessedBefore(
-  rounds: readonly { weak?: readonly WeakPicks[] }[],
+  rounds: readonly {
+    weak?: readonly WeakPicks[];
+    returned?: Pick<UnitDraft, "questions">;
+  }[],
+  draft: Pick<UnitDraft, "questions">,
 ): number[] {
-  const last = new Map<number, WeakPicks>();
-  for (const { weak } of rounds)
-    for (const picks of weak ?? []) last.set(picks.q, picks);
-  return [...last.values()]
-    .filter(overGuessed)
-    .map(({ q }) => q)
-    .sort((a, b) => a - b);
+  const choicesOf = (from: Pick<UnitDraft, "questions">, q: number) => {
+    const one = from.questions.find((question) => question.q === q);
+    return JSON.stringify([
+      one?.correct,
+      one?.distractors.map(({ text }) => text),
+    ]);
+  };
+  const last = new Map<number, { over: boolean; choices: string }>();
+  for (const { weak, returned } of rounds)
+    for (const picks of weak ?? [])
+      last.set(picks.q, {
+        over: overGuessed(picks) && !!returned,
+        choices: returned ? choicesOf(returned, picks.q) : "",
+      });
+  return [...last]
+    .filter(([q, { over, choices }]) => over && choices === choicesOf(draft, q))
+    .map(([q]) => q)
+    .sort((x, y) => x - y);
 }
 /** 재 보니 반을 넘지 않은 «짐작»은 지적에서 뺀다 */
 export const withoutWeakGuess = (

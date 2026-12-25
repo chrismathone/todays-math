@@ -324,16 +324,30 @@ describe("중학교 배정표", () => {
     // 재지 않은 문항의 지적은 지우지 않는다
     expect(withoutWeakGuess(issues, [])).toEqual(issues);
   });
-  it("앞 판정에서 글 없이 맞힌 문항은 검수자가 말하지 않아도 다시 잰다", () => {
-    const over = { weak: [{ q: 1, hits: 8, of: 8 }] };
-    const under = { weak: [{ q: 1, hits: 3, of: 8 }] };
-    expect(guessedBefore([over, {}])).toEqual([1]);
+  it("앞 판정에서 글 없이 맞힌 문항이 보기 그대로면 검수자가 말하지 않아도 다시 잰다", () => {
+    const withChoices = (...choices: string[]) =>
+      ({
+        questions: [1, 4].map((q) => ({
+          q,
+          correct: "정답",
+          distractors: choices.map((text, i) => ({ n: i + 1, text, why: "" })),
+        })),
+      }) as unknown as Pick<UnitDraft, "questions">;
+    const [first, second] = [withChoices("가", "나"), withChoices("다", "라")];
+    const over = { weak: [{ q: 1, hits: 8, of: 8 }], returned: first };
+    const under = { weak: [{ q: 1, hits: 3, of: 8 }], returned: first };
+    expect(guessedBefore([over, {}], first)).toEqual([1]);
+    // 보기를 고쳤으면 비율만으로 되돌리지 않는다 — 평가원 문항도 반은 글 없이 찍힌다
+    expect(guessedBefore([over, {}], second)).toEqual([]);
     // 마지막에 잰 값이 반을 넘지 않으면 끝난 일이다
-    expect(guessedBefore([over, under, {}])).toEqual([]);
-    expect(guessedBefore([over, { weak: [{ q: 4, hits: 5, of: 8 }] }])).toEqual(
-      [1, 4],
-    );
-    expect(guessedBefore([{}, {}])).toEqual([]);
+    expect(guessedBefore([over, under, {}], first)).toEqual([]);
+    expect(
+      guessedBefore(
+        [over, { weak: [{ q: 4, hits: 5, of: 8 }], returned: first }],
+        first,
+      ),
+    ).toEqual([1, 4]);
+    expect(guessedBefore([{}, {}], first)).toEqual([]);
   });
   it("막힌 글을 다시 열 때 판정이 짚은 것을 들고 간다", () => {
     const guess = `문항 4(내용 일치): ${GUESS_ISSUE} — ④만 숫자다.`;
