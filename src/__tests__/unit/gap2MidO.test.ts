@@ -357,10 +357,11 @@ describe("M1-141 · 평각 위의 각", () => {
 
 function solveStem(b: Item, dk = 0): number {
   const c = b.body.content;
-  const rows = (fig(b).rows as string[][]).flatMap(([st, lv]) =>
-    // 잎 사이는 숫자 폭 빈칸(U+2007, fix-mid9a) — 보통 빈칸으로 이으면 «2 7» 이 27 로 읽힌다
-    lv!.split("\u2007").map((leaf) => Number(leaf) * 10 + Number(st)),
-  );
+  const rows = (fig(b).rows as string[][]).flatMap(([st, lv]) => {
+    // 잎 사이는 수식 안 간격 «~»(fix-mid9a) — 글 빈칸(U+2007)은 글로 조판돼 글꼴 · 높이가 갈린다
+    expect(lv, b.key).not.toMatch(/[\u2007 ]/);
+    return lv!.split("~").map((leaf) => Number(leaf) * 10 + Number(st));
+  });
   expect(rows).toHaveLength(20);
   expect(rows.every((v) => Number.isInteger(v))).toBe(true);
   // 발문이 든 보기 하나로 «줄기가 일의 자리»를 다시 확인
@@ -485,8 +486,17 @@ describe("M1-130 · 원과 부채꼴", () => {
 /** «이 계급에 속하거나 이보다 ○○ 긴 계급» — 큰 쪽 낱말이면 위쪽 */
 function isUpper(c: string): boolean {
   const w = grab(/속하거나 이보다 .+? (\S+) 계급에 속하는/, c)[1]!;
-  expect(["긴", "무거운", "많은", "짧은", "가벼운", "적은"]).toContain(w);
-  return ["긴", "무거운", "많은"].includes(w);
+  expect([
+    "긴",
+    "무거운",
+    "많은",
+    "센",
+    "짧은",
+    "가벼운",
+    "적은",
+    "약한",
+  ]).toContain(w);
+  return ["긴", "무거운", "많은", "센"].includes(w);
 }
 
 function solveFp(b: Item, dp = 0): number {
@@ -628,7 +638,7 @@ describe("fix-mid9a — 막은 지름길", () => {
 describe("fix-mid9a — 단답형만 · 한 줄만 둔 꼴", () => {
   it("검토가 단답형만으로 정한 문항(3·4 · 22·25·30 · 36·38·39·41·43·44 · 46·50)과 전부터 단답형만이던 33 · 59 · 67 은 보기가 없다", () => {
     const keys = [
-      "fp|lower|던지기|",
+      "fp|lower|악력|",
       "fp|upper|통학|",
       "poly|tip|5|228",
       "poly|tip|6|250",

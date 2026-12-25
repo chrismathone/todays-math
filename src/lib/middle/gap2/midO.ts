@@ -587,8 +587,10 @@ function stemFrom(row: StemRow): Built {
       .filter((v) => v % 10 === st)
       .map((v) => Math.floor(v / 10))
       .sort((a, b) => a - b)
-      // fix-mid9a 나-4 — 잎 사이를 숫자 하나 폭(숫자 폭 빈칸 U+2007)만큼 띄운다. «2 7» 이 27 로 읽히지 않게
-      .join("\u2007"),
+      // fix-mid9a 나-4 — 잎 사이를 숫자 하나 폭만큼 띄운다(«2 7» 이 27 로 읽히지 않게).
+      // 수식 안의 간격 «~~» 로 — 글 빈칸(U+2007)은 글로 조판돼 잎 하나인 줄과 글꼴 · 높이가 갈렸다.
+      // «\ » 는 «,» 로 바뀌고, «\enspace» · «\quad» 는 엔진이 글자 수로 폭을 재어 지면 폭을 넘었다
+      .join("~"),
   ]);
   // 예로 드는 자료 — 정답이나 실수의 값과 같은 수는 피한다(예가 답을 알려 주지 않게)
   const ex = vals.find((v) => v !== ans && !named.some((x) => x.v === v))!;
@@ -1057,14 +1059,15 @@ const FP_TOPICS: Record<string, FpTopic> = {
     hi: "무거운",
     low: "가벼운",
   },
-  던지기: {
-    what: "던지기 기록",
+  // fix-mid9a 2차 — «던지기 기록(m)» 은 엔진이 m 을 기울여 악력(kg)으로. 계급 · 도수는 그대로
+  악력: {
+    what: "악력",
     lo: 10,
     w: 5,
-    axis: "(m)",
-    tex: (v) => `$${v}\\,\\mathrm{m}$`,
-    hi: "긴",
-    low: "짧은",
+    axis: "(kg)",
+    tex: (v) => `$${v}\\,\\mathrm{kg}$`,
+    hi: "센",
+    low: "약한",
   },
   통학: {
     what: "통학 시간",
@@ -1167,7 +1170,8 @@ function fpFrom(row: FpRow): Built {
   const band = `${t.tex(t.lo + ci * t.w)} 이상 ${t.tex(t.lo + (ci + 1) * t.w)} 미만`;
   const word = tag === "upper" ? t.hi : t.low;
   // fix-mid9a 나-3 — «이 계급 이상» 대신 무엇이 더 긴지(짧은지)를 낱말로
-  const sideClause = `이 계급에 속하거나 이보다 ${t.subj ?? jo(t.what, "이", "가")} ${word} 계급`;
+  const subjWord = `${t.subj ?? jo(t.what, "이", "가")} ${word}`;
+  const sideClause = `이 계급에 속하거나 이보다 ${subjWord} 계급`;
   const order =
     tag === "upper"
       ? Array.from({ length: A.length }, (_, j) => A.length - 1 - j)
@@ -1199,8 +1203,8 @@ function fpFrom(row: FpRow): Built {
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
-        `A반에서 ${word} 쪽에서 $${p}\\%$ 안에 드는 학생은 $${NA}\\times\\dfrac{${p}}{100}=${k}$(명)이다.`,
-        `A반의 도수를 ${word} 계급부터 차례로 더하면 ${accLine.join(", ")}이므로 ${word} 쪽에서 $${k}$번째 학생은 ${band}인 계급에 속한다.`,
+        `A반에서 ${subjWord} 쪽에서 $${p}\\%$ 안에 드는 학생은 $${NA}\\times\\dfrac{${p}}{100}=${k}$(명)이다.`,
+        `A반의 도수를 ${subjWord} 계급부터 차례로 더하면 ${accLine.join(", ")}이므로 ${subjWord} 쪽에서 $${k}$번째 학생은 ${band}인 계급에 속한다.`,
         used.length > 1
           ? `B반에서 ${sideClause}에 속하는 학생은 $${used.map((i) => B[i]).join("+")}=${cnt}$(명)이다.`
           : `B반에서 ${sideClause}에 속하는 학생은 $${cnt}$명이다.`,
@@ -1233,7 +1237,7 @@ const FP_ROWS: readonly (FpRow & Flags)[] = [
   },
   {
     tag: "upper",
-    topic: "던지기",
+    topic: "악력",
     A: [3, 6, 10, 12, 7, 2],
     B: [2, 5, 8, 6, 3, 1],
     p: 20,
@@ -1262,7 +1266,7 @@ const FP_ROWS: readonly (FpRow & Flags)[] = [
   },
   {
     tag: "lower",
-    topic: "던지기",
+    topic: "악력",
     A: [3, 6, 9, 12, 8, 2],
     B: [2, 8, 7, 4, 3, 1],
     p: 30,
