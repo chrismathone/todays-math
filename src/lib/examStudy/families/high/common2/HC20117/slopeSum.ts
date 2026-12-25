@@ -158,8 +158,16 @@ export const all = () =>
     const out: Args[] = [];
     for (let i = 0; lanes.some((l) => i < l.length); i++)
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
-    return out;
+    // 첫 검토(총괄 msg_14fe587ccf6c 7): 원 x² + y² = 18 이 차시에 여섯 번 — 이 유형의 한 문항을 다른 원으로(다른 문항은 그대로).
+    // 바꾼 문항이 막던 같은 꼴(canon 18|3|7)은 고르는 차례에서 뺀다 — 막힘이 풀려 다른 문항이 끼어들지 않게
+    return out
+      .map((g) => REPLACED.get(g.join(",")) ?? g)
+      .filter((g) => canon(g[3], g[4], g[5]) !== "18|3|7");
   })());
+const REPLACED = new Map<string, Args>([
+  // 같은 갈래(곱 · 원점 중심)로 — 갈래가 바뀌면 고르는 차례가 흔들려 다른 문항이 바뀐다
+  ["1,0,0,-3,7,18", [1, 0, 0, 5, -3, 19]],
+]);
 
 /** x − a 의 글(음수를 빼면 더하기로) */
 const shift = (x: string, w: number) =>
@@ -235,7 +243,10 @@ export const slopeSum = spec<Args>({
         )}|}{\\sqrt{m^{2}+1}}=${rootText(R)}$이다.`,
         `양변을 제곱하여 정리하면 $${quad(u, v, R)}=0$이다. 점이 원 밖에 있으므로 이 이차방정식은 서로 다른 두 실근을 갖고, 그 두 근이 두 접선의 기울기이다. 세로선 $x=${a}$에서 중심까지의 거리는 $${Math.abs(u)}$이고 반지름의 길이와 다르므로 접선이 아니다.`,
         ask
-          ? `근과 계수의 관계에서 두 기울기의 곱은 $\\dfrac{${paren(top)}}{${paren(A)}}=${ans}$이다.`
+          ? // 약분할 것이 없으면 같은 값을 두 번 쓰지 않는다(첫 검토 10)
+            `\\dfrac{${top}}{${A}}` === ans
+            ? `근과 계수의 관계에서 두 기울기의 곱은 $${ans}$이다.`
+            : `근과 계수의 관계에서 두 기울기의 곱은 $\\dfrac{${paren(top)}}{${paren(A)}}=${ans}$이다.`
           : `근과 계수의 관계에서 두 기울기의 합은 $-\\dfrac{${paren(-top)}}{${paren(A)}}=${ans}$이다.`,
       ],
     });
