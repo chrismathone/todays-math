@@ -18,6 +18,14 @@ export const NOT_IN_HIGH: ReadonlySet<string> = new Set(
     "aggress datum declension destruct environ evitable illude opportune oversea posit programmatic sophisticate upwards"
   ).split(" "),
 );
+/** 둘째 바퀴(7묶음부터)에서 더 빼는 말 — 첫 바퀴의 목록에 남아 있던 영국식 철자 · 잘못 잘린 꼴 · 교실에 심을 까닭이 없는 말 */
+export const NOT_IN_SECOND: ReadonlySet<string> = new Set(
+  (
+    "advertize catalogue defence enrol favour flavour harbour honour humour labour licence neighbour practise realise theatre livingroom " +
+    "technic artifice petrol villa towards blonde darling cigarette breast suck pregnant handicap god self due plus gross respective " +
+    "furthermore hence versus"
+  ).split(" "),
+);
 /**
  * 중학교에서 더 빼는 말 — 영국식 철자(목록이 두 철자를 다 싣는다), 접속사 · 부사 같은 기능어, 중학생 교재에 어울리지 않는 말, 목록의
  * 등급보다 어려운 말. 고등학교에 같이 쓰면 이미 지은 고1 묶음의 배정이 바뀌므로 따로 둔다.

@@ -85,12 +85,26 @@ const BEFORE_VERB = new Set(
     " ",
   ),
 );
+/** 문장 첫머리에서 뒤의 형용사가 아니라 문장 전체를 꾸미는 말 — Then clear water runs … */
+const OPENERS = new Set(
+  "then now here there today soon still later also again often usually sometimes first next instead however thus therefore maybe perhaps finally suddenly meanwhile".split(
+    " ",
+  ),
+);
+/** «through stock records, which …» — 명사 뒤의 -s 꼴 바로 뒤에 쉼표가 오면 동사가 아니라 복수 명사일 수 있다 */
+const maybePlural = (t: Token[], i: number) =>
+  t[i].form === "s" &&
+  !!nounReading(t[i].low) &&
+  nominal(t[i - 1]) &&
+  t[i + 1]?.text === ",";
 /** 명사구의 앞 끝 — 관사 · 소유격 · 형용사를 따라 왼쪽으로 */
 function phraseStart(t: Token[], noun: number): number {
   let at = noun;
   while (
     at > 0 &&
-    (["det", "poss", "adj", "num", "noun", "name"].includes(t[at - 1].tag) ||
+    // «rubbing releases tiny threads» — 형용사 앞의 명사는 같은 명사구가 아니다
+    (["det", "poss", "adj", "num"].includes(t[at - 1].tag) ||
+      (nominal(t[at - 1]) && nominal(t[at])) ||
       (t[at - 1].tag === "adv" && t[at].tag === "adj") ||
       (t[at - 1].tag === "verb" &&
         (t[at - 1].form === "pp" || t[at - 1].form === "ing") &&
@@ -125,7 +139,7 @@ function antecedent(s: string, t: Token[], noun: number): string {
 }
 const inBrackets = (said: string) => said && `(${said})`;
 /** that 을 빼고 절을 바로 받기도 하는 동사 — know (that) that was wrong */
-const TAKES_THAT =
+export const TAKES_THAT =
   /^(?:know|think|say|see|hear|guess|understand|realize|notice|remember|forget|learn|find|figure|believe|feel|hope|assume|suppose|discover|show|prove|mean|tell|decide|imagine|admit|claim|suggest|recall|recognize|explain)$/;
 
 /** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
@@ -180,6 +194,20 @@ function subjectBefore(
   if (body[0].tag === "prep" || !nominal(t[verb - 1])) return null;
   // «suggested that he take» — 동사원형을 쓰는 절
   if (edge?.tag === "that" && WISHES.has(t[from - 2]?.base ?? "")) return null;
+  // «waiting until spring is …» — 주어는 spring 이 아니라 waiting 이다
+  if (/^(?:until|till|before|after|since)$/.test(edge?.low ?? "")) {
+    const open = t
+      .slice(0, from)
+      .findLastIndex(({ tag: kind }) => kind === "p");
+    // before a debate begins is sensible — 뒤에 동사가 하나 더 있으면 이 동사는 before 절의 것이다
+    const rest = t.slice(verb + 1);
+    const stop = rest.findIndex(({ tag: kind }) => kind === "p");
+    if (
+      t[open + 1]?.form === "ing" &&
+      !finite((stop < 0 ? rest : rest.slice(0, stop))[0])
+    )
+      return null;
+  }
   const cut = body.findIndex(({ tag: kind }) => kind === "prep");
   const front = cut < 0 ? body : body.slice(0, cut);
   const last = front.length - 1;
@@ -271,6 +299,64 @@ function endsOpen(t: Token[], from: number): boolean {
     return !bases.some((base) => NEVER_OBJECT.has(base));
   return next.tag === "prep" && bases.some((base) => PASSES.has(base));
 }
+/**
+ * 끼어든 말을 닫는 쉼표인가 — «a low hum, he said, which rose» · «small clues, like a broken rope, which are …». 끼어든 말을 걷어 내면
+ * which 가 앞의 명사에 바로 붙어 that 도 맞는다.
+ */
+function closesAside(t: Token[], comma: number): boolean {
+  const open = t
+    .slice(0, comma)
+    .findLastIndex(({ text: said }) => said === ",");
+  const aside = t.slice(open + 1, comma);
+  // at Corley Dock, which is far — 고유한 이름은 that 이 받지 않는다
+  if (open < 1 || !aside.length || t[comma - 1].tag === "name") return false;
+  if (
+    ["prep", "adv"].includes(aside[0].tag) ||
+    /^(?:such|including|especially|like|however|though|for)$/.test(aside[0].low)
+  )
+    return !aside.some(finite);
+  return (
+    aside.length <= 4 &&
+    aside.some(({ base }) =>
+      /^(?:say|think|add|explain|write|recall|claim|note|believe|suppose|know|tell|guess|insist)$/.test(
+        base ?? "",
+      ),
+    )
+  );
+}
+/** «Colleagues who see the signal hesitate …» — 복수 명사를 받는 관계절의 동사다. 목적어 뒤의 원형은 바깥 문장의 동사일 수 있다 */
+const ownClause = (t: Token[], verb: number): boolean =>
+  /^(?:who|that|which)$/.test(t[verb - 1]?.low ?? "") &&
+  t[verb - 2]?.number === "pl";
+/** «…, each tower serving the traveler» — 쉼표 뒤에 따로 선 명사구 + -ing. 뒤에 문장의 동사가 오면(a child building a tower may …) 꾸미는 말이다 */
+function stands(t: Token[], from: number, ing: number): boolean {
+  if (t[from - 1]?.text !== ",") return false;
+  const rest = t.slice(ing + 1);
+  const stop = rest.findIndex(({ tag: kind }) =>
+    ["p", "sub", "that", "wh"].includes(kind),
+  );
+  return !(stop < 0 ? rest : rest.slice(0, stop)).some(finite);
+}
+/** 뒤의 절에 초점을 두는 부사 — precisely because · exactly when */
+const FOCUS = set(
+  "precisely exactly mainly largely partly simply merely chiefly primarily especially particularly solely entirely probably possibly",
+);
+/** 부사가 꾸미는 말을 부르는 말 — «perfectly well» 의 well 은 부사고 «slightly faster» 의 faster 는 비교급이다 */
+function modified(before: Token | undefined, next: Token): string {
+  if (next.tag !== "adj") return `과거분사(${next.text})를`;
+  if (
+    gradedOf(next.low)?.degree === "er" ||
+    /^(?:better|worse|further|less|more)$/.test(next.low)
+  )
+    return `비교급(${next.text})을`;
+  if (
+    next.low === "well" &&
+    before?.tag !== "be" &&
+    !LINKING.has(before?.base ?? "")
+  )
+    return `부사(${next.text})를`;
+  return `형용사(${next.text})를`;
+}
 /** 물음을 품는 명사 — «a decision about which stroke suits the ball» 의 which 는 관계대명사가 아니라 의문사다 */
 const ASKS = new Set(
   "advice agreement argument choice clue conclusion debate decision disagreement discussion doubt guess hint idea information judgment knowledge opinion question rule sense".split(
@@ -304,7 +390,9 @@ export const RULES: readonly Rule[] = [
           return [];
         if (/^(?:if|as|whether)$/.test(t[subject.from - 1]?.low ?? ""))
           return []; // 가정법의 were
-        const whole = text(s, t, subject.from, subject.head);
+        if (maybePlural(t, i)) return [];
+        const opens = OPENERS.has(t[subject.from].low) ? 1 : 0;
+        const whole = text(s, t, subject.from + opens, subject.head);
         if (
           /\b(?:both|each|every|either|neither|many|much|most|some|all|any|no|none|half)\b/i.test(
             whole,
@@ -338,6 +426,7 @@ export const RULES: readonly Rule[] = [
         if (!number || !link || !/^(?:that|which|who)$/.test(link.low))
           return [];
         if (noun?.tag !== "noun" || noun.number !== number) return [];
+        if (noun.low === "matter" && t[i - 3]?.low === "no") return []; // no matter who owns it — 의문사다
         if (groupActs(noun, v, t[i + 1])) return [];
         const front = phraseStart(t, i - 2);
         if (t[front - 1]?.low === "of" && t[front - 2]?.number !== number)
@@ -374,7 +463,7 @@ export const RULES: readonly Rule[] = [
         // «Voting used to be much louder than it is now» — is 의 주어는 it 이다
         if (["subj", "it"].includes(t[i - 1].tag)) return [];
         const number = verbNumber(t[i]);
-        if (number !== "sg" || i - start < 2) return [];
+        if (number !== "sg" || i - start < 2 || maybePlural(t, i)) return [];
         // «Waiting also prevents» — also 는 동사를 꾸민다
         const end = BEFORE_VERB.has(t[i - 1].low) ? i - 2 : i - 1;
         return [
@@ -422,6 +511,9 @@ export const RULES: readonly Rule[] = [
     find: (t, s) =>
       t.flatMap((one, i): Found[] => {
         if (one.low !== "one" || t[i + 1]?.low !== "of") return [];
+        // «Whoever loses a job at one of those restaurants spends less» — 전치사나 동사의 목적어면 주어가 아니다
+        if (i && !["p", "sub", "that", "conj"].includes(t[i - 1].tag))
+          return [];
         let at = i + 2;
         while (
           t[at] &&
@@ -450,6 +542,8 @@ export const RULES: readonly Rule[] = [
         if (verbNumber(v) !== "sg" || !nominal(t[i - 1])) return [];
         const from = phraseStart(t, i - 1);
         if (!/^(?:each|every)$/.test(t[from].low)) return [];
+        // «the effect of each dose disappears» — 앞이 전치사나 동사면 그 목적어다. 주어는 더 앞에 있다
+        if (/^(?:prep|verb)$/.test(t[from - 1]?.tag ?? "")) return [];
         return [
           {
             at: i,
@@ -464,7 +558,7 @@ export const RULES: readonly Rule[] = [
     point: "there 구문의 수 일치",
     topic: null,
     level: 2,
-    find: (t) =>
+    find: (t, s) =>
       t.flatMap((there, i): Found[] => {
         const be = t[i + 1];
         if (
@@ -479,13 +573,21 @@ export const RULES: readonly Rule[] = [
           ["det", "poss", "adj", "adv", "num"].includes(t[at].tag)
         )
           at++;
+        // «a tea stain» — 이은 명사는 끝말이 주어의 수를 정한다
+        const from = at;
+        while (
+          t[at]?.tag === "noun" &&
+          t[at + 1]?.tag === "noun" &&
+          !["verb", "be", "have", "do", "modal"].includes(t[at + 2]?.tag ?? "")
+        )
+          at++;
         const noun = t[at];
         if (noun?.tag !== "noun" || noun.number !== verbNumber(be)) return [];
         return [
           {
             at: i + 1,
             wrong: flipNumber(be),
-            why: `there 뒤에 오는 주어가 ${numberWhy(`${KO_NUMBER[noun.number as "sg" | "pl"]} 명사`, noun.text, noun.number as "sg" | "pl")}`,
+            why: `there 뒤에 오는 주어가 ${numberWhy(`${KO_NUMBER[noun.number as "sg" | "pl"]} 명사`, text(s, t, from, at), noun.number as "sg" | "pl")}`,
           },
         ];
       }),
@@ -613,12 +715,17 @@ export const RULES: readonly Rule[] = [
               before?.tag === "prep" ? "that" : "that",
             ),
             // asked what had … · wonder what went … 의 what 은 묻는 말이다
-            point: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
-              ? "의문사 what"
-              : undefined,
-            why: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
-              ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
-              : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
+            point:
+              next.tag === "to" ||
+              /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+                ? "의문사 what"
+                : undefined,
+            why:
+              next.tag === "to"
+                ? `뒤에 to부정사(${text(s, t, i + 1, i + (t[i + 2]?.tag === "verb" ? 2 : 1))})가 와 「무엇을 ~할지」라는 뜻이 되므로 의문사 what을 써야 한다.`
+                : /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+                  ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
+                  : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
           },
         ];
       }),
@@ -739,6 +846,7 @@ export const RULES: readonly Rule[] = [
     find: (t) =>
       t.flatMap((which, i): Found[] => {
         if (which.low !== "which" || t[i - 1]?.text !== ",") return [];
+        if (closesAside(t, i - 1)) return [];
         let at = i + 1;
         while (t[at]?.tag === "adv") at++;
         if (!finite(t[at])) return [];
@@ -842,8 +950,37 @@ export const RULES: readonly Rule[] = [
         // «from crowding … and, while it stays wet, competing» — and 가 앞의 -ing 와 나란히 잇는다
         const open = t.slice(0, i - 1).findLastIndex((k) => k.text === ",");
         if (t[open - 1]?.tag === "conj") return [];
+        // is, in a sense, holding the key — 끼운 말을 걷으면 be + -ing 다
+        if (t[open - 1]?.tag === "be") return [];
+        // overheard Carlos, who plays the king, practicing … — 지각동사의 목적격 보어다
+        if (
+          t[open + 1]?.tag === "wh" &&
+          t
+            .slice(0, open)
+            .some(
+              ({ base }) =>
+                PERCEIVE.has(base ?? "") ||
+                /^(?:overhear|find|catch|spot|leave|keep)$/.test(base ?? ""),
+            )
+        )
+          return [];
         const main = t.slice(0, i - 1).filter(finite);
         if (!main.length || t[0].tag === "sub") return [];
+        // Where neither exists, waiting … is — 앞의 것이 절 하나뿐이면 -ing 는 주어다
+        if (
+          /^(?:where|when|wherever|whenever|while)$/.test(t[0].low) &&
+          !t
+            .slice(t.findIndex(({ text }) => text === ",") + 1, i - 1)
+            .some(finite)
+        )
+          return [];
+        // ~, following years of protest — 전치사로 굳은 말이라 동작을 덧붙이는 자리가 아니다
+        if (
+          /^(?:excluding|regarding|concerning|considering|following|according)$/.test(
+            v.low,
+          )
+        )
+          return [];
         // “…,” she says, pushing — 말을 옮기는 글에서는 동사를 쉼표로 늘어놓기도 한다
         if (/["“”]/.test(s)) return [];
         // «A, B, and C» 로 늘어놓은 자리와, 뒤에 또 동사가 와 주어가 되는 자리는 뺀다
@@ -869,7 +1006,11 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong,
-            why: `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${opening(s, t, i)})으로 써야 한다.`,
+            ...(v.low === "including" ? { point: "전치사 including" } : {}),
+            why:
+              v.low === "including"
+                ? "쉼표 앞에 이미 완전한 절이 있으므로 동사를 또 쓰지 못하고, 「~을 포함하여」라는 뜻으로 앞말에 예를 덧붙이는 전치사 including을 써야 한다."
+                : `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${opening(s, t, i)})으로 써야 한다.`,
           },
         ];
       }),
@@ -933,9 +1074,18 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         // Try covering a mirror … — 문장 첫머리에서 동사로도 읽히면 시키는 말일 수 있다
+        // 쉼표나 접속사 뒤의 «…, try making a chart» 도 그렇다
         if (
-          t.findIndex(({ tag }) => tag !== "p") === i - 1 &&
+          (t.findIndex(({ tag }) => tag !== "p") === i - 1 ||
+            ["p", "conj"].includes(t[i - 2]?.tag ?? "")) &&
           verbIn(t[i - 1].low, "base")
+        )
+          return [];
+        // it is no use treating … — 앞말을 꾸미는 분사가 아니라 관용으로 쓰는 동명사다
+        if (
+          v.form === "ing" &&
+          /^(?:use|good|point)$/.test(t[i - 1].low) &&
+          t[i - 2]?.low === "no"
         )
           return [];
         const noun = nounPhrase(s, t, i - 1);
@@ -962,7 +1112,7 @@ export const RULES: readonly Rule[] = [
             {
               at: i,
               wrong: formsOf(v.base!).pp,
-              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있으므로 현재분사로 꾸며야 한다.`,
+              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있으므로 ${stands(t, phraseStart(t, i - 1), i) ? "과거분사가 아니라 현재분사를 써야 한다" : "현재분사로 꾸며야 한다"}.`,
             },
           ];
         }
@@ -1025,7 +1175,9 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: formsOf(base).ing,
-            why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 by로 하는 쪽을 밝혔으므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
+            why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 목적어 없이 by가 이어지므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
+            // «that closeness has not been building yet» — 스스로 쌓인다는 뜻으로도 쓰므로 틀린 곳으로는 묻지 않는다
+            ...(base === "build" && !by ? { loose: true } : {}),
           },
         ];
       }),
@@ -1074,11 +1226,13 @@ export const RULES: readonly Rule[] = [
     level: 2,
     find: (t) =>
       t.flatMap((v, i): Found[] => {
-        // showed · proved 는 과거분사로도 쓴다
+        // showed · proved 는 과거분사로도 쓴다. had hid · have beat 도 사전이 인정한다
         if (
           v.tag !== "verb" ||
           !isPurePp(v.low) ||
-          /^(?:shown|proven|sewn|sown|swollen|forgotten)$/.test(v.low)
+          /^(?:shown|proven|sewn|sown|swollen|forgotten|hidden|beaten|bitten|drunk|woken|trodden)$/.test(
+            v.low,
+          )
         )
           return [];
         let at = i - 1;
@@ -1168,7 +1322,9 @@ export const RULES: readonly Rule[] = [
         if (next?.tag === "that") {
           let at = i + 2;
           while (t[at]?.tag === "adv" || t[at]?.tag === "not") at++;
-          if (finite(t[at])) return [];
+          // «It is the way of judging that undermines …» — 사전에 없는 말이라도 -s 로 끝나면 동사로 본다
+          if (finite(t[at]) || (t[at]?.tag === "?" && /[^s]s$/.test(t[at].low)))
+            return [];
         }
         // 뒤에 목적어나 부사가 이어져야 명사가 아니라 동명사다
         if (
@@ -1199,7 +1355,18 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
+        if (COMPOUND_ING.test(`${v.low} ${nounReading(next.low)?.base ?? ""}`))
+          return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
+          return [];
+        // with devastating results · the sound of pouring water — 뒤의 명사를 꾸미는 말로 읽힌다
+        if (
+          ["noun", "adj"].includes(next.tag) &&
+          (prep.low === "with" ||
+            /^(?:sound|noise|sight|smell|presence)s?$/.test(
+              t[i - 2]?.low ?? "",
+            ))
+        )
           return [];
         // «waiting on folding chairs» — 접이식 의자다. by folding paper 는 그대로 동명사다
         if (
@@ -1230,7 +1397,17 @@ export const RULES: readonly Rule[] = [
             at: i,
             wrong: v.base!,
             level: 2,
-            why: `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말${inParens(phraseText(s, t, i + 1))}을 거느리므로 동명사를 써야 한다.`,
+            // extend this way of thinking to parties — to 는 extend 에 딸렸고, about bathing itself 의 itself 는 목적어가 아니다
+            why:
+              (next.tag === "to" &&
+                t[i + 2]?.form !== "base" &&
+                /^(?:way|line|habit|style|kind|type|sort)s?$/.test(
+                  t[i - 2]?.low ?? "",
+                )) ||
+              (/^(?:itself|themselves)$/.test(next.low) &&
+                ALONE_ING.test(v.low))
+                ? `전치사 ${prep.low}의 목적어 자리이므로 동명사를 써야 한다.`
+                : `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말${inParens(phraseText(s, t, i + 1))}을 거느리므로 동명사를 써야 한다.`,
           },
         ];
       }),
@@ -1281,7 +1458,8 @@ export const RULES: readonly Rule[] = [
         if (
           at === i - 1 ||
           lead?.tag !== "verb" ||
-          !/^(?:make|let)$/.test(lead.base ?? "")
+          !/^(?:make|let)$/.test(lead.base ?? "") ||
+          ownClause(t, at)
         )
           return [];
         return [
@@ -1349,7 +1527,8 @@ export const RULES: readonly Rule[] = [
           at === i - 1 ||
           lead?.tag !== "verb" ||
           !PERCEIVE.has(lead.base ?? "") ||
-          !finite(lead)
+          !finite(lead) ||
+          (v.form === "base" && ownClause(t, at))
         )
           return [];
         return [
@@ -1448,8 +1627,12 @@ export const RULES: readonly Rule[] = [
       t.flatMap((adj, i): Found[] => {
         if (adj.tag !== "adj") return [];
         const adverb = adverbOf(adj.low);
-        // I am well · It looks well — well 은 형용사로도 쓴다
-        if (!adverb || adverb === "well") return [];
+        // I am well · It looks well · They want to be kindly — 형용사로도 쓰는 부사 꼴이다
+        if (
+          !adverb ||
+          /^(?:well|kindly|poorly|sickly|deadly|lively)$/.test(adverb)
+        )
+          return [];
         let at = i - 1;
         while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
         const link = t[at];
@@ -1473,6 +1656,18 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: adverb,
+            // was still invisibly within the rock — 자리를 나타내는 말이 보어가 되면 부사도 말이 된다
+            // stayed silently, convinced … — 머무는 모습을 말하는 부사로도 읽힌다
+            ...((be &&
+              /^(?:within|beside|inside|outside|under|beneath|below|above|behind|near)$/.test(
+                next?.low ?? "",
+              )) ||
+            (link.base === "stay" &&
+              /^(?:silent|quiet|calm|safe|secure|close|happy|comfortable|patient)$/.test(
+                adj.low,
+              ))
+              ? { loose: true }
+              : {}),
             why: `${be ? "be동사" : `동사 ${link.base}`} 뒤에서 주어의 상태를 말하는 보어이므로 부사가 아니라 형용사를 써야 한다.`,
           },
         ];
@@ -1510,6 +1705,19 @@ export const RULES: readonly Rule[] = [
                 ? before
                 : null;
         if (!verb) return [];
+        if (
+          verb === before &&
+          next?.tag === "sub" &&
+          FOCUS.has(adv.low) &&
+          clauseAfter(t, i + 1)
+        )
+          return [
+            {
+              at: i,
+              wrong: adjective,
+              why: `뒤에 이어지는 ${next.low}절을 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+            },
+          ];
         return [
           {
             at: i,
@@ -1541,11 +1749,46 @@ export const RULES: readonly Rule[] = [
           t[i + 2]?.tag === "adj"
         )
           return [];
+        // cut down their hours and finally closed — 명사 뒤의 and 다음에 오는 -ed 는 앞 동사와 나란한 동사다
+        // whatever they expected finally appeared · Does the money actually come back — 목적어도 be · have 도 없는 문장의 동사다
+        const from = t
+          .slice(0, i)
+          .findLastIndex(({ tag }) =>
+            ["p", "sub", "conj", "that", "wh"].includes(tag),
+          );
+        const part = t.slice(from + 1, i);
+        const rest = t.slice(i + 2);
+        const stop = rest.findIndex(({ tag }) => tag === "p");
+        const own =
+          next.tag === "verb" &&
+          !part.some(({ tag }) => tag === "be" || tag === "have") &&
+          (["wh", "that"].includes(t[from]?.tag ?? "") ||
+            part.some(
+              (k) => nominal(k) || k.tag === "subj" || k.tag === "it",
+            )) &&
+          (NO_PASSIVE.has(next.base ?? "") ||
+            /^(?:come|become)$/.test(next.base ?? "") ||
+            // You probably put on … · which gradually spread westward — 원형과 과거분사가 같은 꼴이다
+            (formsOf(next.base!).base === next.low &&
+              !part.some((k) => k.tag === "verb" && finite(k)) &&
+              !rest.slice(0, stop < 0 ? rest.length : stop).some(finite)));
+        const second =
+          own ||
+          (next.tag === "adj" &&
+            t[i - 1]?.tag === "conj" &&
+            nominal(t[i - 2]) &&
+            verbReadings(next.low).some(({ forms }) => forms.has("past")) &&
+            t
+              .slice(0, i - 1)
+              .some(({ form }) => form === "past" || form === "base"));
         return [
           {
             at: i,
             wrong: adjective,
-            why: `뒤의 ${next.tag === "adj" ? "형용사" : "과거분사"}(${next.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+            ...(second ? { point: "동사를 꾸미는 부사", level: 2 } : {}),
+            why: second
+              ? `동사(${next.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`
+              : `뒤의 ${modified(t[i - 1], next)} 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
           },
         ];
       }),
@@ -1771,7 +2014,10 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: caseLike(word.text, map[word.low]),
-            why: `뒤에 주어와 동사를 갖춘 절(${text(s, t, i + 1, clause)} …)이 오므로 전치사가 아니라 접속사 ${josa(word.low, "을/를")} 써야 한다.`,
+            why:
+              word.low === "though" && t[i - 1]?.low === "as"
+                ? `as와 함께 「마치 ~인 것처럼」이라는 뜻으로 절(${text(s, t, i + 1, clause)} …)을 이끌므로 전치사가 아니라 접속사 though를 써야 한다.`
+                : `뒤에 주어와 동사를 갖춘 절(${text(s, t, i + 1, clause)} …)이 오므로 전치사가 아니라 접속사 ${josa(word.low, "을/를")} 써야 한다.`,
           },
         ];
       }),
@@ -1824,6 +2070,9 @@ export const RULES: readonly Rule[] = [
           ];
         if (
           word.low === "such" &&
+          // So a long schedule is … 는 «그래서»로 읽힌다
+          i > 0 &&
+          t[i - 1].tag !== "p" &&
           /^an?$/.test(next?.low ?? "") &&
           t[i + 2]?.tag === "adj"
         )
@@ -1850,7 +2099,9 @@ export const RULES: readonly Rule[] = [
         const toNext = t[i + 1]?.low === "to";
         if (
           !(before?.tag === "prep" || toNext || first) ||
-          before?.low === "than"
+          before?.low === "than" ||
+          // «find out if …» 도 맞다 — out 은 전치사가 아니라 동사에 딸린 말이다
+          (!toNext && /^(?:out|up|off|down|away)$/.test(before?.low ?? ""))
         )
           return [];
         if (first && !clauseIsSubject(t, i)) return [];
@@ -1884,6 +2135,20 @@ export const RULES: readonly Rule[] = [
           ({ low }, k) => k > i + 1 && k <= i + 8 && low === pair[0],
         );
         if (word.low === "both" && t[i + 1]?.number === "pl" && at !== i + 2)
+          return [];
+        // where both are shared and … · They both laughed and … — both 가 홀로 주어이거나 주어에 딸렸다
+        if (
+          word.low === "both" &&
+          (["be", "have", "do", "modal"].includes(t[i + 1]?.tag ?? "") ||
+            t[i - 1]?.tag === "subj")
+        )
+          return [];
+        // concentrate on both sides and ask why … — and 는 두 동사를 잇는다
+        if (
+          word.low === "both" &&
+          t[i + 1]?.number === "pl" &&
+          t[at + 1]?.tag === "verb"
+        )
           return [];
         if (
           at < 0 ||
@@ -1944,10 +2209,21 @@ export const RULES: readonly Rule[] = [
         !(verb.low === "were" || verb.low === "had" || verb.form === "past")
       )
         return [];
-      const outside = end < 0 ? t.slice(0, at) : t.slice(end);
-      const would = outside.find(({ low }) =>
-        /^(?:would|could|might)$/.test(low),
-      );
+      const bent = ({ low }: Token) => /^(?:would|could|might)$/.test(low);
+      // «would do little harm if …, as a second opinion that might …» — 뒤의 might 는 주절의 것이 아니다
+      const would =
+        t.slice(0, at).find(bent) ??
+        (end < 0
+          ? undefined
+          : t.find(
+              (token, n) =>
+                n > end &&
+                bent(token) &&
+                !(
+                  ["that", "wh"].includes(t[n - 1]?.tag ?? "") &&
+                  nominal(t[n - 2])
+                ),
+            ));
       if (!would) return [];
       const wrong = { would: "will", could: "can", might: "may" }[would.low]!;
       const past =
@@ -1958,6 +2234,8 @@ export const RULES: readonly Rule[] = [
           at: t.indexOf(would),
           wrong,
           why: `if절에 ${past ? "과거완료(had + 과거분사)" : `과거형(${verb.text})`}${past ? "를" : "을"} 써서 사실과 다른 일을 가정하므로 주절에도 조동사의 과거형을 써야 한다.`,
+          // «the accounts may be safer if they were allowed …» 는 추측으로 읽으면 틀렸다고 하기 어렵다
+          ...(would.low === "might" ? { loose: true } : {}),
         },
       ];
     },
@@ -1969,7 +2247,7 @@ export const RULES: readonly Rule[] = [
     level: 3,
     find: (t, s) => {
       const time =
-        /\b(?:(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|several|many|\d+) )?\w+ (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
+        /\b(?:(?:(?:hundreds|thousands|dozens|tens|millions) of|(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|several|many|\d+) )?\w+) (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
           s,
         );
       if (!time) return [];
@@ -2002,7 +2280,7 @@ export const RULES: readonly Rule[] = [
 
 /** 스스로 하는 뜻과 당하는 뜻이 다 있는 동사 */
 const BOTH_WAYS = new Set(
-  "hide grow move change open close break gather spread stop start begin turn run drive fly ring play dress rest burn melt freeze increase decrease improve develop end finish shake roll slow shrink expand divide separate connect form sell read travel wash follow pass lead".split(
+  "show hide grow move change open close break gather spread stop start begin turn run drive fly ring play dress rest burn melt freeze increase decrease improve develop end finish shake roll slow shrink expand divide separate connect form sell read travel wash follow pass lead".split(
     " ",
   ),
 );
@@ -2027,6 +2305,13 @@ function nounEnd(t: Token[], from: number): number {
   let at = from;
   while (
     t[at + 1] &&
+    // «acting angry rather than …» — 뒤에 꾸밀 말이 없는 부사는 명사구의 것이 아니다
+    !(
+      t[at + 1].tag === "adv" &&
+      !["det", "poss", "adj", "adv", "num", "noun", "name"].includes(
+        t[at + 2]?.tag ?? "",
+      )
+    ) &&
     ["det", "poss", "adj", "adv", "num"].includes(t[at].tag) &&
     (["det", "poss", "adj", "adv", "num", "noun", "name"].includes(
       t[at + 1].tag,
@@ -2055,10 +2340,16 @@ const NO_PASSIVE = new Set(
 );
 /** 명사 앞에서 그 명사를 꾸미는 -ing — «approaching danger» 는 위험이 다가오는 것이지 위험에 다가가는 것이 아니다 */
 const MODIFYING_ING = new Set(
-  "surviving arriving departing blooming wandering recurring dwindling thriving struggling flowing vanishing disappearing lingering migrating lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
+  "laughing failing participating devastating overwhelming collapsing overlapping fluctuating differing varying contrasting diminishing evolving prevailing marching screaming shouting visiting alarming misleading exhausting disappointing frightening surviving arriving departing blooming wandering recurring dwindling thriving struggling flowing vanishing disappearing lingering migrating lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
     " ",
   ),
 );
+/** 두 낱말이 한 이름인 -ing — drinking water 는 «물을 마시는 것»이 아니라 식수다 */
+const COMPOUND_ING =
+  /^(?:drinking (?:water|fountain|straw)|cooking (?:oil|pot|gas|skill)|washing (?:powder|line)|swimming suit|parking (?:space|ticket|garage)|chewing gum|baking (?:soda|powder|sheet)|reading (?:glass|material|skill|level|list)|teaching (?:material|method|assistant)|learning (?:material|style|goal|environment)|building (?:material|block|site)|cutting (?:board|edge)|hearing aid|fishing (?:boat|net|village|rod|line)|hiking (?:trail|gear|route)|racing (?:car|bike)|shipping (?:cost|fee|container)|heating (?:cost|bill|pipe)|wrapping paper|turning point|writing (?:paper|desk|skill)|cleaning (?:product|supply|staff)|packing (?:material|tape)|packaging (?:material|waste)|voting (?:booth|right)|operating (?:cost|room)|driving (?:force|school|test|license)|opening (?:ceremony|note|line)|closing (?:ceremony|date|line)|serving (?:size|spoon|dish)|sewing kit|walking (?:path|tour|trail)|answering service|living (?:thing|creature|cost|condition|standard|organism))$/;
+/** 목적어 없이 홀로 서는 -ing — 뒤의 itself 는 그 일을 힘주어 가리킨다 */
+const ALONE_ING =
+  /^(?:bathing|sleeping|reading|writing|learning|laughing|thinking|running|walking|swimming|eating|playing|traveling|singing|dancing|speaking|talking|waiting|working|cooking|studying|shopping)$/;
 /** 그 자리부터 세 낱말까지 — 구절이 먼저 끝나면 부호 앞에서 멈추고 «…» 를 붙이지 않는다 */
 function opening(s: string, t: Token[], from: number): string {
   const stop = t.findIndex((token, i) => i > from && token.tag === "p");
@@ -2072,6 +2363,8 @@ function phraseText(s: string, t: Token[], from: number): string {
   const first = t[from];
   if (!first) return "";
   if (first.tag === "wh" || first.tag === "that") return `${first.low} …`;
+  if (first.low === "one" && t[from + 1]?.low === "another")
+    return text(s, t, from, from + 1);
   if (first.tag === "to") {
     const next = t[from + 1];
     if (!next || next.tag === "p") return "to";
@@ -2080,6 +2373,13 @@ function phraseText(s: string, t: Token[], from: number): string {
     return rest && `to ${rest}`;
   }
   let at = nounEnd(t, from);
+  // «a boom shoppers never created» — 단수 관사가 복수 명사를 거느리지 않는다. 뒤는 that 이 빠진 관계절이다
+  if (
+    /^an?$/.test(first.low) &&
+    t[at].number === "pl" &&
+    t[at - 1]?.tag === "noun"
+  )
+    return text(s, t, from, at - 1);
   for (;;) {
     const here = t[at];
     const next = t[at + 1];
@@ -2115,6 +2415,17 @@ function phraseText(s: string, t: Token[], from: number): string {
     at > from
   )
     at--;
+  // «learning its rivals' bids» — 복수의 소유격은 그 뒤의 명사까지가 목적어다
+  const owned = t[at + 2];
+  if (
+    /^['’]$/.test(t[at + 1]?.text ?? "") &&
+    /s$/.test(t[at].low) &&
+    owned &&
+    t[at + 1].end < owned.start &&
+    // bids · views 는 동사로도 읽히지만 소유격 뒤에서는 명사다
+    (["adj", "noun", "?"].includes(owned.tag) || owned.form === "s")
+  )
+    at = nounEnd(t, at + 2);
   return ["det", "poss"].includes(t[at].tag) && !PRONOUN_LIKE.has(t[at].low)
     ? ""
     : text(s, t, from, at);
@@ -2172,10 +2483,12 @@ export function hitsBy(rules: readonly Rule[], sentence: string): GrammarHit[] {
   return rules.flatMap((rule) =>
     rule
       .find(t, sentence)
-      .flatMap(({ at, to = at, wrong, why, level, point, loose }) => {
+      .flatMap(({ at, to = at, wrong: given, why, level, point, loose }) => {
         const start = t[at].start;
         const end = t[to].end;
         const right = sentence.slice(start, end);
+        // 첫 글자만 보고 답을 알지 않게 — 문장 첫말이면 틀린 꼴도 큰 글자로 시작한다
+        const wrong = given && at === 0 ? caseLike(right, given) : given;
         return right.toLowerCase() === wrong.toLowerCase()
           ? []
           : [

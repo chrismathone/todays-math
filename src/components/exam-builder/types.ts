@@ -3,6 +3,7 @@ import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contra
 import type { ExamConditionSource } from "@/contracts/examCondition.contract";
 import type { ExamConditionsClient } from "./examConditionsClient";
 import type { QuestionRepresentation } from "@/contracts/questionFormats.contract";
+import type { ExamTerms } from "./terms";
 
 /** Subject data stays in its native contract; this UI only owns the common workflow. */
 export type ExamBuilderStep = WorkspaceWorkflowStep;
@@ -79,14 +80,28 @@ export interface ExamQuestionInfo {
    * Omit when the subject has no family concept (every item stands alone).
    */
   familyId?: string;
+  /**
+   * 한 지문에 딸린 문항의 묶음(영어) — 값이 같으면 `familyId` 가 같아도 한 시험지에 함께 담는다. 지문은 지면에 한 번만 나온다.
+   */
+  bundleId?: string;
   /** 답안 형식(객관식 · 단답형 · 서술형 · 미분류) — 교체 창의 메타 줄(W3). */
   format?: string;
   /** 출처 이름(자작 · 교과서 · 기출 …) — 교체 창의 메타 줄(W3). */
   origin?: string;
 }
+/** 한 시험지에 함께 담을 수 없는 두 문항인가 — 같은 문항류(D-111). 한 지문에 딸린 문항끼리는 함께 담는다. */
+export const sameFamilyClash = (
+  a: ExamQuestionInfo,
+  b: ExamQuestionInfo,
+): boolean =>
+  !!a.familyId &&
+  a.familyId === b.familyId &&
+  !(a.bundleId && a.bundleId === b.bundleId);
 /** String branches remain valid for existing non-inventory sources. */
 export type ExamScopeBranch = string | { label: string; count?: number };
 export interface ExamBuilderSource<T> {
+  /** 범위 · 문항류를 부르는 이름 — 없으면 수학의 낱말(`MATH_EXAM_TERMS`). */
+  terms?: ExamTerms;
   /** Optional S2 data navigation; legacy/local sources can keep full scope lists. */
   scopeNavigation?: {
     groups: (signal: AbortSignal) => Promise<ExamScopeBranch[]>;

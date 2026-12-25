@@ -1,0 +1,34 @@
+{
+  "label": "gap4-middle-20261226-r6",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-138"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-139"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "typeKeys": ["gap-20261222|다항식의 곱셈|M3-141"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "typeKeys": ["gap-20261222|인수분해의 응용|M3-142"],
+      "variants": 12
+    }
+  ]
+}

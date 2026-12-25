@@ -11,6 +11,11 @@ import { describe, expect, it } from "vitest";
 import { englishExtractSheetProblems } from "@/components/english/englishExtractSheet";
 import { ENGLISH_PRINT_RENDERER } from "@/components/english/print/englishPrintRenderer";
 import { AnswerPage } from "@/components/unified/print/AnswerPage";
+import type { AnswerPageLayout } from "@/components/unified/print/answerKeyLayout";
+import {
+  ANSWER_FLOW_LABELS,
+  ANSWER_FLOW_TEXT,
+} from "@/components/unified/print/flowMeasure";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
 import {
   DEFAULT_PRINT_META,
@@ -27,6 +32,7 @@ import {
 function answerPage(
   problems: StudioProblem[],
   options: Partial<PrintOptions> = {},
+  layout?: AnswerPageLayout,
 ) {
   const sheet = englishExtractSheetProblems(problems);
   return render(
@@ -47,6 +53,7 @@ function answerPage(
           id: problem.id,
           variant: { ...problem, topic: problem.section || problem.chapter },
         }))}
+        layout={layout}
       />
     </EnglishPrintRendererProvider>,
   );
@@ -144,6 +151,63 @@ describe("영어 추출 정답지 — 수학 정답지 셸 · 영어 렌더러�
     expect(cell.textContent).toContain("정답 미입력");
     const block = container.querySelector('[data-answer-solution="1"]')!;
     expect(block.querySelector("[data-english-extract-answer]")).toBeNull();
+  });
+
+  it("이어 싣는 해설은 이 단의 몫만 보인다 — 뒷 조각은 화면 읽기에서 빼고 글자 크기는 그대로", () => {
+    const layout: AnswerPageLayout = {
+      keyRows: [],
+      solutionIndices: [0, 0, 1],
+      indices: [0, 1],
+      scales: [1, 1, 1],
+      pieces: [
+        { from: 0, to: 120, px: true },
+        { from: 120, to: 300, px: true },
+        undefined,
+      ],
+      splitIndex: 3,
+      groupStart: 0,
+    };
+    const { container } = answerPage(solved(), {}, layout);
+    const pieces = [
+      ...container.querySelectorAll<HTMLElement>("[data-flow-piece]"),
+    ];
+    expect(pieces).toHaveLength(2);
+    expect(
+      pieces.map((piece) => [
+        piece.getAttribute("aria-hidden"),
+        (piece.firstElementChild as HTMLElement).style.height,
+        (piece.firstElementChild!.firstElementChild as HTMLElement).style
+          .marginTop,
+        piece.querySelectorAll('[data-answer-solution="1"]').length,
+      ]),
+    ).toEqual([
+      [null, "120px", "0px", 1],
+      ["true", "180px", "-120px", 1],
+    ]);
+    // 통째로 싣는 해설은 감싸지 않는다
+    expect(
+      container
+        .querySelector('[data-answer-solution="2"]')!
+        .closest("[data-flow-piece]"),
+    ).toBeNull();
+  });
+
+  it("해설의 글은 모두 자를 자리를 읽는 쪽이 아는 칸에 있다", () => {
+    const { container } = answerPage(solved());
+    for (const selector of [...ANSWER_FLOW_TEXT, ...ANSWER_FLOW_LABELS])
+      expect(container.querySelector(selector), selector).not.toBeNull();
+    const known = [...ANSWER_FLOW_TEXT, ...ANSWER_FLOW_LABELS].join(",");
+    for (const solution of container.querySelectorAll(
+      "[data-answer-solution]",
+    )) {
+      const walker = document.createTreeWalker(solution, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode())
+        if (node.textContent?.trim())
+          expect(
+            node.parentElement!.closest(known),
+            node.textContent.slice(0, 40),
+          ).not.toBeNull();
+    }
   });
 
   it("«빠른 정답만»이면 채점표만 남는다", () => {

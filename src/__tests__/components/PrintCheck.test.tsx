@@ -325,7 +325,15 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 222: textbook-choice-fraction-size-20261224 · high-five-revision-20261224 — 교재 보기의 분수 크기 · 고등 다섯 과목 고친 문항.
     // 223: high-common1-x1-first-20261224 — 공통수학1 늘린 판 · 삼차방정식의 근의 조건 · 부정방정식.
     // 224: high-common1-x1-final-20261225 — 공통수학1 마지막 공개 묶음(늘린 판 21차시 · 첫 공개 세 차시).
-    expect(ITEMS.length).toBe(224);
+    // 225: middle-gap4-first-20261225 — 중등 보강 1차(중2 · 중3 다섯 유형 · 공통수학1 네 유형 226문항).
+    // 226: middle-gap4-second-20261225 — 중등 보강 2차(중3 1학기 열다섯 유형 262문항).
+    // 227: middle-gap4-third-20261226 — 중등 보강 3차(중3 1학기 열두 유형 230문항 · 서술형 24문항).
+    // 228: middle-gap4-fourth-20261226 — 중등 보강 4차(중1 2학기 열여덟 유형 338문항).
+    // 229: english-bank-exam-20261226 — 오늘 영어 지문 문항 은행으로 만든 시험지.
+    // 230: english-answer-flow-20261226 — 영어 정답지의 해설 이어 싣기.
+    // 232: figure-table-dividers-20261226(표의 세로줄) · middle-gap4-fifth-20261226(중1 2학기 아홉 유형 114문항).
+    // 233: middle-gap4-sixth-20261226(중1 1학기 스물다섯 유형 179문항).
+    expect(ITEMS.length).toBe(233);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

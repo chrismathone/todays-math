@@ -61,6 +61,18 @@ import { GAP2_MID_B } from "./gap2/midB";
 import { GAP2_MID_C } from "./gap2/midC";
 import { GAP2_MID_D } from "./gap2/midD";
 import { GAP2_MID_E } from "./gap2/midE";
+import { GAP2_MID_F } from "./gap2/midF";
+import { GAP2_MID_G } from "./gap2/midG";
+import { GAP2_MID_H } from "./gap2/midH";
+import { GAP2_MID_I } from "./gap2/midI";
+import { GAP2_MID_J } from "./gap2/midJ";
+import { GAP2_MID_K } from "./gap2/midK";
+import { GAP2_MID_L } from "./gap2/midL";
+import { GAP2_MID_M } from "./gap2/midM";
+import { GAP2_MID_N } from "./gap2/midN";
+import { GAP2_MID_O } from "./gap2/midO";
+import { GAP2_MID_P } from "./gap2/midP";
+import { GAP2_MID_Q } from "./gap2/midQ";
 import { M1_CHOOSE } from "./m1Choose";
 import { M2_CHOOSE } from "./m2Choose";
 import { M3_CHOOSE } from "./m3Choose";
@@ -174,6 +186,20 @@ const ALL: TypeEntry[] = [
   ...GAP2_MID_D,
   // 2025년 중간고사 스캔본에서 새로 찾은 유형(2026-12-24) — 번호는 101번부터.
   ...GAP2_MID_E,
+  // 시험지 · 어려운 문제집에 대어 보아 은행에 없던 유형(2026-12-25) — 번호는 111번부터.
+  ...GAP2_MID_F,
+  // 같은 보강의 2차 — 중3-1 대수(2026-12-25) — 번호는 122번부터.
+  ...GAP2_MID_G,
+  ...GAP2_MID_H,
+  ...GAP2_MID_I,
+  ...GAP2_MID_J,
+  ...GAP2_MID_K,
+  ...GAP2_MID_L,
+  ...GAP2_MID_M,
+  ...GAP2_MID_N,
+  ...GAP2_MID_O,
+  ...GAP2_MID_P,
+  ...GAP2_MID_Q,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

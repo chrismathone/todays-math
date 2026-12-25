@@ -39,6 +39,11 @@
  * p21 (2026-12-25) — 고2 학력평가 한 회를 재어 고2 의 기준을 올리고, 기본 어휘 밖의 말을 glossary 에 싣는 것을 미리 알린다.
  * p22 (2026-12-25) — 고2 · 고3 설명문에 기본 어휘 밖의 말을 후보로 직접 건넨다(비율만 높여 알려서는 그대로였다).
  * p23 (2026-12-25) — 고등 제목 30문항 가운데 12가 정답이 가장 짧은 보기였다(가장 긴 것은 2). 고등 지시문에만 한 줄.
+ * p24 (2026-12-25) — 둘째 바퀴(7묶음부터): 아직 어느 글에도 안 나온 낱말 · 숙어를 글감을 짤 때와 쓸 때 알려 준다.
+ * p25 (2026-12-25) — 도표 글은 익힐 낱말 둘이면 된다. 넷을 채우느라 첫 문장에 꾸미는 말이 붙었다(고2 묶음 7 의 도표 셋 가운데 둘).
+ * p26 (2026-12-25) — 도표 글은 익힐 낱말이 없어도 된다. 둘로 낮춰도 중3 묶음 8 에서 되풀이됐다.
+ * p27 (2026-12-25) — 검수자에게 해석은 바로잡은 문장으로 싣는다고 알린다. 모르고 돌려보내 해석에 괄호 메모가 붙었다(중2-8-31).
+ * p28 (2026-12-25) — 고등 요지 23문항(묶음 7 ~ 9) 가운데 11이 정답이 가장 긴 보기였다. p19 의 줄을 고등에는 절반에만 붙인다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -54,6 +59,7 @@ import {
   type UnitDraft,
 } from "./item";
 import { HARD_GRAMMAR_MAX } from "./middle";
+import { freshIn } from "./rounds";
 import {
   grammarExamples,
   highWordsFor,
@@ -74,7 +80,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p23";
+export const PASSAGE_PROMPT_VERSION = "p28";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -158,6 +164,15 @@ const MIDDLE_SCENARIO_SYSTEM = forMiddle(SCENARIO_SYSTEM, [
 ]);
 export const scenarioSystem = (grade: PassageGrade) =>
   isMiddle(grade) ? MIDDLE_SCENARIO_SYSTEM : SCENARIO_SYSTEM;
+/** 아직 어느 글에도 안 나온 말 — 글감이 먼저 정해지면 낱말이 안 어울려 또 빠진다(첫 바퀴에서 고2 의 셋에 하나가 빠졌다) */
+const alive = (slot: UnitSlot) => {
+  const { words } = freshIn(slot);
+  return words.length ? ` · 되도록 살릴 말: ${words.join(", ")}` : "";
+};
+const seenBefore = (grade: PassageGrade, { id, situation, point }: Scenario) =>
+  isMiddle(id.slice(0, 2) as PassageGrade) === isMiddle(grade)
+    ? `- ${situation} / ${point}`
+    : `- ${situation}`;
 export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
   [
     `학년: ${GRADE_NOTE[slots[0].grade]}`,
@@ -165,12 +180,18 @@ export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
     `[칸 ${slots.length}개]`,
     ...slots.map(
       (slot) =>
-        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}${slot.manner?.length ? ` · ${slot.manner.join(" / ")}` : ""}`,
+        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}${slot.manner?.length ? ` · ${slot.manner.join(" / ")}` : ""}${alive(slot)}`,
     ),
+    ...(slots.some((slot) => alive(slot))
+      ? [
+          "",
+          "«되도록 살릴 말» 가운데 둘에서 넷이 억지 없이 들어갈 일을 글감으로 고릅니다. 다 담으려고 하지 않고, 서로 먼 말을 한 글에 끌어 붙이지 않습니다. 글감 자체가 좋은 것이 먼저입니다.",
+        ]
+      : []),
     "",
     "[이미 쓴 글감]",
     ...(used.length
-      ? used.map(({ situation, point }) => `- ${situation} / ${point}`)
+      ? used.map((one) => seenBefore(slots[0].grade, one))
       : ["(없음)"]),
   ].join("\n");
 
@@ -239,6 +260,8 @@ export const writerSystem = (grade: PassageGrade) =>
   isMiddle(grade) ? MIDDLE_WRITER_SYSTEM : WRITER_SYSTEM;
 
 /** 중학교 글에만 붙는 줄 — 쓰지 않을 문법과 낱말의 울타리 */
+const LONG_GIST =
+  "요지의 오답 하나는 정답만큼 길거나 정답보다 조금 깁니다 — 가장 긴 보기가 늘 정답이면 읽지 않고 고릅니다";
 function middleLimits({ grade, questions }: UnitSlot): string[] {
   if (!isMiddle(grade)) return [];
   const later = laterPoints(grade);
@@ -263,11 +286,7 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
           `어법 · 어형으로 묻지 않습니다(${grade}이 아직 안 배워 기계가 돌려보냅니다): ${later.join(" · ")}`,
         ]
       : []),
-    ...(questions.some(({ type }) => type === "gist")
-      ? [
-          "요지의 오답 하나는 정답만큼 길거나 정답보다 조금 깁니다 — 가장 긴 보기가 늘 정답이면 읽지 않고 고릅니다",
-        ]
-      : []),
+    ...(questions.some(({ type }) => type === "gist") ? [LONG_GIST] : []),
     "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 씁니다",
     "glossary 는 익힐 낱말 · 숙어와 이 학년이 모를 말로 열둘에서 열여섯 개입니다. 초등학교 낱말이 아니면 쉬워 보여도(yard · empty · shape · stick) 넣고, 초등학교 낱말(water · market · soft)은 넣지 않습니다",
   ];
@@ -285,6 +304,11 @@ function heightLines(slot: UnitSlot): string[] {
       ? [
           "제목의 오답 하나나 둘은 정답보다 짧습니다 — 가장 짧은 보기가 늘 정답이면 읽지 않고 고릅니다",
         ]
+      : []),
+    // 모두에 붙이면 가장 긴 보기가 답인 적이 없어진다(중학교 24문항 가운데 0) — 절반에만
+    ...((slot.batch + slot.number) % 2 &&
+    slot.questions.some(({ type }) => type === "gist")
+      ? [LONG_GIST]
       : []),
     ...heightLine(slot),
   ];
@@ -306,6 +330,15 @@ function heightLine(slot: UnitSlot): string[] {
     `낱말의 높이: 이름과 기능어를 뺀 낱말 가운데 ${aim}% 안팎(이 길이면 ${count}번쯤)은 교육과정 기본 어휘 3,000 밖의 말입니다 — 실제 시험 글이 그렇습니다. 물건 이름이 아니라 생각 · 과정 · 관계를 가르는 동사 · 형용사 · 추상 명사에서, 이 글감에 꼭 맞는 정확한 말로 고르고 앞뒤에서 짐작되게 둡니다. 쉬운 말을 갈아 끼운 티를 내지 않습니다. 기계가 재고 ${low}% 아래나 ${high}% 위면 돌려보냅니다`,
     `높이를 올리는 낱말의 후보: ${highWordsFor(slot).join(", ")} (모두 목록 밖의 말입니다. 이 글감에 꼭 맞는 것으로 다섯 개쯤 골라 씁니다 — 어형은 바꿔도 됩니다. 맞지 않는 말을 끌어다 쓰지 않습니다. 모자라면 후보에 없는 목록 밖의 정확한 말로 채웁니다)`,
   ];
+}
+/** 후보 가운데 아직 안 나온 말을 먼저 고르게 한다(둘째 바퀴) */
+function freshLines(slot: UnitSlot): string[] {
+  const { words, phrases } = freshIn(slot);
+  return words.length + phrases.length
+    ? [
+        `이 가운데 아직 어느 글에도 안 나온 말: ${words.join(", ")}${phrases.length ? ` / 숙어 ${phrases.join(" · ")}` : ""} — 글감에 어울리면 이쪽을 먼저 고릅니다. 이 글에서 뜻이 또렷이 서는 자리에 쓰고, 어울리지 않으면 버립니다`,
+      ]
+    : [];
 }
 /** 쓰는 쪽은 목표보다 길게 쓴다 — 중1 부터 고3 까지 669편이 대개 목표의 1.1 ~ 1.2배였다(12-25). 그만큼 낮춰 알린다 */
 const OVERSHOOT = 1.15;
@@ -333,7 +366,13 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     ...heightLines(slot),
     `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2 / OVERSHOOT)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
+    ...freshLines(slot),
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
+    ...(slot.textType === "chart"
+      ? [
+          "도표 글은 수치를 읽는 담백한 글입니다. 익힐 낱말 · 숙어는 하나도 안 써도 됩니다(위의 «다섯에서 여덟»보다 이것이 먼저다). 도표의 소재 · 항목 · 견주는 말로 저절로 드는 것만 쓰고, 낱말을 넣으려고 첫 문장이나 수치 문장에 꾸미는 말(whose … · which … · to the shock of … · 괄호)을 덧붙이지 않습니다.",
+        ]
+      : []),
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,
     slot.named === false
       ? "사람 이름을 쓰지 않습니다. 사례가 필요하면 물건 · 현상 · «a shopper» 처럼 씁니다"
@@ -487,7 +526,7 @@ export const reviewPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     "보는 것:",
     "- fact: 글이 사실로 말하는 것(claims 와 글 전체)이 틀렸거나 지어낸 연구 · 통계 · 실존 인물이 있다.",
     "- explanation: 해설이나 오답의 까닭이 글과 다르거나 틀린 문법 설명이다.",
-    "- translation: 해석이나 낱말 뜻이 틀려 학생이 다르게 알게 된다. 의역은 잘못이 아니다.",
+    "- translation: 해석이나 낱말 뜻이 틀려 학생이 다르게 알게 된다. 의역은 잘못이 아니다. 문항이 일부러 틀리게 둔 곳(도표 · 어법 · 어휘)은 해석에 영어까지 바로잡은 문장으로 싣는 것이 맞다 — 글과 다르다고 적지 않고, 고쳤다는 표시를 달라고도 하지 않는다.",
     "- open: 서술형에서 조건을 다 지킨 다른 답이 있는데 인정 답에 없다. 그 답을 적는다.",
     "- english: 틀린 문법이나 원어민이 쓰지 않는 말.",
     "- level: 글이나 문항이 위 학년보다 뚜렷이 어렵거나 난이도(하 · 중 · 상)가 한 단계 넘게 어긋난다.",

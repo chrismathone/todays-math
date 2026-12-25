@@ -521,7 +521,13 @@ export function showUnit(
       return {
         q: question.q,
         type: question.type,
-        stem: renamed(question.type, single ? stem : (inUnit ?? stem))
+        // 여러 문항 지문의 문항은 {X} 를 적지 않은 것이 있다 — 하나만 골라 내도 빈자리를 남기지 않는다
+        stem: renamed(
+          question.type,
+          single && (written.fill || !stem.includes("{X}"))
+            ? stem
+            : (inUnit ?? stem),
+        )
           .replace("{X}", written.fill ?? "")
           .replace("{L}", labels.length ? ` ${labels.join(" · ")}` : "")
           .replace(

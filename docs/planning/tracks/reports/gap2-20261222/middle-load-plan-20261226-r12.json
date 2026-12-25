@@ -1,0 +1,104 @@
+{
+  "label": "gap4-middle-20261226-r12",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "typeKeys": ["gap-20261222|방정식과 그 해|M1-156"],
+      "variants": 7
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "등식의 성질",
+      "typeKeys": ["gap-20261222|등식의 성질|M1-160"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 덧셈과 뺄셈",
+      "typeKeys": ["gap-20261222|유리수의 덧셈과 뺄셈|M1-162"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(거리, 속력, 시간)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(거리, 속력, 시간)|M1-163"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "typeKeys": ["gap-20261222|최대공약수와 최소공배수의 활용|M1-165"],
+      "variants": 5
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(도형, 농도, 일)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(도형, 농도, 일)|M1-169"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "typeKeys": ["gap-20261222|문자의 사용과 식의 값|M1-173"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(나이, 과부족, 예금)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(나이, 과부족, 예금)|M1-175"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "typeKeys": ["gap-20261222|반비례 관계 y=a/x의 그래프|M1-164"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(응용)",
+      "typeKeys": ["gap-20261222|순서쌍과 좌표평면(응용)|M1-174"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(해의 응용)|M1-167"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-168"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "typeKeys": ["gap-20261222|유리수의 나눗셈|M1-161"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "typeKeys": ["gap-20261222|유리수의 나눗셈|M1-170"],
+      "variants": 6
+    }
+  ]
+}

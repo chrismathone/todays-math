@@ -704,6 +704,762 @@
       "rpmMinor": "근호를 포함한 식의 계산",
       "rpmType": "M3-104",
       "rpmTitle": "소수점의 자리를 옮긴 제곱근을 문자로 나타내기"
+    },
+    {
+      "key": "gap-20261222|유리수와 소수|M2-111",
+      "grade": "중2",
+      "unitSection": "유리수와 소수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수와 소수",
+      "rpmType": "M2-111",
+      "rpmTitle": "일차방정식의 해를 유한소수로 나타낼 수 없을 조건"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-111",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-111",
+      "rpmTitle": "내심과 두 각의 이등분선이 외접원에서 자르는 호"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-112",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-112",
+      "rpmTitle": "한 꼭짓점을 공유하며 이어진 삼각형들의 내접원"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-113",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-113",
+      "rpmTitle": "두 예각의 사인의 비와 삼각비의 값"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-114",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-114",
+      "rpmTitle": "평행사변형의 대각선이 이루는 각의 삼각비"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-122",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-122",
+      "rpmTitle": "완전제곱식의 전개와 부호 조건으로 정하는 계수"
+    },
+    {
+      "key": "gap-20261222|인수분해|M3-123",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해",
+      "rpmType": "M3-123",
+      "rpmTitle": "완전제곱식이 될 조건과 정사각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 풀이|M3-124",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-124",
+      "rpmTitle": "숨은 공통식을 치환한 이차방정식과 자연수 순서쌍"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 풀이|M3-125",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-125",
+      "rpmTitle": "한 근이 주어진 이차방정식과 미정 계수"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 근의 공식과 응용|M3-126",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 근의 공식과 응용",
+      "rpmType": "M3-126",
+      "rpmTitle": "근의 공식에서 근호 안의 값의 부호와 미정 계수"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 근의 공식과 응용|M3-127",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 근의 공식과 응용",
+      "rpmType": "M3-127",
+      "rpmTitle": "무리수 근과 절편으로 세우는 이차방정식"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 활용|M3-129",
+      "grade": "중3",
+      "unitSection": "이차방정식의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 활용",
+      "rpmType": "M3-129",
+      "rpmTitle": "값을 올리면 손님이 줄 때 총액으로 세우는 이차방정식"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-130",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-130",
+      "rpmTitle": "근호로 나타낸 두 기준 수보다 작은 자연수의 개수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-131",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-131",
+      "rpmTitle": "무리식의 정수 부분과 자릿수 조건을 만족시키는 자연수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-132",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-132",
+      "rpmTitle": "제곱근의 곱 · 몫과 근호 안의 자연수"
+    },
+    {
+      "key": "gap-20261222|제곱근의 뜻과 성질|M3-133",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-133",
+      "rpmTitle": "제곱근의 성질과 부호 · 크기"
+    },
+    {
+      "key": "gap-20261222|무리수와 실수|M3-134",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-134",
+      "rpmTitle": "무리수와 유리수를 두 끝으로 하는 범위에 있지 않은 수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-135",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-135",
+      "rpmTitle": "문자로 둔 근호와 무리수의 대입"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-136",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-136",
+      "rpmTitle": "분모를 유리화한 수의 정수 부분과 소수 부분"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-137",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-137",
+      "rpmTitle": "곱셈 공식으로 구하는 무리수 식의 값"
+    },
+    {
+      "key": "gap-20261222|인수분해의 응용|M3-143",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해의 응용",
+      "rpmType": "M3-143",
+      "rpmTitle": "거듭제곱의 차를 거듭 인수분해해 찾는 약수"
+    },
+    {
+      "key": "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-144",
+      "rpmTitle": "사분면 조건과 꼭짓점이 놓인 직선으로 정하는 이차함수"
+    },
+    {
+      "key": "gap-20261222|이차함수와 그래프|M3-145",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-145",
+      "rpmTitle": "주사위의 눈으로 정하는 평행이동과 확률"
+    },
+    {
+      "key": "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-146",
+      "rpmTitle": "증가와 감소 · 축 · x축과 만나는 점으로 정하는 이차함수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-138",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-138",
+      "rpmTitle": "넓이가 주어진 정사각형을 잇거나 겹친 도형의 둘레"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-139",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-139",
+      "rpmTitle": "무리수 길이의 원기둥 전개도와 정육면체"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-141",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-141",
+      "rpmTitle": "변의 길이가 일차식인 도형의 넓이 — 중점으로 나눈 사다리꼴 · 길을 낸 꽃밭"
+    },
+    {
+      "key": "gap-20261222|인수분해의 응용|M3-142",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해의 응용",
+      "rpmType": "M3-142",
+      "rpmTitle": "반원으로 만든 도형 · 속이 빈 원기둥의 넓이를 인수분해로"
+    },
+    {
+      "key": "gap-20261222|인수분해|M3-140",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해",
+      "rpmType": "M3-140",
+      "rpmTitle": "모눈 위 정사각형의 변을 수직선으로 옮긴 두 수로 인수분해한 식의 값"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 활용|M3-128",
+      "grade": "중3",
+      "unitSection": "이차방정식의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 활용",
+      "rpmType": "M3-128",
+      "rpmTitle": "정사각형 안의 정사각형 · 반원 셋으로 세우는 이차방정식"
+    },
+    {
+      "key": "gap-20261222|이차함수와 그래프|M3-121",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-121",
+      "rpmTitle": "y=ax² 의 두 그래프와 수평선이 만나는 점의 비로 계수 구하기"
+    },
+    {
+      "key": "gap-20261222|이차함수의 최댓값과 최솟값|M3-147",
+      "grade": "중3",
+      "unitSection": "이차함수의 최댓값과 최솟값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수의 최댓값과 최솟값",
+      "rpmType": "M3-147",
+      "rpmTitle": "공이 그리는 포물선의 최고 높이 · 직각삼각형에 내접하는 직사각형의 최대 넓이"
+    },
+    {
+      "key": "gap-20261222|도수분포표|M1-121",
+      "grade": "중1",
+      "unitSection": "도수분포표",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포표",
+      "rpmType": "M1-121",
+      "rpmTitle": "세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-122",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-122",
+      "rpmTitle": "정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이"
+    },
+    {
+      "key": "gap-20261222|정다면체|M1-123",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정다면체",
+      "rpmType": "M1-123",
+      "rpmTitle": "겉면을 칠한 정육면체를 나눈 조각의 개수"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-127",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-127",
+      "rpmTitle": "반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피"
+    },
+    {
+      "key": "gap-20261222|기둥의 겉넓이와 부피|M1-132",
+      "grade": "중1",
+      "unitSection": "기둥의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "기둥의 겉넓이와 부피",
+      "rpmType": "M1-132",
+      "rpmTitle": "구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-134",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-134",
+      "rpmTitle": "한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형"
+    },
+    {
+      "key": "gap-20261222|대푯값|M1-135",
+      "grade": "중1",
+      "unitSection": "대푯값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값",
+      "rpmType": "M1-135",
+      "rpmTitle": "한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-136",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-136",
+      "rpmTitle": "상자에 묶인 줄 끝의 공이 움직이는 공간의 부피"
+    },
+    {
+      "key": "gap-20261222|다면체|M1-138",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다면체",
+      "rpmType": "M1-138",
+      "rpmTitle": "면의 개수와 꼭짓점의 개수를 견주는 다면체"
+    },
+    {
+      "key": "gap-20261222|회전체|M1-140",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "회전체",
+      "rpmType": "M1-140",
+      "rpmTitle": "한 평면으로 잘라 삼각형 단면이 나오는 입체도형"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmType": "M1-142",
+      "rpmTitle": "시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분"
+    },
+    {
+      "key": "gap-20261222|두 직선의 위치 관계|M1-146",
+      "grade": "중1",
+      "unitSection": "두 직선의 위치 관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "두 직선의 위치 관계",
+      "rpmType": "M1-146",
+      "rpmTitle": "평행한 직선의 묶음과 교점의 개수"
+    },
+    {
+      "key": "gap-20261222|도수분포다각형|M1-125",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포다각형",
+      "rpmType": "M1-125",
+      "rpmTitle": "한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율"
+    },
+    {
+      "key": "gap-20261222|원과 부채꼴|M1-130",
+      "grade": "중1",
+      "unitSection": "원과 부채꼴",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 부채꼴",
+      "rpmType": "M1-130",
+      "rpmTitle": "반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각"
+    },
+    {
+      "key": "gap-20261222|다각형의 내각과 외각|M1-133",
+      "grade": "중1",
+      "unitSection": "다각형의 내각과 외각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형의 내각과 외각",
+      "rpmType": "M1-133",
+      "rpmTitle": "별 모양 다각형의 내각의 합"
+    },
+    {
+      "key": "gap-20261222|각|M1-141",
+      "grade": "중1",
+      "unitSection": "각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "각",
+      "rpmType": "M1-141",
+      "rpmTitle": "평각 위에 놓인 각들의 규칙과 비"
+    },
+    {
+      "key": "gap-20261222|점, 선, 면|M1-145",
+      "grade": "중1",
+      "unitSection": "점, 선, 면",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "점, 선, 면",
+      "rpmType": "M1-145",
+      "rpmTitle": "한 직선 위의 점과 중점 사이의 거리"
+    },
+    {
+      "key": "gap-20261222|줄기와 잎 그림|M1-147",
+      "grade": "중1",
+      "unitSection": "줄기와 잎 그림",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "줄기와 잎 그림",
+      "rpmType": "M1-147",
+      "rpmTitle": "줄기와 잎이 뒤바뀐 그림을 되돌려 읽기"
+    },
+    {
+      "key": "gap-20261222|상대도수|M1-124",
+      "grade": "중1",
+      "unitSection": "상대도수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "상대도수",
+      "rpmType": "M1-124",
+      "rpmTitle": "두 반의 상대도수 분포 그래프를 견주어 판별하기"
+    },
+    {
+      "key": "gap-20261222|도수분포다각형|M1-126",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포다각형",
+      "rpmType": "M1-126",
+      "rpmTitle": "학생 수가 같은 두 반에서 모르는 도수 구하기"
+    },
+    {
+      "key": "gap-20261222|뿔의 겉넓이와 부피|M1-128",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "뿔의 겉넓이와 부피",
+      "rpmType": "M1-128",
+      "rpmTitle": "큰 뿔에서 잘라 낸 뿔 · 기둥을 자른 뿔의 부피"
+    },
+    {
+      "key": "gap-20261222|뿔의 겉넓이와 부피|M1-129",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "뿔의 겉넓이와 부피",
+      "rpmType": "M1-129",
+      "rpmTitle": "큰 밑면을 맞붙인 두 원뿔대의 겉넓이"
+    },
+    {
+      "key": "gap-20261222|회전체|M1-131",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "회전체",
+      "rpmType": "M1-131",
+      "rpmTitle": "회전축에 꼭짓점이 있거나 떨어진 직각삼각형을 돌린 입체의 겉넓이"
+    },
+    {
+      "key": "gap-20261222|부채꼴의 호의 길이와 넓이|M1-137",
+      "grade": "중1",
+      "unitSection": "부채꼴의 호의 길이와 넓이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "부채꼴의 호의 길이와 넓이",
+      "rpmType": "M1-137",
+      "rpmTitle": "도형을 굴릴 때 움직인 거리 · 트랙의 출발선"
+    },
+    {
+      "key": "gap-20261222|정다면체|M1-139",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정다면체",
+      "rpmType": "M1-139",
+      "rpmTitle": "조건으로 다면체를 정해 요소의 개수 세기 · 정다면체의 성질 판별"
+    },
+    {
+      "key": "gap-20261222|공간에서 평면의 위치 관계|M1-143",
+      "grade": "중1",
+      "unitSection": "공간에서 평면의 위치 관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "공간에서 평면의 위치 관계",
+      "rpmType": "M1-143",
+      "rpmTitle": "연장하면 만나는 모서리를 뺀 꼬인 위치 · 평면이 나누는 공간"
+    },
+    {
+      "key": "gap-20261222|다면체|M1-144",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다면체",
+      "rpmType": "M1-144",
+      "rpmTitle": "정육면체를 평면으로 자른 두 입체의 모서리의 개수"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-148",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-148",
+      "rpmTitle": "연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수"
+    },
+    {
+      "key": "gap-20261222|소수와 거듭제곱|M1-150",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소수와 거듭제곱",
+      "rpmType": "M1-150",
+      "rpmTitle": "몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-152",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-152",
+      "rpmTitle": "두 단위분수의 합으로 분모 찾기"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-153",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-153",
+      "rpmTitle": "곱하거나 나누어 제곱인 수 만들기"
+    },
+    {
+      "key": "gap-20261222|공약수와 최대공약수|M1-154",
+      "grade": "중1",
+      "unitSection": "공약수와 최대공약수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "공약수와 최대공약수",
+      "rpmType": "M1-154",
+      "rpmTitle": "배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수"
+    },
+    {
+      "key": "gap-20261222|일차식의 뜻Ⅱ|M1-149",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차식의 뜻Ⅱ",
+      "rpmType": "M1-149",
+      "rpmTitle": "규칙대로 늘어놓은 일차식의 미정계수"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 풀이|M1-151",
+      "grade": "중1",
+      "unitSection": "일차방정식의 풀이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 풀이",
+      "rpmType": "M1-151",
+      "rpmTitle": "분수마다 1 을 빼면 같은 식으로 묶이는 방정식"
+    },
+    {
+      "key": "gap-20261222|일차식의 뜻Ⅱ|M1-155",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차식의 뜻Ⅱ",
+      "rpmType": "M1-155",
+      "rpmTitle": "상수배한 식을 더할 것을 잘못 뺀 계산"
+    },
+    {
+      "key": "gap-20261222|문자의 사용과 식의 값|M1-157",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-157",
+      "rpmTitle": "한 번 할인과 연속 두 번 할인"
+    },
+    {
+      "key": "gap-20261222|일차식의 뜻Ⅱ|M1-158",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차식의 뜻Ⅱ",
+      "rpmType": "M1-158",
+      "rpmTitle": "기호로 정한 두 연산에 다항식 넣기"
+    },
+    {
+      "key": "gap-20261222|일차식의 뜻Ⅱ|M1-159",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차식의 뜻Ⅱ",
+      "rpmType": "M1-159",
+      "rpmTitle": "수직선 위 일차식 두 점과 길이의 비"
+    },
+    {
+      "key": "gap-20261222|방정식과 그 해|M1-156",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "방정식과 그 해",
+      "rpmType": "M1-156",
+      "rpmTitle": "항등식의 빈칸과 맞댄 상수"
+    },
+    {
+      "key": "gap-20261222|등식의 성질|M1-160",
+      "grade": "중1",
+      "unitSection": "등식의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "등식의 성질",
+      "rpmType": "M1-160",
+      "rpmTitle": "두 종류의 공을 덜어 내는 저울"
+    },
+    {
+      "key": "gap-20261222|유리수의 덧셈과 뺄셈|M1-162",
+      "grade": "중1",
+      "unitSection": "유리수의 덧셈과 뺄셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 덧셈과 뺄셈",
+      "rpmType": "M1-162",
+      "rpmTitle": "서로의 높이 차를 한 기준으로"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(거리, 속력, 시간)|M1-163",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(거리, 속력, 시간)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(거리, 속력, 시간)",
+      "rpmType": "M1-163",
+      "rpmTitle": "중간에 되돌아온 뒤 다시 다녀온 시간"
+    },
+    {
+      "key": "gap-20261222|최대공약수와 최소공배수의 활용|M1-165",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "최대공약수와 최소공배수의 활용",
+      "rpmType": "M1-165",
+      "rpmTitle": "일하고 쉬는 주기가 다른 두 사람"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(도형, 농도, 일)|M1-169",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(도형, 농도, 일)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(도형, 농도, 일)",
+      "rpmType": "M1-169",
+      "rpmTitle": "물과 소금을 함께 넣어 농도가 몇 배"
+    },
+    {
+      "key": "gap-20261222|문자의 사용과 식의 값|M1-173",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-173",
+      "rpmTitle": "평행하게 여러 번 자른 직육면체의 겉넓이"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(나이, 과부족, 예금)|M1-175",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(나이, 과부족, 예금)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(나이, 과부족, 예금)",
+      "rpmType": "M1-175",
+      "rpmTitle": "두 종류 물건의 과부족을 잇기"
+    },
+    {
+      "key": "gap-20261222|반비례 관계 y=a/x의 그래프|M1-164",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "반비례 관계 y=a/x의 그래프",
+      "rpmType": "M1-164",
+      "rpmTitle": "시간 단위를 맞춘 반비례 · 정비례와 반비례를 함께"
+    },
+    {
+      "key": "gap-20261222|순서쌍과 좌표평면(응용)|M1-174",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "순서쌍과 좌표평면(응용)",
+      "rpmType": "M1-174",
+      "rpmTitle": "문자 좌표의 사분면으로 다른 점의 사분면"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(해의 응용)|M1-167",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(해의 응용)",
+      "rpmType": "M1-167",
+      "rpmTitle": "해가 자연수(정수)가 되는 미정계수"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-168",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmType": "M1-168",
+      "rpmTitle": "직각으로 꺾으며 늘이는 선분"
+    },
+    {
+      "key": "gap-20261222|유리수의 나눗셈|M1-161",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-161",
+      "rpmTitle": "서로 다른 수를 골라 만드는 식의 극값"
+    },
+    {
+      "key": "gap-20261222|유리수의 나눗셈|M1-170",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-170",
+      "rpmTitle": "다섯 혼합 계산식의 크기순"
     }
   ]
 }

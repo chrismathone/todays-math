@@ -86,7 +86,9 @@ function Heads({ content }: { content: StudioEnglishExtract }) {
           data-english-extract-answer-head=""
           style={{ margin: "0 0 6px" }}
         >
-          <div style={{ fontWeight: 600 }}>{headTitle(head)}</div>
+          <div data-english-extract-answer-title="" style={{ fontWeight: 600 }}>
+            {headTitle(head)}
+          </div>
           <Labeled
             label="[해석]"
             text={made.translation}

@@ -1,0 +1,51 @@
+.paper {
+  max-width: 78ch;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.item + .item {
+  margin-top: 16px;
+}
+.passage summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--learn-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.siblings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+/* 교체 창은 이 카드를 «바꿀 문항»으로 다시 보인다 — 거기서는 더 담지 않는다 */
+:global([role="dialog"]) .siblings,
+:global(dialog) .siblings {
+  display: none;
+}
+.siblings button,
+.notice button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 12px;
+}
+.notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  color: var(--learn-ink);
+  font-size: 13px;
+}
+.notice p {
+  margin: 0;
+}

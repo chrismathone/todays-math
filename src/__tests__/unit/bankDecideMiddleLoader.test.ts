@@ -46,6 +46,7 @@ type Evidence = {
     hash: string;
     beforeBoundaryHash?: string;
     beforeDigitsHash?: string;
+    beforeBandTildeHash?: string;
   }[];
 };
 // Earlier 2026-10-18 audited fixes added ONLY a command boundary space in these
@@ -106,6 +107,18 @@ function capture(templates?: readonly string[]): Evidence {
         family: row.familyKey,
         format: row.questionType,
         hash: digest(stable(row)),
+        ...(JSON.stringify(row.figureSpec ?? null).includes("∼")
+          ? {
+              beforeBandTildeHash: digest(
+                stable({
+                  ...row,
+                  figureSpec: JSON.parse(
+                    JSON.stringify(row.figureSpec).replaceAll("∼", "~"),
+                  ),
+                }),
+              ),
+            }
+          : {}),
         ...(row.familyKey === ZERO_DIGITS_FAMILY
           ? {
               beforeDigitsHash: digest(
@@ -242,6 +255,12 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
     expect(figureFrameChanges).toHaveLength(
       Object.keys(FIGURE_FRAME_CHANGES).length,
     );
+    // 2026-12-26 — 도수분포표 계급의 `~` 가 수식에서 띄어쓰기로 찍히던 것을 `∼` 로 바꿨다.
+    // 그림의 물결표만 되돌린 행 전체의 지문이 기준과 같아야 하므로 다른 칸의 변경은 못 숨긴다.
+    const bandTildeChanges = changed.filter(
+      (row) => row.beforeBandTildeHash === beforeById.get(row.id),
+    );
+    expect(bandTildeChanges.length).toBeGreaterThan(0);
     expect(
       changed
         .filter((row) => row.format !== "객관식")
@@ -250,7 +269,8 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
             !boundaryChanges.includes(row) &&
             !digitsChanges.includes(row) &&
             !josaChanges.includes(row) &&
-            !figureFrameChanges.includes(row),
+            !figureFrameChanges.includes(row) &&
+            !bandTildeChanges.includes(row),
         )
         .map(({ id, family, format }) => ({ id, family, format })),
     ).toEqual([]);

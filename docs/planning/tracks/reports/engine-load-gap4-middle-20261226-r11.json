@@ -1,0 +1,581 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r11",
+      "at": "2026-12-25T20:28:22.752Z",
+      "count": 95
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v0|단답형",
+      "problemId": "43527232-af39-490c-8a76-8d7bb67404d0",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v0|객관식",
+      "problemId": "d54d8be7-b593-4d5e-a28f-26d6b7b53f69",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v1|단답형",
+      "problemId": "c370fded-29db-4948-a4b6-3fb681b5cf97",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v1|객관식",
+      "problemId": "900dbf3c-0e8c-4f08-a8da-8be17cb0a5ca",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v2|단답형",
+      "problemId": "abc7827c-e959-4d57-a6f5-40eee7ffca23",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v3|단답형",
+      "problemId": "8b8d02b7-aa3d-4bda-8e12-15c7df173296",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v4|단답형",
+      "problemId": "daa29083-6515-416f-ac57-199b90600404",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v4|객관식",
+      "problemId": "6af6c302-f0e3-4fbc-b7ca-e928ae3ea39c",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v5|단답형",
+      "problemId": "b34580f1-0a52-465f-897c-065ecc641324",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v5|객관식",
+      "problemId": "0bd59aa0-612f-4f5d-94b5-727733af7c9f",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v7|단답형",
+      "problemId": "d052c0f7-61d7-430a-b1dc-dbe46c4765c3",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v7|객관식",
+      "problemId": "6d39e381-bdfa-42d1-9bfb-01733b8af769",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v15|단답형",
+      "problemId": "56c358e1-e440-4578-9eeb-a6be84f96c41",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v18|단답형",
+      "problemId": "3577723d-06eb-46b5-938f-11016764c757",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v19|단답형",
+      "problemId": "11e816d7-1ce7-4372-b296-0b230e268bfa",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v24|단답형",
+      "problemId": "3bd0ba38-fa42-4f0f-b71a-82d781eaf708",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v24|객관식",
+      "problemId": "e7986c65-bb6a-497d-bb0c-a2d9dfba2d9c",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v29|단답형",
+      "problemId": "44f2ba06-3fc1-42d3-8c84-a6040a672fa4",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-148|s20261226|v29|객관식",
+      "problemId": "ce8d542a-1c8e-4fe5-be40-7c69bae67d28",
+      "origin": "중등 gap-20261222|소인수분해|M1-148 연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v0|단답형",
+      "problemId": "727921ff-7807-4bd6-8b49-eb29f25048d3",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v1|단답형",
+      "problemId": "0d9e510d-6bc6-41d2-8bb5-d8213243a9b4",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v2|단답형",
+      "problemId": "e269b573-84c5-4be5-994f-960b850eb85a",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v3|단답형",
+      "problemId": "ca14a54e-feec-4f65-9b5b-c48b90de26ff",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v4|단답형",
+      "problemId": "c4db901e-0afb-4915-9749-d4e2a0fffa89",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v7|단답형",
+      "problemId": "5a9bc8fa-1993-4b5a-bfe7-eaab23afa523",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v9|단답형",
+      "problemId": "7ca6fff7-63f3-4a5c-9117-e562cbaa5124",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소수와 거듭제곱|M1-150|s20261226|v10|단답형",
+      "problemId": "ecb8fbb9-035f-485f-8301-56d0ae949004",
+      "origin": "중등 gap-20261222|소수와 거듭제곱|M1-150 몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v0|단답형",
+      "problemId": "8d73ce84-3e35-4e77-897a-8bc7fb578238",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v0|객관식",
+      "problemId": "870be491-db20-457b-b2cb-4d3706b025de",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v1|단답형",
+      "problemId": "a6d7a84e-75d3-4c9a-91f8-fbcf80a9359b",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v1|객관식",
+      "problemId": "ea0a25f5-1949-420b-b5de-b0c4b904970a",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v2|단답형",
+      "problemId": "2137a634-b17c-4cbf-9bd1-976f7659022e",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v4|단답형",
+      "problemId": "e91a1b37-0f67-4900-b2e7-a4eb44954b3d",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v5|단답형",
+      "problemId": "2d1385ca-0a7f-4754-b6cb-a469b92118f4",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v11|단답형",
+      "problemId": "54fda001-0a60-45f8-aa15-b9d03f768c7f",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-152|s20261226|v11|객관식",
+      "problemId": "ff295577-d704-4630-9e06-0f5ad86b9424",
+      "origin": "중등 gap-20261222|소인수분해|M1-152 두 단위분수의 합으로 분모 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v0|단답형",
+      "problemId": "fa11bfa1-c165-4982-8037-6fd2fffe76c7",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v1|단답형",
+      "problemId": "b7b73b18-c6f4-460d-bf42-dc10ffd7d5bb",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v3|단답형",
+      "problemId": "17883e53-22c7-42ac-aca9-e463760f927f",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v4|단답형",
+      "problemId": "7bfdaf05-d239-460c-bbbe-8d979c30ad10",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v7|단답형",
+      "problemId": "2cbc85fd-9196-416a-b33f-3474946b89c5",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v8|단답형",
+      "problemId": "a183fcfd-48e0-4151-95d1-c91f9b82e1ea",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v9|단답형",
+      "problemId": "81e265b8-46ae-4464-ac89-b25062e8c9c8",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v11|단답형",
+      "problemId": "d2a4925f-a6ac-404b-a4b8-5cb7f8e7a9f7",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v22|단답형",
+      "problemId": "93ef147d-e4dd-4840-b460-70a42705615f",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v23|단답형",
+      "problemId": "895cb591-d37c-4b2a-b67c-1c9f4d1b60ee",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v25|단답형",
+      "problemId": "dbe736da-8b2e-45d6-a422-48ee653305a8",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|소인수분해|M1-153|s20261226|v46|단답형",
+      "problemId": "8d0e21c6-fd9c-4a65-8545-3ba973a9c2d5",
+      "origin": "중등 gap-20261222|소인수분해|M1-153 곱하거나 나누어 제곱인 수 만들기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v0|단답형",
+      "problemId": "5bc865cd-2d2c-4e1a-a1a7-34045ecd41ba",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v1|단답형",
+      "problemId": "3b182fbd-318f-4012-b3ca-5e7c1876ecd8",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v3|단답형",
+      "problemId": "cc39070e-471e-4542-ac9c-e3aa8b6bfc35",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v4|단답형",
+      "problemId": "1990e3c8-cda2-425c-a1f9-b80e00460807",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v6|단답형",
+      "problemId": "940b47f0-2ccd-44f5-9571-db00a674c1f1",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|공약수와 최대공약수|M1-154|s20261226|v22|단답형",
+      "problemId": "d0ff7f43-b596-4f14-b779-55067222a149",
+      "origin": "중등 gap-20261222|공약수와 최대공약수|M1-154 배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v0|단답형",
+      "problemId": "bbfc4686-8b69-48e2-856b-066ebcbe859c",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v1|단답형",
+      "problemId": "8522f4ab-bf8b-4ada-9fba-8eaa4fb3d208",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v3|단답형",
+      "problemId": "fcbff7c3-0047-4921-a77d-2fe835fbed2b",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v4|단답형",
+      "problemId": "3e591862-6967-4125-b3ce-f35cf76f199f",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v6|단답형",
+      "problemId": "177d0211-e24c-410b-9bab-bbd14ee4b8e7",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v7|단답형",
+      "problemId": "10861b43-1461-4e3b-bf23-b0e70aefc16b",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v14|단답형",
+      "problemId": "c4903943-c59f-4eff-a386-4f900ea2f614",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-149|s20261226|v16|단답형",
+      "problemId": "3baad822-3042-4072-b11a-18ba7b1c8181",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-149 규칙대로 늘어놓은 일차식의 미정계수",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v0|단답형",
+      "problemId": "5b6adfda-5f37-41de-9a8e-0be1a9485fd9",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v1|단답형",
+      "problemId": "36211c74-5292-48b2-98a9-dcb09fbc5eb9",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v2|단답형",
+      "problemId": "43487d3f-8ff7-4d57-bae3-ac9f96738c2c",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v4|단답형",
+      "problemId": "3a40b043-cc04-49ba-b1c4-2ab2b44345a9",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v6|단답형",
+      "problemId": "8ed7435e-1324-4caa-a133-3482d1befd2a",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v7|단답형",
+      "problemId": "9ae39336-60a9-431b-9285-59cb702b1fd8",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 풀이|M1-151|s20261226|v14|단답형",
+      "problemId": "36cf590f-87aa-4142-aac5-3d66e7411333",
+      "origin": "중등 gap-20261222|일차방정식의 풀이|M1-151 분수마다 1 을 빼면 같은 식으로 묶이는 방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v0|단답형",
+      "problemId": "81835a44-dcc7-413d-8581-4cc39e1f1195",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v1|단답형",
+      "problemId": "ba943722-2936-4651-a6df-0ad62f411741",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v2|단답형",
+      "problemId": "8d7dc1b4-1e2c-45b1-9ed8-972e09c6d02f",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v3|단답형",
+      "problemId": "8f4d0f02-5c2c-4e60-b7a3-4bb956e56e91",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v6|단답형",
+      "problemId": "54eaf474-9a25-4f94-addc-cc99603ff715",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-155|s20261226|v21|단답형",
+      "problemId": "710cb0f5-77bd-439d-a122-949bf2c4fd8c",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-155 상수배한 식을 더할 것을 잘못 뺀 계산",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v0|단답형",
+      "problemId": "df6ae483-aee8-4277-87e1-21f2fb525be1",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v1|단답형",
+      "problemId": "61a16fca-7096-465d-bea0-b0a76b359077",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v3|단답형",
+      "problemId": "129f8f23-6839-432e-bc00-3ec73fa514c9",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v4|단답형",
+      "problemId": "c13a93a8-f167-4a93-a1f3-a65070592d04",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v7|단답형",
+      "problemId": "541be37c-58cc-4ab3-9ea0-1b88db9843a8",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v8|단답형",
+      "problemId": "d67b94bf-7d01-4553-8840-d0253722ee47",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v11|단답형",
+      "problemId": "ba2321a2-1e23-49a0-a02a-079a22552edf",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|문자의 사용과 식의 값|M1-157|s20261226|v16|단답형",
+      "problemId": "91a19292-16f6-4152-a3f0-f00b4846ec91",
+      "origin": "중등 gap-20261222|문자의 사용과 식의 값|M1-157 한 번 할인과 연속 두 번 할인",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v0|단답형",
+      "problemId": "bbd87e5e-fb12-40f7-8784-04c233a2e6a1",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v1|단답형",
+      "problemId": "7882423b-36b6-4728-8442-5fc95e23ab5f",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v2|단답형",
+      "problemId": "e48abfc7-0f4d-42dd-b72e-f6891fe311e8",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v4|단답형",
+      "problemId": "68d8f2f3-848c-45c9-bc01-e2a97f642372",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v6|단답형",
+      "problemId": "907fa011-2d22-4b51-bca2-20d68779af32",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-158|s20261226|v23|단답형",
+      "problemId": "5696e5c3-19d6-491f-a14b-eb53ed124022",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-158 기호로 정한 두 연산에 다항식 넣기",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v0|단답형",
+      "problemId": "cbaf0e2d-c1ee-44ff-9b96-fcc2c0bc3f9f",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v1|단답형",
+      "problemId": "04eb8166-309f-46be-8f93-43b31e5e43e7",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v3|단답형",
+      "problemId": "61c0e6ac-c166-41df-b86a-2e7de902760d",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v4|단답형",
+      "problemId": "a9c98279-129c-4e6a-9ab8-265913067182",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v7|단답형",
+      "problemId": "e187c48b-a4cc-4480-a8bb-94d51fbddc70",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차식의 뜻Ⅱ|M1-159|s20261226|v10|단답형",
+      "problemId": "c11a1ff0-f427-4ea6-93e7-97758d62fc03",
+      "origin": "중등 gap-20261222|일차식의 뜻Ⅱ|M1-159 수직선 위 일차식 두 점과 길이의 비",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    }
+  ]
+}
