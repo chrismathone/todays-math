@@ -1598,6 +1598,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: 늘린 판 25차시를 통과본 덤프와 문항마다 견주었고(발문 · 정답 · 보기 같음), 첫 공개 두 차시는 모든 칸이 같다 · `highCubicRootItems` · `highIndeterminateItems` 시험이 표기와 검산을 본다. 종이에만 남는 것: 표와 그림이 단 폭에 드는가 · 긴 채점 기준이 정답지에서 잘리지 않는가.",
     hold: "여섯 줄의 견본에 이 차시들이 없다 — 한 벌을 따로 뽑아 본다.",
   },
+  "listening-practice-exam-homework": {
+    verdict: "실물",
+    sheet: "english-listening",
+    line: "«실전처럼» 과제의 A4 가 한 장이고 검사표의 기호 아래 점수가 읽힌다",
+    prep: "/dev/listening-practice-teacher?scene=exam → 검사표 → 김도현 → «A4 인쇄», 그리고 검사표의 «인쇄하기»",
+    how: "종이에만 남는 것: A4 가 한 장을 넘거나 꼬리말이 잘리는가 · 기호 아래 점수가 읽히는가 · 한 반이 두 장으로 갈리면 머리 줄이 다음 장에 다시 서는가.",
+    hold: "여섯 줄의 견본에 «실전처럼» 낸 과제가 없다 — 위 두 장을 따로 뽑아 본다.",
+  },
   "english-bank-exam-20261226": {
     verdict: "실물",
     sheet: "english-extract",
