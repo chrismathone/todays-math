@@ -227,7 +227,7 @@ export const all = () =>
                 }
               }
             }
-    const [a, b] = [pick(zero, `${KEY}:0`), pick(one, `${KEY}:1`)];
+    const [a, b] = [pick(zero, `${KEY}:0`, 400), pick(one, `${KEY}:1`, 400)];
     const out: Args[] = [];
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
       if (i < b.length) out.push(b[i]!);

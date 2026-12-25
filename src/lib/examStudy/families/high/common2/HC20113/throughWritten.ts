@@ -116,7 +116,9 @@ export const all = () =>
           }
         }
     }
-    const lanes = [0, 1].map((ask) => list.filter((a) => a[0] === ask));
+    const lanes = [0, 1].map((ask) =>
+      list.filter((a) => a[0] === ask).slice(0, 400),
+    );
     const out: Args[] = [];
     for (let i = 0; lanes.some((l) => i < l.length); i++)
       for (const l of lanes) if (i < l.length) out.push(l[i]!);

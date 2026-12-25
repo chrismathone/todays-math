@@ -203,7 +203,7 @@ export const all = () =>
               }
           }
         }
-    const picked = lanes.map((l, i) => pick(l, `${KEY}:${i}`));
+    const picked = lanes.map((l, i) => pick(l, `${KEY}:${i}`, 400));
     const out: Args[] = [];
     for (let i = 0; picked.some((l) => i < l.length); i++)
       for (const l of picked) if (i < l.length) out.push(l[i]!);
