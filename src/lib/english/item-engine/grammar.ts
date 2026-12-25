@@ -85,6 +85,18 @@ const BEFORE_VERB = new Set(
     " ",
   ),
 );
+/** 문장 첫머리에서 뒤의 형용사가 아니라 문장 전체를 꾸미는 말 — Then clear water runs … */
+const OPENERS = new Set(
+  "then now here there today soon still later also again often usually sometimes first next instead however thus therefore maybe perhaps finally suddenly meanwhile".split(
+    " ",
+  ),
+);
+/** «through stock records, which …» — 명사 뒤의 -s 꼴 바로 뒤에 쉼표가 오면 동사가 아니라 복수 명사일 수 있다 */
+const maybePlural = (t: Token[], i: number) =>
+  t[i].form === "s" &&
+  !!nounReading(t[i].low) &&
+  nominal(t[i - 1]) &&
+  t[i + 1]?.text === ",";
 /** 명사구의 앞 끝 — 관사 · 소유격 · 형용사를 따라 왼쪽으로 */
 function phraseStart(t: Token[], noun: number): number {
   let at = noun;
@@ -182,6 +194,20 @@ function subjectBefore(
   if (body[0].tag === "prep" || !nominal(t[verb - 1])) return null;
   // «suggested that he take» — 동사원형을 쓰는 절
   if (edge?.tag === "that" && WISHES.has(t[from - 2]?.base ?? "")) return null;
+  // «waiting until spring is …» — 주어는 spring 이 아니라 waiting 이다
+  if (/^(?:until|till|before|after|since)$/.test(edge?.low ?? "")) {
+    const open = t
+      .slice(0, from)
+      .findLastIndex(({ tag: kind }) => kind === "p");
+    // before a debate begins is sensible — 뒤에 동사가 하나 더 있으면 이 동사는 before 절의 것이다
+    const rest = t.slice(verb + 1);
+    const stop = rest.findIndex(({ tag: kind }) => kind === "p");
+    if (
+      t[open + 1]?.form === "ing" &&
+      !finite((stop < 0 ? rest : rest.slice(0, stop))[0])
+    )
+      return null;
+  }
   const cut = body.findIndex(({ tag: kind }) => kind === "prep");
   const front = cut < 0 ? body : body.slice(0, cut);
   const last = front.length - 1;
@@ -364,7 +390,9 @@ export const RULES: readonly Rule[] = [
           return [];
         if (/^(?:if|as|whether)$/.test(t[subject.from - 1]?.low ?? ""))
           return []; // 가정법의 were
-        const whole = text(s, t, subject.from, subject.head);
+        if (maybePlural(t, i)) return [];
+        const opens = OPENERS.has(t[subject.from].low) ? 1 : 0;
+        const whole = text(s, t, subject.from + opens, subject.head);
         if (
           /\b(?:both|each|every|either|neither|many|much|most|some|all|any|no|none|half)\b/i.test(
             whole,
@@ -435,7 +463,7 @@ export const RULES: readonly Rule[] = [
         // «Voting used to be much louder than it is now» — is 의 주어는 it 이다
         if (["subj", "it"].includes(t[i - 1].tag)) return [];
         const number = verbNumber(t[i]);
-        if (number !== "sg" || i - start < 2) return [];
+        if (number !== "sg" || i - start < 2 || maybePlural(t, i)) return [];
         // «Waiting also prevents» — also 는 동사를 꾸민다
         const end = BEFORE_VERB.has(t[i - 1].low) ? i - 2 : i - 1;
         return [
@@ -916,6 +944,21 @@ export const RULES: readonly Rule[] = [
         if (t[open - 1]?.tag === "conj") return [];
         const main = t.slice(0, i - 1).filter(finite);
         if (!main.length || t[0].tag === "sub") return [];
+        // Where neither exists, waiting … is — 앞의 것이 절 하나뿐이면 -ing 는 주어다
+        if (
+          /^(?:where|when|wherever|whenever|while)$/.test(t[0].low) &&
+          !t
+            .slice(t.findIndex(({ text }) => text === ",") + 1, i - 1)
+            .some(finite)
+        )
+          return [];
+        // ~, following years of protest — 전치사로 굳은 말이라 동작을 덧붙이는 자리가 아니다
+        if (
+          /^(?:excluding|regarding|concerning|considering|following|according)$/.test(
+            v.low,
+          )
+        )
+          return [];
         // “…,” she says, pushing — 말을 옮기는 글에서는 동사를 쉼표로 늘어놓기도 한다
         if (/["“”]/.test(s)) return [];
         // «A, B, and C» 로 늘어놓은 자리와, 뒤에 또 동사가 와 주어가 되는 자리는 뺀다
@@ -941,7 +984,11 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong,
-            why: `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${opening(s, t, i)})으로 써야 한다.`,
+            ...(v.low === "including" ? { point: "전치사 including" } : {}),
+            why:
+              v.low === "including"
+                ? "쉼표 앞에 이미 완전한 절이 있으므로 동사를 또 쓰지 못하고, 「~을 포함하여」라는 뜻으로 앞말에 예를 덧붙이는 전치사 including을 써야 한다."
+                : `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${opening(s, t, i)})으로 써야 한다.`,
           },
         ];
       }),
@@ -1244,7 +1291,9 @@ export const RULES: readonly Rule[] = [
         if (next?.tag === "that") {
           let at = i + 2;
           while (t[at]?.tag === "adv" || t[at]?.tag === "not") at++;
-          if (finite(t[at])) return [];
+          // «It is the way of judging that undermines …» — 사전에 없는 말이라도 -s 로 끝나면 동사로 본다
+          if (finite(t[at]) || (t[at]?.tag === "?" && /[^s]s$/.test(t[at].low)))
+            return [];
         }
         // 뒤에 목적어나 부사가 이어져야 명사가 아니라 동명사다
         if (
@@ -1275,6 +1324,8 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
+        if (COMPOUND_ING.test(`${v.low} ${nounReading(next.low)?.base ?? ""}`))
+          return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
         // «waiting on folding chairs» — 접이식 의자다. by folding paper 는 그대로 동명사다
@@ -1306,7 +1357,17 @@ export const RULES: readonly Rule[] = [
             at: i,
             wrong: v.base!,
             level: 2,
-            why: `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말${inParens(phraseText(s, t, i + 1))}을 거느리므로 동명사를 써야 한다.`,
+            // extend this way of thinking to parties — to 는 extend 에 딸렸고, about bathing itself 의 itself 는 목적어가 아니다
+            why:
+              (next.tag === "to" &&
+                t[i + 2]?.form !== "base" &&
+                /^(?:way|line|habit|style|kind|type|sort)s?$/.test(
+                  t[i - 2]?.low ?? "",
+                )) ||
+              (/^(?:itself|themselves)$/.test(next.low) &&
+                ALONE_ING.test(v.low))
+                ? `전치사 ${prep.low}의 목적어 자리이므로 동명사를 써야 한다.`
+                : `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말${inParens(phraseText(s, t, i + 1))}을 거느리므로 동명사를 써야 한다.`,
           },
         ];
       }),
@@ -1636,11 +1697,23 @@ export const RULES: readonly Rule[] = [
           t[i + 2]?.tag === "adj"
         )
           return [];
+        // cut down their hours and finally closed — 명사 뒤의 and 다음에 오는 -ed 는 앞 동사와 나란한 동사다
+        const second =
+          next.tag === "adj" &&
+          t[i - 1]?.tag === "conj" &&
+          nominal(t[i - 2]) &&
+          verbReadings(next.low).some(({ forms }) => forms.has("past")) &&
+          t
+            .slice(0, i - 1)
+            .some(({ form }) => form === "past" || form === "base");
         return [
           {
             at: i,
             wrong: adjective,
-            why: `뒤의 ${modified(t[i - 1], next)} 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+            ...(second ? { point: "동사를 꾸미는 부사", level: 2 } : {}),
+            why: second
+              ? `동사(${next.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`
+              : `뒤의 ${modified(t[i - 1], next)} 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
           },
         ];
       }),
@@ -2049,10 +2122,21 @@ export const RULES: readonly Rule[] = [
         !(verb.low === "were" || verb.low === "had" || verb.form === "past")
       )
         return [];
-      const outside = end < 0 ? t.slice(0, at) : t.slice(end);
-      const would = outside.find(({ low }) =>
-        /^(?:would|could|might)$/.test(low),
-      );
+      const bent = ({ low }: Token) => /^(?:would|could|might)$/.test(low);
+      // «would do little harm if …, as a second opinion that might …» — 뒤의 might 는 주절의 것이 아니다
+      const would =
+        t.slice(0, at).find(bent) ??
+        (end < 0
+          ? undefined
+          : t.find(
+              (token, n) =>
+                n > end &&
+                bent(token) &&
+                !(
+                  ["that", "wh"].includes(t[n - 1]?.tag ?? "") &&
+                  nominal(t[n - 2])
+                ),
+            ));
       if (!would) return [];
       const wrong = { would: "will", could: "can", might: "may" }[would.low]!;
       const past =
@@ -2171,6 +2255,12 @@ const MODIFYING_ING = new Set(
     " ",
   ),
 );
+/** 두 낱말이 한 이름인 -ing — drinking water 는 «물을 마시는 것»이 아니라 식수다 */
+const COMPOUND_ING =
+  /^(?:drinking (?:water|fountain|straw)|cooking (?:oil|pot|gas|skill)|washing (?:powder|line)|swimming suit|parking (?:space|ticket|garage)|chewing gum|baking (?:soda|powder|sheet)|reading (?:glass|material|skill|level|list)|teaching (?:material|method|assistant)|learning (?:material|style|goal|environment)|building (?:material|block|site)|cutting (?:board|edge)|hearing aid|fishing (?:boat|net|village|rod|line)|hiking (?:trail|gear|route)|racing (?:car|bike)|shipping (?:cost|fee|container)|heating (?:cost|bill|pipe)|wrapping paper|turning point|writing (?:paper|desk|skill)|cleaning (?:product|supply|staff)|packing (?:material|tape)|packaging (?:material|waste)|voting (?:booth|right)|operating (?:cost|room)|driving (?:force|school|test|license)|opening (?:ceremony|note|line)|closing (?:ceremony|date|line)|serving (?:size|spoon|dish)|sewing kit|walking (?:path|tour|trail)|answering service|living (?:thing|creature|cost|condition|standard|organism))$/;
+/** 목적어 없이 홀로 서는 -ing — 뒤의 itself 는 그 일을 힘주어 가리킨다 */
+const ALONE_ING =
+  /^(?:bathing|sleeping|reading|writing|learning|laughing|thinking|running|walking|swimming|eating|playing|traveling|singing|dancing|speaking|talking|waiting|working|cooking|studying|shopping)$/;
 /** 그 자리부터 세 낱말까지 — 구절이 먼저 끝나면 부호 앞에서 멈추고 «…» 를 붙이지 않는다 */
 function opening(s: string, t: Token[], from: number): string {
   const stop = t.findIndex((token, i) => i > from && token.tag === "p");

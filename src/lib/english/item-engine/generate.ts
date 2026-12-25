@@ -1204,6 +1204,45 @@ const FREE_TIME = (span: Word1[], i: number) =>
     : ["subj", "it", "det", "poss", "noun", "name"].includes(
         span[i + 2]?.tag ?? "",
       ));
+/** had stopped carrying water years earlier ↔ had years earlier stopped … — 때를 말하는 두 낱말도 자리를 옮긴다 */
+const FREE_SPAN = (span: Word1[], i: number) =>
+  /^(?:minute|hour|day|week|month|year|decade|century|centurie|moment)s?$/.test(
+    span[i].low,
+  ) && /^(?:earlier|later|before|ago|afterward)$/.test(span[i + 1]?.low ?? "");
+/** they wait longest ↔ the longest — 관사가 있으면 동사 뒤의 최상급에도 붙일 수 있다 */
+const FREE_MOST = (span: Word1[], i: number) =>
+  /^(?:longest|most|least|best|fastest|hardest|earliest|latest|closest|farthest)$/.test(
+    span[i].low,
+  ) &&
+  span[i - 1]?.tag === "verb" &&
+  // absorb most of the sunlight · make best use 는 명사구의 앞자리다
+  !["prep", "adj", "noun", "det", "poss"].includes(span[i + 1]?.tag ?? "") &&
+  span.some(({ low }) => low === "the");
+/** a critic shows that one claim … ↔ one critic … a claim · a screening would be a choice ↔ a choice would be a screening */
+const swaps = (span: Word1[]) => {
+  // 첫 글자가 대문자면 그 낱말이 문장의 첫말로 정해져 있다
+  if (/^(?:An?|One)$/.test(span[0].text)) return false;
+  // a line can become one 의 one 은 홀로 선 말이라 a 와 맞바꾸지 못한다
+  if (
+    span.some(({ low }) => /^an?$/.test(low)) &&
+    span.some(
+      ({ low }, i) =>
+        low === "one" && ["adj", "noun"].includes(span[i + 1]?.tag ?? ""),
+    )
+  )
+    return true;
+  const be = span.findIndex(({ tag }) => tag === "be");
+  const named = (part: Word1[]) =>
+    /^an?$/.test(part[0]?.low ?? "") &&
+    (part[part.length - 1].tag === "noun" ||
+      part[part.length - 1].form === "ing") &&
+    part.every(({ tag }) => ["det", "adj", "noun", "verb"].includes(tag));
+  return (
+    be > 1 &&
+    named(span.slice(0, span[be - 1].tag === "modal" ? be - 1 : be)) &&
+    named(span.slice(be + 1))
+  );
+};
 /** serves you better ↔ better serves you — 목적어 뒤에서 동사를 꾸미는 말. make the soup better 의 보어는 아니다 */
 const FREE_BETTER = (span: Word1[], i: number) =>
   /^(?:better|best|more|less|most)$/.test(span[i].low) &&
@@ -1754,6 +1793,29 @@ const wordOrder: Generator = (passage, ask, random) => {
             ["s", "past"].includes(span[verbAt].form ?? ""))
         )
           continue;
+        // Giving | more stalls to the line is fair · without | help it may not survive — 앞말의 목적어에서 끊으면 뒤의 동사는 다른 주어의 것이다
+        if (
+          verbAt > 0 &&
+          (lead?.form === "ing" || lead?.tag === "prep") &&
+          ["det", "poss", "num", "adj", "noun"].includes(span[0].tag)
+        ) {
+          const main = span.findIndex(({ tag, form }) =>
+            ["modal", "be", "have", "do"].includes(tag)
+              ? true
+              : tag === "verb" && (form === "s" || form === "past"),
+          );
+          if (
+            main > 0 &&
+            !span.slice(0, main).some(
+              ({ tag, low }, i) =>
+                ["that", "wh", "sub"].includes(tag) ||
+                // spending | more than it changes the amount — than 뒤의 동사는 제 주어를 데리고 있다
+                low === "than" ||
+                (tag === "to" && span[i + 1]?.form === "base"),
+            )
+          )
+            continue;
+        }
         // an animal or | plant that can expect a long life — 관사를 앞말과 나눠 써 a 가 plant 앞에도 온다
         if (
           tokens[start - 1]?.tag === "conj" &&
@@ -1774,8 +1836,11 @@ const wordOrder: Generator = (passage, ask, random) => {
               token.tag === "name" ||
               /['’-]/.test(token.text) ||
               FREE_ADVERB(token, span[i + 1]) ||
-              FREE_TIME(span, i),
-          )
+              FREE_TIME(span, i) ||
+              FREE_SPAN(span, i) ||
+              FREE_MOST(span, i),
+          ) ||
+          swaps(span)
         )
           continue;
         // What … is ~ 는 앞뒤를 바꾸어도 말이 된다

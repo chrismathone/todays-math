@@ -329,6 +329,23 @@ export function tag(sentence: string): Token[] {
       /^(?:away|now|here|there|after|before|behind)$/.test(word(i + 1) ?? "")
     )
       return void (token.tag = "adv");
+    // Their presence favors males whose … — 소유격이 거느린 단수 명사 뒤의 -s 는, 문장에 아직 동사가 없고 뒤에 복수 명사가 오면 동사다
+    if (
+      prev === "noun" &&
+      tokens[i - 1].number === "sg" &&
+      noun?.number === "pl" &&
+      nounReading(word(i + 1) ?? "")?.number === "pl" &&
+      (word(i + 2) === "whose" ||
+        [undefined, "wh", "p", "prep"].includes(
+          CLOSED.get(word(i + 2) ?? "") ??
+            (/^\W/.test(word(i + 2) ?? ".") ? "p" : "?"),
+        )) &&
+      tokens
+        .slice(0, i - 1)
+        .every(({ tag: k }) => ["det", "poss", "adj"].includes(k)) &&
+      asVerb("s")
+    )
+      return;
     // the example set by classmates — 명사 뒤의 set by 는 두 낱말 이름이 아니라 «~가 정한»이다
     if (
       prev === "noun" &&

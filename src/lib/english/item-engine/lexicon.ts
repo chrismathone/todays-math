@@ -16,7 +16,9 @@ const NEVER_NOUN = new Set(
 export const NOUNS = new Set(
   split(lists.n).filter((word) => !NEVER_NOUN.has(word)),
 );
-export const VERBS = new Set(split(lists.v));
+/** 낱말표에 동사로 올라 있지 않지만 글에 동사로 나오는 말 */
+const MORE_VERBS = split("favor undermine");
+export const VERBS = new Set([...split(lists.v), ...MORE_VERBS]);
 export const ADJECTIVES = new Set(split(lists.a));
 export const ADVERBS = new Set(split(lists.r));
 
@@ -218,7 +220,7 @@ const ADVERB_OF: Record<string, string> = {
 /** 부사 꼴이 다른 뜻이거나, 형용사 꼴 그대로 부사로도 쓰는 말 — 형용사와 부사를 가르는 문항에 쓰지 않는다 */
 const EITHER = new Set(
   split(
-    "fast hard late early high low deep near close right wrong straight wide long short free just most pretty daily weekly monthly yearly likely friendly lovely lonely elderly silly ugly lively only cheap loud quick slow direct tight clear fine even still first last next light flat sharp clean sure afraid alive alike alone asleep awake aware ashamed able worth bare due available",
+    "fast hard late early high low deep near close right wrong straight wide long short free just most pretty daily weekly monthly yearly likely friendly lovely lonely elderly silly ugly lively only cheap loud quick slow direct tight clear fine even still first last next light flat sharp clean sure afraid alive alike alone asleep awake aware ashamed able worth bare due available present",
   ),
 );
 export function adverbOf(adjective: string): string | null {
