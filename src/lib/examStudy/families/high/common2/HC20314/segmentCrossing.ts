@@ -21,7 +21,10 @@ const CASES: Args[] = [
   [1, 6, -6, -3, 2, -1, 7, 4],
 ];
 const BRANCH = ["근호와 같아야 하는 식이 음수", "선분 밖에 놓인 점"] as const;
-const print = (x: string, y: string) => `$(${x}, ${y})$`;
+const print = (x: string, y: string) =>
+  x.includes("\\dfrac") || y.includes("\\dfrac")
+    ? `$\\left(${x}, ${y}\\right)$`
+    : `$(${x}, ${y})$`;
 function chart(a: number, b: number, q: number, A: Pt, B: Pt): Plot {
   const stop = B[0] + 3;
   const root = {
