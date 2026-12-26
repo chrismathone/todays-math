@@ -11,10 +11,10 @@ function situation(a: number, b: number, s: number, k: number) {
 const pair = (n: number, x: number, y: number) => `$${n}$, $(${x}, ${y})$`;
 type Row = [a: number, b: number, s: number, k: number];
 const rows: Row[] = [
-  [3, 5, 9, 0],
-  [3, 4, 12, 1],
-  [4, 2, 10, 0],
-  [5, 3, 15, 1],
+  [3, 7, 19, 0],
+  [3, 7, 39, 1],
+  [8, 4, 17, 0],
+  [5, 3, 35, 1],
 ];
 
 export const groupPair = spec<Row>({
@@ -36,11 +36,14 @@ export const groupPair = spec<Row>({
     domain: "양수 두 개와 양의 정수인 계수",
     when: "얻은 등호의 두 값이 양수이며 주어진 조건을 만족한다.",
     branch: "양변에 상수 더하기 / 가중한 합",
-    load: "계산한 제곱수 세 자리 이하",
+    load: "계산한 제곱수 네 자리 이하",
     count: 4,
     each: () => rows,
     test(a, b, s, k) {
       const { x, y, d, ans } = situation(a, b, s, k);
+      const z = k ? d / (a + 1) : (Math.sqrt((a + b) ** 2 + 4 * d) - a - b) / 2;
+      if (Math.abs(ans - (k ? (z + b) * z : 2 * z)) < 1e-8)
+        return "처음 두 수를 같게 둠";
       if (x === y || x < 1 || y < 1 || !Number.isInteger(y)) return "등호";
       return differs(
         ans,
@@ -77,13 +80,19 @@ export const groupPair = spec<Row>({
   },
   check(slots, form) {
     const [a, b, c] = slots.map(int);
-    const xs = range(1, 120)
-      .map((x) => [x, form ? (b - x) / a : (c - a * x) / (x + b)])
-      .filter(([, y]) => y > 0);
-    const target = ([x, y]: number[]) => (form ? (x + c) * y : x + y);
-    xs.sort((left, right) => (form ? -1 : 1) * (target(left) - target(right)));
-    const [x, y] = xs[0];
-    need(Number.isInteger(y) && (form ? x + c === a * y : x + b === y + a));
-    return res(pair(target(xs[0]), x, y));
+    if (form) {
+      const x = (b - c) / 2,
+        y = (b - x) / a;
+      need(x > 0 && y > 0);
+      return res(pair((x + c) * y, x, y));
+    }
+    // t=x+y로 놓으면 x에 관한 이차방정식의 판별식이 0인 경계가 된다.
+    const values = range(1, c).filter(
+      (t) => (t + a - b) ** 2 === 4 * (c - b * t),
+    );
+    need(values.length === 1);
+    const z = values[0],
+      x = (z + a - b) / 2;
+    return res(pair(z, x, z - x));
   },
 });
