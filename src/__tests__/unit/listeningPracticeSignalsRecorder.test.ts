@@ -166,6 +166,31 @@ describe("기록기 — 실패와 떠남", () => {
     expect(h.recorder.dropped).toBe(1);
   });
 
+  it("거절(4xx)이 세 번 잇달면 그 화면은 더 보내지 않는다 — 켜 둔 화면이 400 을 천 번 넘게 받았다(2026-12-26)", async () => {
+    const h = harness(["drop", "drop", "drop"]);
+    for (let i = 0; i < 6; i++) {
+      h.recorder.record({ type: "shown" });
+      h.recorder.flush();
+      await settle();
+    }
+    expect(h.posts).toHaveLength(3);
+    h.recorder.reopen();
+    h.recorder.record({ type: "shown" });
+    h.recorder.leave("pagehide");
+    expect(h.beacons).toHaveLength(0);
+    expect(h.recorder.dropped).toBe(3);
+  });
+
+  it("거절 사이에 받아 준 것이 있으면 계속 보낸다", async () => {
+    const h = harness(["drop", "drop", "ok", "drop", "drop", "ok"]);
+    for (let i = 0; i < 7; i++) {
+      h.recorder.record({ type: "shown" });
+      h.recorder.flush();
+      await settle();
+    }
+    expect(h.posts).toHaveLength(7);
+  });
+
   it("503 두 번 뒤의 망 실패 신호만으로는 재전송을 이어가지 않는다", async () => {
     const h = harness(["retry", "retry", "retry", "retry"]);
     h.recorder.record({ type: "shown" });

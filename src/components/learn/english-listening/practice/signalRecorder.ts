@@ -6,7 +6,8 @@
  *  - 보내는 때: 걸음이 바뀔 때(`begin`) · 모은 크기가 `PRACTICE_SIGNAL_PACKET_SOFT_BYTES` 에 닿을 때 · 가장 오래된 사건이 30초를
  *    넘길 때(다음 사건을 적을 때 본다 — 타이머를 돌리지 않는다) · 떠날 때(`leave` — beacon).
  *  - 실패하면 같은 꾸러미 id 로 **한 번** 다시 보낸다(서버가 두 번째를 한 번으로 친다). 또 실패하면 버리고 다음 꾸러미에
- *    `netFail`(signal)을 적는다. 4xx(남의 판 · 끝난 판 · 너무 큼)는 다시 보내지 않는다.
+ *    `netFail`(signal)을 적는다. 4xx(남의 판 · 끝난 판 · 너무 큼)는 다시 보내지 않는다. 409 한 번 · 그 밖의 4xx 가
+ *    `MAX_REFUSED` 번 잇달면 그 화면은 닫는다(더 적지도 보내지도 않는다).
  *  - 떠날 때는 아직 답을 못 받은 꾸러미와 남은 사건을 `sendBeacon` 으로 — 꾸러미마다 따로(브라우저가 64 KiB 까지만 싣는다 —
  *    꾸러미 상한 60 KiB).
  *  - 떠난 화면이 뒤로 가기 캐시(bfcache)에서 살아나면 `reopen()` — 새 화면(session · 차례 0 · 시각 원점)으로 다시 적는다(검토 S4).
@@ -57,6 +58,8 @@ export interface SignalRecorderOptions {
 
 /** 꾸러미 머리(꾸러미 id · 화면 · 차례 · 걸음 · 보낸 때)의 넉넉한 크기 */
 const ENVELOPE_BYTES = 320;
+/** 거절(4xx)이 이만큼 잇달면 다음 것도 거절이다 — 그만 보낸다(2026-12-26 — 켜 둔 화면 하나가 400 을 천 번 넘게 받았다) */
+const MAX_REFUSED = 3;
 
 export class PracticeSignalRecorder {
   private sessionId: string;
@@ -69,8 +72,10 @@ export class PracticeSignalRecorder {
   private lastT = 0;
   private readonly unacked = new Map<string, string>();
   private stopped = false;
-  /** 신호 서버의 409는 이 판 자체가 닫혔거나 한도를 다 썼다는 뜻이다. */
+  /** 신호 서버의 409는 이 판 자체가 닫혔거나 한도를 다 썼다는 뜻이다. 잇단 거절로도 닫는다. */
   private closed = false;
+  /** 잇달아 거절된 수 — 하나라도 받아 주면 0 */
+  private refused = 0;
   /** 버린 꾸러미 수(다시 보내도 실패) — 시험 · 화면 진단용 */
   dropped = 0;
 
@@ -176,7 +181,9 @@ export class PracticeSignalRecorder {
       outcome = { result: "retry", status: 0 };
     }
     if (!this.unacked.has(id)) return; // 떠날 때 beacon 으로 이미 보냈다
-    if (outcome.status === 409) {
+    if (outcome.result === "drop") this.refused++;
+    else if (outcome.result === "ok") this.refused = 0;
+    if (outcome.status === 409 || this.refused >= MAX_REFUSED) {
       this.closed = true;
       this.stopped = true;
       this.dropped += this.unacked.size + Number(this.buffer.length > 0);
