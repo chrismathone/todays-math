@@ -10,8 +10,9 @@ import type { HighLessonSpecs } from "../../spec";
 import { centerPair } from "./centerPair";
 import { centerOn } from "./centerOn";
 import { linePoint } from "./linePoint";
+import { findAxis } from "./findAxis";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
-  specs: [centerPair, centerOn, linePoint],
+  specs: [centerPair, centerOn, linePoint, findAxis],
 };
