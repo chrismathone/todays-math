@@ -282,7 +282,7 @@ const relay = fixedCatalog(
         tag,
         "세 방향",
         24,
-        `삼각형 $ABC$의 변 $AB$ 위에 $A,G,D,B$가 이 순서로, 변 $AC$ 위에 $A,F,H,E,C$가 이 순서로 놓여 있다. $DE\\parallel BC$, $FG\\parallel EB$, $GH\\parallel DC$이고 ${ratio("ADDB")}=3:1$이다. $G$는 선분 $AD$의 중점이고 ${ol("HF")}=21$일 때 선분 $EC$의 길이를 구하시오.`,
+        `삼각형 $ABC$의 변 $AB$ 위에 $A,G,D,B$가 이 순서로, 변 $AC$ 위에 $A,F,H,E,C$가 이 순서로 놓여 있다. $DE\\parallel BC$, $FG\\parallel EB$, $GH\\parallel DC$이고 $${ratio("ADDB")}=3:1$이다. $G$는 선분 $AD$의 중점이고 $${ol("HF")}=21$일 때 선분 $EC$의 길이를 구하시오.`,
         [
           "$DE\\parallel BC$이므로 $AE:AC=AD:AB=3:4$이다.",
           "$G$가 $AD$의 중점이므로 $AG:AB=3:8$이고 $GH\\parallel DC$이므로 $AH:AC=AG:AD=1:2$이다.",
