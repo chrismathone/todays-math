@@ -80,7 +80,7 @@ export const missingOutputs = spec<A>({
     return {
       branch: cases[i]!,
       form: i,
-      slots: ["a" + signed(k), r, s, u, v],
+      slots: ["a" + signed(k), r, s, u, r],
       answer: tex(answer),
       steps: [
         "$f$의 역함수가 존재하므로 $f$는 일대일대응이다. $f(2)=" +
@@ -93,10 +93,12 @@ export const missingOutputs = spec<A>({
           v +
           "$이다.",
         "$f^{-1}(" +
-          p +
-          ")<f^{-1}(" +
-          q +
-          ")$이므로 $f(1)=" +
+          r +
+          ")=2$이므로 $f^{-1}(" +
+          u +
+          ")=" +
+          (i ? 3 : 1) +
+          "$이다. 따라서 $f(1)=" +
           p +
           "$, $f(3)=" +
           q +
@@ -123,13 +125,14 @@ export const missingOutputs = spec<A>({
       (row) =>
         row[1] === read(r!) &&
         row[3] === read(s!) &&
-        [l, h].includes(row[0]!) &&
-        [l, h].includes(row[2]!) &&
         (form
           ? row.indexOf(l) > row.indexOf(h)
           : row.indexOf(l) < row.indexOf(h)),
     );
-    need(good.length === 1 && l < h, "대응은 하나");
+    need(
+      good.length === 1 && h === read(r!) && ![read(r!), read(s!)].includes(l),
+      "대응은 하나",
+    );
     return res(
       n(good[0]![0]! - k - good[0]![2]!),
       ...good[0]!.map((v, i) => [eq("f(" + (i + 1) + ")", v)]),
