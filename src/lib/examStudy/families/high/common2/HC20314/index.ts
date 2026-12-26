@@ -7,7 +7,8 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { inverseWindow } from "./inverseWindow";
 import { splitInverse } from "./splitInverse";
+import { inputOrder } from "./inputOrder";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20314",
-  specs: [inverseWindow, splitInverse],
+  specs: [inverseWindow, splitInverse, inputOrder],
 };
