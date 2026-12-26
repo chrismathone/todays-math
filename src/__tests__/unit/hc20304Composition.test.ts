@@ -29,3 +29,26 @@ describe("HC20304 세 함수 조건의 결정성", () => {
     }
   });
 });
+
+it("HC20304 합성 순서를 바꾼 값과 음수에서 절댓값을 빠뜨린 결과를 대조한다", () => {
+  const cases = [
+    [(x: number) => x * x - 3 * x, (x: number) => -2 * x + 1, 2, 13],
+    [(x: number) => Math.abs(2 * x - 3), (x: number) => x * x + x - 9, -2, -30],
+    [
+      (x: number) => Math.abs(x + 2),
+      (x: number) => Math.abs(2 * x - 9),
+      -4,
+      14,
+    ],
+  ] as const;
+  for (const [f, g, t, answer] of cases) {
+    expect(f(g(t)) - g(f(t))).toBe(answer);
+    expect(g(f(t)) - f(g(t))).not.toBe(answer);
+  }
+  const [, g] = cases[1];
+  expect(17 - g(-7)).toBe(-16);
+  const [F, G] = cases[2];
+  expect(F(-17) - 5).toBe(10);
+  expect(19 - G(-2)).toBe(6);
+  expect(F(-17) - G(-2)).toBe(2);
+});

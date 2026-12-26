@@ -18,6 +18,8 @@ function solve(f: number[], g: number[], target: number) {
       sum(reverse),
       sum(mid),
       sum(hits(f, target)),
+      sum(xs.filter((x) => f[f[x - 1]! - 1] === target)),
+      sum(xs.filter((x) => g[g[x - 1]! - 1] === target)),
       ...answers,
       answers.length,
     ],
@@ -44,11 +46,10 @@ function shape(f: number[], g: number[], t: number) {
   return keys.sort()[0]!;
 }
 const cases: Args[] = [
-  [[5, 1, 2, 2, 4], [4, 1, 5, 3, 2], 1],
+  [[4, 5, 2, 2, 1], [4, 1, 5, 3, 2], 1],
   [[5, 3, 4, 2, 1], [5, 1, 2, 5, 3], 5],
   [[2, 1, 4, 5, 1], [3, 5, 2, 4, 1], 3],
-  [[4, 1, 3, 5, 2], [2, 4, 4, 1, 5], 4],
-  [[2, 4, 2, 3, 1], [4, 3, 1, 2, 5], 3],
+  [[4, 1, 3, 5, 2], [2, 4, 4, 1, 4], 4],
   [[3, 5, 1, 4, 2], [3, 4, 5, 4, 1], 4],
 ];
 const head =
@@ -76,7 +77,7 @@ export const tableSum = spec<Args>({
     test: (...args) => {
       const { mid, answers, answer, errors } = solve(...args);
       if (
-        answers.length !== 2 ||
+        answers.length < 2 ||
         mid.length !== new Set(answers.map((x) => args[0][x - 1])).size
       )
         return "쓰지 않는 중간값";
@@ -91,15 +92,14 @@ export const tableSum = spec<Args>({
     const [f, g, t] = args;
     const { mid, answers, answer } = solve(...args);
     return {
-      branch: branches[mid.length - 1]!,
+      branch: branches[Math.min(1, mid.length - 1)]!,
       slots: [...f, ...g, t],
       answer: tex(answer),
       steps: [
         "$(g\\circ f)(x)=g(f(x))$이므로 $g$의 값이 $" +
           t +
           "$인 입력을 먼저 찾는다.",
-        list(xs).replace(/^/, "$x$가 차례로 ") +
-          "일 때 " +
+        "표에서 " +
           xs.map((i) => "$g(" + i + ")=" + g[i - 1] + "$").join(", ") +
           "이므로 $f(x)$의 값은 " +
           list(mid) +
