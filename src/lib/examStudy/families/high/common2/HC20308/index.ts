@@ -10,6 +10,7 @@ import { cancelCoeff } from "./cancelCoeff";
 import { absentLinear } from "./absentLinear";
 import { integerQuotient } from "./integerQuotient";
 import { absoluteCancel } from "./absoluteCancel";
+import { noParameter } from "./noParameter";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20308",
   specs: [
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     absentLinear,
     integerQuotient,
     absoluteCancel,
+    noParameter,
   ],
 };
