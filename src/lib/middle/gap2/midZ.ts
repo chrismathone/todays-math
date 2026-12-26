@@ -4,6 +4,7 @@ import { mul, type Rad } from "./midD";
 import { type Built, fixedCatalog } from "./midKit";
 import { deg, fig, ol, R, leg, div, T, type XY } from "./midV";
 import { bw, fit, polar, withCircle } from "./midW";
+import { withCircles } from "./midX";
 import { midGapEntry } from "./shared";
 
 type Drawing = Record<string, unknown>;
@@ -172,7 +173,7 @@ function angleProblem(
 ) {
   const mis = errors.map(([name, v]) => ({
     name,
-    x: R(2 * v, 2),
+    x: R(4 * v, 4),
     tex: deg(v),
   }));
   return bw(key, tag, R(answer), mis, mis[0]!.name, question, solution, {
@@ -274,6 +275,115 @@ const arcItem = (row: ArcRow): Built => {
 };
 export const ARC_CATALOG = fixedCatalog(ARC_ROWS, arcItem);
 
+// 접점에서 그은 현이 만드는 각을 다른 꼭짓점의 원주각으로 옮긴다.
+function parallelFig(t: number) {
+  const A = xy(90 + 2 * t),
+    B = xy(90),
+    C = xy(270 + 2 * t),
+    D = xy(90 - 2 * t);
+  const P = crossing(A, C, B, D);
+  return circleFig(
+    {
+      pts: { A, B, C, D, O: [0, 0], X: [-1.28, 1], Y: [1.23, 1], P },
+      segs: ["AB", "BC", "CD", "DA", "AO", "OP", "PC", "BP", "PD", "XY"],
+      names: "OABCDPX",
+      sides: { A: 200, B: 90, C: 20, D: 320, O: 150, P: 270, X: 180 },
+      size: 250,
+    },
+    "A",
+  );
+}
+function innerFig(t: number) {
+  const P = xy(2 * t),
+    k = 1 / (1 + P[1]);
+  const I: XY = [P[0] * k, P[1] * k];
+  const spec = fig({
+    pts: { A: [-1, 0], B: [1, 0], I, P, O: [0, 0], T: [I[0], 0] },
+    segs: ["AO", "OT", "TB", "AP", "PT"],
+    names: "OABIPT",
+    sides: { A: 180, B: 0, I: 270, P: 45, T: 270, O: 270 },
+    size: 231,
+  });
+  const f = fit(
+    withCircles(spec, [
+      ["O", "A"],
+      ["I", "T"],
+    ]),
+  ) as Drawing & { points: Record<string, object> };
+  for (const k of ["O", "I", "A", "B", "T", "P"])
+    f.points[k] = { ...f.points[k], dot: true };
+  return f;
+}
+type TanRow = { tag: "parallel" | "inner"; t: number };
+const TAN_ROWS: readonly TanRow[] = [
+  { tag: "parallel", t: 55 },
+  { tag: "parallel", t: 58 },
+  { tag: "parallel", t: 63 },
+  { tag: "parallel", t: 67 },
+  { tag: "inner", t: 17 },
+  { tag: "inner", t: 19 },
+  { tag: "inner", t: 23 },
+  { tag: "inner", t: 25 },
+];
+function tangentItem({ tag, t }: TanRow): Built {
+  const key = `${tag}|${t}`;
+  if (tag === "parallel") {
+    const y = 90 - t,
+      z = 180 - 2 * t,
+      v = 180 - y - z;
+    return angleProblem(
+      key,
+      tag,
+      v,
+      [
+        ["평행선에서 얻은 각을 그대로 교각으로 봄", t],
+        ["두 대각선이 이루는 이웃한 각을 답함", 180 - v],
+        ["대각선이 접선에 수직이라고 봄", 90],
+        ["접선과 현이 이루는 각을 두 배로 봄", 2 * t],
+        ["반원에서 구한 각과 접선의 각을 뺌", t - y],
+        ["밑각 하나를 답함", z],
+      ],
+      `지름이 $AC$인 원 $O$ 위에 네 점 $A$, $B$, $C$, $D$가 이 순서로 있다. 점 $B$에서 그은 접선은 변 $AD$와 평행하다. 접선 위에 $\\angle XBA=${deg(t)}$가 되도록 점 $X$를 잡는다. 두 대각선 $AC$, $BD$의 교점을 $P$라 할 때, $\\angle APB$의 크기를 구하시오.`,
+      [
+        `접선과 현이 이루는 각의 성질에 의하여 $\\angle BCA=${deg(t)}$이다.`,
+        `지름 $AC$에 대한 원주각이므로 $\\angle ABC=90^\\circ$이다. 따라서 $\\angle BAC=90^\\circ-${deg(t)}=${deg(y)}$이다.`,
+        `두 직선 $BX$, $AD$가 평행하므로 엇각의 크기가 같아 $\\angle BAD=\\angle XBA=${deg(t)}$이다.`,
+        `같은 호 $AB$에 대한 원주각이므로 $\\angle ADB=\\angle ACB=${deg(t)}$이다.`,
+        `삼각형 $ABD$에서 $\\angle ABD=180^\\circ-2\\times${deg(t)}=${deg(z)}$이다.`,
+        `따라서 삼각형 $ABP$에서 $\\angle APB=180^\\circ-${deg(y)}-${deg(z)}=${deg(v)}$이다.`,
+      ],
+      parallelFig(t),
+    );
+  }
+  const b = 90 - t,
+    k = b - t,
+    w = 45 + t;
+  return angleProblem(
+    key,
+    tag,
+    w,
+    [
+      ["반원의 원주각을 반으로만 나눔", 45],
+      ["다른 밑각을 답함", b],
+      ["두 각의 차를 답함", k],
+      ["등변삼각형에서 꼭지각을 빼지 않고 반으로 나눔", k / 2],
+      ["지름과 소원의 접선을 직각으로 봄", 90],
+      ["접선의 각을 반으로 줄임", 45 + t / 2],
+    ],
+    `지름이 $AB$인 원 $O$의 안쪽에서 원 $I$가 원 $O$와 점 $P$에서 접하고, 두 점 $O$, $B$ 사이의 점 $T$에서 지름 $AB$에 접한다. $\\angle PAB=${deg(t)}$일 때, $\\angle PTB$의 크기를 구하시오.`,
+    [
+      `두 원이 점 $P$에서 내접하므로 두 중심과 점 $P$는 한 직선 위에 있다. 점 $P$에서 두 원에 그은 공통접선과 직선 $AB$의 교점을 $K$라 하자.`,
+      `점 $I$는 선분 $OP$ 위에 있고 $IT$는 $AB$에 수직이므로 $\\angle POB$는 예각이다. 또 $OP$와 $PK$가 수직이므로 $K$는 선분 $OB$를 $B$ 쪽으로 연장한 부분에 있다.`,
+      `선분 $BP$를 그으면 지름에 대한 원주각이므로 $\\angle APB=90^\\circ$이고 $\\angle ABP=90^\\circ-${deg(t)}=${deg(b)}$이다.`,
+      `원 $O$의 접선과 현 $PB$가 이루는 각은 $\\angle KPB=\\angle PAB=${deg(t)}$이다.`,
+      `삼각형 $KPB$에서 외각의 성질에 의하여 $\\angle PKT=${deg(b)}-${deg(t)}=${deg(k)}$이다.`,
+      `점 $K$에서 원 $I$에 그은 두 접선의 길이가 같아 $${ol("KP")}=${ol("KT")}$이므로 $\\angle PTB=\\dfrac{180^\\circ-${deg(k)}}{2}=${deg(w)}$이다.`,
+    ],
+    innerFig(t),
+  );
+}
+export const TAN_CATALOG = fixedCatalog(TAN_ROWS, tangentItem);
+
 export const GAP2_MID_Z: TypeEntry[] = [
   midGapEntry(
     "중3",
@@ -288,5 +398,12 @@ export const GAP2_MID_Z: TypeEntry[] = [
     "M3-156",
     "반원의 두 할선과 두 호의 비 · 원 안팎의 두 각과 같은 호의 원주각",
     ARC_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "원주각의 활용",
+    "M3-157",
+    "접선에 평행한 변과 대각선의 교각 · 두 접점을 잇는 현과 지름의 교각",
+    TAN_CATALOG.pick,
   ),
 ];

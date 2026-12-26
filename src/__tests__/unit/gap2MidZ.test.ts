@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { ARC_CATALOG, FOOT_CATALOG, GAP2_MID_Z } from "@/lib/middle/gap2/midZ";
+import {
+  ARC_CATALOG,
+  TAN_CATALOG,
+  FOOT_CATALOG,
+  GAP2_MID_Z,
+} from "@/lib/middle/gap2/midZ";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r21.json";
@@ -13,6 +18,7 @@ import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
 const CATALOGS = {
+  "M3-157": TAN_CATALOG,
   "M3-156": ARC_CATALOG,
   "M3-155": FOOT_CATALOG,
 } as const;
@@ -121,7 +127,43 @@ function bisectAngle(f: (v: number) => number) {
   return (l + h) / 2;
 }
 
+const scale = (x: V, k: number) => x.map((v) => v * k);
+const ray = (d: number) => [
+  Math.cos((d * Math.PI) / 180),
+  Math.sin((d * Math.PI) / 180),
+];
+function turn(a: V, b: V, c: V) {
+  const x = sub(a, b),
+    y = sub(c, b);
+  return (
+    (Math.acos((x[0]! * y[0]! + x[1]! * y[1]!) / (len(x) * len(y))) * 180) /
+    Math.PI
+  );
+}
+const degreeAt = (c: string) => numAt(/=(\d+)\^/, c);
+function solveTan(c: string) {
+  const u = degreeAt(c);
+  if (c.includes("평행")) {
+    const B = ray(90),
+      A = ray(90 + 2 * u),
+      C = scale(A, -1),
+      D = [-A[0]!, A[1]!];
+    // AD와 접선이 수평이므로 D는 A의 좌우 대칭점이다.
+    const dx = D[0]! - B[0]!,
+      dy = D[1]! - B[1]!;
+    const k = -dx / (C[0]! * dy - C[1]! * dx);
+    const P = scale(C, k);
+    return turn(A, P, B);
+  }
+  const P = ray(2 * u);
+  const k = bisectAngle(
+    (t) => len(sub(P, scale(P, t / 180))) - (P[1]! * t) / 180,
+  );
+  const T = [(P[0]! * k) / 180, 0];
+  return turn(P, T, [1, 0]);
+}
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M3-157": solveTan,
   "M3-156": solveArc,
   "M3-155": solveFoot,
 };
