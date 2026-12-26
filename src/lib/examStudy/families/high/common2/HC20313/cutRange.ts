@@ -11,7 +11,7 @@ function solve(i: number, l: number, r: number, u: number, v: number) {
   const d = u - v,
     S = u + v,
     P = u * v;
-  const t = (18 - d * d) / 2;
+  const t = (d * d - r) / 2;
   const p = (2 * (r - l) - d * d) / (2 * d),
     q = d + p;
   const a = p * p - 2 * l,
@@ -31,10 +31,10 @@ function solve(i: number, l: number, r: number, u: number, v: number) {
     errors: i
       ? [
           v - t,
-          u - r,
-          u - (18 - d) / 2,
-          u - (18 - u * u) / 2,
-          u - (18 - v * v) / 2,
+          u - r / 2,
+          u - (d - r) / 2,
+          u - (u * u - r) / 2,
+          u - (v * v - r) / 2,
           u - t / 2,
           u + t,
         ]
@@ -62,18 +62,18 @@ export const cutRange = spec<A>({
   bundle: "경계와 범위",
   prompt: [
     "두 실수 $a$, $b$에 대하여 정의역이 $D=\\{x\\mid @\\le x\\le @,\\ 2x+a\\ge 0\\}$인 함수 $f(x)=\\sqrt{2x+a}+b$의 최댓값은 $@$, 최솟값은 $@$이다. 가능한 모든 $a+b$의 합을 구하는 과정을 서술하시오.",
-    "두 실수 $a$, $t$에 대하여 정의역이 $D=\\{x\\mid t\\le x\\le @,\\ 18-2x\\ge 0\\}$인 함수 $f(x)=a-\\sqrt{18-2x}$의 최댓값을 $M$, 최솟값을 $m$이라 하자. $M+m=@$, $Mm=@$일 때, $a-t$의 값을 구하는 과정을 서술하시오.",
+    "두 실수 $a$, $t$에 대하여 정의역이 $D=\\{x\\mid -t\\le x\\le t,\\ 8-2x\\ge 0\\}$인 함수 $f(x)=a-\\sqrt{8-2x}$의 최댓값을 $M$, 최솟값을 $m$이라 하자. $M+m=@$, $Mm=@$일 때, $a-t$의 값을 구하는 과정을 서술하시오.",
   ],
   args: [],
   more: {
     domain:
-      "첫째는 두 경우가 모두 성립하고 둘째는 주어진 오른쪽 끝에서 근호 안이 음수이다.",
+      "첫째는 두 경우가 모두 성립한다. 둘째는 두 끝의 값 차로 매개변수의 하한을 정한다.",
     when: "구간을 하나만 남기거나 최댓값과 최솟값을 뒤집으면 다른 답을 얻는다.",
     branch: branches.join(" / "),
     load: "정의역 제한, 경우 구분 또는 이차방정식, 끝값 복원",
     each: (): A[] => [
       [0, -3, 9, 8, 4],
-      [1, 0, 12, 5, -1],
+      [1, 0, 8, 6, -2],
     ],
     test: (...g) => {
       const [i, l, r, u, v] = g,
@@ -81,12 +81,14 @@ export const cutRange = spec<A>({
       if (
         u <= v ||
         !Number.isInteger(answer) ||
-        (i ? r <= 9 || t >= 9 : c >= -2 * l || a <= -2 * l || p <= 0)
+        (i ? r <= 0 || t <= r / 2 : c >= -2 * l || a <= -2 * l || p <= 0)
       )
         return "구간";
       return wrong(answer, errors);
     },
-    same: (i, l, r, u, v) => ["제한극값:" + i + ":" + (u - v) + ":" + (r - l)],
+    same: (i, l, r, u, v) => [
+      "제한최댓값과 최솟값:" + i + ":" + (u - v) + ":" + (r - l),
+    ],
     twin: (...g) => g.join("|"),
     count: 2,
     drop: (...g) => tex(solve(...g).errors[0]!),
@@ -97,15 +99,15 @@ export const cutRange = spec<A>({
         const big = (S + Math.sqrt(S * S - 4 * P)) / 2,
           small = S - big;
         if (
-          big - Math.sqrt(18 - 2 * t) !== small ||
-          small - t == errors[0] ||
-          big - t == answer ||
-          small - Math.sqrt(18 - 2 * t) === big
+          big - Math.sqrt(r + 2 * t) !== small ||
+          small - t !== errors[0] ||
+          big - t !== answer ||
+          small - Math.sqrt(r + 2 * t) === big
         )
           return "최댓값과 최솟값";
       } else {
         const pairs = [
-          [a, b!],
+          [a, b],
           [c, v],
         ];
         if (
@@ -129,19 +131,25 @@ export const cutRange = spec<A>({
     return {
       form: i,
       branch: branches[i]!,
-      slots: i ? [r, S, P] : [l, r, u, v],
+      slots: i ? [S, P] : [l, r, u, v],
       answer: tex(answer),
       answerError: "답을 다른 값으로 적었다. " + conclusionRule,
       steps: i
         ? [
-            "먼저 양 끝이 실제 정의역에 속하는지 확인한다.",
+            "정의역이 비어 있지 않으므로 $t\\ge 0$이다.",
             [
-              "$18-2x\\ge 0$에서 $x\\le 9$이므로 $D=\\{x\\mid t\\le x\\le 9\\}$이다. $x$가 커지면 근호의 값이 작아져 $f(x)$는 커진다. 따라서 $x=9$에서 $M=f(9)=a$, $m=f(t)$이다.",
-              "근호의 조건을 구했으나 두 끝에서의 값을 가리지 않았다.",
+              "근호 안이 $0$인 곳은 $x=" +
+                r / 2 +
+                "$이다. $x$가 커지면 근호의 값이 작아져 $f(x)$가 커진다. 왼쪽 끝 $x=-t$에서 $m=f(-t)=a-\\sqrt{" +
+                r +
+                "+2t}$이다. 또 $M\\le a$이므로 $M-m\\le\\sqrt{" +
+                r +
+                "+2t}$이다.",
+              "최솟값을 식으로 나타냈으나 두 값의 차를 비교하지 않았다.",
               "그래프나 대입으로 큰 값과 작은 값을 구분해도 된다.",
-              "주어진 오른쪽 경계에서 최댓값을 잡았다.",
+              "오른쪽 끝이 항상 근호를 영으로 만든다고 보았다.",
               [],
-              { evidence: "정의역과 두 끝에서의 값" },
+              { evidence: "정의역과 두 값의 차" },
             ],
             [
               "$M$, $m$은 $z^2" +
@@ -164,23 +172,31 @@ export const cutRange = spec<A>({
               { evidence: "합과 곱을 만족하는 최댓값과 최솟값" },
             ],
             [
-              "$a=" +
-                u +
-                "$이고 $" +
-                u +
-                "-\\sqrt{18-2t}=" +
-                v +
-                "$이므로 $\\sqrt{18-2t}=" +
+              "$" +
                 d +
-                "$이다. 제곱하면 $18-2t=" +
-                d * d +
+                "\\le\\sqrt{" +
+                r +
+                "+2t}$이다. 양변이 음이 아니므로 제곱하면 $t\\ge " +
+                t +
+                "$이다. $" +
+                r +
+                "-2x\\ge 0$에서 $x\\le " +
+                r / 2 +
+                "$이므로 오른쪽 끝은 $x=" +
+                r / 2 +
+                "$이다. 따라서 $a=" +
+                u +
+                "$이고 $\\sqrt{" +
+                r +
+                "+2t}=" +
+                d +
                 "$이므로 $t=" +
                 t +
-                "$이다. 제곱한 식만 보면 가능한 $-" +
+                "$이다. $-" +
                 d +
-                "$은 근호의 값이 될 수 없다.",
-              "최댓값과 최솟값을 대입해 식을 바르게 세웠으나 계산에서 틀렸다.",
-              "두 끝에서의 함숫값의 차를 먼저 이용해도 된다.",
+                "$은 제곱한 식을 만족해도 근호의 값이 될 수 없다.",
+              "범위를 좁혀 오른쪽 끝을 정했으나 한 상수만 구했다.",
+              "오른쪽 끝이 근호의 경계에 닿지 않는 경우를 나누어 제외해도 된다.",
               "최댓값과 최솟값의 차 대신 최댓값을 근호의 값으로 썼다.",
               undefined,
               { evidence: "상수와 구간의 결정" },
@@ -263,18 +279,19 @@ export const cutRange = spec<A>({
   },
   check(slots, i) {
     if (i) {
-      const [r, S, P] = slots.map(read) as [number, number, number];
+      const r = 8,
+        [S, P] = slots.map(read) as [number, number];
       const roots = span(-20, 20).filter((y) => y * (S - y) === P);
-      need(roots.length === 2 && r > 9, "최댓값과 최솟값");
+      need(roots.length === 2, "최댓값과 최솟값");
       const m = roots[0]!,
         a = roots[1]!,
-        t = 9 - (a - m) ** 2 / 2;
-      need(t < 9 && a - Math.sqrt(18 - 2 * t) === m, "출력");
+        t = ((a - m) ** 2 - r) / 2;
+      need(t > r / 2 && a - Math.sqrt(r + 2 * t) === m, "출력");
       return res(
         n(a - t),
-        eq("x", 9),
+        eq("x", r / 2),
         [eq("M", a), eq("m", m)],
-        [eq("a", a), eq("t", t)],
+        [eq("x", r / 2), eq("a", a), eq("t", t)],
       );
     }
     const [l, r, u, v] = slots.map(read) as [number, number, number, number];
