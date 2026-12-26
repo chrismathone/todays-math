@@ -299,7 +299,76 @@ const relay = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi, pentagon, relay];
+const paired = fixedCatalog(
+  [
+    { a: 9, b: 6, k: 3, tag: "교점까지" },
+    { a: 12, b: 9, k: 3, tag: "밑변의 차" },
+    { a: 8, b: 12, k: 3, tag: "선분 전체" },
+    { a: 15, b: 9, k: 2, tag: "긴 쪽 조각" },
+  ],
+  ({ a, b, k, tag }) => {
+    const n = a + b,
+      w = k * n,
+      x = a * k,
+      y = b * k,
+      rev = tag === "선분 전체",
+      end = tag === "밑변의 차";
+    const u = 0.36,
+      v = Math.sqrt((w / a) ** 2 - u * u),
+      B: XY = [-a * u, a * v],
+      C: XY = [0, 0];
+    const image = marked({
+      pts: {
+        A: [-a, 0],
+        B,
+        C,
+        D: [b * (1 - u), b * v],
+        E: [b, 0],
+        X: mix(C, B, b / n),
+      },
+      segs: ["AE", "AB", "BC", "CD", "DE", "AD"],
+      names: "ABCDEX",
+      sides: { A: 225, B: 90, C: 270, D: 90, E: 315, X: 180 },
+      size: 245,
+    });
+    const given = `${ol("AC")}=${a}, ${end ? ol("AE") : ol("CE")}=${end ? n : b}, ${rev ? ol("BX") : ol("BC")}=${rev ? x : w}`;
+    const ask = rev ? "BC" : end ? "CX" : "BX";
+    return numeric(
+      tag,
+      "대응각과 교차선",
+      rev ? w : end ? y : x,
+      `한 직선 위에 점 $A,C,E$가 이 순서로 있다. 직선 $AE$의 같은 쪽에 두 점 $B,D$가 있고 $\\triangle ABC\\sim\\triangle CDE$이다. 선분 $AD$와 $BC$의 교점을 $X$라 하자. $${given}$일 때 선분 $${ask}$의 길이를 구하시오.`,
+      [
+        ...(end ? [`$CE=${n}-${a}=${b}$이다.`] : []),
+        "닮은 두 삼각형의 대응각 $\\angle BAC$와 $\\angle DCE$가 같으므로 동위각이 같아 $AB\\parallel CD$이다.",
+        "엇각이 같아 $\\angle BAX=\\angle CDX$, $\\angle ABX=\\angle DCX$이므로 두 삼각형 $ABX, DCX$는 닮았다.",
+        `$BX:CX=AB:DC$이고 처음 닮음에서 $AB:DC=AC:CE=${a}:${b}$이다.`,
+        rev
+          ? `따라서 $BC=${x}\\times\\dfrac{${n}}{${a}}=${w}$이다.`
+          : `$BC=BX+CX$이므로 $${ask}=${w}\\times\\dfrac{${end ? b : a}}{${n}}=${end ? y : x}$이다.`,
+      ],
+      rev
+        ? [
+            ["부분을 전체로 보고 나머지를 구함", (x * b) / n],
+            ["대응비를 거꾸로 씀", (x * n) / b],
+            ["두 부분을 같다고 봄", x * 2],
+            ["큰 삼각형의 DE를 답함", (w * b) / a],
+          ]
+        : [
+            ["두 부분의 비를 바꿈", end ? x : y],
+            ["교점이 중점이라고 봄", w / 2],
+            [
+              "전체 길이에 두 부분의 비를 곱함",
+              end ? (w * b) / a : (w * a) / b,
+            ],
+            ["두 부분의 차를 답함", Math.abs(x - y)],
+          ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon, relay, paired];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -321,5 +390,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-153",
     "세 방향의 평행선으로 옮긴 비와 가운데 선분",
     relay.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형에서 평행선 사이의 선분의 길이의 비",
+    "M2-154",
+    "나란히 놓인 닮은 삼각형의 대응각과 교차선의 길이",
+    paired.pick,
   ),
 ];

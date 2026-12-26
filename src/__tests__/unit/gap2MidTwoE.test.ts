@@ -175,3 +175,20 @@ it("세 평행 조건과 두 변의 순서를 확인하고 중간 거리를 잰�
     if (y) expect(scale * len(p, "FE")).toBeCloseTo(y, 4);
     return scale * len(p, "HF");
   }));
+
+it("닮음의 대응각과 교점 순서를 확인하고 교차선에서 직접 잰다", () =>
+  verify(3, (c, p) => {
+    line(p, "ACE", "AXD", "BXC");
+    expect(angle(p, "BAC")).toBeCloseTo(angle(p, "DCE"), 4);
+    expect(angle(p, "BCA")).toBeCloseTo(angle(p, "DEC"), 4);
+    const [a, b, t] = nums(c),
+      scale = a / len(p, "AC");
+    expect(len(p, c.includes("AE}") ? "AE" : "CE") * scale).toBeCloseTo(b, 5);
+    expect(len(p, c.includes("BX}=") ? "BX" : "BC") * scale).toBeCloseTo(t, 5);
+    return (
+      len(
+        p,
+        c.includes("$CX$") ? "CX" : c.includes("$BC$의 길이") ? "BC" : "BX",
+      ) * scale
+    );
+  }));
