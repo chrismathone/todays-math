@@ -46,7 +46,22 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
   expect(rows).toHaveLength(
     list.length + list.filter((x) => x.body.distractors?.length).length,
   );
+
   for (const b of list) {
+    for (const value of [
+      b.body.content,
+      b.body.answer,
+      b.body.solution,
+      ...(b.body.distractors ?? []),
+    ]) {
+      for (const line of value.split("\n")) {
+        const parts = line.split("$");
+        expect(parts.length % 2, line).toBe(1);
+        for (const [i, part] of parts.entries())
+          expect(part, line).not.toMatch(i % 2 ? /[가-힣]/ : /[\\{}]/);
+      }
+    }
+
     expect(b.body.solution.split("\n").length).toBeLessThanOrEqual(9);
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),

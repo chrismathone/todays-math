@@ -55,7 +55,7 @@ const quarter = fixedCatalog(
     { tag: "두 번 빼기", u: 9, from: "ABC", to: "sum", lean: 5 },
     { tag: "잘린 부분에서 복원", u: 7, from: "GDF", to: "AGHC", lean: 7 },
     { tag: "차에서 전체 찾기", u: 6, from: "AGHC", to: "ABC", lean: 3 },
-    { tag: "한쪽 사다리꼴에서 역산", u: 11, from: "DBHF", to: "BGH", lean: 6 },
+    { tag: "한쪽 사다리꼴에서 역산", u: 9, from: "DBHF", to: "BGH", lean: 6 },
   ],
   ({ tag, u, from, to, lean }) => {
     const A: XY = [lean, 10],
@@ -74,6 +74,9 @@ const quarter = fixedCatalog(
       dx: 7,
       dy: -17,
     });
+    const labels = image.labels as Record<string, unknown>;
+    for (const key of "BCH")
+      labels[key] = { text: key, position: "S", dx: 0, dy: 16.1 };
     const parts: Record<string, number> = {
       sum: 11,
       ABC: 16,
@@ -100,17 +103,35 @@ const quarter = fixedCatalog(
       answer,
       `삼각형 $ABC$에서 두 변 $AB, AC$의 중점을 각각 $D,E$라 하고 선분 $DE$의 중점을 $F$라 하자. $F$를 지나 $AC$와 평행한 직선이 두 변 $AB, BC$와 만나는 점을 각각 $G,H$라 한다. ${given}일 때 ${name(to)}의 넓이${to === "sum" ? "의 합을" : "를"} 구하시오.`,
       [
-        "$DE\\parallel BC$, $DE=BC\\div2$이고 삼각형 $ADE$에서 $F$는 $DE$의 중점이고 $FG\\parallel AE$이므로 $G$는 $AD$의 중점이다.",
-        "$AG=GD=AB\\div4$이므로 $BG:BA=3:4$이다.",
-        "삼각형 $BGH$와 $BAC$는 $GH\\parallel AC$이므로 닮았다. $BG:BA=GH:AC=3:4$이고 두 밑변 $BG,BA$에 대한 높이의 비도 $3:4$이므로 넓이의 비는 $9:16$이다.",
-        "삼각형 $GDF$와 $ABC$는 $DF\\parallel BC$, $GF\\parallel AC$이고 $GD:AB=1:4$이므로 닮았다. 밑변과 높이가 각각 $1:4$이므로 넓이의 비는 $1:16$이다.",
-        "따라서 삼각형 $ABC$의 넓이를 $16x$라 하면 삼각형 $BGH, GDF$의 넓이는 각각 $9x,x$이다.",
-        "사각형 $DBHF$의 넓이는 $9x-x=8x$이고 사각형 $AGHC$의 넓이는 $16x-9x=7x$이다.",
-        ...(to === "sum"
+        "$F$가 $DE$의 중점이고 $FG\\parallel AE$이므로 삼각형 $ADE$에서 $G$는 $AD$의 중점이다. 따라서 $AG=GD=AB\\div4$이다.",
+        ...(from !== "GDF"
           ? [
-              "삼각형 $ADE$의 넓이는 $4x$이므로 사각형 $AGFE$의 넓이는 $4x-x=3x$이다.",
+              "$BG:BA=3:4$이고 $GH\\parallel AC$이므로 $BH:BC=3:4$이다.",
+              "밑변이 한 직선 위에 있고 높이가 같으므로 삼각형 $BGH, BAH$의 넓이의 비도, 삼각형 $BAH, BAC$의 넓이의 비도 $3:4$이다. 그러므로 삼각형 $ABC$의 넓이를 $16x$라 하면 삼각형 $BGH$의 넓이는 $9x$이다.",
+            ]
+          : ["삼각형 $ABC$의 넓이를 $16x$라 하자."]),
+        ...(from !== "AGHC"
+          ? [
+              "$AD=DB$, $AE=EC$이므로 높이가 같은 두 삼각형씩 비교하면 삼각형 $ADE$의 넓이는 $ABE$의 절반, $ABE$의 넓이는 $ABC$의 절반이다.",
+              "따라서 삼각형 $ADE$의 넓이는 $4x$이다. $GD=DA\\div2$, $DF=DE\\div2$이므로 같은 방법으로 삼각형 $GDF$의 넓이는 삼각형 $ADF$의 절반인 $x$이다.",
+              ...(from === "GDF"
+                ? [
+                    "$BG:BA=BH:BC=3:4$이다. 높이가 같은 삼각형 $BGH, BAH$와 높이가 같은 삼각형 $BAH, BAC$의 넓이의 비가 각각 $3:4$이므로 삼각형 $BGH$의 넓이는 $9x$이다.",
+                  ]
+                : ["사각형 $DBHF$의 넓이는 $9x-x=8x$이다."]),
             ]
           : []),
+        ...(to === "sum"
+          ? [
+              "사각형 $AGFE$의 넓이는 $4x-x=3x$이므로 두 사각형의 넓이의 합은 $3x+8x=11x$이다.",
+            ]
+          : []),
+        ...(from === "AGHC" || to === "AGHC"
+          ? [
+              "삼각형 $ABC$와 삼각형 $BGH$의 넓이의 차는 사각형 $AGHC$의 넓이와 같은 $16x-9x=7x$이다.",
+            ]
+          : []),
+
         `$${parts[from] === 1 ? "" : parts[from]}x=${known}$이므로 $x=${u}$이다.`,
         `따라서 구하는 넓이는 $${parts[to]}\\times${u}=${answer}$이다.`,
       ],
