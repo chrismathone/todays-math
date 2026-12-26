@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, type ReactNode } from "react";
+import { WorkspaceMasked } from "@/components/unified/WorkspaceMasked";
 import s from "./ExamBuilder.module.css";
 
 export default function BuilderDialog({
@@ -18,7 +19,9 @@ export default function BuilderDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const masked = useContext(WorkspaceMasked);
   useEffect(() => {
+    if (masked) return;
     const dialog = ref.current;
     const opener =
       document.activeElement instanceof HTMLElement
@@ -36,7 +39,8 @@ export default function BuilderDialog({
       document.body.style.overflow = overflow;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [focusSelectedRadio]);
+  }, [masked, focusSelectedRadio]);
+  if (masked) return null;
   return (
     <dialog
       ref={ref}

@@ -22,19 +22,24 @@ import {
 import s from "./EnglishHome.module.css";
 
 export function EnglishHome(props: EnglishHomeSources) {
-  const { todo, today, again, setMonth, ...view } = useEnglishHome(props);
+  const { todo, today, again, setMonth, login, ...view } =
+    useEnglishHome(props);
   const calendar = { ...view, today, onMonth: setMonth };
   return (
     <main className={s.page} data-product="english">
       <h1 className={s.srOnly}>받은 영어 과제</h1>
       <Todo todo={todo} today={today} again={again} />
       {/* 둘 다 그려 두고 폭으로 하나만 보인다 — 서버는 폭을 모른다 */}
-      <div className={s.wide}>
-        <MonthCalendar {...calendar} />
-      </div>
-      <div className={s.narrow}>
-        <CalendarCard {...calendar} />
-      </div>
+      {!login && (
+        <>
+          <div className={s.wide}>
+            <MonthCalendar {...calendar} />
+          </div>
+          <div className={s.narrow}>
+            <CalendarCard {...calendar} />
+          </div>
+        </>
+      )}
     </main>
   );
 }
@@ -84,11 +89,20 @@ function Todo({
           과제를 불러오는 중입니다…
         </p>
       ) : rows.length ? (
-        <ul className={s.cards}>
-          {(all ? rows : rows.slice(0, FIRST)).map((row) => (
-            <Card key={row.key} row={row} today={today} />
-          ))}
-        </ul>
+        <>
+          <ul className={s.cards}>
+            {(all ? rows : rows.slice(0, FIRST)).map((row) => (
+              <Card key={row.key} row={row} today={today} />
+            ))}
+          </ul>
+          {errors.length
+            ? empty.map((line) => (
+                <p key={line} className={s.meta}>
+                  {line}
+                </p>
+              ))
+            : null}
+        </>
       ) : empty.length ? (
         <div className={s.empty}>
           {empty.map((line, i) => (

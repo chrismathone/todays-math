@@ -44,6 +44,30 @@ describe("dashboard partial reads and capabilities", () => {
     }
   });
 
+  it("반이나 지표가 먼저 와도 시험지 401 뒤 수업 자료를 다시 올리지 않는다", async () => {
+    const gate = Promise.withResolvers<void>();
+    const updates = vi.fn();
+    server.use(
+      http.get("/api/classes", () =>
+        HttpResponse.json({
+          data: [MOCK_CLASS_A],
+          meta: { page: 1, pageSize: 100, total: 1 },
+        }),
+      ),
+      http.get("/api/metrics", () => new HttpResponse(null, { status: 503 })),
+      http.get("/api/tests", async () => {
+        await gate.promise;
+        return new HttpResponse(null, { status: 401 });
+      }),
+    );
+    const work = loadMainDashboard({
+      allowedMenus: ["home", "bank"],
+      onPartial: updates,
+    });
+    await waitFor(() => expect(updates).toHaveBeenCalled());
+    gate.resolve();
+    await expect(work).rejects.toMatchObject({ status: 401 });
+  });
   it.each(WORKSPACE_OUTPUT_MENUS)(
     "loads common test output for %s without an export permission",
     async (source) => {

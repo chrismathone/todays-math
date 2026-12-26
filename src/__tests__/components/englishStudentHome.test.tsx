@@ -66,10 +66,12 @@ const task = (
 });
 
 function open({
+  clock = NOW,
   scene = "busy",
   tasks = [],
   week = { count: 0, solvedLater: 0 },
 }: {
+  clock?: () => Date;
   scene?: HomeScene;
   tasks?: EnglishReadingStudentTask[];
   week?: { count: number; solvedLater: number };
@@ -90,7 +92,7 @@ function open({
         reading={reading as unknown as ReadingSource}
         weekly={weekly as unknown as ReadingWeeklySource}
         hrefs={HREFS}
-        now={NOW}
+        now={clock}
       />,
     );
   return { listening, reading, weekly, show };
@@ -195,6 +197,35 @@ describe("영어 홈 — 할 과제", () => {
 
 describe("영어 홈 — 넓은 화면의 달력", () => {
   const month = (name = "2026년 12월") => screen.findByRole("region", { name });
+  it("달을 고르지 않았으면 새해 첫 복귀에서 1월을 읽는다", async () => {
+    let nowDate = new Date("2026-12-31T14:59:30Z");
+    const { show, listening } = open({
+      scene: "busy",
+      tasks: [task("새 과제")],
+      clock: () => nowDate,
+    });
+    listening.today
+      .mockResolvedValueOnce({ date: "2026-12-31", homeworks: [] })
+      .mockResolvedValueOnce({ date: "2027-01-01", homeworks: [] });
+    listening.calendar.mockImplementation(async (month) =>
+      fixtureCalendar(
+        month,
+        listening.today.mock.calls.length === 1 ? "2026-12-31" : "2027-01-01",
+        "clear",
+      ),
+    );
+    show();
+    await month();
+    nowDate = new Date("2026-12-31T15:01:00Z");
+    await act(async () => {
+      fireEvent.focus(window);
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(listening.today).toHaveBeenCalledTimes(2);
+    expect(listening.calendar).toHaveBeenLastCalledWith("2027-01");
+    expect(await month("2027년 1월")).toBeVisible();
+    expect(listening.calendar).toHaveBeenCalledTimes(2);
+  });
   const day = (cal: HTMLElement, name: string) =>
     within(cal).findByRole("button", { name });
 
@@ -518,6 +549,68 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
 });
 
 describe("영어 홈 — 따로 읽는다", () => {
+  it.each(["clear", "busy"] as const)(
+    "첫 지문이 늦으면 빈 목록과 듣기 줄을 먼저 그리지 않는다 · %s",
+    async (scene) => {
+      const made = open({ scene });
+      const later = Promise.withResolvers<EnglishReadingStudentTask[]>();
+      made.reading.tasks.mockReturnValueOnce(later.promise);
+      await act(async () => {
+        made.show();
+      });
+      const box = await todo();
+      expect(box).toHaveTextContent("불러오는 중");
+      expect(box).not.toHaveTextContent("할 과제가 없습니다.");
+      expect(within(box).queryByRole("listitem")).toBeNull();
+      await act(async () =>
+        later.resolve([task("마지막에 온 글", { dueDate: "2026-12-01" })]),
+      );
+      expect(box).toHaveTextContent("마지막에 온 글");
+    },
+  );
+  it("오늘 몫이 늦게 실패해도 새 목록에서 빠진 배정은 즉시 걷는다", async () => {
+    const made = open({ scene: "busy" });
+    made.show();
+    const panel = await todo();
+    await within(panel).findAllByRole("listitem");
+    expect(document.querySelector("a[href='/L/assign-1']")).toBeTruthy();
+    const slow = Promise.withResolvers<never>();
+    made.listening.assignments.mockResolvedValueOnce([]);
+    made.listening.today.mockReturnValueOnce(slow.promise);
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(document.querySelector("a[href='/L/assign-1']")).toBeNull();
+    await act(async () => slow.reject(new Error("망 장애")));
+    expect(await within(await todo()).findByRole("alert")).toBeVisible();
+  });
+  it("주간 오답 수를 못 고치면 지난 값 옆에 이유와 다시 읽기가 있다", async () => {
+    const made = open({ scene: "clear", week: { count: 3, solvedLater: 0 } });
+    made.show();
+    await screen.findByText("이번 주에 틀린 문항");
+    made.weekly.weekly.mockRejectedValueOnce(new Error("망 장애"));
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    const box = await todo();
+    expect(within(box).getByRole("alert")).toHaveTextContent("주간 오답");
+    expect(
+      within(box).getByRole("button", { name: "다시 불러오기" }),
+    ).toBeVisible();
+  });
+  it("늦은 달력 401 뒤 다른 과목과 달력도 비운다", async () => {
+    const made = open({ scene: "clear", tasks: [task("지난 학생")] });
+    made.show();
+    await within(await todo()).findByText("지난 학생");
+    made.listening.calendar.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(screen.queryAllByText("지난 학생")).toHaveLength(0);
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
   it("401로 못 읽은 과제는 복귀 때 한 번 다시 확인한다", async () => {
     const made = open({ scene: "clear", tasks: [task("다시 받은 과제")] });
     made.reading.tasks.mockRejectedValueOnce(
@@ -591,7 +684,8 @@ describe("영어 홈 — 따로 읽는다", () => {
     expect(await within(box).findByRole("alert")).toHaveTextContent(
       "영어 듣기 — 목록을 불러오지 못했습니다.",
     );
-    expect(box).toHaveTextContent("할 지문 과제가 없습니다.");
+    // 듣기 두 주소 중 배정은 성공했다. 오늘 몫이 실패해도 배정 링크를 보인다.
+    expect(hrefs(box)).toEqual(["/L/assign-1"]);
     expect(box).not.toHaveTextContent("할 과제가 없습니다.");
   });
 

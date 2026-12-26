@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import { WorkspaceMasked } from "@/components/unified/WorkspaceMasked";
 import { createPortal } from "react-dom";
 import w from "./Workroom.module.css";
 
@@ -63,7 +71,9 @@ export default function ConfirmDialog({
   const [host] = useState(workspaceHost);
   const confirmLocked = busy || (field ? !field.value.trim() : false);
 
+  const masked = useContext(WorkspaceMasked);
   useEffect(() => {
+    if (masked) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
@@ -76,7 +86,8 @@ export default function ConfirmDialog({
     return () => {
       if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [host, returnFocus]);
+  }, [masked, host, returnFocus]);
+  if (masked) return null;
 
   if (!host) return null;
   return createPortal(

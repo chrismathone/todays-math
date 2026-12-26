@@ -54,10 +54,15 @@ async function parseOk<T>(
 }
 
 /** Each class is an independent read. Failure never erases the other classes. */
-export async function loadClassProgress(classId: string, signal?: AbortSignal) {
+export async function loadClassProgress(
+  classId: string,
+  signal?: AbortSignal,
+  inspect?: (response: Response) => void,
+) {
   const { progressResponseSchema, progressSuggestResponseSchema } =
     await import("@/contracts/class.contract");
   const response = await read(`/api/progress?classId=${classId}`, signal);
+  inspect?.(response);
   if (response.status !== 204 && response.status !== 404) {
     const body = await parseOk(response, (json) =>
       progressResponseSchema.parse(json),
@@ -66,6 +71,7 @@ export async function loadClassProgress(classId: string, signal?: AbortSignal) {
   }
   try {
     const hint = await read(`/api/progress/suggest?classId=${classId}`, signal);
+    inspect?.(hint);
     if (!hint.ok) return { progress: null, suggestion: null };
     const body = progressSuggestResponseSchema.parse(await hint.json());
     return { progress: null, suggestion: body.data };
@@ -81,24 +87,47 @@ export async function loadMainDashboard(
     allowedMenus?: readonly WorkspaceMenu[];
     signal?: AbortSignal;
     onPartial?: (data: MainDashboardData) => void;
+    onUnauthorized?: () => void;
   } = {},
 ): Promise<MainDashboardData> {
   const { signal, onPartial, allowedMenus } = options;
+  let loginRequired = false;
+  function observe(response: Response) {
+    if (response.status === 401 && !loginRequired && !signal?.aborted) {
+      loginRequired = true;
+      options.onUnauthorized?.();
+    }
+    return response;
+  }
+  const loginError = Object.assign(new Error("로그인 확인이 필요합니다."), {
+    status: 401,
+  });
   const canExport = allowedMenus === undefined || canOutputFrom(allowedMenus);
   const canSeeMetrics =
     allowedMenus === undefined || allowedMenus.includes("home");
   // 반 번호가 필요 없는 두 목록은 반 목록과 함께 출발한다. 실패는 각 칸에서 처리한다.
   const testsRead = canExport
-    ? read("/api/tests?page=1&pageSize=100", signal).catch(() => null)
+    ? read("/api/tests?page=1&pageSize=100", signal)
+        .then(observe)
+        .catch(() => null)
     : null;
   const metricsRead = canSeeMetrics
-    ? read("/api/metrics", signal).catch(() => null)
+    ? read("/api/metrics", signal)
+        .then(observe)
+        .catch(() => null)
     : null;
-  const [classes, unitsRes, contracts] = await Promise.all([
+  const [roster, curriculum, schemas] = await Promise.allSettled([
     fetchClasses({ signal }),
-    options.units ? null : read("/api/units", signal),
+    options.units ? null : read("/api/units", signal).then(observe),
     loadContracts(),
   ]);
+  if (loginRequired) throw loginError;
+  if (roster.status === "rejected") throw roster.reason;
+  if (curriculum.status === "rejected") throw curriculum.reason;
+  if (schemas.status === "rejected") throw schemas.reason;
+  const classes = roster.value;
+  const unitsRes = curriculum.value;
+  const contracts = schemas.value;
   const units = unitsRes
     ? (
         await parseOk(unitsRes, (json) =>
@@ -120,7 +149,7 @@ export async function loadMainDashboard(
     metricsStatus: canSeeMetrics ? "loading" : "unavailable",
   };
   const publish = () => {
-    if (!signal?.aborted) onPartial?.(data);
+    if (!signal?.aborted && !loginRequired) onPartial?.(data);
   };
   publish(); // First paint does not wait for per-class requests.
 
@@ -156,10 +185,10 @@ export async function loadMainDashboard(
       })();
   let cursor = 0;
   const progressWorker = async () => {
-    while (cursor < classes.length && !signal?.aborted) {
+    while (cursor < classes.length && !signal?.aborted && !loginRequired) {
       const cls = classes[cursor++];
       try {
-        const result = await loadClassProgress(cls.id, signal);
+        const result = await loadClassProgress(cls.id, signal, observe);
         data = {
           ...data,
           progressByClass: {
@@ -193,5 +222,6 @@ export async function loadMainDashboard(
     ...Array.from({ length: Math.min(6, classes.length) }, progressWorker),
   ]);
   if (signal?.aborted) throw signal.reason;
+  if (loginRequired) throw loginError;
   return data;
 }

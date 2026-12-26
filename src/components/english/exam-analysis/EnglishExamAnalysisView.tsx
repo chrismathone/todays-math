@@ -197,7 +197,15 @@ function EnglishPaperScreen({
   const analyzing = detail?.status === "ANALYZING" || run !== null;
   useEffect(() => {
     if (!analyzing) return;
-    return pollExamPaper(id, ENGLISH_EXAM_API, setDetail, setLoadError);
+    return pollExamPaper(
+      id,
+      ENGLISH_EXAM_API,
+      (next) => {
+        setLoadError(null);
+        setDetail(next);
+      },
+      setLoadError,
+    );
   }, [analyzing, id, run]);
 
   // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(수학과 같다)

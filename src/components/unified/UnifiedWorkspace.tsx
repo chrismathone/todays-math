@@ -52,6 +52,7 @@ import {
   type EnglishPanelView,
   type EnglishView,
 } from "@/components/english/views";
+import { ConfirmWorkspaceOwner } from "./WorkspaceMasked";
 import { useWorkspaceAccess } from "./useWorkspaceAccess";
 import { canUseExamStudy } from "@/lib/examStudyAccess";
 import {
@@ -539,21 +540,23 @@ export default function UnifiedWorkspace({
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
   return (
-    <UnifiedWorkspaceContent
-      key={storageScope ?? "development"}
-      initialData={initialData}
-      deferBankMetadata={deferBankMetadata}
-      storageScope={storageScope}
-      currentUser={access.currentUser}
-      allowedMenus={access.allowedMenus}
-      fadingGate={fadingGate}
-      listeningPractice={listeningPractice}
-      readingTask={readingTask}
-      assignedPrint={assignedPrint}
-      examReportTestId={examReportTestId}
-      examPracticeAllowed={examPracticeAllowed}
-      examPracticeScope={examPracticeScope}
-    />
+    <ConfirmWorkspaceOwner value={access.confirmOwner}>
+      <UnifiedWorkspaceContent
+        key={storageScope ?? "development"}
+        initialData={initialData}
+        deferBankMetadata={deferBankMetadata}
+        storageScope={storageScope}
+        currentUser={access.currentUser}
+        allowedMenus={access.allowedMenus}
+        fadingGate={fadingGate}
+        listeningPractice={listeningPractice}
+        readingTask={readingTask}
+        assignedPrint={assignedPrint}
+        examReportTestId={examReportTestId}
+        examPracticeAllowed={examPracticeAllowed}
+        examPracticeScope={examPracticeScope}
+      />
+    </ConfirmWorkspaceOwner>
   );
 }
 function UnifiedWorkspaceContent({

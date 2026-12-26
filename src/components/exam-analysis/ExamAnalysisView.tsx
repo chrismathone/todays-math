@@ -839,7 +839,10 @@ function PaperScreen({
     return pollExamPaper(
       id,
       MATH_EXAM_API,
-      setDetail,
+      (next) => {
+        setLoadError(null);
+        setDetail(next);
+      },
       setLoadError,
       FAST_POLL_FOR_MS,
     );

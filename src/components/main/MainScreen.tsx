@@ -45,6 +45,7 @@ type MainScreenProps = {
   /** Reuse the dashboard within a persistent workspace, without legacy chrome. */
   embedded?: boolean;
   onEmpty?: () => void;
+  onUnauthorized?: () => void;
   allowedMenus?: readonly WorkspaceMenu[];
 };
 
@@ -52,6 +53,7 @@ export function MainScreen({
   units,
   embedded = false,
   onEmpty,
+  onUnauthorized,
   allowedMenus,
 }: MainScreenProps = {}) {
   const router = useRouter();
@@ -90,6 +92,13 @@ export function MainScreen({
     const controller = new AbortController();
     loadGeneration.current += 1;
     committedProgress.current = {};
+    const unauthorized = () => {
+      if (cancelled) return;
+      cancelled = true;
+      controller.abort();
+      setState({ status: "error", message: "로그인 확인이 필요합니다." });
+      onUnauthorized?.();
+    };
     const accept = (data: MainDashboardData) => {
       if (cancelled) return;
       // 🔴 반이 하나도 없으면 메인은 빈 표뿐이다 — S-02 대로 온보딩으로 보낸다.
@@ -124,9 +133,17 @@ export function MainScreen({
       allowedMenus: effectiveMenus,
       signal: controller.signal,
       onPartial: accept,
+      onUnauthorized: unauthorized,
     })
       .then(accept)
-      .catch(() => {
+      .catch((cause: unknown) => {
+        if (
+          cause &&
+          typeof cause === "object" &&
+          "status" in cause &&
+          cause.status === 401
+        )
+          return unauthorized();
         if (!cancelled) {
           setState({ status: "error", message: "목록을 불러오지 못했습니다" });
         }
@@ -136,7 +153,7 @@ export function MainScreen({
       controller.abort();
       loadGeneration.current += 1;
     };
-  }, [loadAttempt, embedded, effectiveMenus, units]);
+  }, [loadAttempt, embedded, effectiveMenus, units, onUnauthorized]);
 
   const rows = useMemo(() => {
     if (state.status !== "ready") return [];

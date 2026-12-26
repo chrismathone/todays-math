@@ -29,60 +29,69 @@ export function ReadingMe({
   tasks,
   wrongLeft,
   hrefs,
-}: ReadingMeData & { hrefs: ReadingMeHrefs }) {
-  const uncounted = [
-    a.hidden
-      ? `정답이 아직 열리지 않은 과제 ${a.hidden}개는 유형별에서 빠졌습니다.`
-      : null,
-    a.pending
-      ? `선생님 확인을 기다리는 문항 ${a.pending}개는 아직 세지 않았습니다.`
-      : null,
-  ].filter((line) => line !== null);
+}: {
+  analysis: ReadingMeData["analysis"] | null;
+  tasks: ReadingMeData["tasks"] | null;
+  wrongLeft: ReadingMeData["wrongLeft"];
+  hrefs: ReadingMeHrefs;
+}) {
+  const uncounted = a
+    ? [
+        a.hidden
+          ? `정답이 아직 열리지 않은 과제 ${a.hidden}개는 유형별에서 빠졌습니다.`
+          : null,
+        a.pending
+          ? `선생님 확인을 기다리는 문항 ${a.pending}개는 아직 세지 않았습니다.`
+          : null,
+      ].filter((line) => line !== null)
+    : [];
   return (
     <div className={m.columns}>
-      <div className={m.main}>
-        <Stats
-          items={[
-            { label: "낸 과제", value: a.tasks, unit: "개" },
-            { label: "푼 문항", value: a.done, unit: "문항" },
-            { label: "한 번에 맞힘", value: a.rate, unit: "%" },
-            { label: "최고 점수 평균", value: a.best, unit: "점" },
-          ]}
-        />
-        {a.done === 0 ? (
-          <div className={m.notice}>
-            <p>
-              {a.tasks === 0
-                ? "아직 낸 과제가 없습니다. 지문 과제를 풀면 문제 유형마다 잘하는 것과 더 연습할 것이 여기에 모입니다."
-                : "아직 셀 수 있는 문항이 없습니다."}
-            </p>
-            {uncounted.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
-        ) : (
-          <>
-            <Picks
-              noun="유형"
-              strengths={a.strengths}
-              weaknesses={a.weaknesses}
-              minCount={a.minCount}
-            />
-            <Areas
-              title="유형별"
-              groups={a.groups}
-              average={a.rate ?? 0}
-              minCount={a.minCount}
-            >
+      {a && (
+        <div className={m.main}>
+          <Stats
+            items={[
+              { label: "낸 과제", value: a.tasks, unit: "개" },
+              { label: "푼 문항", value: a.done, unit: "문항" },
+              { label: "한 번에 맞힘", value: a.rate, unit: "%" },
+              { label: "최고 점수 평균", value: a.best, unit: "점" },
+            ]}
+          />
+          {a.done === 0 ? (
+            <div className={m.notice}>
+              <p>
+                {a.tasks === 0
+                  ? "아직 낸 과제가 없습니다. 지문 과제를 풀면 문제 유형마다 잘하는 것과 더 연습할 것이 여기에 모입니다."
+                  : "아직 셀 수 있는 문항이 없습니다."}
+              </p>
               {uncounted.map((line) => (
-                <p key={line} className={m.meta}>
-                  {line}
-                </p>
+                <p key={line}>{line}</p>
               ))}
-            </Areas>
-          </>
-        )}
-      </div>
+            </div>
+          ) : (
+            <>
+              <Picks
+                noun="유형"
+                strengths={a.strengths}
+                weaknesses={a.weaknesses}
+                minCount={a.minCount}
+              />
+              <Areas
+                title="유형별"
+                groups={a.groups}
+                average={a.rate ?? 0}
+                minCount={a.minCount}
+              >
+                {uncounted.map((line) => (
+                  <p key={line} className={m.meta}>
+                    {line}
+                  </p>
+                ))}
+              </Areas>
+            </>
+          )}
+        </div>
+      )}
       <aside className={m.side}>
         {wrongLeft ? (
           <section className={m.section} aria-labelledby="me-wrong">
@@ -106,15 +115,17 @@ export function ReadingMe({
             </div>
           </section>
         ) : null}
-        <Recent
-          title="최근 과제"
-          unit="개"
-          rows={tasks
-            .filter((task) => task.submittedOn !== null)
-            .sort((x, y) => y.submittedOn!.localeCompare(x.submittedOn!))
-            .map((task) => taskRow(task, hrefs))}
-          empty="아직 낸 과제가 없습니다."
-        />
+        {tasks && (
+          <Recent
+            title="최근 과제"
+            unit="개"
+            rows={tasks
+              .filter((task) => task.submittedOn !== null)
+              .sort((x, y) => y.submittedOn!.localeCompare(x.submittedOn!))
+              .map((task) => taskRow(task, hrefs))}
+            empty="아직 낸 과제가 없습니다."
+          />
+        )}
       </aside>
     </div>
   );

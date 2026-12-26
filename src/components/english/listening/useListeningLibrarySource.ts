@@ -13,12 +13,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ListeningSetSummary } from "@/contracts/englishListeningHttp.contract";
 import type { LibraryExtraSource } from "@/components/unified/PrivateLibrary";
 
-import { listeningRequest } from "./listeningClient";
+import { ListeningRequestError, listeningRequest } from "./listeningClient";
 
 type State =
   | { status: "idle" | "loading" }
   | { status: "ready"; items: ListeningSetSummary[] }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; unauthorized: boolean };
 
 export function useListeningLibrarySource({
   active,
@@ -48,17 +48,23 @@ export function useListeningLibrarySource({
         if (!Array.isArray(items)) throw new Error("invalid list");
         setState({ status: "ready", items });
       })
-      .catch(() => {
+      .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
-        setState({
+        setState((previous) => ({
           status: "error",
+          unauthorized:
+            (previous.status === "error" && previous.unauthorized) ||
+            (reason instanceof ListeningRequestError && reason.status === 401),
           message: "듣기 세트를 불러오지 못했습니다. 새로고침해 주세요.",
-        });
+        }));
       });
   }, []);
   const load = useCallback(() => {
     setState((current) =>
-      current.status === "ready" ? current : { status: "loading" },
+      current.status === "ready" ||
+      (current.status === "error" && current.unauthorized)
+        ? current
+        : { status: "loading" },
     );
     fetchList();
   }, [fetchList]);
@@ -66,7 +72,7 @@ export function useListeningLibrarySource({
   useEffect(() => () => request.current?.abort(), [scope]);
   useEffect(() => {
     if (wanted) fetchList();
-  }, [wanted, fetchList]);
+  }, [wanted, fetchList, scope]);
   const open = useRef(onOpen);
   useEffect(() => {
     open.current = onOpen;
@@ -88,6 +94,7 @@ export function useListeningLibrarySource({
             }))
           : [],
       loading: state.status === "loading" || state.status === "idle",
+      unauthorized: state.status === "error" && state.unauthorized,
       error: state.status === "error" ? state.message : undefined,
       onRefresh: load,
     };

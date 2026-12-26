@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   WORKSPACE_MENUS,
@@ -28,15 +28,23 @@ export function useWorkspaceAccess(
   }>();
   const authenticated = Boolean(currentUser);
 
+  // 401 뒤에는 창 복귀와 수동 조회가 같은 계정 확인을 기다린다.
+  const verify = useRef<() => Promise<boolean | void>>(undefined);
+  const confirmOwner = useCallback(
+    async () => !authenticated || (await verify.current?.()) === true,
+    [authenticated],
+  );
+
   useEffect(() => {
     if (!authenticated) return;
     let disposed = false;
     let denied: "login" | "permanent" | null = null;
     let inFlight: AbortController | undefined;
+    let branch = currentUser?.branchId ?? null;
     let lastStarted = -Infinity;
     let lastLoginCheck = -Infinity;
 
-    async function refresh(returned = false) {
+    async function refresh(returned = false, force = false) {
       if (disposed || inFlight) return;
       if (denied) {
         if (
@@ -47,7 +55,7 @@ export function useWorkspaceAccess(
           return;
         lastLoginCheck = Date.now();
         denied = null;
-      } else if (Date.now() - lastStarted < 1000) return;
+      } else if (!force && Date.now() - lastStarted < 1000) return;
       lastStarted = Date.now();
       const controller = new AbortController();
       inFlight = controller;
@@ -58,11 +66,11 @@ export function useWorkspaceAccess(
         kind: "login" | "permanent" = "permanent",
       ) => {
         denied = kind;
-        const user = JSON.parse(source)[0] as WorkspaceIdentity;
         setSnapshot({
           source,
           user: {
-            ...user,
+            name: "",
+            email: "",
             isAdmin: false,
             isSuperAdmin: false,
             canManageClasses: false,
@@ -114,6 +122,9 @@ export function useWorkspaceAccess(
             ? previous
             : { source, user, menus },
         );
+        const sameBranch = user.branchId === branch;
+        branch = user.branchId;
+        return sameBranch;
       } catch {
         // A transient network failure leaves the last verified UI intact.
         // Server authorization still applies to every feature request.
@@ -123,38 +134,43 @@ export function useWorkspaceAccess(
       }
     }
     // 로그인 이동 중 작업실이 남아 있으면 복귀 때 임대 갱신 여부를 다시 확인한다.
-    const onFocus = () => void refresh(true);
+    let latest: Promise<boolean | void>;
+    const check = (returned = false, force = false) => {
+      if (!inFlight) latest = refresh(returned, force);
+      return latest;
+    };
+    verify.current = () => check(true, true);
+    const onFocus = () => void check(true);
     const onAccessChange = () => {
       denied = null;
       inFlight?.abort();
       inFlight = undefined;
       lastStarted = -Infinity;
-      void refresh();
+      void check();
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") onFocus();
     };
-    void refresh();
-    const interval = window.setInterval(
-      () => void refresh(),
-      ACCESS_REFRESH_MS,
-    );
+    void check();
+    const interval = window.setInterval(() => void check(), ACCESS_REFRESH_MS);
     window.addEventListener("focus", onFocus);
     window.addEventListener("workspace-access-change", onAccessChange);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       disposed = true;
+      verify.current = undefined;
       inFlight?.abort();
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("workspace-access-change", onAccessChange);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [authenticated, router, source, storageScope]);
+  }, [authenticated, router, source, storageScope, currentUser?.branchId]);
 
   return snapshot?.source === source
-    ? { currentUser: snapshot.user, allowedMenus: snapshot.menus }
+    ? { confirmOwner, currentUser: snapshot.user, allowedMenus: snapshot.menus }
     : {
+        confirmOwner,
         currentUser,
         allowedMenus: normalizeWorkspaceMenus(allowedMenus ?? ALL_MENUS),
       };

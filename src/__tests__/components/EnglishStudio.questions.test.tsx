@@ -71,6 +71,30 @@ beforeEach(() => {
 afterEach(async () => {
   await import("@/components/english/EnglishExamOutput");
 });
+it("목록의 401을 다시 확인해도 문항 검토에 담아 둔 문항이 남는다", async () => {
+  render(<Harness initialView="english-library" log={makeLog()} />);
+  await compose();
+  server.use(
+    http.get(
+      "/api/english/exams/:id/materials",
+      () =>
+        HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "로그인 확인" } },
+          { status: 401 },
+        ),
+      { once: true },
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "학교 메뉴" }));
+  await screen.findByText("로그인 확인이 필요합니다.");
+  expect(screen.queryByRole("button", { name: "원본 세트 열기" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+  await screen.findByRole("region", { name: "대비 문제 세트" });
+  fireEvent.click(screen.getByRole("button", { name: "시험지 메뉴" }));
+  expect(
+    await screen.findByRole("button", { name: "원본 세트 열기" }),
+  ).toBeVisible();
+});
 async function compose() {
   // 영어 «내 시험지»의 세트 줄 [시험지 만들기] — 그 세트가 미리 골라져 있다(원장님 2026-12-26)
   fireEvent.click(

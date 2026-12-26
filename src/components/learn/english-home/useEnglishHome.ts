@@ -4,15 +4,13 @@
  * 학생 «오늘 영어» 홈의 자료 — 듣기 · 지문 · 달력을 따로 읽는다. 하나를 못 읽어도 나머지는 선다. 새 API 는 없다: 두 메뉴가 쓰는
  * 원천 그대로다. 창에 돌아오면 다시 읽는다(풀고 돌아오거나 그사이 선생님이 과제를 걸 수 있다).
  */
+import { useCallback, useMemo, useState } from "react";
+
 import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useState,
-} from "react";
-import { readFailure } from "../../readFailure";
-import { useReturnRefresh } from "../useReturnRefresh";
+  strongestFailure,
+  useRead,
+  useReturnRefresh,
+} from "../useReturnRefresh";
 
 import {
   dayLabel,
@@ -55,48 +53,6 @@ export interface HomeTodo {
   empty: string[];
 }
 
-type Read<T> =
-  | { state: "loading"; data: null; error: null }
-  | { state: "done"; data: T; error: null }
-  | { state: "failed"; data: T | null; error: unknown };
-
-function useRead<T>(
-  read: () => Promise<T>,
-  turn: { manual: boolean },
-): Read<T> {
-  const [result, setResult] = useState<Read<T> & { source: typeof read }>();
-  // 거절된 주소만 멈춘다. 다른 과목의 과제는 계속 제때 갱신한다.
-  const blocked = useEffectEvent(
-    () => result?.source === read && readFailure(result.error) === "refused",
-  );
-  useEffect(() => {
-    if (!turn.manual && blocked()) return;
-    let live = true;
-    read().then(
-      (data) =>
-        live && setResult({ source: read, state: "done", data, error: null }),
-      (error: unknown) => {
-        if (!live) return;
-        setResult((previous) => ({
-          source: read,
-          state: "failed",
-          data:
-            previous?.source === read && readFailure(error) === "temporary"
-              ? previous.data
-              : null,
-          error,
-        }));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [read, turn]);
-  return result?.source === read
-    ? result
-    : { state: "loading", data: null, error: null };
-}
-
 const systemNow = () => new Date();
 
 export function useEnglishHome({
@@ -106,48 +62,73 @@ export function useEnglishHome({
   hrefs,
   now = systemNow,
 }: EnglishHomeSources) {
-  const { turn, again } = useReturnRefresh();
+  const group = useReturnRefresh();
+  const { again, login } = group;
   const today = schoolDay(now());
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [picked, setMonth] = useState<string | null>(null);
+  const month = picked ?? today.slice(0, 7);
 
   const heard = useRead(
-    useCallback(
-      () => Promise.all([listening.today(), listening.assignments()]),
-      [listening],
-    ),
-    turn,
+    useCallback(() => listening.today(), [listening]),
+    group,
+  );
+  const assigned = useRead(
+    useCallback(() => listening.assignments(), [listening]),
+    group,
   );
   const calendar = useRead(
     useCallback(() => listening.calendar(month), [listening, month]),
-    turn,
+    group,
   );
   const tasks = useRead(
     useCallback(() => reading.tasks(), [reading]),
-    turn,
+    group,
   );
-  // 주간 오답은 과제와 따로다 — 못 읽으면 그 줄만 없다(지문 풀이 화면이 까닭을 말한다)
   const week = useRead(
     useCallback(() => weekly.weekly(), [weekly]),
-    turn,
+    group,
   );
 
   const todo = useMemo<HomeTodo>(() => {
-    // 둘 다 끝난 뒤에 세운다 — 하나씩 서면 급한 차례가 뒤바뀌며 누르려던 줄이 움직인다
-    if (heard.state === "loading" || tasks.state === "loading")
+    if (login)
+      return { rows: [], errors: ["로그인 확인이 필요합니다."], empty: [] };
+    // 처음에는 급한 차례를 정하고 한꺼번에 세운다. 복귀 조회 중에는 지난 결과가 있어 줄마다 갱신된다.
+    if (
+      heard.state === "loading" ||
+      assigned.state === "loading" ||
+      tasks.state === "loading"
+    )
       return { rows: null, errors: [], empty: [] };
     const latest = week.data?.weeks[0];
     const left = latest ? latest.count - latest.solvedLater : 0;
+    const listeningError = strongestFailure(heard, assigned);
+    const listeningTasks = listeningRows(
+      heard.data,
+      assigned.data ?? [],
+      hrefs,
+    );
+    const hasOldData = [heard, assigned, tasks, calendar, week].some(
+      (part) => part.state === "failed" && part.data !== null,
+    );
     const errors = [
-      heard.state === "failed"
-        ? `영어 듣기 — ${heard.error instanceof Error ? heard.error.message : "목록을 불러오지 못했습니다."}`
+      listeningError
+        ? "영어 듣기 — " +
+          (listeningError.error instanceof Error
+            ? listeningError.error.message
+            : "목록을 불러오지 못했습니다.")
         : null,
+      week.state === "failed" ? "주간 오답을 불러오지 못했습니다." : null,
+      calendar.state === "failed" ? "듣기 달력을 불러오지 못했습니다." : null,
       tasks.state === "failed"
         ? `지문 풀이 — ${readingErrorLine(tasks.error)}`
         : null,
-    ].filter((line) => line !== null);
+    ]
+      .filter((line) => line !== null)
+      .filter((line, i, all) => all.indexOf(line) === i);
+    if (hasOldData && errors.length) errors[0] += " 이전 자료입니다.";
     return {
       rows: byUrgency([
-        ...(heard.data ? listeningRows(...heard.data, hrefs) : []),
+        ...listeningTasks,
         ...readingRows(tasks.data ?? [], hrefs),
         ...(left > 0
           ? [
@@ -166,52 +147,63 @@ export function useEnglishHome({
       ]),
       errors,
       empty: [
-        ...(heard.data
+        ...(heard.state === "done" &&
+        assigned.state === "done" &&
+        !listeningTasks.length
           ? [
               errors.length
                 ? "할 듣기 과제가 없습니다."
-                : homeworkPortions(heard.data[0]).some((p) => !p.late)
+                : homeworkPortions(heard.data).some((p) => !p.late)
                   ? "오늘 과제를 마쳤습니다."
                   : "할 과제가 없습니다.",
             ]
-          : tasks.data
+          : tasks.data && tasks.data.length === 0
             ? ["할 지문 과제가 없습니다."]
             : []),
-        ...(calendar.data?.upcoming.slice(0, 1) ?? []).map(
+        ...(
+          calendar.data?.upcoming
+            .filter((next) => next.date > today)
+            .slice(0, 1) ?? []
+        ).map(
           (next) =>
             `다음 듣기 과제 ${dayLabel(next.date)} · ${next.homeworks.map((h) => `${h.planned}문항`).join(" · ")}`,
         ),
       ],
     };
-  }, [heard, tasks, week, calendar, hrefs]);
+  }, [heard, assigned, tasks, week, calendar, hrefs, login, today]);
 
   const days = useMemo<CalendarDayView[] | null>(() => {
-    if (calendar.state === "loading" || tasks.state === "loading") return null;
+    if (login) return [];
+    if (calendar.state === "loading" && tasks.state === "loading") return null;
     // 달을 넘긴 직후 — 앞 달의 자료가 아직 남아 있다
     if (calendar.data && calendar.data.month !== month) return null;
     return mergeDays(
       listeningDays(
-        calendar.data?.days ?? [],
-        homeworkPortions(heard.data?.[0] ?? null),
+        calendar.data && calendar.data.today === today
+          ? calendar.data.days
+          : [],
+        homeworkPortions(heard.data),
         hrefs.portion,
       ),
       readingDays(tasks.data ?? [], month, today, hrefs),
     );
-  }, [calendar, tasks, heard, month, today, hrefs]);
+  }, [calendar, tasks, heard, month, today, hrefs, login]);
 
   const missing = [
     calendar.state === "failed" ? "듣기" : null,
     tasks.state === "failed" ? "지문" : null,
   ].filter(Boolean);
   return {
+    login,
     today,
     month,
     setMonth,
     again,
     todo,
     days,
-    failed: missing.length
-      ? `${missing.join(" · ")} 과제를 달력에 불러오지 못했습니다.`
-      : null,
+    failed:
+      !login && missing.length
+        ? `${missing.join(" · ")} 과제를 달력에 불러오지 못했습니다.`
+        : null,
   };
 }

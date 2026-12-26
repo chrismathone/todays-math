@@ -36,7 +36,7 @@ export const TEST_LIBRARY_ORIGINS: Readonly<
 type State =
   | { status: "idle" | "loading" }
   | { status: "ready"; items: TestLibraryItem[]; total: number }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; unauthorized: boolean };
 
 function testDateText(value: string) {
   const [, month, date] = value.split("-");
@@ -69,22 +69,28 @@ export function useTestLibrarySource({
       credentials: "same-origin",
     })
       .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
+        if (!response.ok) throw response;
         const { data } = testLibraryResponseSchema.parse(await response.json());
         if (controller.signal.aborted) return;
         setState({ status: "ready", items: data.items, total: data.total });
       })
-      .catch(() => {
+      .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
-        setState({
+        setState((previous) => ({
           status: "error",
+          unauthorized:
+            (previous.status === "error" && previous.unauthorized) ||
+            (reason instanceof Response && reason.status === 401),
           message: "오늘의 테스트를 불러오지 못했습니다. 새로고침해 주세요.",
-        });
+        }));
       });
   }, []);
   const load = useCallback(() => {
     setState((current) =>
-      current.status === "ready" ? current : { status: "loading" },
+      current.status === "ready" ||
+      (current.status === "error" && current.unauthorized)
+        ? current
+        : { status: "loading" },
     );
     fetchList();
   }, [fetchList]);
@@ -92,7 +98,7 @@ export function useTestLibrarySource({
   useEffect(() => () => request.current?.abort(), [scope]);
   useEffect(() => {
     if (wanted) fetchList();
-  }, [wanted, fetchList]);
+  }, [wanted, fetchList, scope]);
   const open = useRef(onOpen);
   useEffect(() => {
     open.current = onOpen;
@@ -123,6 +129,7 @@ export function useTestLibrarySource({
             }))
           : [],
       loading: state.status === "loading" || state.status === "idle",
+      unauthorized: state.status === "error" && state.unauthorized,
       error: state.status === "error" ? state.message : undefined,
       notice:
         state.status === "ready" && state.total > state.items.length
