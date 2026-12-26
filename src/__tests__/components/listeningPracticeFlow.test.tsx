@@ -675,10 +675,21 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
     };
   }
 
-  async function wrongAt(value: "manual" | "auto") {
+  async function wrongAt(value: "manual" | "auto", rejectHeard = false) {
     const clock = testClock();
     const audio = fakePlayer(clock);
     const source = withAdvance(practiceSource(clock), value);
+    const event = source.runEvent;
+    if (rejectHeard)
+      source.runEvent = async (...args) => {
+        if (args[2].type === "heard")
+          throw new PracticeSourceError(
+            409,
+            "LATE_CLOSED",
+            "기한이 지났습니다.",
+          );
+        return event(...args);
+      };
     render(
       <ListeningPracticeApp
         source={source}
@@ -723,6 +734,15 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
       name: "문제로 돌아가기",
     }) as HTMLButtonElement;
     await waitFor(() => expect(back.disabled).toBe(false));
+  });
+
+  it("들음이 409로 거절되면 알림을 남기고 자동 재생과 전송을 멈춘다", async () => {
+    const { clock, audio } = await wrongAt("auto", true);
+    await act(async () => audio.last().finish());
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    await later(clock, 32_000);
+    expect(audio.plays).toHaveLength(2);
+    expect(heardDots()).toBe(0);
   });
 
   it("auto — 마지막 문장 뒤 앞에 못 들은 문장이 남았으면 0.8초 쉬고 처음 못 들은 문장으로 · 다 들으면 멈춘다(원장님 2026-12-11 · 검토 S10)", async () => {

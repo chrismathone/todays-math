@@ -473,6 +473,17 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("실전 넘기기가 영구 거절되면 첫 응답에서 멈춘다", async () => {
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail("next", 10, new PracticeSourceError(409, "LATE_CLOSED", "마감")),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    await later(t, 32_000);
+    expect(net.count("next")).toBe(1);
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+
   it("저절로 넘기기가 끝내 안 가면(망이 1분 넘게 끊김) 한 줄 + [다시 보내기] · 망이 돌아오면(online) 다시 보낸다(2차 S2-3)", async () => {
     // 저절로 넘기기 7번 × 보내기마다 4번(처음 + 1 · 2 · 4초)
     const { t, audio, net } = await startFlakyExam((n) =>
@@ -527,7 +538,7 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     await later(t, 10_000);
     for (let i = 0; i < 60 && !screen.queryByRole("alert"); i++)
       await later(t, 1000);
-    expect(net.count("next")).toBe(7);
+    expect(net.count("next")).toBe(1);
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toBe("막힘");
     expect(within(alert).queryByRole("button")).toBeNull();
@@ -546,7 +557,7 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
         // 일곱 번째는 다시 보낼 만한 거절(«이르다») — 줄에 [다시 보내기] · `online` 손이 붙는 갈래
         throw nexts === 7
           ? new PracticeSourceError(409, "TOO_EARLY", "막힘", moved)
-          : new PracticeSourceError(403, "FORBIDDEN", "막힘");
+          : new PracticeSourceError(409, "NOT_YET", "이르다", undefined, 1000);
       },
     }));
     await act(async () => audio.last().finish());

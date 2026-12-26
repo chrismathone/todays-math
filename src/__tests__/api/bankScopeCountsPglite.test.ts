@@ -17,10 +17,14 @@ import type { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const state = vi.hoisted(() => ({
-  client: null as unknown,
-  after: [] as (() => Promise<unknown>)[],
-}));
+const state = vi.hoisted(() => {
+  // 운영처럼 승인 표로 판정한다. 정확 목록 전체를 수백 번 파싱하면 PGlite의 첫 비교부터 시간 제한을 넘긴다.
+  vi.stubEnv("ENGINE_APPROVAL_TABLE", "on");
+  return {
+    client: null as unknown,
+    after: [] as (() => Promise<unknown>)[],
+  };
+});
 vi.mock("@/lib/db", () => ({
   get db() {
     return state.client;
@@ -229,6 +233,7 @@ beforeAll(async () => {
   ]);
 });
 afterAll(async () => {
+  vi.unstubAllEnvs();
   await prisma?.client.$disconnect();
   await pg?.close();
 });
@@ -561,6 +566,13 @@ describe("마이그레이션 전 DB", () => {
     const before = await openTextbookDb({
       until: MIGRATION.replace("120000", "000000"),
     });
+    // 범위 집계 표만 없는 DB에서도 위와 같은 엔진 판정 조건으로 견준다.
+    await before.exec(
+      readFileSync(
+        "prisma/migrations/20261223120000_problem_engine_approval/migration.sql",
+        "utf8",
+      ),
+    );
     await before.exec(
       readFileSync(
         "supabase/migrations/20261018063016_question_group_identity.sql",

@@ -67,7 +67,10 @@ beforeEach(() => {
     where.AND?.[0]?.userId?.not ? 0 : 1,
   );
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 describe("authorized teaching initial class page", () => {
   it.each([
@@ -78,6 +81,8 @@ describe("authorized teaching initial class page", () => {
   ])(
     "returns exactly the existing class API rows, pagination and owner scope for %j",
     async (scope) => {
+      // 두 경로가 같은 시각을 기준으로 폐강 여부를 묻는지 비교한다.
+      vi.useFakeTimers({ toFake: ["Date"] });
       mocks.session.mockResolvedValue({ ...user, ...scope });
       const existing = await (
         await classList(request("/api/classes?page=1&pageSize=100"))

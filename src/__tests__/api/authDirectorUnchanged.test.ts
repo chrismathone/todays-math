@@ -85,6 +85,7 @@ import {
   workspacePreviewMenus,
 } from "@/contracts/accountAccess.contract";
 import { auth, handlers, signIn } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 import {
   assertTestAuthEnv,
@@ -220,6 +221,20 @@ describe("① 원장 세션 — auth() 와 /api/auth/session 이 돌려주는 �
     await signInDirector();
     carryJarToNextRequest();
     expect(await auth()).toStrictEqual(expectedSession());
+  });
+
+  it("한 요청에서 원장 계정을 한 번만 읽고 다음 요청에서는 끊긴 연동을 거부한다", async () => {
+    await signInDirector();
+    carryJarToNextRequest();
+    vi.mocked(db.user.findUnique).mockClear();
+    vi.mocked(db.eywaManagedAccount.findUnique).mockClear();
+    expect(await auth()).toStrictEqual(expectedSession());
+    expect(db.user.findUnique).toHaveBeenCalledTimes(1);
+    expect(db.eywaManagedAccount.findUnique).toHaveBeenCalledTimes(1);
+    seedDirector({ authSource: "eywa" });
+    expect(await auth()).toBeNull();
+    expect(db.user.findUnique).toHaveBeenCalledTimes(2);
+    expect(db.eywaManagedAccount.findUnique).toHaveBeenCalledTimes(2);
   });
 
   it("🔴 /api/auth/session 도 같은 모양이다 (화면 머리 계정 구역이 읽는 자리)", async () => {

@@ -4,6 +4,7 @@ import type { ExamReportAnalysis } from "@/contracts/examReportAnalysis.contract
 import { A4Page } from "@/components/print/A4Page";
 import { ProblemContent } from "@/components/math/ProblemContent";
 import { MathText } from "@/components/math/MathText";
+import { solutionForDisplay } from "@/lib/solutionSteps";
 import { scoreTo100 } from "@/lib/examReport/score100";
 import { normalizeExamReportNote } from "@/lib/examReport/v2Note";
 import { v2UnitBarsPlan, v2UnitGroupName } from "@/lib/examReport/v2/unitBars";
@@ -849,7 +850,11 @@ function Replay({
         {q.solution ? (
           <>
             {" "}
-            · <b>풀이</b> <MathText text={q.solution} staticLayout />
+            · <b>풀이</b>{" "}
+            <MathText
+              text={solutionForDisplay(q.solution) ?? ""}
+              staticLayout
+            />
           </>
         ) : null}
       </div>

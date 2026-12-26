@@ -39,6 +39,7 @@ import { compare } from "bcryptjs";
 import NextAuth, { type DefaultSession } from "next-auth";
 import {
   managedLoginAllowed,
+  readSessionAccount,
   isManagedIdentity,
 } from "@/lib/eywa/managedAccounts";
 import { authorizeManagedSso, EYWA_V2_PROVIDER } from "@/lib/eywa/managedSso";
@@ -269,34 +270,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       const id = typeof token.id === "string" ? token.id : token.sub;
       if (!id) return null;
-      if (!(await managedLoginAllowed(id))) return null;
       // Authorization changes must apply to existing sessions, not only a future login.
       // Claims submitted by useSession().update are never trusted here.
-      const current = await db.user.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          isAdmin: true,
-          isSuperAdmin: true,
-          branchId: true,
-          branchRole: true,
-          approvalStatus: true,
-          disabledMenus: true,
-          branch: {
-            select: {
-              disabledMenus: true,
-              ownerDisabledMenus: true,
-              menuRevision: true,
-            },
-          },
-          deletedAt: true,
-          suspendedAt: true,
-          sessionVersion: true,
-        },
-      });
+      const current = await readSessionAccount(id);
       if (!current || current.deletedAt || current.suspendedAt) return null;
       if ((token.sessionVersion ?? 0) !== (current.sessionVersion ?? 0))
         return null;

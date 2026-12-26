@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import katex from "katex";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -98,8 +99,18 @@ describe("J20101 middle-advanced rational numbers and decimals", () => {
     const previous = await generateExamStudy(request, {
       families: oldFamilies,
     });
-    expect(current.questions).toHaveLength(4);
+    // 전체 목록에서는 뒤에 보강된 중등 유형도 기본 출제 대상이다.
+    expect(current.questions).toHaveLength(7);
     expect(current).toEqual(previous);
+    // 보강 전 목록에서 두 유형만 추가하던 때의 4문항과 판도 그대로 대조한다.
+    const original = families.filter(({ id }) => !isLaterStudyBook(id));
+    const historical = await generateExamStudy(request, { families: original });
+    expect(historical.questions).toHaveLength(4);
+    expect(historical).toEqual(
+      await generateExamStudy(request, {
+        families: oldFamilies.filter(({ id }) => !isLaterStudyBook(id)),
+      }),
+    );
   });
 
   it("balances ten directly selected items and pins the print recipe", async () => {
@@ -115,6 +126,7 @@ describe("J20101 middle-advanced rational numbers and decimals", () => {
     const familyIds = data.families
       .filter(
         (f) =>
+          !isLaterStudyBook(f.id) &&
           f.unitSections.includes(section) &&
           f.formats.includes(format) &&
           (!f.difficulties.length || f.difficulties.includes(difficulty)),

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { prismaTestDouble } from "@/mocks/prismaTestDouble";
+import { invalidateBankReadCache } from "@/lib/bankReadCache";
+import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { MOCK_UNITS } from "@/mocks/data";
 import {
   loadUnifiedBank,
@@ -189,6 +191,55 @@ const query = (extra: Record<string, string> = {}) =>
   });
 
 describe("S2 curriculum demand reads", () => {
+  it("전부의 단원 셈은 요청마다 개정 표지를 확인하고, 형식이 다 차면 빈 칸을 읽지 않는다", async () => {
+    vi.stubEnv("BANK_READ_REVISION", "on");
+    invalidateBankReadCache();
+    await seedBuilderSpeedFixture(8);
+    for (const { id } of await db.problem.findMany({
+      where: { pool: "shared" },
+    })) {
+      await db.problem.update({
+        where: { id },
+        data: {
+          actualFormat: "short_answer",
+          actualFormatVersion: ACTUAL_FORMAT_VERSION,
+        },
+      });
+    }
+    const raw = vi.spyOn(prismaTestDouble, "$queryRaw");
+    const reads = () =>
+      raw.mock.calls.map(([q]) =>
+        (q as { bankReadRevision?: boolean }).bankReadRevision
+          ? "revision"
+          : (q as CountSql).questionCountRead?.mode,
+      );
+    const all = query({ availability: "1" });
+    const first = await loadUnifiedBankCurriculum(all);
+    expect(reads()).toEqual(["revision", "counts"]);
+    raw.mockClear();
+    expect(await loadUnifiedBankCurriculum(all)).toEqual(first);
+    expect(reads()).toEqual(["revision"]);
+    await db.problem.update({
+      where: { id: builderId(7) },
+      data: { directUseAllowed: false },
+    });
+    raw.mockClear();
+    expect((await loadUnifiedBankCurriculum(all)).gradeCounts).not.toEqual(
+      first.gradeCounts,
+    );
+    expect(reads()).toEqual(["revision", "counts"]);
+    raw.mockClear();
+    const recent = query({ availability: "1", recent: "1" });
+    const a = await loadUnifiedBankCurriculum(recent, {
+      recentProblemIds: async () => [],
+    });
+    const b = await loadUnifiedBankCurriculum(recent, {
+      recentProblemIds: async () => [builderId(5)],
+    });
+    expect(reads().filter((mode) => mode === "counts")).toHaveLength(2);
+    expect(a.gradeCounts).not.toEqual(b.gradeCounts);
+  });
+
   it("returns zero for elementary grade 1 and eligible textbooks for grade 3 through the authorized route", async () => {
     await seedBuilderSpeedFixture(8);
     const first = await db.unit.update({

@@ -19,6 +19,7 @@ import {
 } from "@/lib/arithmetic-v2/presentation/figureFirst";
 import {
   arithmeticGeometryAnswerBlank,
+  arithmeticPromptForDisplay,
   arithmeticAnswerUnitLatex,
 } from "@/lib/arithmetic-v2/presentation/text";
 import {
@@ -132,14 +133,11 @@ export function arithmeticToStudioProblems(
           (item.prompt.layout === "math" &&
             item.prompt.latex === `\\text{${item.prompt.text}}`);
         const answerBlank = arithmeticGeometryAnswerBlank(answerUnit);
+        const displayed = arithmeticPromptForDisplay(item.prompt);
         const formula =
-          item.prompt.layout === "vertical"
-            ? vertical(
-                item.prompt.left,
-                item.prompt.right,
-                item.prompt.operator,
-              )
-            : `${item.prompt.latex} \\quad \\underline{\\hspace{2em}}${arithmeticAnswerUnitLatex(answerUnit)}`;
+          displayed.layout === "vertical"
+            ? vertical(displayed.left, displayed.right, displayed.operator)
+            : `${displayed.latex} \\quad \\underline{\\hspace{2em}}${arithmeticAnswerUnitLatex(answerUnit)}`;
         return {
           ...base,
           id: `arithmetic-v2:${sheet.seed}:${round.round}:${item.order}`,

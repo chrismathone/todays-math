@@ -14,7 +14,15 @@ describe("뒤에 들어온 중등 묶음과 이미 나간 연습지", () => {
     );
     expect(old.every((family) => !family.recipeScopedVersion)).toBe(true);
     const later = middle.filter((family) => !old.includes(family));
-    expect(later.filter(({ id }) => isLaterStudyBook(id))).toHaveLength(130);
+    // 12월 22일 첫 130개(고르는 형식 57 · 보강 73)에 101번부터의 보강이 이어졌다.
+    const added = later.filter(({ id }) => isLaterStudyBook(id));
+    expect(
+      added.filter(
+        ({ id }) =>
+          book(id) === "choose-20261222" || /\|M[123]-0\d\d$/.test(id),
+      ),
+    ).toHaveLength(130);
+    expect(added).toHaveLength(255);
     expect(
       later.filter((family) => !family.recipeScopedVersion).map(({ id }) => id),
     ).toEqual([]);

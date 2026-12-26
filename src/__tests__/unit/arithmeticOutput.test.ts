@@ -84,7 +84,12 @@ describe("arithmetic shared output adapter", () => {
       );
       expect(markup).toContain("katex");
       expect(markup).not.toContain("katex-error");
-      expect(problem.content).not.toMatch(/회차|\d+번/);
+      // 회차·문항 번호는 메타데이터에만 둔다. 독립시행의 횟수는 발문의 조건이다.
+      const withoutTrialCount =
+        type.id === "ps-repeated-trials"
+          ? problem.content.replace(/\d+번 (?:나올|성공할) 확률/, "")
+          : problem.content;
+      expect(withoutTrialCount).not.toMatch(/회차|\d+번/);
       expect(problem.arithmetic).toEqual({
         round: 1,
         number: 1,

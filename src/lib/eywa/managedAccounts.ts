@@ -542,7 +542,8 @@ export async function refreshManagedUser(userId: string) {
     refreshes.delete(userId);
   }
 }
-export async function getManagedClassGrants(
+/** 연동이 없으면 호출자가 읽은 사용자 행에서 끊긴 연동인지 확인한다. */
+async function readManagedClassGrants(
   userId: string,
   options: { forceRefresh?: boolean } = {},
 ) {
@@ -550,15 +551,7 @@ export async function getManagedClassGrants(
     where: { currentUserId: userId },
     include: { binding: true, user: true },
   });
-  if (!account) {
-    const user = await db.user.findUnique({
-      where: { id: userId },
-      select: { authSource: true },
-    });
-    if (user?.authSource === "eywa")
-      throw new EywaAccessError("managed_identity_missing");
-    return null;
-  }
+  if (!account) return null;
   if (
     options.forceRefresh ||
     !account.leaseExpiresAt ||
@@ -587,6 +580,58 @@ export async function getManagedClassGrants(
       : {}),
   };
 }
+export async function getManagedClassGrants(
+  userId: string,
+  options: { forceRefresh?: boolean } = {},
+) {
+  const grants = await readManagedClassGrants(userId, options);
+  if (!grants) {
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { authSource: true },
+    });
+    if (user?.authSource === "eywa")
+      throw new EywaAccessError("managed_identity_missing");
+  }
+  return grants;
+}
+
+/** 세션을 다시 읽을 때는 연동 갱신 뒤의 계정 한 행으로 로그인 원천과 권한을 함께 확인한다. */
+export async function readSessionAccount(userId: string) {
+  const grants = await readManagedClassGrants(userId).catch(
+    () => false as const,
+  );
+  if (grants === false) return null;
+  const current = await db.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      authSource: true,
+      name: true,
+      email: true,
+      role: true,
+      isAdmin: true,
+      isSuperAdmin: true,
+      branchId: true,
+      branchRole: true,
+      approvalStatus: true,
+      disabledMenus: true,
+      branch: {
+        select: {
+          disabledMenus: true,
+          ownerDisabledMenus: true,
+          menuRevision: true,
+        },
+      },
+      deletedAt: true,
+      suspendedAt: true,
+      sessionVersion: true,
+    },
+  });
+  if (!grants && current?.authSource === "eywa") return null;
+  return current;
+}
+
 export async function managedLoginAllowed(
   userId: string,
   forceRefresh = false,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import katex from "katex";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -110,6 +111,7 @@ describe("J30503 trigonometric applications", () => {
     const familyIds = data.families
       .filter(
         (f) =>
+          !isLaterStudyBook(f.id) &&
           f.unitSections.includes(section) &&
           f.formats.includes(format) &&
           (!f.difficulties.length || f.difficulties.includes(difficulty)),

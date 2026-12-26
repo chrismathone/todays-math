@@ -436,10 +436,10 @@ export function PracticeItemFlow({
   // ── 다시 듣기: 문장 하나를 튼다. 끝까지 들으면 «들음» ──
   // 들음을 못 보내면 점이 빈 채 남는다 — 망 · 5xx 는 1 · 2 · 4초 뒤, 이르면 · 엇갈리면 1초 뒤 다시, 끝내 안 되면 알림 + [다시 보내기]
   const markHeard = useCallback(
-    async function deliver(at: number): Promise<void> {
+    async function deliver(at: number): Promise<boolean> {
       setFailed(null);
       try {
-        await send(
+        const saved = await send(
           { type: "heard", sentence: at },
           {
             quiet: true,
@@ -449,9 +449,11 @@ export function PracticeItemFlow({
             turn: runRef.current?.steps?.turn,
           },
         );
+        return !!saved?.practice?.heard.includes(at);
       } catch (reason) {
         if (alive.current)
           setFailed(sendFailure(reason, HEARD_FAILED, () => void deliver(at)));
+        return false;
       }
     },
     [send],
@@ -478,11 +480,19 @@ export function PracticeItemFlow({
         // 통째로 듣는 문항(문장 시각 없음)은 문장 번호 없이 — 음원 전체
         { s: view.whole ? undefined : at, auto },
       ).done.then(
-        (ended) => {
+        async (ended) => {
           settle();
           if (!ended || !alive.current) return;
-          void markHeard(at);
+          // 거절된 문장을 미청취로 보고 끝없이 순환하지 않도록 저장을 확인하고 잇는다.
+          const endedAt = clock.now();
+          if (
+            !(await markHeard(at)) ||
+            !alive.current ||
+            playToken.current !== token
+          )
+            return;
           const now = runRef.current;
+          if (now?.steps?.turn !== view.steps?.turn) return;
           const count = now?.sentenceTimes.length ?? 0;
           // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
           // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
@@ -496,13 +506,16 @@ export function PracticeItemFlow({
               ? at + 1
               : unheard[0];
           if (now?.relistenAdvance === "auto" && next !== undefined)
-            chain.current = clock.after(RELISTEN_GAP_MS, () => {
-              chain.current = null;
-              if (!alive.current || runRef.current?.phase !== "practice")
-                return;
-              setCursor(next);
-              play(next, true);
-            });
+            chain.current = clock.after(
+              Math.max(0, endedAt + RELISTEN_GAP_MS - clock.now()),
+              () => {
+                chain.current = null;
+                if (!alive.current || runRef.current?.phase !== "practice")
+                  return;
+                setCursor(next);
+                play(next, true);
+              },
+            );
         },
         (reason: unknown) => {
           settle();

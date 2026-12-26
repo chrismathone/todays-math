@@ -69,6 +69,8 @@ export class PracticeSignalRecorder {
   private lastT = 0;
   private readonly unacked = new Map<string, string>();
   private stopped = false;
+  /** 신호 서버의 409는 이 판 자체가 닫혔거나 한도를 다 썼다는 뜻이다. */
+  private closed = false;
   /** 버린 꾸러미 수(다시 보내도 실패) — 시험 · 화면 진단용 */
   dropped = 0;
 
@@ -87,6 +89,7 @@ export class PracticeSignalRecorder {
    * (계산은 화면마다 원점이 다르다). 걸음은 그대로 — 화면이 `begin` 으로 다시 알린다.
    */
   reopen(): void {
+    if (this.closed) return;
     this.sessionId = this.options.newId();
     this.origin = this.options.now();
     this.seq = 0;
@@ -130,7 +133,7 @@ export class PracticeSignalRecorder {
     this.round = round;
   }
 
-  private take(): { id: string; body: string } | null {
+  private take() {
     if (!this.buffer.length) return null;
     const id = this.options.newId();
     const packet: PracticeSignalPacketInput = {
@@ -148,16 +151,24 @@ export class PracticeSignalRecorder {
     this.bytes = 0;
     const body = JSON.stringify(packet);
     this.unacked.set(id, body);
-    return { id, body };
+    const diagnosticOnly = packet.events.every(
+      (e) => e.type === "netFail" && e.what === "signal",
+    );
+    return { id, body, diagnosticOnly };
   }
 
   /** 모은 사건을 지금 보낸다(기다리지 않는다) */
   flush(): void {
     const next = this.take();
-    if (next) void this.send(next.id, next.body, 0);
+    if (next) void this.send(next, 0);
   }
 
-  private async send(id: string, body: string, attempt: number) {
+  private async send(
+    packet: { id: string; body: string; diagnosticOnly: boolean },
+    attempt: number,
+  ) {
+    const { id, body } = packet;
+    if (!this.unacked.has(id)) return;
     let outcome: { result: SendResult; status: number };
     try {
       outcome = await this.options.transport.post(this.options.url, body);
@@ -165,20 +176,32 @@ export class PracticeSignalRecorder {
       outcome = { result: "retry", status: 0 };
     }
     if (!this.unacked.has(id)) return; // 떠날 때 beacon 으로 이미 보냈다
+    if (outcome.status === 409) {
+      this.closed = true;
+      this.stopped = true;
+      this.dropped += this.unacked.size + Number(this.buffer.length > 0);
+      this.unacked.clear();
+      this.buffer = [];
+      this.bytes = 0;
+      return;
+    }
     if (outcome.result !== "retry") {
+      if (outcome.result === "drop") this.dropped++;
       this.unacked.delete(id);
       return;
     }
     if (attempt === 0) {
       this.options.schedule(
-        () => void this.send(id, body, 1),
+        () => void this.send(packet, 1),
         this.options.retryMs ?? 2_000,
       );
       return;
     }
     this.unacked.delete(id);
     this.dropped++;
-    this.record({ type: "netFail", what: "signal", status: outcome.status });
+    // 실패 진단만 보낸 요청의 실패가 다음 진단을 만들지 않게 한다.
+    if (!packet.diagnosticOnly)
+      this.record({ type: "netFail", what: "signal", status: outcome.status });
   }
 
   /**

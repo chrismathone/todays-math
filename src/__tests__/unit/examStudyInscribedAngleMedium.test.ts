@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import katex from "katex";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { svgLabels } from "@/lib/figure/svgLabels";
@@ -131,6 +132,7 @@ describe("J30604 middle-advanced inscribed angle applications", () => {
     const familyIds = data.families
       .filter(
         (f) =>
+          !isLaterStudyBook(f.id) &&
           f.unitSections.includes(section) &&
           f.formats.includes(format) &&
           (!f.difficulties.length || f.difficulties.includes(difficulty)),
