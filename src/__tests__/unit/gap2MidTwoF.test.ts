@@ -243,3 +243,19 @@ it("지름과 중심을 확인하고 가느다란 세로 띠를 직접 더한다
           : rest + removed)
     );
   }));
+
+it("예산을 한 개씩 지출하면서 구의 부피를 직접 더한다", () =>
+  verify(5, (c) => {
+    const [a, b, x, y, t] = nums(c);
+    function fill(d: number, price: number) {
+      let sum = 0,
+        left = t;
+      while (left >= price) {
+        sum += (4 * Math.PI * (d / 2) ** 3) / 3;
+        left -= price;
+      }
+      expect(left).toBe(0);
+      return sum;
+    }
+    return (fill(b, y) / fill(a, x)) * 100;
+  }));

@@ -408,7 +408,43 @@ const crescents = fixedCatalog(
   },
 );
 
-export const catalogs = [quarter, solid, price, travel, crescents];
+const balls = fixedCatalog(
+  [
+    { a: 2, b: 3, x: 800, y: 2000, cash: 4000 },
+    { a: 5, b: 6, x: 1500, y: 2700, cash: 13500 },
+    { a: 5, b: 8, x: 750, y: 2400, cash: 12000 },
+    { a: 4, b: 5, x: 960, y: 1500, cash: 24000 },
+  ],
+  ({ a, b, x, y, cash }) => {
+    const n = cash / x,
+      m = cash / y,
+      u = n * a ** 3,
+      v = m * b ** 3,
+      ans = (100 * v) / u;
+    return numeric(
+      a + ":" + b,
+      "같은 예산",
+      ans,
+      `속이 꽉 찬 구 모양 구슬 ‘가’와 ‘나’의 지름은 각각 $${a}\\,\\mathrm{cm}$, $${b}\\,\\mathrm{cm}$이고 한 개의 값은 각각 $${x}$원, $${y}$원이다. $${cash}$원으로 한 종류만 남는 돈 없이 사려고 한다. ‘나’만 살 때 구슬의 부피의 합은 ‘가’만 살 때 구슬의 부피의 합의 몇 퍼센트인지 구하시오.`,
+      [
+        `‘가’만 사면 $${cash}\\div${x}=${n}$(개), ‘나’만 사면 $${cash}\\div${y}=${m}$(개)를 산다.`,
+        `두 구의 닮음비가 $${a}:${b}$이므로 한 개씩의 부피의 비는 $${a}^3:${b}^3=${a ** 3}:${b ** 3}$이다.`,
+        `따라서 부피의 합의 비는 $(${n}\\times${a ** 3}):(${m}\\times${b ** 3})=${u}:${v}$이다.`,
+        `‘가’만 살 때를 기준으로 하면 $${v}\\div${u}\\times100=${ans}$이므로 $${ans}$퍼센트이다.`,
+      ],
+      [
+        ["부피에 지름의 제곱비를 적용함", (100 * m * b * b) / (n * a * a)],
+        ["길이의 비로 셈", (100 * m * b) / (n * a)],
+        ["개수만 비교함", (100 * m) / n],
+        ["가격 차이를 무시하고 한 개씩 비교함", (100 * b ** 3) / a ** 3],
+      ],
+      undefined,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [quarter, solid, price, travel, crescents, balls];
 export const GAP2_MID_TWO_F: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -444,5 +480,12 @@ export const GAP2_MID_TWO_F: TypeEntry[] = [
     "M2-162",
     "서로 다른 지름의 반원들을 덜어 낸 나머지 넓이",
     crescents.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "닮은 도형의 넓이의 비와 부피의 비",
+    "M2-163",
+    "같은 예산으로 산 두 크기의 구슬의 부피 비교",
+    balls.pick,
   ),
 ];
