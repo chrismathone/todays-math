@@ -76,7 +76,7 @@ const quarter = fixedCatalog(
     });
     const labels = image.labels as Record<string, unknown>;
     for (const key of "BCH")
-      labels[key] = { text: key, position: "S", dx: 0, dy: 16.1 };
+      labels[key] = { text: key, position: "S", dx: 0.01, dy: 17 };
     const parts: Record<string, number> = {
       sum: 11,
       ABC: 16,
@@ -417,7 +417,7 @@ const travel = fixedCatalog(
   },
 );
 
-function semicircles(ds: readonly number[]) {
+function semicircles(ds: readonly number[], one: boolean) {
   const n = ds.reduce((s, t) => s + t),
     names = "ABCDEF".slice(0, ds.length + 1),
     last = names.at(-1)!;
@@ -439,6 +439,13 @@ function semicircles(ds: readonly number[]) {
     size: 292,
     sides: Object.fromEntries([...names].map((k) => [k, 270])),
   });
+  for (const key of names)
+    (image.labels as Record<string, unknown>)[key] = {
+      text: key,
+      position: "S",
+      dx: 0.01,
+      dy: 17,
+    };
   const circles: Record<string, unknown> = {},
     arcs: Record<string, unknown> = {};
   function half(key: string, center: string, start: string, end: string) {
@@ -460,10 +467,15 @@ function semicircles(ds: readonly number[]) {
     regions: {
       rest: {
         fill: "#dbe8f4",
-        boundary: [
-          { arc: { circle: "big", from: "A", to: last, dir: "cw" } },
-          ...small.reverse(),
-        ],
+        boundary: one
+          ? [
+              { arc: { circle: "inner3", from: "E", to: "D", dir: "ccw" } },
+              { seg: ["D", "E"] },
+            ]
+          : [
+              { arc: { circle: "big", from: "A", to: last, dir: "cw" } },
+              ...small.reverse(),
+            ],
       },
     },
   });
@@ -472,7 +484,7 @@ function semicircles(ds: readonly number[]) {
 const crescents = fixedCatalog(
   [
     { ds: [2, 5, 3, 6], k: 2, tag: "전체에서 빼기" },
-    { ds: [3, 2, 6, 4], k: 1, tag: "작은 반원 기준" },
+    { ds: [3, 2, 6, 4], k: 2, tag: "작은 반원 기준" },
     { ds: [4, 2, 5, 7], k: 3, tag: "덜어 낸 넓이" },
     { ds: [3, 6, 2, 5, 4], k: 2, tag: "다섯 조각" },
   ],
@@ -486,30 +498,48 @@ const crescents = fixedCatalog(
     const part = tag === "작은 반원 기준",
       all = tag === "덜어 낸 넓이",
       base = part ? sq[0]! : all ? cut : n * n;
-    const data = part
-      ? "선분 $AB$를 지름으로 하는 작은 반원 하나의 넓이가"
-      : all
-        ? "작은 반원들의 넓이의 합이"
-        : "큰 반원의 넓이가";
+    const reverse = ds[0] === 2;
+    const data = reverse
+      ? "큰 반원에서 작은 반원들을 모두 뺀 부분의 넓이가"
+      : part
+        ? "선분 $AB$를 지름으로 하는 작은 반원 하나의 넓이가"
+        : all
+          ? "작은 반원들의 넓이의 합이"
+          : "큰 반원의 넓이가";
     const keys = ds.map((_, i) => names.slice(i, i + 2));
     return numeric(
       ds.join(":"),
       "반원 여러 개",
-      left * k,
-      `선분 $A${last}$를 점 $${names.slice(1, -1).split("").join(",")}$에서 차례로 나누었다. $${keys.map(ol).join(":")}=${ds.join(":")}$이다. 선분 $A${last}$ 및 각 조각을 지름으로 하는 반원을 모두 같은 쪽에 그렸다. ${data} $${base * k}$일 때 큰 반원에서 작은 반원들을 모두 뺀 부분의 넓이를 구하시오.`,
+      reverse ? 72 : left * k,
+      `선분 $A${last}$를 점 $${names.slice(1, -1).split("").join(",")}$에서 차례로 나누었다. $${keys.map(ol).join(":")}=${ds.join(":")}$이다. 선분 $A${last}$ 및 각 조각을 지름으로 하는 반원을 모두 같은 쪽에 그렸다. ${data} $${reverse ? left * k : base * k}$일 때 ${reverse ? "선분 $DE$를 지름으로 하는 반원" : "큰 반원에서 작은 반원들을 모두 뺀 부분"}의 넓이를 구하시오.`,
       [
         `작은 반원들의 지름의 비가 $${ds.join(":")}$이므로 큰 반원의 지름은 같은 단위로 $${ds.join("+")}=${n}$에 해당한다.`,
         `반원은 서로 닮았으므로 넓이의 비는 지름의 비를 제곱한 것과 같다. 작은 반원들과 큰 반원의 넓이의 비는 $${sq.join(":")}:${n * n}$이다.`,
         `작은 반원들의 넓이의 합에 해당하는 수는 $${sq.join("+")}=${cut}$이고 남은 부분은 $${n * n}-${cut}=${left}$에 해당한다.`,
-        `따라서 남은 넓이는 $${base * k}\\times\\dfrac{${left}}{${base}}=${left * k}$이다.`,
+        reverse
+          ? "구하는 넓이는 $364\\div182\\times36=72$이다."
+          : `따라서 남은 넓이는 $${base * k}\\times\\dfrac{${left}}{${base}}=${left * k}$이다.`,
       ],
       [
+        ...(reverse
+          ? ([
+              ["가장 작은 반원을 구함", 8],
+              ["비례상수를 빠뜨림", 36],
+              ["BC를 지름으로 하는 반원을 구함", 50],
+              ["작은 반원 전체를 더함", 148],
+            ] as [string, number][])
+          : []),
         ["가장 작은 조각 하나를 빼지 않음", k * (left + Math.min(...sq))],
-        ["가장 큰 조각을 빼지 않음", k * (left + Math.max(...sq))],
+        ds.length === 5
+          ? ["작은 반원 넓이의 합을 답함", k * cut]
+          : all
+            ? ["CD를 지름으로 하는 반원을 두 번 더 뺌", k * (left - 2 * sq[2]!)]
+            : ["가장 큰 조각을 빼지 않음", k * (left + Math.max(...sq))],
         ["두 번째 조각을 두 번 뺌", k * (left - sq[1]!)],
         ["작은 반원들을 빼는 대신 두 번 뺌", k * (n * n - 2 * cut)],
       ],
-      semicircles(ds),
+      semicircles(ds, reverse),
+      "응용",
     );
   },
 );

@@ -264,6 +264,7 @@ it("지름과 중심을 확인하고 가느다란 세로 띠를 직접 더한다
       }
       rest += h;
     }
+    if (c.includes("일 때 선분 $DE$")) return (s * removed * 36) / 74 / rest;
     return (
       (rest * s) /
       (c.includes("합이")
