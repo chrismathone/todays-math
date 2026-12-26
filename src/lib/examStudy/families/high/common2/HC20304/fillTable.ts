@@ -57,7 +57,7 @@ const selected: Args[] = [
   [[2, 2, 13, 7], 4, 7, 4, 2, 13],
   [[4, 4, 2, 4], 7, 7, 13, 4, 13],
   [[2, 13, 2, 7], 2, 13, 4, 2, 13],
-  [[7, 7, 2, 13], 4, 7, 2, 7, 13],
+  [[2, 2, 4, 13], 7, 7, 4, 2, 13],
   [[2, 2, 7, 4], 7, 4, 13, 2, 17],
 ];
 const prompt =
@@ -67,7 +67,7 @@ const prompts = [
   prompt.replace("$(f\\circ g)(@)=@$", "$(g\\circ f)(@)=@$"),
   prompt.replace("$(f\\circ g)(@)=@$일 때", "$(f\\circ g)(@)+f(@)=@$이면"),
 ];
-const query = (g: number[], p: number) => (g.join() === "7,7,2,13" ? 2 : p);
+const query = (g: number[], p: number) => (g.join() === "2,2,4,13" ? 2 : p);
 const mode = (g: number[]) =>
   g.join() === "2,2,13,7" ? 1 : g.join() === "2,2,7,4" ? 2 : 0;
 function trial([g, p, q, r, t, s]: Args, f: number[]) {
