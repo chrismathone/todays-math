@@ -199,13 +199,17 @@ it("투영된 네 중점과 별도로 공간에서 네 선분의 길이를 구�
 
 it("판매액을 원가와 이익으로 나누고 가로와 세로를 따로 늘린다", () =>
   verify(2, (c) => {
-    const [a, b, r, s] = nums(c);
+    const [a, b, r, s, z] = nums(c);
     const unit = s / (100 + r);
     expect(c).toContain("원가의");
     const w = (a * 3) / 5,
       h = (a * 4) / 5;
     const cost = (s - unit * r) / (w * h);
-    return ((w * b) / a) * ((h * b) / a) * cost;
+    const item = ((w * b) / a) * ((h * b) / a) * cost;
+    if (!z) return item;
+    if (c.includes("원가 합"))
+      return ((unit * 100 + item) * (100 + z)) / 100 - s;
+    return z / (item / 100) - 100;
   }));
 
 it("지도에서 1분에 움직이는 거리를 구해 구간을 채운다", () =>
