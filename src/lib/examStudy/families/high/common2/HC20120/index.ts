@@ -16,6 +16,7 @@ import { twiceLine } from "./twiceLine";
 import { imageOnCircle } from "./imageOnCircle";
 import { axisWritten } from "./axisWritten";
 import { pathInverse } from "./pathInverse";
+import { pathWritten } from "./pathWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
@@ -29,5 +30,6 @@ export const lesson: HighLessonSpecs = {
     imageOnCircle,
     axisWritten,
     pathInverse,
+    pathWritten,
   ],
 };
