@@ -91,6 +91,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   plan: string;
   /** 난도 근거 */
   why: string;
+  /** 공통수학2에서 별책 한 쪽을 채우는 유형만 해설의 분수와 괄호를 저작한 대로 둔다. */
+  keepSolutionFractions?: boolean;
   /** 차시 안의 핵심 개념 번호 */
   concepts: readonly number[];
   /** 선수 개념의 전체 번호 */
