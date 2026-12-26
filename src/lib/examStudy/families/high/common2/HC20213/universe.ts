@@ -130,7 +130,7 @@ export const universe = spec<Row>({
         form ? !P(j / 4) || Q(j / 4) : !Q(j / 4) || P(j / 4),
       ),
     );
-    need(form || range(-100, 100).every((x) => P(x) === Q(x)));
+    need(form === 1 || range(-100, 100).every((x) => P(x) === Q(x)));
     const roots = range(-100, 100).filter((x) =>
       form ? x * x + b === a * x : x * x + d === c * x,
     );
