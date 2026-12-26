@@ -16,6 +16,7 @@ import s from "./ExamBuilder.module.css";
 export default function QuickConditions({
   value,
   total,
+  step: chosenStep,
   capacity,
   reasoningHref,
   ladder,
@@ -26,7 +27,10 @@ export default function QuickConditions({
   onChange,
 }: {
   value: AppliedConditions;
+  /** 지금 구성할 수 — 범위별 수의 합. */
   total: number;
+  /** 고른 난이도 단계(없으면 null). 안 주면 칸을 보고 짐작한다. */
+  step?: number | null;
   capacity?: { limit: number; distinct: boolean };
   reasoningHref?: string;
   ladder: readonly string[];
@@ -35,11 +39,14 @@ export default function QuickConditions({
   sourceControls?: ReactNode;
   /** 범위의 마지막 단계를 부르는 이름 */
   lesson?: string;
-  onChange: (value: AppliedConditions) => void;
+  /** `step` 은 총 문항이나 난이도를 바꿀 때 온다 — 지금 고른 단계의 번호, 칸을 손으로 고쳤으면 null(«직접»). */
+  onChange: (value: AppliedConditions, step?: number | null) => void;
 }) {
   const [manual, setManual] = useState(false);
-  const count = value.total ?? total;
-  const step = matchingStep(value.ladder, count, ladder);
+  // 난이도는 실제로 구성할 수에 맞춘다 — 범위에 문항이 모자라면 총 문항보다 적다.
+  const count = total || value.total || 0;
+  const step =
+    chosenStep ?? (count ? matchingStep(value.ladder, count, ladder) : null);
   const labels = stepLabels(ladder);
   /** 칸이 여섯인 수학만 난이도별 칸을 접어 둔다 — 셋뿐인 영어(하 · 중 · 상)는 단추 아래에 바로 보인다. */
   const folds = ladder.length > 3;
@@ -76,7 +83,7 @@ export default function QuickConditions({
   return (
     <div className={s.quickConditions}>
       {number("총 문항 수", value.total, (total) =>
-        onChange({ ...value, total }),
+        onChange({ ...value, total }, step),
       )}
       <small>비우면 범위별 수의 합으로 구성합니다.</small>
       {capacity && value.total !== null && value.total > total && (
@@ -119,7 +126,7 @@ export default function QuickConditions({
             key={total}
             disabled={disabled}
             aria-pressed={value.total === total}
-            onClick={() => onChange({ ...value, total })}
+            onClick={() => onChange({ ...value, total }, step)}
           >
             {total}
           </button>
@@ -149,10 +156,10 @@ export default function QuickConditions({
                 disabled={!count || count > 100}
                 aria-pressed={step === index}
                 onClick={() =>
-                  onChange({
-                    ...value,
-                    ladder: stepLadder(index, count, ladder),
-                  })
+                  onChange(
+                    { ...value, ladder: stepLadder(index, count, ladder) },
+                    index,
+                  )
                 }
               >
                 {label}
@@ -175,10 +182,10 @@ export default function QuickConditions({
             {ladder.map((tier) => (
               <div key={tier}>
                 {number(tier, value.ladder[tier], (next) =>
-                  onChange({
-                    ...value,
-                    ladder: { ...value.ladder, [tier]: next },
-                  }),
+                  onChange(
+                    { ...value, ladder: { ...value.ladder, [tier]: next } },
+                    null,
+                  ),
                 )}
               </div>
             ))}

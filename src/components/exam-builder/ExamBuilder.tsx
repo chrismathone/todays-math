@@ -44,7 +44,9 @@ import {
   formatText,
   ladderIntent,
   ladderIssue,
+  matchingStep,
   planComposition,
+  stepLadder,
   type AppliedConditions,
 } from "./conditionsPlan";
 import {
@@ -116,14 +118,16 @@ export default function ExamBuilder<T>({
   const terms = source.terms ?? MATH_EXAM_TERMS;
   const sortLabel = (value: ReviewSort, label: string) =>
     value === "scope" ? `${terms.order} 순` : label;
-  const [applied, setApplied] = useState<AppliedConditions>(() => ({
+  const [chosen, setApplied] = useState<AppliedConditions>(() => ({
     total: null,
     ladder: emptyLadder(conditions?.ladder ?? []),
     recent: !!conditions,
     formats: emptyFormats(),
     mcFirst: !!conditions,
   }));
-  const excludeRecent = !!conditions && applied.recent;
+  // 고른 난이도 단계는 칸과 따로 든다 — 문항이 적으면 두 단계의 칸이 같아 칸만 보고는 어느 단계인지 모른다.
+  const [ladderStep, setLadderStep] = useState<number | null>(null);
+  const excludeRecent = !!conditions && chosen.recent;
   const [conditionsOpen, setConditionsOpen] = useState(false);
   const [hasComposed, setHasComposed] = useState(false);
   const conditionsOpener = useRef<HTMLButtonElement>(null);
@@ -505,6 +509,37 @@ export default function ExamBuilder<T>({
     return scope ? [scope] : [];
   });
   const requested = allocations.reduce((sum, row) => sum + row.count, 0);
+  // 단계를 고른 동안 난이도 칸은 «그 단계 × 지금 구성할 수»다 — 총 문항 · 범위의 수가 바뀌면 따라 바뀐다.
+  const stepTotal = requested || chosen.total || 0;
+  const applied: AppliedConditions =
+    conditions && ladderStep !== null && stepTotal
+      ? {
+          ...chosen,
+          ladder: stepLadder(ladderStep, stepTotal, conditions.ladder),
+        }
+      : chosen;
+  /**
+   * 총 문항을 고정이 아닌 범위에 나눈다. 난이도 · 형식은 보지 않는다 — 어긋난다고 나누기까지 멈추면 «문항 부족»으로
+   * 잘못 읽힌다. 어긋남은 나눈 뒤의 수로 `ladderWarning` 이 알린다.
+   */
+  const divide = (total: number | null, rows: readonly ExamAllocation[]) =>
+    planComposition(
+      {
+        ...chosen,
+        total,
+        ladder: {},
+        formats: {},
+        fixed: Object.fromEntries(
+          rows.map((row) => [row.scopeId, !!row.fixed]),
+        ),
+      },
+      rows.map((row) => ({
+        ...row,
+        label: scopeMap.get(row.scopeId)?.label ?? "선택 범위",
+        usable: scopeMap.get(row.scopeId)?.count,
+      })),
+      { ladder: conditions?.ladder ?? [], max: maxQuestions },
+    );
   // New question-aware math sources retain the teacher's explicit intent.
   // A partial read may be reviewed, but cannot silently become a smaller test.
   const requiredTotal =
@@ -543,20 +578,7 @@ export default function ExamBuilder<T>({
     : null;
   const quickWarning =
     conditions && source.requireScopeCounts
-      ? planComposition(
-          {
-            ...applied,
-            fixed: Object.fromEntries(
-              allocations.map((row) => [row.scopeId, !!row.fixed]),
-            ),
-          },
-          allocations.map((row) => ({
-            ...row,
-            label: scopeMap.get(row.scopeId)?.label ?? "선택 범위",
-            usable: scopeMap.get(row.scopeId)?.count,
-          })),
-          { ladder: conditions.ladder, max: maxQuestions },
-        ).block[0]
+      ? divide(applied.total, allocations).block[0]
       : undefined;
   const valid =
     !quickWarning &&
@@ -677,7 +699,7 @@ export default function ExamBuilder<T>({
     !pendingApply &&
     appliedMark.key === selectionKey &&
     appliedMark.allocations === JSON.stringify(configuredAllocations) &&
-    appliedMark.applied === JSON.stringify(applied);
+    appliedMark.applied === JSON.stringify(chosen);
   function applySaved(item: ExamCondition) {
     if (!named || !conditions) return;
     const c = item.condition;
@@ -694,6 +716,13 @@ export default function ExamBuilder<T>({
     };
     const selection = { source: c.source, familyRule: c.familyRule };
     setApplied(nextApplied);
+    setLadderStep(
+      matchingStep(
+        nextApplied.ladder,
+        c.rows.reduce((sum, row) => sum + row.count, 0),
+        conditions.ladder,
+      ),
+    );
     named.restore(selection);
     setPendingApply({
       item,
@@ -928,20 +957,7 @@ export default function ExamBuilder<T>({
     );
     const plan =
       conditions && source.requireScopeCounts && applied.total !== null
-        ? planComposition(
-            {
-              ...applied,
-              fixed: Object.fromEntries(
-                nextRows.map((row) => [row.scopeId, !!row.fixed]),
-              ),
-            },
-            nextRows.map((row) => ({
-              ...row,
-              label: scopeMap.get(row.scopeId)?.label ?? "선택 범위",
-              usable: scopeMap.get(row.scopeId)?.count,
-            })),
-            { ladder: conditions.ladder, max: maxQuestions },
-          )
+        ? divide(applied.total, nextRows)
         : null;
     setAllocations(
       plan && !plan.block.length
@@ -1248,22 +1264,9 @@ export default function ExamBuilder<T>({
                 : !valid
                   ? `문항 수를 1~${maxQuestions}문항으로 정해 주세요.`
                   : ""));
-  function quickChange(next: AppliedConditions) {
+  function quickChange(next: AppliedConditions, step = ladderStep) {
     if (conditions && next.total !== applied.total) {
-      const plan = planComposition(
-        {
-          ...next,
-          fixed: Object.fromEntries(
-            allocations.map((row) => [row.scopeId, !!row.fixed]),
-          ),
-        },
-        allocations.map((row) => ({
-          ...row,
-          label: scopeMap.get(row.scopeId)?.label ?? "선택 범위",
-          usable: scopeMap.get(row.scopeId)?.count,
-        })),
-        { ladder: conditions.ladder, max: maxQuestions },
-      );
+      const plan = divide(next.total, allocations);
       if (!plan.block.length)
         setAllocations((current) =>
           current.map((row) => ({
@@ -1275,6 +1278,7 @@ export default function ExamBuilder<T>({
         );
     }
     setApplied(next);
+    setLadderStep(step);
   }
   if (step === "output" && (!outputReady || disabled || !outputAllowed))
     return (
@@ -1565,6 +1569,7 @@ export default function ExamBuilder<T>({
               <QuickConditions
                 value={applied}
                 total={requested}
+                step={ladderStep}
                 reasoningHref={
                   selectedScopes.length === allocations.length &&
                   applied.total !== null &&
@@ -2677,6 +2682,7 @@ export default function ExamBuilder<T>({
       {conditionsOpen && conditions && (
         <ComposeConditionsDialog
           applied={applied}
+          initialStep={ladderStep}
           ladder={conditions.ladder}
           recentDays={conditions.recentDays}
           today={todayLabel()}
@@ -2697,7 +2703,7 @@ export default function ExamBuilder<T>({
             };
           })}
           onCancel={() => setConditionsOpen(false)}
-          onApply={(next, rows) => {
+          onApply={(next, rows, nextStep) => {
             const byId = new Map(rows.map((row) => [row.scopeId, row]));
             setAllocations((current) =>
               current.map((item) => {
@@ -2708,6 +2714,7 @@ export default function ExamBuilder<T>({
               }),
             );
             setApplied(next);
+            setLadderStep(nextStep);
             setStep("scope");
             setConditionsOpen(false);
           }}

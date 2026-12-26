@@ -144,6 +144,7 @@ function Issues({ plan }: { plan: Plan }) {
 
 export function ComposeConditionsDialog({
   applied,
+  initialStep = null,
   rows,
   ladder,
   recentDays,
@@ -155,6 +156,8 @@ export function ComposeConditionsDialog({
   onCancel,
 }: {
   applied: AppliedConditions;
+  /** 열기 전에 고른 난이도 단계(없으면 null — 칸을 보고 짐작한다). */
+  initialStep?: number | null;
   rows: readonly ConditionRow[];
   ladder: readonly string[];
   recentDays: number;
@@ -167,6 +170,7 @@ export function ComposeConditionsDialog({
   onApply: (
     next: AppliedConditions,
     rows: { scopeId: string; count: number; fixed: boolean }[],
+    step: number | null,
   ) => void;
   onCancel: () => void;
 }) {
@@ -192,7 +196,7 @@ export function ComposeConditionsDialog({
   // 단계를 고른 동안은 칸이 «그 단계 × 지금 구성할 수»다(총 문항 · 행이 바뀌면 따라 바뀐다).
   const [step, setStep] = useState<number | null>(() =>
     planned && stepsSupported(ladder)
-      ? matchingStep(applied.ladder, planned, ladder)
+      ? (initialStep ?? matchingStep(applied.ladder, planned, ladder))
       : null,
   );
   const ladderNow =
@@ -248,6 +252,7 @@ export function ComposeConditionsDialog({
             count: row.next,
             fixed: !!draft.fixed[row.scopeId],
           })),
+          step,
         );
       }}
     >
