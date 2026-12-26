@@ -218,3 +218,18 @@ it("연장선 순서와 외각의 양쪽을 재고 높이를 복원한다", () =
     const height = (2 * s) / len(p, "CD");
     return (len(p, "BC") * height) / 2;
   }));
+
+it("수선 세 개와 교차점을 확인하고 주어진 각과 구하는 각을 따로 잰다", () =>
+  verify(6, (c, p) => {
+    line(p, "BEC", "AFC", "BFD");
+    for (const k of ["ABC", "BCD", "FEB"])
+      expect(angle(p, k)).toBeCloseTo(90, 4);
+    const [a, b, t, z] = nums(c);
+    const k = t / len(p, "BC");
+    expect(len(p, "AB") / len(p, "CD")).toBeCloseTo(a / b, 4);
+    expect(angle(p, c.match(/angle ([A-Z]+)=/)![1])).toBeCloseTo(z, 4);
+    return (
+      k * len(p, c.includes("$BE$") ? "BE" : "EC") +
+      angle(p, c.match(/angle ([A-Z]+)=y/)![1])
+    );
+  }));

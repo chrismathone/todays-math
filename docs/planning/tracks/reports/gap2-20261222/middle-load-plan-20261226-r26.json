@@ -49,6 +49,15 @@
       "unitSection": "삼각형의 각의 이등분선",
       "typeKeys": ["gap-20261222|삼각형의 각의 이등분선|M2-156"],
       "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형에서 평행선 사이의 선분의 길이의 비",
+      "typeKeys": [
+        "gap-20261222|삼각형에서 평행선 사이의 선분의 길이의 비|M2-157"
+      ],
+      "variants": 4
     }
   ]
 }

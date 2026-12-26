@@ -469,7 +469,71 @@ const outer = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi, pentagon, relay, paired, cross, outer];
+const feet = fixedCatalog(
+  [
+    { a: 8, b: 5, t: 26, d: 34, ask: "AED", base: "BE" },
+    { a: 5, b: 9, t: 28, d: 54, ask: "EAB", base: "EC" },
+    { a: 7, b: 4, t: 33, d: 24, ask: "AED", base: "EC" },
+    { a: 6, b: 11, t: 34, d: 39, ask: "DEC", base: "BE" },
+  ],
+  ({ a, b, t, d, ask, base }) => {
+    const n = a + b,
+      u = (t * a) / n,
+      v = t - u,
+      h = (t * Math.tan((d * Math.PI) / 180)) / n;
+    const A: XY = [0, h * a],
+      C: XY = [t, 0];
+    const image = marked({
+      pts: { A, B: [0, 0], C, D: [t, h * b], E: [u, 0], F: mix(A, C, a / n) },
+      names: "ABCDEF",
+      segs: ["AB", "BC", "CD", "AC", "BD", "FE", "AE", "ED"],
+      rights: [
+        ["A", "B", "C"],
+        ["B", "C", "D"],
+        ["F", "E", "C"],
+      ],
+      sides: { A: 90, B: 225, C: 315, D: 90, E: 270, F: 90 },
+      size: 262,
+    });
+    const top = ask === "AED",
+      rev = ask === "EAB",
+      y = top ? 180 - 2 * d : rev ? 90 - d : d,
+      x = base === "BE" ? u : v;
+    return numeric(
+      ask + base,
+      "수선과 각",
+      x + y,
+      `선분 $BC$의 양 끝에서 같은 쪽으로 수선 $BA, CD$를 그었다. 두 선분 $AC, BD$의 교점을 $F$, 점 $F$에서 $BC$에 내린 수선의 발을 $E$라 하자. $${ratio("ABCD")}=${a}:${b}, ${ol("BC")}=${t}$이고 $\\angle ${rev ? "AED" : "AEB"}=${rev ? 180 - 2 * d : d}^\\circ$이다. 선분 $${base}$의 길이를 $x$라 하고 $\\angle ${ask}=y^\\circ$라 할 때 $x+y$의 값을 구하시오.`,
+      [
+        "$AB\\parallel FE\\parallel CD$이므로 엇각이 같고 맞꼭지각이 같아 삼각형 $ABF$와 $CDF$가 닮았다.",
+        `$BF:FD=AB:CD=${a}:${b}$이고 삼각형 $BCD$에서 $FE\\parallel CD$이므로 $BE:EC=BF:FD$이다.`,
+        `따라서 $x=${t}\\times\\dfrac{${base === "BE" ? a : b}}{${n}}=${x}$이다.`,
+        "$AB:DC=BE:CE$이고 $\\angle ABE=\\angle DCE=90^\\circ$이므로 삼각형 $ABE$와 $DCE$는 닮았다.",
+        "따라서 $\\angle AEB=\\angle DEC$이고 세 각 $\\angle AEB, \\angle AED, \\angle DEC$의 합은 $180^\\circ$이다.",
+        ...(rev
+          ? [
+              `$\\angle AEB=(180^\\circ-${180 - 2 * d}^\\circ)\\div2=${d}^\\circ$이므로 $y=90-${d}=${y}$이다.`,
+            ]
+          : top
+            ? [`$y=180-2\\times${d}=${y}$이다.`]
+            : [`$y=${d}$이다.`]),
+        `그러므로 $x+y=${x}+${y}=${x + y}$이다.`,
+      ],
+      [
+        ["밑변의 비를 거꾸로 씀", t - x + y],
+        ["발을 중점으로 봄", t / 2 + y],
+        ["대응각 대신 그 여각을 씀", x + (top ? 2 * d : rev ? d : 90 - d)],
+        [
+          "나머지 두 각을 같게 보지 않고 하나만 뺌",
+          x + (top ? 180 - d : rev ? 180 - 2 * d : 180 - d),
+        ],
+      ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon, relay, paired, cross, outer, feet];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -512,5 +576,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-156",
     "외각의 이등분선이 만든 바깥 삼각형의 넓이로 원래 넓이 구하기",
     outer.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형에서 평행선 사이의 선분의 길이의 비",
+    "M2-157",
+    "세 수선과 교차선의 분할비에서 찾는 두 각",
+    feet.pick,
   ),
 ];
