@@ -260,8 +260,6 @@ function twoFig(a: number, b: number) {
     pts,
     segs: ["AC", "CB", "AP", "PT"],
     names: "ABCMNPT",
-    // 접점 T 는 원 N 의 반지름을 따라 바깥으로 · P 는 원 M 안쪽(현 아래)으로 — T 와 붙지 않게
-    // 중심은 지름 아래 · C 는 두 원이 맞닿는 틈이 좁아 원 N 안쪽 아래로
     sides: {
       A: 180,
       B: 0,
@@ -269,10 +267,7 @@ function twoFig(a: number, b: number) {
       M: -90,
       N: -90,
       T: rad(pts.N!, pts.T!),
-      // b < 2a 면 원 M 안쪽(현 아래) · b > 2a 면 P 가 원 N 밖이라 원 M 의 반지름을 따라 바깥
-      // b = 2a 면 P 가 원 N 에 닿아 양쪽이 좁다 — 엔진이 고른다
-      ...(b < 2 * a && { P: rad(pts.P!, pts.M!) }),
-      ...(b > 2 * a && { P: rad(pts.M!, pts.P!) }),
+      P: 90,
     },
     size: 200,
   });
@@ -283,7 +278,17 @@ function twoFig(a: number, b: number) {
       ["N", "B"],
     ]),
   );
-  return dot(dot(fitted, "M"), "N");
+  // 두 원의 위쪽 접선에서는 T 이름을 왼쪽에, P 이름을 원 밖 위쪽에 붙인다.
+  const placed = {
+    ...fitted,
+    labels: {
+      ...(spec.labels as object),
+      C: { text: "C", dx: a / b >= 2 ? 17 : 14, dy: 15 },
+      P: { text: "P", dx: 7, dy: -15 },
+      T: { text: "T", dx: -7, dy: -14 },
+    },
+  };
+  return ["M", "N", "P", "T", "C"].reduce<Record<string, unknown>>(dot, placed);
 }
 
 function twoItem(row: TwoRow): Built {
@@ -746,7 +751,7 @@ function mixBuilt(
   };
 }
 
-function semiFig(ac: number, bd: number, ask: SemiRow["ask"]) {
+function semiFig(ac: number, bd: number) {
   const r = Math.sqrt(ac * bd);
   const C: XY = [-r, ac];
   const D: XY = [r, bd];
@@ -763,7 +768,7 @@ function semiFig(ac: number, bd: number, ask: SemiRow["ask"]) {
   const spec = fig({
     pts,
     segs: ["AB", "AC", "BD", "CD"],
-    names: ask === "C" ? "ABCDOP" : "ABCDO",
+    names: "ABCDOP",
     sides: { A: 225, B: -45, C: 135, D: 45, O: -90, P: 60 },
     dims: [
       { a: "A", b: "C", label: dl(ac) },
@@ -775,6 +780,12 @@ function semiFig(ac: number, bd: number, ask: SemiRow["ask"]) {
   const s = fit(spec) as Spec;
   const o = s.points.O!;
   const a = s.points.A!;
+  s.labels = {
+    ...(s.labels as object),
+    O: { text: "O", dx: 0, dy: 13 },
+    P: { text: "P", dx: 8, dy: -14 },
+  };
+  s.points.P = { ...s.points.P!, dot: true } as typeof o;
   return dot(
     {
       ...s,
@@ -803,7 +814,7 @@ function semiItem(row: SemiRow): Built {
     `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("CP")}=${ol("CA")}=${ac}$, $${ol("DP")}=${ol("DB")}=${bd}$이고 $${ol("CD")}=${cd}$이다.`,
     `점 $D$에서 선분 $CA$에 내린 수선의 발을 $H$라 하면 $${ol("CH")}=${ac}-${bd}=${ac - bd}$, $${ol("DH")}=${ol("AB")}$이므로 $${ol("AB")}=\\sqrt{${cd}^{2}-${ac - bd}^{2}}=${T(ab)}$이다.`,
   ];
-  const fg = semiFig(ac, bd, row.ask);
+  const fg = semiFig(ac, bd);
   if (row.ask === "C") {
     if (ac !== 3 * bd) throw new Error("∠AOC 가 60° 가 아니다");
     // 사각형 OACP = 2 × △OAC = r·AC · 부채꼴 OAP 의 중심각 120°
@@ -931,7 +942,9 @@ function exFig({ kind }: ExRow) {
   }
   const spec = fig({
     pts,
-    segs: out ? ["OU", "OV", "AD"] : ["UA", "OV", "AW"],
+    segs: out
+      ? ["OU", "OV", "AD"]
+      : ["UA", "OV", "AW", ["O", "C", { dash: "4 3", stroke_width: 0.8 }]],
     names: "OABCDIPQT",
     sides: out
       ? { O: 225, A: 315, B: 180, C: 45, D: 180, I: 90, P: 270, Q: 180, T: 30 }
@@ -946,7 +959,6 @@ function exFig({ kind }: ExRow) {
           Q: 270,
           T: 315,
         },
-    rights: [["A", "O", "B"]],
     arc: { r: 1, from: "A", to: "B" },
     size: 365,
   });
@@ -963,21 +975,36 @@ function exFig({ kind }: ExRow) {
   else
     fitted.labels = {
       ...(spec.labels as object),
-      B: { text: "B", dx: 7, dy: 11, font_size: 12 },
-      Q: { text: "Q", dx: -7, dy: 11, font_size: 12 },
+      B: { text: "B", dx: 8, dy: 12 },
+      Q: { text: "Q", dx: -7, dy: 11 },
       D: { text: "D", dx: 15, dy: 9 },
       T: { text: "T", dx: 11, dy: 13 },
     };
+  // 넓은 쪽의 부채꼴만 두 숫자와 도 기호를 각 안에 담을 수 있다.
+  if (!out)
+    fitted.angles = {
+      a_O: {
+        vertex: "O",
+        points: ["A", "C"],
+        label: "60^\\circ",
+        radius: 10,
+        label_distance: 34,
+      },
+    };
+  fitted.labels = Object.fromEntries(
+    Object.entries(fitted.labels as Record<string, object>).map(
+      ([k, label]) => [k, { ...label, font_size: 13 }],
+    ),
+  );
   const o = fitted.points.O!;
   const p = fitted.points.A!;
   fitted.circles = {
     ...(fitted.circles as object),
     c: { center: "O", radius: Math.hypot(p.x - o.x, p.y - o.y), draw: false },
   };
-  return ["I", "P", "Q", "T", "B", "D", "C"].reduce<Record<string, unknown>>(
-    dot,
-    fitted,
-  );
+  return ["I", "P", "Q", "T", "B", "D", "C", "A"].reduce<
+    Record<string, unknown>
+  >(dot, fitted);
 }
 
 function exItem(row: ExRow): Built {
