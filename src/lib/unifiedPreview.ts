@@ -553,22 +553,34 @@ export async function loadUnifiedBankCurriculum(
       (tx) =>
         withBankReadClient(tx, async () => {
           const grade = parsed.data.grade;
-          const buckets = await loadScopeCountBuckets(
-            filters,
-            context,
-            tx,
-            ["unit"],
-            ["grade"],
-            async () =>
-              grade
-                ? (
-                    await tx.unit.findMany({
-                      where: { grade },
-                      select: { id: true },
-                    })
-                  ).map((unit) => unit.id)
-                : null,
-          );
+          const readBuckets = () =>
+            loadScopeCountBuckets(
+              filters,
+              context,
+              tx,
+              ["unit"],
+              ["grade"],
+              async () =>
+                grade
+                  ? (
+                      await tx.unit.findMany({
+                        where: { grade },
+                        select: { id: true },
+                      })
+                    ).map((unit) => unit.id)
+                  : null,
+            );
+          // 엔진 전용은 저장 집계를 그대로 쓴다. 전부는 같은 거래의 개정 표지로 단원 셈만 공유한다.
+          const key =
+            process.env.BANK_READ_REVISION === "on"
+              ? publicBankQueryKey(filters)
+              : null;
+          const buckets =
+            key === null
+              ? await readBuckets()
+              : await withBankReadFingerprint(tx, () =>
+                  cachedBankRead(`curriculum-units:${key}`, readBuckets),
+                );
           const metadataParams = new URLSearchParams();
           for (const key of ["identity", "view", "grade", "chapter", "unitIds"])
             if (params.has(key)) metadataParams.set(key, params.get(key)!);
