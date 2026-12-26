@@ -4,6 +4,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { truthCover } from "./truth-cover";
 import { integerBound } from "./integer-bound";
 import { windowMultiple } from "./window-multiple";
 import { negateQuantity } from "./negate-quantity";
@@ -11,5 +12,11 @@ import { sharedProof } from "./shared-proof";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20211",
-  specs: [sharedProof, negateQuantity, windowMultiple, integerBound],
+  specs: [
+    sharedProof,
+    negateQuantity,
+    windowMultiple,
+    integerBound,
+    truthCover,
+  ],
 };
