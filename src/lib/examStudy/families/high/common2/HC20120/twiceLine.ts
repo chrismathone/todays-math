@@ -26,7 +26,7 @@ const CASES: Args[] = [
   [0, 1, -2, 8, 0, 0],
   [6, 1, -3, 9, 1, 3],
   [1, 1, -4, 7, 0, 0],
-  [7, 7, 1, -6, 1, -2],
+  [7, 7, 1, -6, 2, -2],
   [3, 1, 5, 8, 0, 0],
   [5, 6, -1, 8, -2, -3],
 ];
@@ -63,18 +63,23 @@ function solve(
   const mid = move(first, i, h, k),
     last = act(i, j);
   const [r, s, w] = last;
-  const value = ([d, e, l]: Line) => -(d + l) / e;
+  const sign = f === 7 ? -1 : 1;
+  const value = ([d, e, l]: Line) => -(d + sign * l) / e;
   const slips = [
     value(act(j, i)),
     value(mid),
     value(move(first, j, h, k)),
     value(first),
     -r / s,
-    -w / s,
-    (r - w) / s,
-    (w - r) / s,
-    (r + w) / s,
+    (-sign * w) / s,
+    (-r + sign * w) / s,
+    (r - sign * w) / s,
+    (r + sign * w) / s,
   ];
+  if (j === 4) {
+    const [x, y, t] = mid;
+    slips.push(value([x, -y, t + 2 * y * k]), value([-x, y, t + 2 * x * h]));
+  }
   for (const z of [0, 1, 2, 3, 4]) {
     if (z !== i) slips.push(value(act(z, j)));
     if (z !== j) slips.push(value(act(i, z)));
@@ -84,7 +89,7 @@ function solve(
 function bad(...g: Args) {
   const [f, a, b, c, h, k] = g;
   if (!ORDER[f] || !a || !b || a === Math.abs(b) || !c) return "처음 직선";
-  if (f < 4 ? h || k : !h || !k || Math.abs(h) === Math.abs(k)) return "중심";
+  if (f < 4 ? h || k : !h || !k || h === k) return "중심";
   const { mid, last, answer, slips } = solve(...g);
   if (
     Math.abs(last[1]) !== 1 ||
@@ -141,8 +146,8 @@ export const twiceLine = spec<Args>({
   pre: [],
   bundle: "잇단 대칭",
   prompt: ORDER.map(
-    ([i, j]) =>
-      `직선 $@$을 먼저 ${label(i)} 대칭이동한 다음, 이어서 ${label(j)} 대칭이동한 직선의 방정식이 $y=ax+b$일 때, 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+    ([i, j], form) =>
+      `직선 $@$을 먼저 ${label(i)} 대칭이동한 다음, 이어서 ${label(j)} 대칭이동한 직선의 방정식이 $y=ax+b$일 때, 상수 $a$, $b$에 대하여 $${form === 7 ? "a-b" : "a+b"}$의 값을 구하시오.`,
   ),
   args: [],
   more: {
@@ -170,10 +175,10 @@ export const twiceLine = spec<Args>({
     const [i, j] = ORDER[f]!;
     const { mid, m, t, answer } = solve(...g);
     const steps = [
-      "대칭이동한 직선 위의 점을 같은 방법으로 다시 대칭이동하면 처음 직선 위의 점으로 돌아온다.",
+      "한 단계에서 같은 축이나 같은 중심에 대하여 두 번 대칭이동하면 처음 점으로 돌아온다. 각 단계에서 옮긴 점의 좌표로 직전 점의 좌표를 나타내어 직전 직선의 식에 대입한다. 두 단계를 모두 되짚을 때는 둘째 이동부터 되짚는다.",
       "먼저 " + explain([a, b, c], i, h, k),
       "이어서 " + explain(mid, j, h, k),
-      `따라서 $y=${plusText(`${m}x`, t)}$이므로 $a=${m}$, $b=${t}$이다. 그러므로 $a+b=${plusText(m, t)}=${answer}$이다.`,
+      `따라서 $y=${plusText(`${m}x`, t)}$이므로 $a=${m}$, $b=${t}$이다. 그러므로 $${f === 7 ? "a-b" : "a+b"}=${plusText(m, f === 7 ? -t : t)}=${answer}$이다.`,
     ];
     return scrub({
       form: f,
@@ -213,5 +218,5 @@ function byText(s: string[], f: number) {
     Math.abs(m * (u - x) - (v - y)) < 1e-8 && Math.abs(t + m * x - y) < 1e-8,
     "기울기 또는 절편이 정수가 아닙니다.",
   );
-  return { m, t, answer: m + t };
+  return { m, t, answer: f === 7 ? m - t : m + t };
 }
