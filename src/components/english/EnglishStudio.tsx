@@ -88,6 +88,7 @@ const ReadingTaskPanel = dynamic(
 
 export type EnglishStudioProps = {
   view: EnglishPanelView;
+  active?: boolean;
   /** 보관함 이름 — 수학 «내 시험지»와 같은 함수(`workspaceLibraryLabel`)가 정한다(원장님 2026-12-08). */
   libraryLabel?: string;
   allowedMenus?: WorkspaceMenu[];
@@ -180,6 +181,7 @@ const HEADERS: Record<
 
 export default function EnglishStudio({
   view,
+  active = true,
   libraryLabel = "내 시험지",
   allowedMenus = ALL_WORKSPACE_MENUS,
   onNavigate,
@@ -214,7 +216,6 @@ export default function EnglishStudio({
   const canSchool = menus.includes("english-school");
   const canMake = menus.includes("english-maker");
   const canLibrary = menus.includes("english-library");
-  const canReadMaterials = canSchool || canMake;
   const [exams, setExams] = useState<Load<EnglishExam[]>>({
     status: "loading",
   });
@@ -274,9 +275,11 @@ export default function EnglishStudio({
         );
     }
   }, []);
+  // 자료함에서 바로 들어오면 아래 대상 확인이 같은 목록을 최신 값으로 읽는다.
+  const needExamList = exams.status === "loading" && !(bankSeed && canMake);
   useEffect(() => {
-    void loadExams();
-  }, [loadExams]);
+    if (needExamList) void loadExams();
+  }, [needExamList, loadExams]);
 
   // Validate the bank's target against a fresh exam list. The maker changes the
   // exam only after accepting the seed, so cancelling preserves its old draft.
@@ -409,17 +412,22 @@ export default function EnglishStudio({
   // 고른 시험의 자료·세트는 처음 필요할 때 한 번 읽는다(항목이 없으면 «읽는 중»으로 본다).
   const materialsLoad = examId ? materials[examId] : undefined;
   const setsLoad = examId ? sets[examId] : undefined;
+  const schoolVisible = active && view === "english" && canSchool;
+  const needsMaterials =
+    schoolVisible ||
+    (active && view === "english-maker" && kind === "passage" && canMake);
   useEffect(() => {
     if (!examId) return;
-    if (canReadMaterials && !materialsLoad) void loadMaterials(examId);
-    if (!setsLoad) void loadSets(examId);
+    if (needsMaterials && !materialsLoad) void loadMaterials(examId);
+    if (schoolVisible && !setsLoad) void loadSets(examId);
   }, [
     examId,
     materialsLoad,
     setsLoad,
     loadMaterials,
     loadSets,
-    canReadMaterials,
+    needsMaterials,
+    schoolVisible,
   ]);
 
   const refreshMaterials = useCallback(
@@ -439,7 +447,7 @@ export default function EnglishStudio({
   );
 
   // «내 시험지»는 시험 하나가 아니라 모든 시험의 세트를 한 목록에 싣는다 — 보일 때 아직 안 읽은 시험만 읽는다.
-  const libraryVisible = view === "english-library" && canLibrary;
+  const libraryVisible = active && view === "english-library" && canLibrary;
   useEffect(() => {
     if (!libraryVisible || exams.status !== "ready") return;
     for (const item of exams.data) if (!sets[item.id]) void loadSets(item.id);
@@ -573,7 +581,6 @@ export default function EnglishStudio({
       onRefresh: () => {
         if (exams.status === "error") {
           setExams({ status: "loading" });
-          void loadExams();
           return;
         }
         for (const item of examRows) refreshSets(item.id);
@@ -585,7 +592,7 @@ export default function EnglishStudio({
         label: examLabel(item),
       })),
     };
-  }, [exams, sets, requestEditor, refreshSets, loadExams]);
+  }, [exams, sets, requestEditor, refreshSets]);
   // «지문 과제»는 시험 목록을 읽은 뒤에만 — 읽는 중의 화면은 갈래가 달라, 열어 둔 과제가 도중에 걷힌다.
   const canTask = readingTask && canLibrary && exams.status === "ready";
   const showTask = canTask && taskOpen && view === "english-library" && !editor;
@@ -632,21 +639,19 @@ export default function EnglishStudio({
     />
   );
 
-  // «내 시험지»는 시험 목록이 «읽는 중»·«오류»여도 같은 화면 — 세트 줄이 읽는 중 · 까닭을 목록 안에서 알린다
-  if (view === "english-library" && exams.status !== "ready")
-    return (
-      <div className={s.studio}>
-        {library}
-        {newExamDialog}
-      </div>
-    );
+  // 시험 목록이 와도 같은 자리에 둔다. 계정 목록을 다시 읽거나 입력한 검색어를 잃지 않는다.
+  const libraryPanel = canLibrary && (
+    <PersistentView active={view === "english-library" && !editor}>
+      {library}
+    </PersistentView>
+  );
   const makerNav = (
     <>
       <MakerTabs screen="english-maker" menus={menus} onOpen={onNavigate} />
       {canListening ? <MakerKinds kind={kind} onChange={setMakerKind} /> : null}
     </>
   );
-  if (exams.status === "loading")
+  if (view !== "english-library" && exams.status === "loading")
     return (
       <div className={s.studio}>
         {view === "english-maker" && (
@@ -661,7 +666,7 @@ export default function EnglishStudio({
         {newExamDialog}
       </div>
     );
-  if (exams.status === "error")
+  if (view !== "english-library" && exams.status === "error")
     return (
       <div className={s.studio}>
         {view === "english-maker" ? (
@@ -682,7 +687,6 @@ export default function EnglishStudio({
             className={w.outlineButton}
             onClick={() => {
               setExams({ status: "loading" });
-              void loadExams();
             }}
           >
             다시 시도
@@ -796,9 +800,7 @@ export default function EnglishStudio({
           showAssign
         }
       >
-        {!exam && view === "english-library" ? (
-          library
-        ) : !exam ? (
+        {!exam && view === "english-library" ? null : !exam ? (
           <>
             <WorkspacePageHeader
               title={header.title}
@@ -960,13 +962,9 @@ export default function EnglishStudio({
                 />
               </PersistentView>
             )}
-            {canLibrary && (
-              <PersistentView active={view === "english-library" && !editor}>
-                {library}
-              </PersistentView>
-            )}
           </>
         )}
+        {libraryPanel}
       </div>
       {newExamDialog}
     </div>

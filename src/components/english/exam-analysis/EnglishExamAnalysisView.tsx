@@ -24,6 +24,7 @@ import {
   readExamPaper,
   saveExamStats,
 } from "@/components/exam-analysis/examAnalysisClient";
+import { pollExamPaper } from "@/components/exam-analysis/pollExamPaper";
 import { ExamSubjectContext } from "@/components/exam-analysis/examSubject";
 import {
   AutoStart,
@@ -148,7 +149,6 @@ export default function EnglishExamAnalysisView({
 
 /** mathlab 영어 `AnalysisDetail` 의 탭 차례 — 기본 분석 · AI 코멘트 · 학습 대책(3단계) */
 type Sub = "basic" | "comments" | "strategy";
-const POLL_MS = 4000;
 
 function EnglishPaperScreen({
   id,
@@ -197,11 +197,8 @@ function EnglishPaperScreen({
   const analyzing = detail?.status === "ANALYZING" || run !== null;
   useEffect(() => {
     if (!analyzing) return;
-    const timer = setInterval(() => {
-      readExamPaper(id, ENGLISH_EXAM_API).then(setDetail, () => {});
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [analyzing, id]);
+    return pollExamPaper(id, ENGLISH_EXAM_API, setDetail, setLoadError);
+  }, [analyzing, id, run]);
 
   // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(수학과 같다)
   const [autoPending, setAutoPending] = useState(autoStart);

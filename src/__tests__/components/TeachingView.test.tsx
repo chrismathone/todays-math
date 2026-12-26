@@ -106,8 +106,18 @@ async function enterCredentials(user: ReturnType<typeof userEvent.setup>) {
 describe("embedded teaching authentication", () => {
   it("keeps a direct lessons entry on the lightweight teaching response", async () => {
     authenticated = true;
+    const unitsRead = vi.fn();
+    const studentsRead = vi.fn();
     window.history.replaceState(null, "", "/dev/unified?teachingTab=lessons");
     server.use(
+      http.get("/api/units", () => {
+        unitsRead();
+        return HttpResponse.json({ data: units });
+      }),
+      http.get("/api/students", () => {
+        studentsRead();
+        return HttpResponse.json({ data: [] });
+      }),
       http.get("/api/dev/unified/teaching", ({ request }) => {
         expect(new URL(request.url).searchParams.has("classes")).toBe(false);
         return HttpResponse.json({ data: { user: account, units } });
@@ -119,7 +129,12 @@ describe("embedded teaching authentication", () => {
       "aria-selected",
       "true",
     );
-    await waitFor(() => expect(classReads).toBeGreaterThan(0));
+    await screen.findByRole("article", { name: MOCK_CLASS_A.name });
+    expect(classReads).toBe(1);
+    expect(unitsRead).not.toHaveBeenCalled();
+    expect(studentsRead).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("tab", { name: "반 · 학생 관리" }));
+    await waitFor(() => expect(classReads).toBe(2));
   });
 
   it("uses the authorized teaching first page without a serial class-list request", async () => {
@@ -221,6 +236,25 @@ describe("embedded teaching authentication", () => {
     await screen.findByText(secondAccount.name);
     await waitFor(() => expect(classReads).toBe(1));
     expect(screen.queryByText(account.name)).not.toBeInTheDocument();
+  });
+
+  it("같은 계정이라도 지점이 바뀌면 이전 학생 목록을 걷는다", async () => {
+    authenticated = true;
+    const moved = {
+      ...account,
+      name: "옮긴 지점",
+      branchId: "30000000-0000-4000-8000-000000000003",
+    };
+    render(<TeachingView />);
+    await screen.findByText(account.name);
+    server.use(
+      http.get("/api/dev/unified/teaching", () =>
+        HttpResponse.json({ data: { user: moved, units } }),
+      ),
+    );
+    fireEvent.focus(window);
+    await screen.findByText(moved.name, {}, { timeout: 1600 });
+    expect(screen.queryByText(account.name)).toBeNull();
   });
 
   it("aborts a superseded teaching request and ignores an old response even if its transport ignores abort", async () => {

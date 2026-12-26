@@ -539,32 +539,21 @@ export default function UnifiedWorkspace({
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
   return (
-    <DevAiProvider
-      enabled={
-        access.allowedMenus.includes("studio") ||
-        englishExtractUsable({
-          id: storageScope,
-          isSuperAdmin: access.currentUser?.isSuperAdmin,
-          menus: access.allowedMenus,
-        })
-      }
-    >
-      <UnifiedWorkspaceContent
-        key={storageScope ?? "development"}
-        initialData={initialData}
-        deferBankMetadata={deferBankMetadata}
-        storageScope={storageScope}
-        currentUser={access.currentUser}
-        allowedMenus={access.allowedMenus}
-        fadingGate={fadingGate}
-        listeningPractice={listeningPractice}
-        readingTask={readingTask}
-        assignedPrint={assignedPrint}
-        examReportTestId={examReportTestId}
-        examPracticeAllowed={examPracticeAllowed}
-        examPracticeScope={examPracticeScope}
-      />
-    </DevAiProvider>
+    <UnifiedWorkspaceContent
+      key={storageScope ?? "development"}
+      initialData={initialData}
+      deferBankMetadata={deferBankMetadata}
+      storageScope={storageScope}
+      currentUser={access.currentUser}
+      allowedMenus={access.allowedMenus}
+      fadingGate={fadingGate}
+      listeningPractice={listeningPractice}
+      readingTask={readingTask}
+      assignedPrint={assignedPrint}
+      examReportTestId={examReportTestId}
+      examPracticeAllowed={examPracticeAllowed}
+      examPracticeScope={examPracticeScope}
+    />
   );
 }
 function UnifiedWorkspaceContent({
@@ -752,6 +741,7 @@ function UnifiedWorkspaceContent({
     view === "studio" ||
     view === "export" ||
     view === "library";
+  const [opened, setOpened] = useState<Set<View>>(() => new Set());
   const permissionsRef = useRef(enabledMenus);
   useEffect(() => {
     permissionsRef.current = enabledMenus;
@@ -794,6 +784,10 @@ function UnifiedWorkspaceContent({
    * 출력 메뉴(3단계를 여는 메뉴)가 있는 로그인 계정만 읽는다. 읽지 못하면 처음 값 그대로다.
    */
   const canPrintPresets = Boolean(storageScope) && canOutput;
+  const startedMath =
+    navigationReady &&
+    (product === "math" ||
+      [...opened].some((panel) => productOf(panel) === "math"));
   const printPresetClient = useMemo(() => createPrintPresetsClient(), []);
   const seedFromDefault = useCallback(
     (preset: PrintPreset | null) =>
@@ -808,7 +802,7 @@ function UnifiedWorkspaceContent({
     [seedNewSheet],
   );
   useEffect(() => {
-    if (!canPrintPresets) return;
+    if (!canPrintPresets || !startedMath) return;
     const controller = new AbortController();
     void printPresetClient
       .list(controller.signal)
@@ -818,7 +812,7 @@ function UnifiedWorkspaceContent({
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [canPrintPresets, printPresetClient, seedFromDefault]);
+  }, [canPrintPresets, startedMath, printPresetClient, seedFromDefault]);
   // The editor still waits for a validated draft, but its code can load while
   // restoration is in flight (also covers direct #bank / #studio entry).
   useEffect(() => {
@@ -932,7 +926,6 @@ function UnifiedWorkspaceContent({
     crops: StudioCrop[];
     key: string;
   }>();
-  const [opened, setOpened] = useState<Set<View>>(() => new Set());
   // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
   const [examAnalysisHome, setExamAnalysisHome] = useState(0);
   const [englishExamAnalysisHome, setEnglishExamAnalysisHome] = useState(0);
@@ -1614,7 +1607,9 @@ function UnifiedWorkspaceContent({
    * 부품 하나에 계정 자료(문제 추출의 작업 · ④ 시험지) · AI 제작 세트(영어 패널이 넘긴다) · 듣기 세트를 같이 싣는다.
    * [새 시험지]는 영어 «시험지 만들기»로. 작업 파일 불러오기는 영어에 그 형식이 없어 넘기지 않는다.
    */
+  const libraryScope = JSON.stringify([storageScope, branchId]);
   const listeningLibrary = useListeningLibrarySource({
+    scope: libraryScope,
     active: view === "english-library" && can("english-listening"),
     onOpen: (id) => {
       if (navigate("english-listening"))
@@ -1627,6 +1622,7 @@ function UnifiedWorkspaceContent({
    * (`/tests` · `/api/tests` — 출력 메뉴)과 같은 조건일 때만 읽는다.
    */
   const testLibrary = useTestLibrarySource({
+    scope: libraryScope,
     active: view === "library" && canOutputFrom(allowedMenus),
     onOpen: (id) => router.push(`/tests/${id}`),
   });
@@ -1997,7 +1993,7 @@ function UnifiedWorkspaceContent({
         }
       : undefined,
   };
-  return (
+  const workspace = (
     <div
       className={s.workspace}
       data-sidebar-collapsed={sidebarCollapsed}
@@ -2765,9 +2761,13 @@ function UnifiedWorkspaceContent({
                     className={s.viewContent}
                   >
                     <EnglishStudio
-                      key={workspaceMenusOf("english")
-                        .filter((menu) => enabledMenus.has(menu))
-                        .join(",")}
+                      active={view !== null && isEnglishPanelView(view)}
+                      key={JSON.stringify([
+                        branchId,
+                        workspaceMenusOf("english").filter((menu) =>
+                          enabledMenus.has(menu),
+                        ),
+                      ])}
                       view={englishView}
                       libraryLabel={libraryLabel}
                       allowedMenus={allowedMenus}
@@ -3345,5 +3345,15 @@ function UnifiedWorkspaceContent({
         )}
       </dialog>
     </div>
+  );
+  // 두 추출 화면만 연결 상태가 필요하다. 작업 중 다른 메뉴에 다녀올 때도 연결은 유지한다.
+  const studioOpened =
+    (can("studio") && (view === "studio" || opened.has("studio"))) ||
+    (englishExtractOpen &&
+      (view === "english-studio" || opened.has("english-studio")));
+  return (
+    <DevAiProvider enabled={navigationReady && studioOpened}>
+      {workspace}
+    </DevAiProvider>
   );
 }

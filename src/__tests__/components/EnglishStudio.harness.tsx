@@ -4,6 +4,7 @@
  * EnglishLibrary)이 같이 쓴다. `.test.tsx` 가 아니라 vitest 가 수집하지 않는다.
  */
 import { useState } from "react";
+import PrivateLibrary from "@/components/unified/PrivateLibrary";
 import { screen } from "@testing-library/react";
 import { vi, type Mock } from "vitest";
 import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
@@ -103,6 +104,21 @@ export function Harness({
           log.notices.push({ message, tone })
         }
         storageScope={storageScope}
+        renderLibrary={
+          storageScope
+            ? (sets) => (
+                <PrivateLibrary
+                  product="english"
+                  storageScope={storageScope}
+                  canExport={false}
+                  canStudio={false}
+                  onOpenDraft={() => undefined}
+                  onOpenExtraction={() => undefined}
+                  extras={[sets]}
+                />
+              )
+            : undefined
+        }
         openSheetRequest={openSheetRequest}
         readingTask={readingTask}
       />

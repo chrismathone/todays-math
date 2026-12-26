@@ -49,6 +49,7 @@ import { prepareCommentaryAfterAnalysis } from "./commentary/commentaryRuns";
 import {
   analyzeExamPaper,
   deleteExamPaper,
+  MATH_EXAM_API,
   generateCommentary,
   generateCommentaryMetadata,
   listExamPapers,
@@ -57,6 +58,7 @@ import {
   saveExamStats,
   type ExamListParams,
 } from "./examAnalysisClient";
+import { pollExamPaper } from "./pollExamPaper";
 import s from "./ExamAnalysisView.module.css";
 import { PickField, PickList, PickOption } from "./PickField";
 import { StudyStrategyTab } from "./StudyStrategyTab";
@@ -784,9 +786,7 @@ export function SubTabs<T extends string>({
   );
 }
 
-const POLL_MS = 4000;
 // 짧은 초기 단계도 보이도록 처음 30초는 1초마다 읽고, 이후에는 4초마다 읽는다.
-const FAST_POLL_MS = 1000;
 const FAST_POLL_FOR_MS = 30_000;
 
 function PaperScreen({
@@ -836,20 +836,14 @@ function PaperScreen({
   const analyzing = detail?.status === "ANALYZING" || run !== null;
   useEffect(() => {
     if (!analyzing) return;
-    const began = Date.now();
-    let timer: ReturnType<typeof setTimeout>;
-    const next = () => {
-      timer = setTimeout(
-        () => {
-          readExamPaper(id).then(setDetail, () => {});
-          next();
-        },
-        Date.now() - began < FAST_POLL_FOR_MS ? FAST_POLL_MS : POLL_MS,
-      );
-    };
-    next();
-    return () => clearTimeout(timer);
-  }, [analyzing, id]);
+    return pollExamPaper(
+      id,
+      MATH_EXAM_API,
+      setDetail,
+      setLoadError,
+      FAST_POLL_FOR_MS,
+    );
+  }, [analyzing, id, run]);
 
   // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(원장님 2026-12-08 «업로드하면 바로 분석시작되게»)
   const [autoPending, setAutoPending] = useState(autoStart);

@@ -41,6 +41,7 @@ export const MAIN_VIEW_TOGGLE_CLASS =
   "cursor-pointer bg-ink px-2.5 py-0.5 text-[15.75px] font-extrabold text-bg";
 
 type MainScreenProps = {
+  units?: MainDashboardData["units"];
   /** Reuse the dashboard within a persistent workspace, without legacy chrome. */
   embedded?: boolean;
   onEmpty?: () => void;
@@ -48,6 +49,7 @@ type MainScreenProps = {
 };
 
 export function MainScreen({
+  units,
   embedded = false,
   onEmpty,
   allowedMenus,
@@ -118,6 +120,7 @@ export function MainScreen({
       );
     };
     loadMainDashboard({
+      units,
       allowedMenus: effectiveMenus,
       signal: controller.signal,
       onPartial: accept,
@@ -133,7 +136,7 @@ export function MainScreen({
       controller.abort();
       loadGeneration.current += 1;
     };
-  }, [loadAttempt, embedded, effectiveMenus]);
+  }, [loadAttempt, embedded, effectiveMenus, units]);
 
   const rows = useMemo(() => {
     if (state.status !== "ready") return [];

@@ -80,6 +80,8 @@ export default function TeachingView({
       ? requestedTab
       : "classes";
   const [workbooksOpened, setWorkbooksOpened] = useState(tab === "workbooks");
+  const [classesOpened, setClassesOpened] = useState(tab === "classes");
+  if (tab === "classes" && !classesOpened) setClassesOpened(true);
   const setTab = (next: TeachingTab) => {
     if (next === "workbooks") setWorkbooksOpened(true);
     replaceScreenQuery({ teachingTab: next });
@@ -138,7 +140,9 @@ export default function TeachingView({
       setAccess((previous) =>
         quiet &&
         previous.status === "ready" &&
-        previous.data.user.id === body.data.user.id
+        previous.data.user.id === body.data.user.id &&
+        (previous.data.user.branchId ?? null) ===
+          (body.data.user.branchId ?? null)
           ? previous
           : { status: "ready", data: { user: body.data.user, units, classes } },
       );
@@ -259,7 +263,9 @@ export default function TeachingView({
         ))}
       </div>
       {access.status === "ready" ? (
-        <div key={access.data.user.id}>
+        <div
+          key={JSON.stringify([access.data.user.id, access.data.user.branchId])}
+        >
           <section
             role="tabpanel"
             id="teaching-panel-classes"
@@ -276,13 +282,15 @@ export default function TeachingView({
               </div>
             </div>
             <div className={s.classContent}>
-              <ClassManage
-                units={access.data.units}
-                initialClasses={access.data.classes}
-                canManageRoster={canManageRoster(access.data.user)}
-                canManageStudents={canManageClassStudents(access.data.user)}
-                canManageAccounts={canManageStudentAccounts(access.data.user)}
-              />
+              {classesOpened && (
+                <ClassManage
+                  units={access.data.units}
+                  initialClasses={access.data.classes}
+                  canManageRoster={canManageRoster(access.data.user)}
+                  canManageStudents={canManageClassStudents(access.data.user)}
+                  canManageAccounts={canManageStudentAccounts(access.data.user)}
+                />
+              )}
             </div>
           </section>
           <section
@@ -303,6 +311,7 @@ export default function TeachingView({
             {tab === "lessons" ? (
               <div className={s.lessonContent}>
                 <MainScreen
+                  units={access.data.units}
                   embedded
                   allowedMenus={access.data.user.menus}
                   onEmpty={() => setTab("classes")}

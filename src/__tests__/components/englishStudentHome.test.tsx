@@ -4,7 +4,14 @@
  *
  * jsdom 은 폭을 모른다 — 넓은 화면의 달력(이름 «2026년 12월»)과 좁은 화면의 달력(이름 «과제 달력»)이 둘 다 서 있다.
  */
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -511,6 +518,49 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
 });
 
 describe("영어 홈 — 따로 읽는다", () => {
+  it("401로 못 읽은 과제는 복귀 때 한 번 다시 확인한다", async () => {
+    const made = open({ scene: "clear", tasks: [task("다시 받은 과제")] });
+    made.reading.tasks.mockRejectedValueOnce(
+      new ReadingSourceError("로그인 확인 실패", 401, "UNAUTHORIZED"),
+    );
+    made.show();
+    const box = await todo();
+    await within(box).findByRole("alert");
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(made.reading.tasks).toHaveBeenCalledTimes(2);
+    expect(within(box).getByText("다시 받은 과제")).toBeVisible();
+    expect(within(box).queryByRole("alert")).toBeNull();
+  });
+
+  it("거절된 과제만 자동 갱신을 멈추고 다시 불러오기는 직접 할 수 있다", async () => {
+    const made = open({ scene: "clear" });
+    made.reading.tasks.mockRejectedValueOnce(
+      new ReadingSourceError("조회 거절", 403, "FORBIDDEN"),
+    );
+    made.show();
+    const box = await todo();
+    await within(box).findByRole("alert");
+    fireEvent(window, new Event("focus"));
+    await waitFor(() => expect(made.listening.today).toHaveBeenCalledTimes(2));
+    expect(made.reading.tasks).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(box).getByRole("button", { name: "다시 불러오기" }));
+    await waitFor(() => expect(made.reading.tasks).toHaveBeenCalledTimes(2));
+    expect(within(box).queryByRole("alert")).toBeNull();
+  });
+
+  it("창을 다시 열 때 한쪽이 일시 실패해도 받았던 과제 줄을 걷지 않는다", async () => {
+    const made = open({ scene: "clear", tasks: [task("받은 과제")] });
+    made.show();
+    const box = await todo();
+    await within(box).findByText("받은 과제");
+    made.reading.tasks.mockRejectedValueOnce(new Error("잠시 실패"));
+    fireEvent(window, new Event("focus"));
+    await within(box).findByRole("alert");
+    expect(within(box).getByText("받은 과제")).toBeVisible();
+  });
+
   it("한쪽을 못 읽어도 다른 쪽은 그대로 · 어느 쪽인지 말하고 다시 불러올 수 있다", async () => {
     const made = open({ tasks: [task("새 지문")] });
     made.reading.tasks.mockRejectedValueOnce(
@@ -561,7 +611,9 @@ describe("영어 홈 — 따로 읽는다", () => {
     const box = await todo();
     await within(box).findByText("오늘 과제를 마쳤습니다.");
     made.reading.tasks.mockResolvedValue([task("방금 받은 과제")]);
-    window.dispatchEvent(new Event("focus"));
+    fireEvent(document, new Event("visibilitychange"));
+    fireEvent(window, new Event("focus"));
     expect(await within(box).findByText("방금 받은 과제")).toBeInTheDocument();
+    expect(made.reading.tasks).toHaveBeenCalledTimes(2);
   });
 });

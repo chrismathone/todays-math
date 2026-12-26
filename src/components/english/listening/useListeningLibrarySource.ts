@@ -22,13 +22,20 @@ type State =
 
 export function useListeningLibrarySource({
   active,
+  scope,
   onOpen,
 }: {
   /** «내 시험지»가 보이고 영어듣기 메뉴가 있을 때만 읽는다 */
   active: boolean;
+  scope?: string;
   onOpen: (id: string) => void;
 }): LibraryExtraSource | undefined {
   const [state, setState] = useState<State>({ status: "idle" });
+  const [owner, setOwner] = useState(scope);
+  if (owner !== scope) {
+    setOwner(scope);
+    setState({ status: "idle" });
+  }
   const request = useRef<AbortController | null>(null);
   /** 읽기만 — 처음 읽기(«idle»도 읽는 중으로 보인다)와 새로고침(«loading»으로 바꾼 뒤)이 같이 쓴다. */
   const fetchList = useCallback(() => {
@@ -50,14 +57,16 @@ export function useListeningLibrarySource({
       });
   }, []);
   const load = useCallback(() => {
-    setState({ status: "loading" });
+    setState((current) =>
+      current.status === "ready" ? current : { status: "loading" },
+    );
     fetchList();
   }, [fetchList]);
   const wanted = active && state.status === "idle";
+  useEffect(() => () => request.current?.abort(), [scope]);
   useEffect(() => {
     if (wanted) fetchList();
   }, [wanted, fetchList]);
-  useEffect(() => () => request.current?.abort(), []);
   const open = useRef(onOpen);
   useEffect(() => {
     open.current = onOpen;

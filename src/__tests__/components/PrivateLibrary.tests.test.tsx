@@ -1,4 +1,6 @@
 import {
+  act,
+  renderHook,
   fireEvent,
   render,
   screen,
@@ -106,6 +108,36 @@ const row = (title: string) =>
   within(screen.getByRole("button", { name: `${title} 열기` }).closest("tr")!);
 
 describe("수학 «내 시험지» — 오늘의 테스트", () => {
+  it("같은 지점은 갱신 중에 줄을 유지하고 새 지점에는 앞선 응답을 싣지 않는다", async () => {
+    const first = Promise.withResolvers<Response>();
+    const second = Promise.withResolvers<Response>();
+    const response = (name: string) =>
+      Response.json({
+        data: { items: [item({ className: name })], total: 1 },
+      });
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce(response("첫 반"))
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+    vi.stubGlobal("fetch", read);
+    const { result, rerender } = renderHook(
+      (scope) => useTestLibrarySource({ active: true, scope, onOpen: vi.fn() }),
+      { initialProps: "owner:one" },
+    );
+    await waitFor(() =>
+      expect(result.current?.rows[0]?.title).toContain("첫 반"),
+    );
+    act(() => result.current!.onRefresh());
+    expect(result.current?.rows[0]?.title).toContain("첫 반");
+    rerender("owner:two");
+    expect(result.current?.rows).toHaveLength(0);
+    await act(async () => second.resolve(response("새 반")));
+    await act(async () => first.resolve(response("이전 반")));
+    expect(result.current?.rows[0]?.title).toContain("새 반");
+    vi.unstubAllGlobals();
+  });
+
   it("같은 목록의 한 종류 — 반 · 유형 · 날짜 이름, 상태 · 담은 곳 · 문항 수, 누르면 테스트 화면을 연다", async () => {
     const calls = await seed(TESTS);
     const onOpen = vi.fn();

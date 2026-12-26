@@ -6,7 +6,9 @@
  * 맨 위의 두 칸이 과목마다 한 번에 맞힌 비율을 나란히 보이고, 누르면 그 과목의 기록이 아래에 선다. 둘을 따로 읽는다 — 하나를 못
  * 읽어도 다른 하나는 선다. 한쪽 기능이 꺼져 있으면 칸 없이 남은 쪽만이다.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { readFailure } from "../../readFailure";
+import { useListRefresh } from "../useReturnRefresh";
 
 import { TabIcon } from "../StudentMobileNav";
 import { ListeningMe, type ListeningMeData } from "./ListeningMe";
@@ -33,27 +35,33 @@ type Loaded<T> = { data: T | null; error: string; again: () => void };
 /** 창에 돌아오면 다시 읽는다. 다시 읽다 실패하면 보던 기록을 그대로 둔다 */
 function useRecord<T>(read: (() => Promise<T>) | null): Loaded<T> {
   const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    if (!read) return;
-    try {
-      setData(await read());
-      setError("");
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "기록을 불러오지 못했습니다.",
-      );
-    }
-  }, [read]);
+  const { turn, again, error, setFailure } = useListRefresh(Boolean(read));
   useEffect(() => {
-    void Promise.resolve().then(load);
-    const again = () => void load();
-    window.addEventListener("focus", again);
-    return () => window.removeEventListener("focus", again);
-  }, [load]);
-  return { data, error: data ? "" : error, again: () => void load() };
+    if (!read) return;
+    let live = true;
+    read().then(
+      (next) => {
+        if (!live) return;
+        setData(next);
+        setFailure(null);
+      },
+      (reason: unknown) => {
+        if (!live) return;
+        if (readFailure(reason) !== "temporary") setData(null);
+        setFailure({
+          reason,
+          message:
+            reason instanceof Error
+              ? reason.message
+              : "기록을 불러오지 못했습니다.",
+        });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [read, turn, setFailure]);
+  return { data, error: data ? "" : error, again };
 }
 
 export function EnglishMe({

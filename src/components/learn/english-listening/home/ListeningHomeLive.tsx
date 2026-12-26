@@ -23,6 +23,7 @@ const plain = async <T,>(run: () => Promise<T>): Promise<T> => {
         : reason instanceof Error
           ? reason.message
           : "목록을 불러오지 못했습니다.",
+      { cause: reason },
     );
   }
 };

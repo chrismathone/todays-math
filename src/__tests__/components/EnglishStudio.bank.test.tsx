@@ -5,7 +5,11 @@ import { server } from "@/mocks/server";
 import EnglishStudio from "@/components/english/EnglishStudio";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import type { EnglishExam } from "@/contracts/english.contract";
-import { ENGLISH_EXAM_A_ID, ENGLISH_EXAM_B_ID } from "@/mocks/handlers/english";
+import {
+  ENGLISH_EXAM_A_ID,
+  ENGLISH_EXAM_B_ID,
+  ENGLISH_MOCK_EXAMS,
+} from "@/mocks/handlers/english";
 
 vi.mock("@/components/english/EnglishMakerView", () => ({
   default: function MakerProbe({
@@ -75,6 +79,14 @@ function setup(bankSeed = seed) {
   return { handled, notice };
 }
 describe("EnglishStudio bank target handoff", () => {
+  it("자료함에서 바로 들어온 시험 목록은 대상 확인과 첫 화면이 함께 쓴다", async () => {
+    const list = vi.fn(() => HttpResponse.json({ data: ENGLISH_MOCK_EXAMS }));
+    server.use(http.get("/api/english/exams", list));
+    setup();
+    await screen.findByRole("button", { name: "은행 지문 적용" });
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves the loading state when target validation cannot reach the server", async () => {
     server.use(
       http.get("/api/english/exams", () =>

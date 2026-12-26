@@ -24,6 +24,7 @@ import { ScanCamera, type ScanShotResult } from "./ScanCamera";
 import { scanCameraAvailable, type ScanCameraOpener } from "./cameraFeed";
 import { ScanWrittenName } from "./ScanWrittenName";
 import { ScanRequestError, scanSource, type ScanSource } from "./api";
+import { pollRead } from "../../pollRead";
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import { SCAN_STATE_NAMES, scanIsPublished } from "./view";
 import { ScanPhotoPreview } from "./ScanPhoto";
@@ -244,27 +245,26 @@ export default function ScanApp({
   const pollingKind = view?.job?.kind;
   useEffect(() => {
     if (!pollingId || !pollingKind) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
     const controller = new AbortController();
-    const poll = async () => {
-      try {
+    const stop = pollRead(
+      async () => {
         const next = await readSubmission(pollingId, controller.signal);
-        if (!stopped) acceptView(next);
-      } catch (cause) {
-        if (!stopped)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "처리 상태를 확인하지 못했습니다.",
-          );
-      }
-      if (!stopped) timer = setTimeout(() => void poll(), 2500);
-    };
-    timer = setTimeout(() => void poll(), 1200);
+        if (controller.signal.aborted) return false;
+        acceptView(next);
+        return next.job?.kind === pollingKind;
+      },
+      () => 2500,
+      (cause) => {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "처리 상태를 확인하지 못했습니다.",
+        );
+      },
+      1200,
+    );
     return () => {
-      stopped = true;
-      clearTimeout(timer);
+      stop();
       controller.abort();
     };
   }, [pollingId, pollingKind, readSubmission, acceptView]);

@@ -50,6 +50,7 @@ export default async function LearnLayout({
   const content =
     student && !student.mustChangePassword ? (
       <StudentAppShell
+        key={student.accountId}
         student={student}
         enabled={menus.enabled}
         math={withoutMath === null}

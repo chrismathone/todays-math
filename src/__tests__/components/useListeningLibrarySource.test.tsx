@@ -20,6 +20,24 @@ const summary = {
 };
 
 describe("useListeningLibrarySource", () => {
+  it("다른 지점으로 옮기면 듣기 세트 줄은 새로 읽는다", async () => {
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ data: [summary] }))
+      .mockResolvedValueOnce(Response.json({ data: [] }));
+    vi.stubGlobal("fetch", read);
+    const { result, rerender } = renderHook(
+      (scope) =>
+        useListeningLibrarySource({ active: true, scope, onOpen: vi.fn() }),
+      { initialProps: "owner:a" },
+    );
+    await waitFor(() => expect(result.current?.rows).toHaveLength(1));
+    rerender("owner:b");
+    expect(result.current?.rows).toEqual([]);
+    await waitFor(() => expect(result.current?.loading).toBe(false));
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
   it("보일 때만 목록을 읽고, 줄을 누르면 그 세트를 연다 · 새로고침은 다시 읽는다", async () => {
     const fetchSpy = vi.fn<(url: RequestInfo | URL) => Promise<Response>>(
       async () => Response.json({ data: [summary] }),

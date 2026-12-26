@@ -2,7 +2,9 @@
  * 학생 영어듣기 홈(원장님 2026-12-23) — 오늘 과제 · 밀린 과제 · 앞으로 · 과제 달력. 자료는 `/dev/listening-home` 과 같은 지어낸 것.
  */
 import {
+  act,
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -83,6 +85,153 @@ describe("calendarView — 달력 칸 · 낱말", () => {
 });
 
 describe("ListeningHome", () => {
+  it.each([401, 403])(
+    "달력만 %i로 거절된 뒤 복귀하면 과제는 계속 읽고 달력은 로그인만 확인한다",
+    async (status) => {
+      const l = loaders();
+      l.calendar.mockRejectedValueOnce(
+        Object.assign(new Error("거절"), { status }),
+      );
+      render(
+        <ListeningHome
+          loaders={l}
+          portionHref={href}
+          assignmentHref={() => "#"}
+        />,
+      );
+      await screen.findByRole("region", { name: "오늘 과제" });
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      expect(l.today).toHaveBeenCalledTimes(2);
+      expect(l.calendar).toHaveBeenCalledTimes(status === 401 ? 2 : 1);
+    },
+  );
+
+  it.each([0, 401, 408, 429, 503, 403])(
+    "첫 조회 실패 %i 뒤 복귀와 직접 다시 읽기",
+    async (status) => {
+      const l = loaders();
+      const cause = status
+        ? Object.assign(new Error("조회 실패"), { status })
+        : new TypeError("연결 실패");
+      l.today.mockRejectedValueOnce(new Error("불러오기 실패", { cause }));
+      render(
+        <ListeningHome
+          loaders={l}
+          portionHref={href}
+          assignmentHref={() => "#"}
+        />,
+      );
+      await screen.findByRole("alert");
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      if (status === 403) {
+        expect(l.today).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+      }
+      expect(l.today).toHaveBeenCalledTimes(2);
+      expect(
+        await screen.findByRole("region", { name: "오늘 과제" }),
+      ).toBeVisible();
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
+  it("창에 돌아온 뒤 일시 장애가 나도 같은 학생의 과제 줄을 남긴다", async () => {
+    const l = loaders();
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    l.today.mockRejectedValueOnce(new Error("연결 끊김"));
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(screen.getByRole("region", { name: "오늘 과제" })).toBeVisible();
+  });
+  it("달력이 닫혀 있어도 오늘 몫이 비었으면 다음 과제 날을 읽는다", async () => {
+    const l = loaders("quiet");
+    l.today.mockResolvedValue({ date: TODAY, homeworks: [] });
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+        withCalendar={false}
+      />,
+    );
+    await screen.findByText("다음 과제 12월 24일 (목) · 20문항");
+    expect(l.calendar).toHaveBeenCalledTimes(1);
+  });
+
+  it("달력이 없고 오늘 과제가 있으면 다음 과제를 읽지 않는다", async () => {
+    const l = loaders();
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+        withCalendar={false}
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    expect(l.calendar).not.toHaveBeenCalled();
+  });
+
+  it("배정 목록을 기다리는 중에도 오늘 날짜가 오면 달력을 읽는다", async () => {
+    const l = loaders();
+    l.assignments.mockImplementation(() => new Promise(() => {}));
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    await waitFor(() => expect(l.calendar).toHaveBeenCalledWith("2026-12"));
+  });
+
+  it("돌아올 때 보임과 초점이 겹쳐도 과제와 배정을 한 번씩만 갱신한다", async () => {
+    const l = loaders();
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    fireEvent(document, new Event("visibilitychange"));
+    fireEvent(window, new Event("focus"));
+    expect(l.today).toHaveBeenCalledTimes(2);
+    expect(l.assignments).toHaveBeenCalledTimes(2);
+  });
+
+  it("돌아온 창에서 다음 읽기가 먼저 끝나면 처음 배정 목록은 버린다", async () => {
+    const l = loaders();
+    const old = Promise.withResolvers<ReturnType<typeof fixtureAssignments>>();
+    l.assignments.mockReturnValueOnce(old.promise).mockResolvedValueOnce([]);
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    fireEvent(window, new Event("focus"));
+    await screen.findByRole("region", { name: "오늘 과제" });
+    await act(async () => old.resolve(fixtureAssignments("busy")));
+    expect(
+      screen.queryByRole("region", { name: "선생님이 배정한 듣기" }),
+    ).toBeNull();
+  });
+
   it("오늘 과제 · 밀린 과제 · 배정한 듣기 · 앞으로의 과제는 목록 없이", async () => {
     render(
       <ListeningHome

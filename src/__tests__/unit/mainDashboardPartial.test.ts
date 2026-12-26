@@ -13,6 +13,37 @@ import {
 } from "@/lib/main/loadMainDashboard";
 
 describe("dashboard partial reads and capabilities", () => {
+  it("공통 출력과 지표는 반 목록을 기다리지 않는다", async () => {
+    const began = vi.fn();
+    const gate = Promise.withResolvers<void>();
+    server.use(
+      http.get("/api/classes", async () => {
+        await gate.promise;
+        return HttpResponse.json({
+          data: [],
+          meta: { page: 1, pageSize: 100, total: 0 },
+        });
+      }),
+      http.get("/api/tests", () => {
+        began("tests");
+        return HttpResponse.json({}, { status: 503 });
+      }),
+      http.get("/api/metrics", () => {
+        began("metrics");
+        return HttpResponse.json({}, { status: 503 });
+      }),
+    );
+    const work = loadMainDashboard({ allowedMenus: ["bank", "home"] });
+    try {
+      await vi.waitFor(() => expect(began).toHaveBeenCalledTimes(2), {
+        timeout: 1000,
+      });
+    } finally {
+      gate.resolve();
+      await work;
+    }
+  });
+
   it.each(WORKSPACE_OUTPUT_MENUS)(
     "loads common test output for %s without an export permission",
     async (source) => {

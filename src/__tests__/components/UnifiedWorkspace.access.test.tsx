@@ -1732,8 +1732,41 @@ describe("per-account workspace menu access", () => {
     expect(clear).toHaveBeenCalledWith(intervalId);
   });
 
+  it("401 뒤 주기 확인은 멈추고 창에 돌아오면 다시 권한을 받는다", async () => {
+    const interval = vi.spyOn(window, "setInterval");
+    fetchMock.mockImplementation(
+      async () => new Response(null, { status: 401 }),
+    );
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        currentUser={user}
+        allowedMenus={["home"]}
+      />,
+    );
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
+    expect(nav().queryAllByRole("button")).toHaveLength(0);
+    const reads = () =>
+      fetchMock.mock.calls.filter(
+        ([url]) => String(url) === "/api/account/access",
+      ).length;
+    const before = reads();
+    const tick = interval.mock.calls.find(([, delay]) => delay === 30000)![0];
+    await act(async () => {
+      tick(undefined);
+    });
+    expect(reads()).toBe(before);
+    fetchMock.mockImplementation(async () => response(["home"]));
+    await act(async () => {
+      fireEvent(document, new Event("visibilitychange"));
+      fireEvent.focus(window);
+    });
+    expect(reads()).toBe(before + 1);
+    expect(nav().getByRole("button", { name: "오늘의 작업" })).toBeVisible();
+  });
+
   it.each([
-    [401, undefined, "/login"],
+    [200, "approved", "/login"],
     [403, undefined, "/approval-pending"],
     [200, "pending", "/approval-pending"],
     [200, "rejected", "/approval-pending"],
@@ -1742,13 +1775,17 @@ describe("per-account workspace menu access", () => {
     async (status, approvalStatus, destination) => {
       fetchMock.mockImplementation(async () =>
         status === 200
-          ? response(["bank"], { approvalStatus })
+          ? response(["bank"], {
+              approvalStatus,
+              id: approvalStatus === "approved" ? "teacher-two" : "teacher-one",
+            })
           : new Response(null, { status }),
       );
       render(
         <UnifiedWorkspace
           initialData={initialData}
           currentUser={user}
+          storageScope="teacher-one"
           allowedMenus={["home"]}
         />,
       );
@@ -1758,6 +1795,18 @@ describe("per-account workspace menu access", () => {
       expect(nav().queryAllByRole("button")).toHaveLength(0);
       fireEvent.click(screen.getByLabelText("내정보 메뉴"));
       expect(screen.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      const reads = fetchMock.mock.calls.filter(
+        ([url]) => String(url) === "/api/account/access",
+      ).length;
+      await act(async () => {
+        nextCheck();
+        fireEvent.focus(window);
+      });
+      expect(
+        fetchMock.mock.calls.filter(
+          ([url]) => String(url) === "/api/account/access",
+        ),
+      ).toHaveLength(reads);
     },
   );
 });
