@@ -1,5 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
+import { endpoint, readEndpoint } from "./kit";
 import { plot } from "../../plot";
 import { withGraph } from "../../graph";
 import { E } from "../../check";
@@ -96,7 +97,7 @@ export const latticeWindow = spec<A>({
     (f, i) =>
       "무리함수 $y=" +
       f +
-      "$의 그래프가 그림과 같이 주어져 있다. 이 그래프 위의 점 $(x, y)$ 중 두 좌표가 모두 정수이고 다음 조건을 만족시키는 점의 $y$좌표의 합을 구하는 과정을 서술하시오.\n\n" +
+      "$의 그래프 일부가 그림과 같이 주어져 있다. 이 그래프 위의 점 $(x, y)$ 중 두 좌표가 모두 정수이고 다음 조건을 만족시키는 점의 $y$좌표의 합을 구하는 과정을 서술하시오.\n\n" +
       (i === 2
         ? "$x\\le @$이고, $y$는 $y\\le @$ 또는 $y\\ge @$를 만족시킨다."
         : i
@@ -157,6 +158,7 @@ export const latticeWindow = spec<A>({
       slots: i === 2 ? [r, u, v] : i ? [l, v] : [l, r, v],
       answer: tex(answer),
       figure: plot({
+        reach: i === 1 ? [[h + 9, 0]] : [],
         curves: [
           {
             type: "radical",
@@ -164,12 +166,11 @@ export const latticeWindow = spec<A>({
             amplitude: s,
             xShift: h,
             yShift: k,
-            on: i === 1 ? [h - 10, h] : [h, h + 10],
+            on: i === 1 ? [h - 12.5, h] : [h, i === 2 ? h + 25 : h + 16],
           },
         ],
-        x: [h],
-        y: [k],
-        dots: [{ at: [h, k], guide: "xy" }],
+
+        dots: [endpoint(h, k)],
       }),
       answerError: "좌표의 합을 다른 값으로 적었다. " + conclusionRule,
       steps: [
@@ -230,8 +231,7 @@ export const latticeWindow = spec<A>({
     };
   },
   check(slots, i, _, graph) {
-    need(graph.marks.length === 1, "끝점");
-    const [h, k] = graph.marks[0]!;
+    const [h, k] = readEndpoint(graph.names);
     const [l, r, u, v] = (
       i === 2
         ? [h, ...slots.map(read)]
@@ -256,7 +256,7 @@ export const latticeWindow = spec<A>({
         [...ys.map((y) => Math.abs(y - k)), down ? 2 * (h - l) : r - h],
       ),
       {
-        dots: [{ at: [h, k] }],
+        dots: [{ at: [h, k], name: "$" + xy(h, k) + "$" }],
         curves: [
           {
             type: "radical",
@@ -264,11 +264,9 @@ export const latticeWindow = spec<A>({
             yShift: k,
             xScale: down ? -2 : 1,
             amplitude: down ? -1 : 1,
-            on: down ? [h - 10, h] : [h, h + 10],
+            on: down ? [h - 12.5, h] : [h, i === 2 ? h + 25 : h + 16],
           },
         ],
-        x: [h],
-        y: [k],
       },
     );
   },

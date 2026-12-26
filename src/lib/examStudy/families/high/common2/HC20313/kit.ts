@@ -23,3 +23,21 @@ export const wrong = (v: number, bad: number[]) =>
 export const radical = (a: number, h: number, s: number, k: number) =>
   (s < 0 ? "-" : "") + "\\sqrt{" + expr(a, -a * h) + "}" + signed(k);
 export const xy = (x: number, y: number) => "(" + x + ", " + y + ")";
+
+export const endpoint = (x: number, y: number) => ({
+  at: [x, y] as const,
+  name: "$" + xy(x, y) + "$",
+});
+export function readCoordinates(names: string[]) {
+  const values = names
+    .map((label) => /^\$\((-?\d+), (-?\d+)\)\$$/.exec(label))
+    .filter(Boolean);
+  return values
+    .map((pair) => [Number(pair![1]), Number(pair![2])] as const)
+    .sort((a, b) => a[0] - b[0]);
+}
+export function readEndpoint(names: string[]) {
+  const pts = readCoordinates(names);
+  need(pts.length === 1, "끝점 이름표");
+  return pts[0]!;
+}

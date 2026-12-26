@@ -1,5 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
+import { endpoint, readCoordinates } from "./kit";
 import { plot, type Pt } from "../../plot";
 import { withGraph } from "../../graph";
 import { xy, tex, signed, wrong, expr, read, span, radical } from "./kit";
@@ -39,7 +40,7 @@ export const readTwoPoints = spec<A>({
     (f) =>
       "무리함수 $f(x)=" +
       f +
-      "$의 그래프가 그림과 같이 주어져 있다. 그래프에 표시된 두 점을 이용하여 $f(@)$의 값을 구하시오.",
+      "$의 그래프 일부가 그림과 같이 주어져 있다. 그래프에 표시된 두 점을 이용하여 $f(@)$의 값을 구하시오.",
   ),
   args: [],
   more: {
@@ -91,12 +92,7 @@ export const readTwoPoints = spec<A>({
       slots: [i ? m : k, t],
       answer: tex(answer),
       figure: plot({
-        x: [x, u],
-        y: [y, v],
-        dots: [
-          { at: [x, y], guide: "xy" },
-          { at: [u, v], guide: "xy" },
-        ],
+        dots: [endpoint(x, y), endpoint(u, v)],
         curves: [
           {
             type: "radical",
@@ -184,8 +180,9 @@ export const readTwoPoints = spec<A>({
     };
   },
   check([slot, x0], i, _, graph) {
-    need(graph.marks.length === 2, "두 점");
-    const [[x, y], [u, v]] = graph.marks as [Pt, Pt],
+    const marks = readCoordinates(graph.names);
+    need(marks.length === 2, "두 점");
+    const [[x, y], [u, v]] = marks as [Pt, Pt],
       p = read(slot!),
       t = read(x0!);
     const s = i ? -1 : 1;
@@ -206,9 +203,7 @@ export const readTwoPoints = spec<A>({
     need(fits.length === 1, "두 점의 해");
     const { m, k, b, h, f } = fits[0]!;
     return withGraph(res(n(f), [eq("b", b), i ? eq("c", k) : eq("a", m)]), {
-      x: [x, u],
-      y: [y, v],
-      dots: graph.marks.map((at) => ({ at })),
+      dots: marks.map((at) => ({ at, name: "$" + xy(...at) + "$" })),
       curves: [
         {
           type: "radical",

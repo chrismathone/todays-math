@@ -1,5 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
+import { endpoint, readEndpoint } from "./kit";
 import { plot, type Pt } from "../../plot";
 import { withGraph } from "../../graph";
 import { tex, span, list, sum, xy } from "./kit";
@@ -40,7 +41,7 @@ export const axisShift = spec<A>({
   figure: { only: "끝점과 근호 곡선이 뻗는 방향" },
   prompt: ["$t$", "$2t$"].map(
     (p, i) =>
-      "무리함수 $y=\\sqrt{ax+b}+c$의 그래프가 그림과 같이 주어져 있다. 이 그래프를 $x$축의 방향으로 " +
+      "무리함수 $y=\\sqrt{ax+b}+c$의 그래프 일부가 그림과 같이 주어져 있다. 이 그래프를 $x$축의 방향으로 " +
       p +
       ", $y$축의 방향으로 " +
       (i ? "$-t$" : "$2t$") +
@@ -108,9 +109,8 @@ export const axisShift = spec<A>({
             on: i ? [h - 9, h] : [h, h + 9],
           },
         ],
-        x: [h],
-        y: [k],
-        dots: [{ at: [h, k], guide: "xy" }],
+
+        dots: [endpoint(h, k)],
       }),
       steps: [
         "그림에서 끝점은 $" +
@@ -150,8 +150,7 @@ export const axisShift = spec<A>({
     };
   },
   check(_, i, choices, graph) {
-    need(graph.marks.length === 1, "끝점");
-    const [h, k] = graph.marks[0]!;
+    const [h, k] = readEndpoint(graph.names);
     const possible = span(-20, 20).filter((t) => {
       const vertical = (i ? -1 : 1) * (-h - (i ? 2 : 1) * t) >= 0;
       const horizontal = -(k + (i ? -1 : 2) * t) >= 0;
@@ -161,9 +160,7 @@ export const axisShift = spec<A>({
     need(choices.includes(tex(answer)), "보기");
     const on: Pt = i ? [h - 9, h] : [h, h + 9];
     return withGraph(res(tex(answer), [answer]), {
-      x: [h],
-      y: [k],
-      dots: [{ at: [h, k] }],
+      dots: [{ at: [h, k], name: "$" + xy(h, k) + "$" }],
       curves: [
         { type: "radical", xShift: h, yShift: k, xScale: i ? -1 : 1, on },
       ],

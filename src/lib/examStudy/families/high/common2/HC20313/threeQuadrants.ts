@@ -1,5 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
+import { endpoint, readCoordinates } from "./kit";
 import { plot, type Pt } from "../../plot";
 import { withGraph } from "../../graph";
 import { sum, span, list, tex, wrong, xy } from "./kit";
@@ -41,13 +42,11 @@ export const threeQuadrants = spec<A>({
     (f, i) =>
       "무리함수 $f(x)=" +
       (i ? "-" : "") +
-      "\\sqrt{ax+b}+c$의 그래프가 그림과 같이 주어져 있다. 함수 $" +
+      "\\sqrt{ax+b}+c$의 그래프 일부가 그림과 같이 주어져 있다. 함수 $" +
       f +
-      "$의 그래프가 제$1$, 제$2$, 제$" +
+      "$의 그래프가 제$1$사분면, 제$2$사분면, 제$" +
       (i ? 4 : 3) +
-      "$사분면을 모두 지나고 제$" +
-      (i ? 3 : 4) +
-      "$사분면을 지나지 않도록 하는 모든 정수 $t$의 합을 구하시오.",
+      "$사분면을 모두 지나도록 하는 모든 정수 $t$의 합을 구하시오.",
   ),
   args: [],
   more: {
@@ -92,9 +91,7 @@ export const threeQuadrants = spec<A>({
             on: [h, h + 12],
           },
         ],
-        dots: [{ at: [h, k], guide: "xy" }, { at: i ? [v, 0] : [0, v] }],
-        x: i ? [h, v] : [h],
-        y: i ? [k] : [k, v],
+        dots: [endpoint(h, k), i ? endpoint(v, 0) : endpoint(0, v)],
       }),
       steps: [
         "그림에서 끝점은 $" +
@@ -137,11 +134,11 @@ export const threeQuadrants = spec<A>({
                 "-t$이어야 한다.",
               "$x>0$이면 $y>" +
                 v +
-                "-t$이다. 제$4$사분면을 지나지 않으려면 $" +
+                "-t$이므로 제$1$사분면을 지난다. $" +
+                k +
+                "-t=0$이면 제$3$사분면을, $" +
                 v +
-                "-t\\ge 0$이어야 한다. $" +
-                v +
-                "-t=0$인 경우에는 $x<0$에서 제$2$사분면을 지나지 않는다.",
+                "-t=0$이면 제$2$사분면을 지나지 않는다.",
             ]),
         "따라서 $" +
           a +
@@ -156,10 +153,11 @@ export const threeQuadrants = spec<A>({
     };
   },
   check(_, i, __, graph) {
-    need(graph.marks.length === 1, "끝점");
-    const [h, k] = graph.marks[0]!;
-    const v = (i ? graph.x : graph.y).find((u) => u !== (i ? h : k))!;
-    need(Number.isFinite(v) && h < 0, "절편");
+    const marks = readCoordinates(graph.names);
+    need(marks.length === 2, "두 점");
+    const [h, k] = marks[0]!,
+      v = marks[1]![i ? 0 : 1];
+    need(marks[1]![i ? 1 : 0] === 0 && h < 0, "절편");
     const m = i ? (k * k) / (v - h) : (v - k) ** 2 / -h;
     const ts = span(-20, 20).filter((t) => {
       const qs = new Set<number>();
@@ -173,13 +171,14 @@ export const threeQuadrants = spec<A>({
           y = k + (i ? -r : r - t);
         if (x && y) qs.add(x > 0 ? (y > 0 ? 1 : 4) : y > 0 ? 2 : 3);
       }
-      return qs.size === 3 && !qs.has(i ? 3 : 4);
+      return qs.has(1) && qs.has(2) && qs.has(i ? 4 : 3);
     });
     const p: Pt = i ? [v, 0] : [0, v];
     return withGraph(res(n(sum(ts)), [i ? -h : v]), {
-      x: i ? [h, v] : [h],
-      y: i ? [k] : [k, v],
-      dots: [{ at: [h, k] }, { at: p }],
+      dots: [
+        { at: [h, k], name: "$" + xy(h, k) + "$" },
+        { at: p, name: "$" + xy(...p) + "$" },
+      ],
       curves: [
         {
           type: "radical",
