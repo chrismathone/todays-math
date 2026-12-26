@@ -46,7 +46,22 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
   expect(rows).toHaveLength(
     list.length + list.filter((x) => x.body.distractors?.length).length,
   );
+
   for (const b of list) {
+    for (const value of [
+      b.body.content,
+      b.body.answer,
+      b.body.solution,
+      ...(b.body.distractors ?? []),
+    ]) {
+      for (const line of value.split("\n")) {
+        const parts = line.split("$");
+        expect(parts.length % 2, line).toBe(1);
+        for (const [i, part] of parts.entries())
+          expect(part, line).not.toMatch(i % 2 ? /[가-힣]/ : /[\\{}]/);
+      }
+    }
+
     expect(b.body.solution.split("\n").length).toBeLessThanOrEqual(9);
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
@@ -141,4 +156,21 @@ it("직각 꼭짓점과 빗변 위 점의 거리로 그림의 축척을 정하�
     expect(len(p, "AD") / len(p, "DC")).toBeCloseTo(a / b, 5);
     const k = (v ? Math.sqrt(v) : t) / len(p, "BD");
     return area(p, "ABC") * k * k;
+  }));
+
+it("두 원의 접촉, 원 위 점과 두 각, 직사각형 넓이를 좌표로 대조한다", () =>
+  verify(2, (c, p) => {
+    const [R, r] = nums(c);
+    for (const k of ["ABC", "BCD", "CDA", "DAB", "AOE"])
+      expect(angle(p, k)).toBeCloseTo(90, 4);
+    line(p, "AOC");
+    const scale = R / len(p, "AO");
+    for (const k of ["OB", "OC", "OD", "OE"])
+      expect(len(p, k) * scale).toBeCloseTo(R, 4);
+    for (const k of ["AB", "BC", "CA"]) {
+      expect((2 * area(p, "I" + k) * scale) / len(p, k)).toBeCloseTo(r, 4);
+    }
+    expect(len(p, "AE")).toBeCloseTo(len(p, "EC"), 4);
+    expect(p.E.y).toBeLessThan(p.A.y);
+    return area(p, c.match(/삼각형 \$([A-Z]+)\$의 넓이를/)![1]) * scale ** 2;
   }));
