@@ -8,9 +8,7 @@ const rows: Row[] = [
   [49, 9, 6, 1],
   [41, 15, 7, 0],
   [59, 13, 14, 1],
-  [46, 9, 16, 0],
-  [61, 12, 7, 1],
-  [37, 6, 15, 1],
+  [48, 9, 16, 0],
 ];
 
 export const recoverOverlap = spec<Row>({
@@ -36,7 +34,7 @@ export const recoverOverlap = spec<Row>({
     when: "두 차집합의 크기가 다르고 겹침을 한 번 더 세거나 덜 세면 답이 달라진다.",
     branch: "합집합에서 남은 수 / 크기의 합에서 남은 수의 절반",
     load: "두 자리 수 세 개의 차와 이등분",
-    count: 8,
+    count: 6,
     each: () => rows,
     test(s, a, b, twice) {
       const left = s - a - b;
