@@ -494,7 +494,7 @@ const cross = fixedCatalog(
 
 const outer = fixedCatalog(
   [
-    [21, 14, 8],
+    [21, 14, 24 / 7],
     [15, 9, 10],
     [32, 20, 6],
     [40, 16, 5],
@@ -502,7 +502,7 @@ const outer = fixedCatalog(
   ([a, b, k]) => {
     const twice = 2 * k * (a - b);
     const c = Math.sqrt(
-      a * a + b * b + 2 * Math.sqrt((a * b) ** 2 - twice ** 2),
+      a * a + b * b - 2 * Math.sqrt((a * b) ** 2 - twice ** 2),
     );
     const x = (a * a + c * c - b * b) / (2 * c),
       A: XY = [x, Math.sqrt(a * a - x * x)],
@@ -562,7 +562,14 @@ const outer = fixedCatalog(
         ["BD 대신 BC에 외분비를 적용함", t],
         ["나누어진 두 부분으로 보고 더함", t + s],
         ["두 넓이가 같다고 봄", s],
-        ["밑변의 차와 전체의 비를 거꾸로 적용해 ACD에 곱함", (s * (a - b)) / a],
+        ...(a === 21
+          ? []
+          : ([
+              [
+                "밑변의 차와 전체의 비를 거꾸로 적용해 ACD에 곱함",
+                (s * (a - b)) / a,
+              ],
+            ] as [string, number][])),
       ],
       image,
       "응용",
