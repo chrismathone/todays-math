@@ -214,7 +214,12 @@ it("판매액을 원가와 이익으로 나누고 가로와 세로를 따로 늘
 
 it("지도에서 1분에 움직이는 거리를 구해 구간을 채운다", () =>
   verify(3, (c) => {
-    const [a, n, d, v, t] = nums(c);
+    if (c.includes("자연수")) {
+      const [v, m, d] = nums(c);
+      return (((v * 100000) / 60) * m) / d;
+    }
+    const [a, n, d, f, g, w] = nums(c);
+    const [v, t] = c.includes("쉬었") ? [g, f] : [f, g];
     expect(a).toBe(1);
     const step = (v * 100000) / n / 60;
     let count = 0;
@@ -222,8 +227,8 @@ it("지도에서 1분에 움직이는 거리를 구해 구간을 채운다", () 
     const first = count + (d - step * count) / step;
     if (!t) return first;
     if (c.includes("돌아")) return first + d / ((t * 100000) / n / 60);
-    if (c.includes("멈추")) return first + t;
-    return first + t / step;
+    if (c.includes("쉬었")) return first + t;
+    return first + t / ((w * 100000) / n / 60);
   }));
 
 it("지름과 중심을 확인하고 가느다란 세로 띠를 직접 더한다", () =>

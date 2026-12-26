@@ -351,7 +351,7 @@ const travel = fixedCatalog(
     const extra = both
         ? (km * 60) / t
         : split
-          ? (t * n * 60) / (100000 * v)
+          ? (t * n * 60) / (100000 * 18)
           : t,
       ans = Math.round(one + extra);
     const detail = both
@@ -359,13 +359,32 @@ const travel = fixedCatalog(
       : wait
         ? `도중에 $${t}$분간 멈추었다. 멈춘 시간까지 합해`
         : split
-          ? `이어서 지도에서 길이가 $${t}\\,\\mathrm{cm}$인 둘째 구간도 같은 속력으로 달렸다. 두 구간을 모두 가는 데`
+          ? `이어서 지도에서 길이가 $${t}\\,\\mathrm{cm}$인 둘째 구간은 시속 $18\\,\\mathrm{km}$로 달렸다. 두 구간을 모두 가는 데`
           : "이 도로를 가는 데";
+
+    if (!t)
+      return numeric(
+        tag,
+        "축척 역산",
+        n,
+        "자전거로 시속 $15\\,\\mathrm{km}$로 도로를 따라 달려 $18$분이 걸렸다. 지도에서 이 도로를 따라 잰 거리가 $9\\,\\mathrm{cm}$일 때 축척을 $\\dfrac{1}{n}$이라 하자. 자연수 $n$의 값을 구하시오.",
+        [
+          "$18$분은 $\\dfrac{18}{60}$시간이므로 실제 거리는 $15\\times\\dfrac{18}{60}=4.5\\,(\\mathrm{km})$이다.",
+          "$4.5\\,\\mathrm{km}=450000\\,\\mathrm{cm}$이다.",
+          "축척은 지도에서의 거리를 실제 거리로 나눈 값이다. $\\dfrac9{450000}=\\dfrac1{50000}$이므로 $n=50000$이다.",
+        ],
+        [["실제 거리를 미터까지만 바꿈", 500]],
+        undefined,
+        "응용",
+      );
+    const action = wait
+      ? `도중에 $${t}$분간 쉬었고, 자전거로 달리는 동안의 속력은 시속 $${v}\\,\\mathrm{km}$였다. 멈춘 시간까지 합해`
+      : `자전거로 그 구간을 시속 $${v}\\,\\mathrm{km}$로 달렸다. ${detail}`;
     return numeric(
       tag,
       "지도와 시간",
       ans,
-      `축척이 $\\dfrac{1}{${n}}$인 지도에서 ${split ? "첫째 구간을 따라 잰" : "두 지점 사이의 도로를 따라 잰"} 거리는 $${d}\\,\\mathrm{cm}$이다. 자전거로 그 구간을 시속 $${v}\\,\\mathrm{km}$로 달렸다. ${detail} 몇 분이 걸렸는지 구하시오.`,
+      `축척이 $\\dfrac{1}{${n}}$인 지도에서 ${split ? "첫째 구간을 따라 잰" : "두 지점 사이의 도로를 따라 잰"} 거리는 $${d}\\,\\mathrm{cm}$이다. ${action} 몇 분이 걸렸는지 구하시오.`,
       [
         `지도에서 $1\\,\\mathrm{cm}$는 실제로 $${n}\\,\\mathrm{cm}$이므로 실제 거리는 $${d}\\times${n}=${d * n}\\,(\\mathrm{cm})$이다.`,
         `$1\\,\\mathrm{km}=100000\\,\\mathrm{cm}$이므로 $${d * n}\\div100000=${km}\\,(\\mathrm{km})$이다.`,
@@ -374,7 +393,7 @@ const travel = fixedCatalog(
           ? [`돌아오는 데 $${km}\\div${t}\\times60=${extra}$분이 걸린다.`]
           : split
             ? [
-                `둘째 구간은 실제로 $${t}\\times${n}\\div100000=${(t * n) / 100000}\\,(\\mathrm{km})$이므로 $${(t * n) / 100000}\\div${v}\\times60=${extra}$분이 걸린다.`,
+                `둘째 구간은 실제로 $${t}\\times${n}\\div100000=${(t * n) / 100000}\\,(\\mathrm{km})$이므로 $${(t * n) / 100000}\\div18\\times60=${extra}$분이 걸린다.`,
               ]
             : []),
         ...(t ? [`따라서 모두 $${one}+${extra}=${ans}$분이 걸렸다.`] : []),
