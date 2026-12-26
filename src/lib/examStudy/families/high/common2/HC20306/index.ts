@@ -10,6 +10,7 @@ import { missingOutputs } from "./missingOutputs";
 import { inverseInterval } from "./inverseInterval";
 import { quadraticSide } from "./quadraticSide";
 import { tableOrder } from "./tableOrder";
+import { cancelMiddle } from "./cancelMiddle";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
   specs: [
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     inverseInterval,
     quadraticSide,
     tableOrder,
+    cancelMiddle,
   ],
 };
