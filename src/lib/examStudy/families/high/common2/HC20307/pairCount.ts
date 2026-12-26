@@ -42,7 +42,7 @@ const rows: A[] = [
   [7, 3, 2, 6, 1, 5],
   [7, 3, 5, 5, 4, 7],
   [7, 1, 2, 3, 6, 4],
-  [7, 5, 3, 3, 1, 6],
+  [9, 5, 3, 3, 1, 6],
 ];
 export const pairCount = spec<A>({
   key: "inverse-pairing-count",
@@ -55,15 +55,18 @@ export const pairCount = spec<A>({
   concepts: [4],
   pre: ["h1-03-03-c2"],
   bundle: "두 번의 대응",
-  prompt:
-    "집합 $X=\\{1,2,3,4,5,6,@\\}$에서 $X$로의 일대일대응 $f$가 다음 조건을 모두 만족시킨다.\n\n(가) $f=f^{-1}$이고 $f(@)=@$이다.\n\n(나) $f(x)=x$를 만족시키는 $X$의 원소 $x$는 모두 $@$개이다.\n\n(다) $f(@)\\ne @$이다.\n\n이러한 $f$의 개수를 구하시오.",
+  prompt: [6, 8].map((end) =>
+    "집합 $X=\\{1,2,3,4,5,6,@\\}$에서 $X$로의 일대일대응 $f$가 다음 조건을 모두 만족시킨다.\n\n(가) $f=f^{-1}$이고 $f(@)=@$이다.\n\n(나) $f(x)=x$를 만족시키는 $X$의 원소 $x$는 모두 $@$개이다.\n\n(다) $f(@)\\ne @$이다.\n\n이러한 $f$의 개수를 구하시오."
+      .replace("6,@", end === 6 ? "6,@" : "6,7,8,@")
+      .replace("다음 조건", end === 6 ? "다음 조건" : "아래 조건"),
+  ),
   args: [],
   idle: {
     slots: [1, 2, 4, 5],
     why: "정해진 대응에서 두 원소가 같은지와 금지한 두 원소가 이들과 겹치는지만 같으면 이름을 바꾸어도 개수가 같다.",
   },
   more: {
-    domain: "일곱 원소 중 홀수 개를 제자리에 대응",
+    domain: "일곱 또는 아홉 원소 중 홀수 개를 제자리에 대응",
     when: "금지한 짝을 세거나 고정되는 개수 조건을 버려도 같은 수가 되는 경우는 제외한다.",
     branch: cases.join(" / "),
     load: "원소 선택과 짝짓기 두 번",
@@ -72,7 +75,7 @@ export const pairCount = spec<A>({
       const [n, d, a, b, c, e] = g,
         { answer, misses, left } = values(...g);
       if (
-        n !== 7 ||
+        ![7, 9].includes(n) ||
         ![1, 3, 5].includes(d) ||
         new Set([a, b, c, e]).size !== (a === b ? 3 : 4) ||
         left < 0
@@ -103,6 +106,7 @@ export const pairCount = spec<A>({
             : String(total0);
     };
     return {
+      form: Number(g[0] === 9),
       branch: cases[Number(a === b)]!,
       slots: [g[0], a, b, g[1], c, e],
       answer: tex(answer),
@@ -145,7 +149,7 @@ export const pairCount = spec<A>({
       ],
     };
   },
-  check(slots) {
+  check(slots, form) {
     const [size, first, b, d, c, e] = slots.map(read) as A;
     const X = span(1, size);
     const countAll = (rest: number[], row: number[]): number => {
@@ -167,7 +171,7 @@ export const pairCount = spec<A>({
       );
     };
     need(
-      size === 7 &&
+      size === (form ? 9 : 7) &&
         [first, b, c, e].every((t) => X.includes(t)) &&
         ![first, b].includes(c) &&
         ![first, b, c].includes(e),
