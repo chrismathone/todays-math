@@ -8,7 +8,7 @@ type A = [i: number, a: number, c: number, b: number];
 const branches = ["대칭축에 놓인 꼭짓점", "가로축에 놓인 꼭짓점"];
 const prompts = [
   "직선 $y=x$ 위에서 $y$좌표가 $f(0)$인 점을 $\\mathrm{R}$이라 하자.",
-  "$y=f^{-1}(x)$의 그래프가 $x$축과 만나는 점을 $\\mathrm{R}$이라 하자.",
+  "$y=f^{-1}(x)$의 그래프가 $x$축과 만나는 점을 $x$축의 방향으로 $2$만큼 평행이동한 점을 $\\mathrm{R}$이라 하자.",
 ].map(
   (t) =>
     "두 집합 $X$, $Y$에 대하여 일대일대응 $f:X\\to Y$의 그래프가 다음 그림과 같다. 이 그래프 위에서 $x$좌표가 $@$인 점 $\\mathrm{P}$를 직선 $y=x$에 대하여 대칭이동한 점을 $\\mathrm{Q}$라 하자. " +
@@ -16,9 +16,10 @@ const prompts = [
     " 삼각형 $\\mathrm{PQR}$의 넓이를 구하는 과정을 서술하시오.",
 );
 function solve(i: number, a: number, c: number, b: number) {
-  const t = i ? 0 : b;
+  const t = i ? 0 : b,
+    r = i ? b + 2 : b;
   const d = Math.abs(a - c),
-    h = Math.abs(a + c - b - t),
+    h = Math.abs(a + c - r - t),
     answer = (d * h) / 2;
   return {
     t,
@@ -27,6 +28,9 @@ function solve(i: number, a: number, c: number, b: number) {
     answer,
     errors: [
       0,
+      ...(i
+        ? [(d * Math.abs(a + c - b)) / 2, (d * Math.abs(a + c - b + 2)) / 2]
+        : []),
       answer / 2,
       2 * answer,
       (d * d) / 2,
@@ -34,8 +38,8 @@ function solve(i: number, a: number, c: number, b: number) {
       (d * h) / 4,
       (d * Math.abs(a + c)) / 2,
       (d * Math.abs(a + c - b - (i ? b : 0))) / 2,
-      (Math.abs(a - b) * Math.abs(c - t)) / 2,
-      (d * Math.abs(a + c + b + t)) / 2,
+      (Math.abs(a - r) * Math.abs(c - t)) / 2,
+      (d * Math.abs(a + c + r + t)) / 2,
     ],
   };
 }
@@ -78,10 +82,10 @@ export const triangleRead = spec<A>({
     audit: (...g) => {
       const [i, a, c, b] = g,
         t = i ? 0 : b;
-      const area = (y: number) =>
-        Math.abs((a - y) * (a - b) - (c - y) * (c - b)) / 2;
+      const area = (y: number, x = b) =>
+        Math.abs((a - y) * (a - x) - (c - y) * (c - x)) / 2;
       const { answer, errors } = solve(...g);
-      return area(t) !== answer ||
+      return area(t, i ? b + 2 : b) !== answer ||
         area(0) === answer ||
         area(i ? b : 0) === answer ||
         errors[0] !== 0 ||
@@ -92,12 +96,12 @@ export const triangleRead = spec<A>({
     same: (i, a, c, b) => ["대칭삼각:" + i + ":" + ratio(a, c, b)],
     twin: (...g) => g.join("|"),
     count: 4,
-    drop: (...g) => tex(solve(...g).errors[2]!),
+    drop: (...g) => tex(2 * solve(...g).answer),
   },
   make(...g) {
     const [i, a, c, b] = g,
       { t, d, h, answer } = solve(...g);
-    const R = "\\mathrm{R}(" + b + ", " + t + ")";
+    const R = "\\mathrm{R}(" + (i ? b + 2 : b) + ", " + t + ")";
     return {
       form: i,
       branch: branches[i]!,
@@ -117,7 +121,7 @@ export const triangleRead = spec<A>({
             a +
             ")=" +
             c +
-            "$이므로 $P(" +
+            "$이므로 $\\mathrm{P}(" +
             a +
             ", " +
             c +
@@ -137,7 +141,11 @@ export const triangleRead = spec<A>({
             b +
             "$이므로 " +
             (i
-              ? "$f^{-1}(" + b + ")=0$이다. "
+              ? "$f^{-1}(" +
+                b +
+                ")=0$이다. $(" +
+                b +
+                ",0)$의 $x$좌표에 $2$를 더한다. "
               : "$\\mathrm{R}$의 두 좌표는 모두 $" + b + "$이다. ") +
             "따라서 $" +
             R +
@@ -151,7 +159,7 @@ export const triangleRead = spec<A>({
         [
           "$\\mathrm{PQ}=" +
             d +
-            "\\sqrt{2}$이다. 직선 $PQ$의 방정식은 $x+y=" +
+            "\\sqrt{2}$이다. 직선 $\\mathrm{PQ}$의 방정식은 $x+y=" +
             (a + c) +
             "$이므로 $\\mathrm{R}$에서 이 직선까지의 거리는 $\\dfrac{" +
             h +
@@ -188,8 +196,9 @@ export const triangleRead = spec<A>({
         b !== c,
       "두 점",
     );
-    const t = i ? 0 : b!;
-    const area = Math.abs((a - b!) * (a - t) - (c! - t) * (c! - b!)) / 2;
+    const t = i ? 0 : b!,
+      r = i ? b! + 2 : b!;
+    const area = Math.abs((a - r) * (a - t) - (c! - t) * (c! - r)) / 2;
     return withGraph(
       res(
         n(area),
