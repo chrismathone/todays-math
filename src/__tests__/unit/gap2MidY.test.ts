@@ -221,7 +221,7 @@ function solveSemi(c: string): number {
   const D = [r, bd];
   const d = sub(D, C);
   const P = add(C, scale(d, -dot(C, d) / dot(d, d)));
-  if (c.includes("세 선분 $CA$, $CD$, $DB$와 호 $AB$"))
+  if (c.includes("사다리꼴 $ABDC$에서 반원을 뺀"))
     return shoelace([[-r, 0], [r, 0], D, C]) - (Math.PI * r * r) / 2;
   grab(/두 선분 \$CA\$, \$CP\$와 호 \$AP\$/, c);
   const th = Math.acos(dot([-r, 0], P) / (r * r));
@@ -453,6 +453,40 @@ it("밑변의 비와 서로 다른 두 원의 반지름 비를 뒤집거나 늘�
   }
 });
 
+it("직각삼각형의 두 직각변 비가 뒤집어도 겹치지 않고 실수로 답하기 쉬운 경계를 피한다", () => {
+  const seen: number[] = [];
+  for (const b of items("M3-153")) {
+    const c = b.body.content;
+    if (c.includes("반원")) continue;
+    const w = segOf("AD", c),
+      d = segOf("AB", c);
+    const x = solveRect(
+      c.replace(
+        /(선분 \$\w\w\$의 길이|삼각형 \$[A-Z]+\$의 넓이|사각형 \$ABED\$의 (넓이|둘레의 길이))를 구하시오/,
+        "선분 $CE$의 길이를 구하시오",
+      ),
+    );
+    const ratio = Math.min(d, x) / Math.max(d, x);
+    for (const prev of seen) expect(ratio, b.key).not.toBeCloseTo(prev, 8);
+    seen.push(ratio);
+    expect(x).not.toBeCloseTo(w - x, 8);
+    const bound = (v: number) => {
+      if (c.includes("선분 $CE$의 길이")) return v > 0 && v < w - d / 2;
+      if (c.includes("선분 $BE$의 길이")) return v > d / 2 && v < w;
+      if (c.includes("선분 $DE$의 길이"))
+        return v > Math.max(d, w - d / 2) && v < Math.hypot(w - d / 2, d);
+      if (c.includes("둘레")) return v > 2 * w + d && v < 2 * (w + d);
+      if (c.includes("사각형 $ABED$의 넓이"))
+        return v > (w * d) / 2 && v < w * d;
+      return v > 0 && v < (w * d) / 2;
+    };
+    const bad = b.body
+      .distractors!.map((x) => valOf(x))
+      .filter((v) => !bound(v));
+    expect(bad, b.key).toHaveLength(Math.min(bad.length, 1));
+  }
+  expect(seen.length).toBe(8);
+});
 describe("midY — 그림", () => {
   it("모든 문항에 그림 · 캔버스 300 · 치수와 각은 발문에 있는 값만", () => {
     for (const id of IDS)
