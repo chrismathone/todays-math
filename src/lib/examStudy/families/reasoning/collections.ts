@@ -217,6 +217,7 @@ function compile(source: Sources) {
     ...source.m1Gap4cFamilies,
     ...source.m2Gap4cFamilies,
     ...source.m3Gap4dFamilies,
+    ...source.m2Gap4eFamilies,
     ...source.g6SpatialFamilies,
     ...source.m3WrittenPhase2SixthFamilies,
     ...source.m3WrittenPhase2SeventhFamilies,
