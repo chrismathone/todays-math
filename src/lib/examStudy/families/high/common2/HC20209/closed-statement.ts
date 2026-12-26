@@ -19,7 +19,7 @@ const items = [
     "$0$은 양수이다.",
     "$x^2=@x$",
     "$\\sqrt{@}$은 무리수이다.",
-    "$5$와 $15$은 서로소이다.",
+    "$5$와 $15$는 서로소이다.",
   ],
 ];
 const rows: [number, number][] = [
@@ -41,11 +41,10 @@ export const closedStatement = spec<[number, number]>({
   why: "아직 값이 정해지지 않은 변수에 따라 참과 거짓이 갈리는 문장은 거짓인 명제와 구별해야 한다.",
   prompt: items.map(
     (list, i) =>
-      "다음 네 문장에서 $x$는 값이 정해지지 않은 실수이다. 이 중 " +
-      (i % 2 ? "거짓" : "참") +
+      "다음 네 문장에서 $x$는 값이 정해지지 않은 실수이다. " +
       (i === 0 || i === 3
-        ? "인 명제에 붙은 번호를 모두 더한 값을 구하시오.\n"
-        : "인 명제의 개수를 구하시오.\n") +
+        ? "참인 명제의 번호와 거짓인 명제의 번호를 차례로 구하시오. 해당하는 번호가 여럿이면 작은 것부터 모두 쓰고 없으면 ‘없음’으로 쓰시오.\n"
+        : "참인 명제의 개수와 거짓인 명제의 개수를 차례로 구하시오.\n") +
       list
         .map((v, j) =>
           i === 0 || i === 3
@@ -58,7 +57,7 @@ export const closedStatement = spec<[number, number]>({
   more: {
     domain: "소수, 약수, 홀수, 제곱근에 관한 수의 판단과 실수 조건",
     when: "변수에 따라 참과 거짓이 실제로 달라지고 수의 성질을 반대로 판정하면 답이 바뀐다.",
-    branch: "참인 명제 / 거짓인 명제",
+    branch: "문장의 번호 / 두 개수",
     load: "두 자리 수까지의 판정",
     count: 4,
     each: () => rows,
@@ -98,8 +97,12 @@ export const closedStatement = spec<[number, number]>({
         `($1$)은 $0$이 양수가 아니므로 거짓이다. ($3$)은 $\\sqrt{${v}}=6$이므로 거짓이고 ($4$)는 두 수의 공통인 양의 약수에 $5$도 있으므로 거짓이다.`,
       ],
     ];
-    const matches = "(가)";
-    const count = [5, 1, 0, 8][k];
+    const answer = [
+      "참 $2$, $3$, 거짓 $4$",
+      "참 $2$, 거짓 $1$",
+      "참 $0$, 거짓 $3$",
+      "참 없음, 거짓 $1$, $3$, $4$",
+    ][k];
     return {
       slots: [
         [9, v],
@@ -108,17 +111,16 @@ export const closedStatement = spec<[number, number]>({
         [6, v],
       ][k],
       form: k,
-      branch: k % 2 ? "거짓인 명제" : "참인 명제",
-      answer: `$${count}$`,
+      branch: k === 0 || k === 3 ? "문장의 번호" : "두 개수",
+      answer,
       steps: [
         ...explain[k],
-        k === 0 || k === 3
-          ? k === 0
-            ? "따라서 참인 명제의 번호의 합은 $2+3=5$이다."
-            : "따라서 거짓인 명제의 번호의 합은 $1+3+4=8$이다."
-          : k === 2
-            ? "따라서 참인 명제는 $0$개이다."
-            : `따라서 ${k % 2 ? "거짓" : "참"}인 명제는 ${matches}의 $${count}$개이다.`,
+        [
+          "참인 번호는 $2$, $3$이고 거짓인 번호는 $4$이다.",
+          "참인 명제는 (나), (라)의 두 개이고 거짓인 명제는 (가) 하나이다.",
+          "참인 명제는 없고 거짓인 명제는 (가), (다), (라)의 세 개이다.",
+          "참인 명제는 없고 거짓인 번호는 $1$, $3$, $4$이다.",
+        ][k],
       ],
     };
   },
@@ -133,10 +135,20 @@ export const closedStatement = spec<[number, number]>({
       v % 2 !== 0,
       Math.floor(Math.sqrt(v)) ** 2 !== v,
     ];
-    return res(
-      [3, 1, 0, 5][form] +
-        [2, 2, 4, 3][form] * Number(facts[form] !== Boolean(form % 2)),
-      [[Math.sqrt(target), target - 2, target, target][form]],
-    );
+    const marks = [
+      [null, facts[0], true, false],
+      [false, facts[1], null, true],
+      [false, null, false, facts[2]],
+      [false, null, facts[3], false],
+    ][form];
+    function list(t: boolean) {
+      const xs = marks.flatMap((v, i) => (v === t ? [i + 1] : []));
+      return form === 0 || form === 3
+        ? xs.map((x) => `$${x}$`).join(", ") || "없음"
+        : `$${xs.length}$`;
+    }
+    return res(`참 ${list(true)}, 거짓 ${list(false)}`, [
+      [Math.sqrt(target), target - 2, target, target][form],
+    ]);
   },
 });

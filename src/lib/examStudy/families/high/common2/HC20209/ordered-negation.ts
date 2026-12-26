@@ -30,7 +30,7 @@ const rows: Row[] = [
   [4, 6, 5, 0],
   [5, 7, 6, 0],
   [4, 5, 4, 1],
-  [5, 3, 5, 1],
+  [5, 3, 6, 1],
   [6, 4, 8, 1],
 ];
 
@@ -44,9 +44,11 @@ export const orderedNegation = spec<Row>({
   pre: ["h2-02-04-c2", "h2-02-05-c3"],
   plan: "부정한 두 조건을 동시에 지키는 순서쌍을 첫째 성분별로 분류해 센다.",
   why: "부등호와 연결어를 바꾼 뒤 첫째 성분마다 빠지는 둘째 성분을 가려야 한다.",
-  prompt: ["x+y<@", "xy<@"].map(
+  prompt: ["x+y<@", "xy<@", "xy<@"].map(
     (f, k) =>
-      "두 자연수 $x$, $y$의 범위는 $1\\le x\\le @$, $1\\le y\\le @$이다. 다음 조건 $p$의 부정을 참이 되게 하는 순서쌍 $(x,y)$의 개수를 구하시오.\n$p: " +
+      "두 자연수 $x$, $y$의 범위는 $1\\le x" +
+      (k === 2 ? "<" : "\\le ") +
+      "@$, $1\\le y\\le @$이다. 다음 조건 $p$의 부정을 참이 되게 하는 순서쌍 $(x,y)$의 개수를 구하시오.\n$p: " +
       f +
       "$ 또는 " +
       (k ? "$x=y+2$" : "$y=2x$"),
@@ -64,12 +66,14 @@ export const orderedNegation = spec<Row>({
       const v = (x: number, y: number) => (k ? x * y : x + y);
       return guard(
         ans,
-        [a, b, d, 2],
+        [k && b === 3 ? a + 1 : a, b, d, 2],
         [
           countBy(b, a, (x, y) => v(x, y) >= d && !excluded(x, y, k)),
           countBy(a, b, (x, y) => v(x, y) > d && !excluded(x, y, k)),
           countBy(a, b, (x, y) => v(x, y) >= d || !excluded(x, y, k)),
           countBy(a, b, (x, y) => v(x, y) < d || excluded(x, y, k)),
+          countBy(a, b, (x, y) => v(x, y) < d && !excluded(x, y, k)),
+          countBy(a, b, (x, y) => v(x, y) >= d && excluded(x, y, k)),
           countBy(a, b, (x, y) => v(x, y) >= d),
           countBy(a, b, (x, y) => !excluded(x, y, k)),
         ],
@@ -83,23 +87,25 @@ export const orderedNegation = spec<Row>({
       sizes = lines.map((row) => row.keep.length),
       ans = total(sizes);
     return {
-      form: k,
-      slots: [a, b, d],
+      form: k && b === 3 ? 2 : k,
+      slots: [k && b === 3 ? a + 1 : a, b, d],
       branch: k ? "곱의 하한" : "합의 하한",
       answer: `$${ans}$`,
       steps: [
         `두 조건을 ‘또는’으로 이은 문장이 거짓이려면 두 조건이 모두 거짓이어야 한다. 따라서 $${k ? "xy" : "x+y"}\\ge ${d}$이고 $${k ? "x\\ne y+2" : "y\\ne 2x"}$이다.`,
         `$x$를 $1$부터 $${a}$까지 차례로 고정하고 $${k ? "xy" : "x+y"}\\ge ${d}$을 만족시키는 $${b}$ 이하의 자연수 $y$를 찾는다.`,
-        ...lines.map(
-          ({ x, ys, keep }) =>
-            `$x=${x}$일 때 후보는 $${set(ys)}$${ys.length === keep.length ? "이고 모두 남는다." : `이고 $${k ? "x=y+2" : "y=2x"}$인 것을 빼면 $${set(keep)}$이다.`}`,
+        ...lines.map(({ x, ys, keep }) =>
+          !ys.length
+            ? `$x=${x}$일 때 가능한 $y$는 없다.`
+            : `$x=${x}$일 때 후보는 $${set(ys)}$${ys.length === keep.length ? "이고 모두 남는다." : `이고 $${k ? "x=y+2" : "y=2x"}$인 것을 빼면 $${set(keep)}$이다.`}`,
         ),
         `따라서 순서쌍은 $${sizes.filter(Boolean).join("+")}=${ans}$개이다.`,
       ],
     };
   },
   check(slots, form) {
-    const [a, b, d] = slots.map(int);
+    const [end, b, d] = slots.map(int);
+    const a = form === 2 ? end - 1 : end;
     let answer = 0;
     for (let j = 1; j <= b; j += 1)
       for (let i = 1; i <= a; i += 1) {
