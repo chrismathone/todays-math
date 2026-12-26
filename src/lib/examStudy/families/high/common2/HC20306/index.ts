@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { twoLookups } from "./twoLookups";
+import { missingOutputs } from "./missingOutputs";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
-  specs: [twoLookups],
+  specs: [twoLookups, missingOutputs],
 };
