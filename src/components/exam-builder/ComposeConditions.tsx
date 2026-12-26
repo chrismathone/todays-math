@@ -3,11 +3,11 @@
 import { useState, type RefObject } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
-  DIFFICULTY_STEPS,
   QUESTION_FORMATS,
   matchingStep,
   stepsSupported,
   planComposition,
+  stepLabels,
   stepLadder,
   summarizeConditions,
   type AppliedConditions,
@@ -287,9 +287,9 @@ export function ComposeConditionsDialog({
             <h3>난이도</h3>
             {stepsSupported(ladder) && (
               <div className={c.steps} role="group" aria-label="난이도 단계">
-                {DIFFICULTY_STEPS.map((_, index) => (
+                {stepLabels(ladder).map((label, index) => (
                   <button
-                    key={index}
+                    key={label}
                     type="button"
                     aria-pressed={step === index}
                     disabled={!planned}
@@ -298,10 +298,13 @@ export function ComposeConditionsDialog({
                       set({ ladder: stepLadder(index, planned, ladder) });
                     }}
                   >
-                    {index + 1}단계
+                    {label}
                   </button>
                 ))}
-                {step === null && <span className={c.stepDirect}>직접</span>}
+                {step === null &&
+                  ladder.some((tier) => ladderNow[tier] != null) && (
+                    <span className={c.stepDirect}>직접</span>
+                  )}
               </div>
             )}
             <div

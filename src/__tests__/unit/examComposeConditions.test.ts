@@ -12,6 +12,7 @@ import {
   formatIssue,
   ladderIssue,
   matchingStep,
+  stepLabels,
   stepLadder,
   stepsSupported,
   planComposition,
@@ -236,6 +237,32 @@ describe("M3 — 난이도 단계 · 형식", () => {
       기본: 2,
       심화: null,
     });
+  });
+
+  it("영어의 세 칸(하 · 중 · 상)은 쉽게 · 보통 · 어렵게 — 합이 꼭 맞고 뒤로 갈수록 어렵다", () => {
+    const three = ["하", "중", "상"];
+    expect(stepLabels(three)).toEqual(["쉽게", "보통", "어렵게"]);
+    expect(stepLabels(LADDER)).toEqual(
+      DIFFICULTY_STEPS.map((_, index) => `${index + 1}단계`),
+    );
+    expect(stepLabels(["기본", "심화"])).toEqual([]);
+    expect(stepsSupported(three)).toBe(true);
+    expect([0, 1, 2].map((step) => stepLadder(step, 20, three))).toEqual([
+      { 하: 10, 중: 8, 상: 2 },
+      { 하: 6, 중: 8, 상: 6 },
+      { 하: 2, 중: 8, 상: 10 },
+    ]);
+    for (const total of [3, 5, 25, 50, 75, 100])
+      for (const step of [0, 1, 2]) {
+        const l = stepLadder(step, total, three);
+        expect(three.reduce((sum, tier) => sum + (l[tier] ?? 0), 0)).toBe(
+          total,
+        );
+        expect(matchingStep(l, total, three), `${step} ${total}`).toBe(step);
+      }
+    expect(matchingStep({ 하: 7, 중: 7, 상: 6 }, 20, three)).toBeNull();
+    // 비워 둔 칸은 어느 단계도 아니다
+    expect(matchingStep(emptyLadder(three), 20, three)).toBeNull();
   });
 
   it("손으로 고친 사다리는 어느 단계도 아니다(«직접»)", () => {

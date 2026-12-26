@@ -805,7 +805,41 @@ describe("H2 빠른 구성 조건", () => {
     ).toBeChecked();
   });
 
-  it("단계가 없는 난이도(영어 하·중·상)는 접지 않고 세 칸을 바로 보인다 — 비우면 지정 없음, 0은 내지 않음", () => {
+  it("영어 난이도는 쉽게·보통·어렵게 단추로 한 번에 정하고, 손으로 고치면 직접이 된다", () => {
+    render(<QuickHarness ladder={["하", "중", "상"]} />);
+    const counts = () =>
+      ["하", "중", "상"].map((tier) =>
+        Number(
+          (screen.getByRole("spinbutton", { name: tier }) as HTMLInputElement)
+            .value,
+        ),
+      );
+    for (const [label, want] of [
+      ["쉽게", [15, 12, 3]],
+      ["보통", [9, 12, 9]],
+      ["어렵게", [3, 12, 15]],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect(screen.getByRole("button", { name: label })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(counts()).toEqual(want);
+      expect(
+        screen.getByRole("group", { name: new RegExp(`난이도 ${label}`) }),
+      ).toBeInTheDocument();
+    }
+    changeNumber(screen.getByRole("spinbutton", { name: "상" }), "14");
+    expect(
+      screen.getByRole("group", { name: /난이도 직접/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "어렵게" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("영어 난이도(하·중·상)는 접지 않고 세 칸을 바로 보인다 — 비우면 지정 없음, 0은 내지 않음", () => {
     render(<QuickHarness ladder={["하", "중", "상"]} />);
     // 처음부터 난이도가 보인다(원장님 2026-12-26 «영어는 난이도 지정이 없나?») — 펼치는 단추가 따로 없다
     expect(

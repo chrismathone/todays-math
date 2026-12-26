@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import {
   formatText,
   matchingStep,
+  stepLabels,
   stepLadder,
-  stepsSupported,
   QUESTION_FORMATS,
   type AppliedConditions,
 } from "./conditionsPlan";
@@ -40,8 +40,9 @@ export default function QuickConditions({
   const [manual, setManual] = useState(false);
   const count = value.total ?? total;
   const step = matchingStep(value.ladder, count, ladder);
-  /** 여섯 단계는 수학 난이도에만 있다 — 없는 과목(영어 하 · 중 · 상)은 접지 않고 난이도별 칸을 바로 보인다. */
-  const steps = stepsSupported(ladder);
+  const labels = stepLabels(ladder);
+  /** 칸이 여섯인 수학만 난이도별 칸을 접어 둔다 — 셋뿐인 영어(하 · 중 · 상)는 단추 아래에 바로 보인다. */
+  const folds = ladder.length > 3;
   const formatSummary = formatText(value);
   const number = (
     label: string,
@@ -129,21 +130,22 @@ export default function QuickConditions({
         <legend>
           난이도{" "}
           <small>
-            {steps
-              ? step === null
-                ? "직접"
-                : `${step + 1}단계`
-              : ladder.some((tier) => value.ladder[tier] != null)
+            {step !== null
+              ? labels[step]
+              : folds || ladder.some((tier) => value.ladder[tier] != null)
                 ? "직접"
                 : "지정 없음"}
           </small>
         </legend>
-        {steps && (
-          <div className={s.quickSteps} aria-label="난이도 단계">
-            {[0, 1, 2, 3, 4, 5].map((index) => (
+        {labels.length > 0 && (
+          <div
+            className={`${s.quickSteps} ${folds ? "" : s.quickStepsThree}`}
+            aria-label="난이도 단계"
+          >
+            {labels.map((label, index) => (
               <button
                 type="button"
-                key={index}
+                key={label}
                 disabled={!count || count > 100}
                 aria-pressed={step === index}
                 onClick={() =>
@@ -153,12 +155,12 @@ export default function QuickConditions({
                   })
                 }
               >
-                {index + 1}단계
+                {label}
               </button>
             ))}
           </div>
         )}
-        {steps && (
+        {folds && (
           <button
             type="button"
             className={s.textButton}
@@ -168,7 +170,7 @@ export default function QuickConditions({
             직접 · 난이도별 수 {manual ? "접기" : "펼치기"}
           </button>
         )}
-        {(manual || !steps) && (
+        {(manual || !folds) && (
           <div className={s.quickNumbers}>
             {ladder.map((tier) => (
               <div key={tier}>
@@ -182,7 +184,7 @@ export default function QuickConditions({
             ))}
           </div>
         )}
-        {!steps && <small>‘–’는 지정 없음 · 0은 내지 않음</small>}
+        {!folds && <small>‘–’는 지정 없음 · 0은 내지 않음</small>}
       </fieldset>
       <details className={s.quickDisclosure}>
         <summary>
