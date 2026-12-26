@@ -86,9 +86,14 @@ function endsSentenceThroughParen(t: string, i: number): boolean {
  */
 export function solutionForDisplay(
   text: string | null | undefined,
+  options: { keepRubric?: boolean } = {},
 ): string | null {
   if (text === null || text === undefined) return null;
-  const steps = splitSolutionSteps(text);
+  // 🔴 2026-12-26 원장님 «여전히 이렇게 말도 안되는 해설길이는 왜 존재?» — 채점 기준표를 해설지(AnswerPage)
+  // 한 곳에서만 빼고 시험지 검수 · 정답지 · 학생 화면은 그대로 그렸다. 이제 기본은 뺀다.
+  // 표가 필요한 곳(문제은행 · 검수 도구)만 `keepRubric` 으로 남긴다.
+  const body = options.keepRubric ? text : solutionWithoutRubric(text);
+  const steps = splitSolutionSteps(body);
   return steps.length === 0 ? "" : steps.join("\n");
 }
 

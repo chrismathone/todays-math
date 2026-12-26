@@ -79,9 +79,11 @@ describe("native final-seed actual render paths and teacher-only criteria", () =
         expect(student).not.toContain(marker);
         expect(student).not.toContain("채점 기준");
         expect(student).not.toContain("허용 다른 풀이");
-        expect(teacher).toContain(marker);
-        expect(teacher).toContain("채점 기준");
-        expect(teacher).toContain("흔한 오류");
+        // 정답지에는 풀이만 — 채점 기준표(와 그 뒤에 붙인 표식)는 서술형 채점표 쪽(DescriptiveRubricPage)에서 본다
+        // (원장님 2026-12-26 «말도 안되는 해설길이»).
+        expect(teacher).not.toContain(marker);
+        expect(teacher).not.toContain("채점 기준");
+        expect(teacher).not.toContain("흔한 오류");
       }
     });
 });
