@@ -65,6 +65,8 @@ function pointingVerb(tokens: Token[], at: number) {
   if (tokens[at - 2]?.tag === "prep") return false;
   const word = tokens[at].low;
   const next = tokens[at + 1];
+  // This means of transport … 에서 means는 뒤의 of구가 꾸미는 명사다.
+  if (word === "means" && next?.low === "of") return false;
   return (
     !!verbIn(word, "s") &&
     ([
@@ -91,7 +93,9 @@ function nounsOf({ tokens, text }: Sentence): Noun[] {
     if (pointingVerb(tokens, index)) return [];
     // the minutes workers owed — 뒤 절의 주어까지 한 이름으로 부르지 않는다.
     const at =
-      tokens[index - 1]?.number === "pl" && tokens[index + 1]?.tag === "verb"
+      tokens[index - 1]?.number === "pl" &&
+      word.number === "pl" &&
+      tokens[index + 1]?.tag === "verb"
         ? index - 1
         : index;
     const token = tokens[at];
