@@ -1,6 +1,6 @@
 {
   "label": "gap4-middle-20261226-r22",
-  "seedBase": 20261226,
+  "seedBase": 20261220,
   "targets": [
     {
       "engine": "middle",
@@ -17,6 +17,15 @@
       "unitSection": "상자그림",
       "typeKeys": [
         "gap-20261222|상자그림|M3-175"
+      ],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "산점도와 상관관계",
+      "typeKeys": [
+        "gap-20261222|산점도와 상관관계|M3-176"
       ],
       "variants": 8
     }

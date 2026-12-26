@@ -4,6 +4,7 @@ import {
   GAP2_MID_STAT,
   SPREAD_CATALOG,
   BOX_CATALOG,
+  DOTS_CATALOG,
 } from "@/lib/middle/gap2/midStat";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -14,7 +15,11 @@ import {
 } from "../../../scripts/import/load-engine-problems";
 import { describeGapPages, type GapProblem } from "../helpers/gapPage";
 
-const catalogs = { "M3-174": SPREAD_CATALOG, "M3-175": BOX_CATALOG };
+const catalogs = {
+  "M3-174": SPREAD_CATALOG,
+  "M3-175": BOX_CATALOG,
+  "M3-176": DOTS_CATALOG,
+};
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
   "중3 통계",
@@ -56,6 +61,110 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
   }
 });
+
+it("세 유형의 발문과 그림이 서로 다르고 적재할 보기의 정답 자리가 고르다", () => {
+  const spreads = new Set<string>();
+  const slots = [0, 0, 0, 0, 0];
+  for (const t of plan.targets) {
+    const rows = buildTargetRows(t as Target, plan.seedBase);
+    for (const row of rows) {
+      if (!hasChoices(row.content)) continue;
+      const mark = "①②③④⑤".indexOf(row.answer[0]);
+      expect(mark).toBeGreaterThanOrEqual(0);
+      slots[mark]++;
+    }
+  }
+  expect(slots).toEqual([4, 4, 4, 4, 4]);
+  for (const id of ids) {
+    for (const b of catalogs[id].built()) {
+      const { content, figureSpec, distractors } = b.body;
+      spreads.add(content.split("\n①")[0] + JSON.stringify(figureSpec));
+      const misses = b.named.map((m) => m.v);
+      expect(misses).not.toContain(b.answer);
+      if (distractors?.length)
+        for (const s of distractors) expect(misses).toContain(bareNumber(s));
+    }
+  }
+  expect(spreads.size).toBe(24);
+});
+
+type Scatter = {
+  points: [number, number][];
+  xMin: number;
+  xMax: number;
+  xStep: number;
+  yMin: number;
+  yMax: number;
+  yStep: number;
+};
+function readScatter(p: GapProblem) {
+  const f = p.figureSpec as Scatter;
+  const pairs = f.points;
+  const c = p.content;
+  const n = Number(c.match(/학생 \$(\d+)\$명/)![1]);
+  expect(pairs.length).toBe(n);
+  expect(new Set(pairs.map((r) => r.join())).size).toBe(n);
+  expect([f.xMin, f.xMax, f.xStep, f.yMin, f.yMax, f.yStep]).toEqual([
+    0, 10, 1, 0, 10, 1,
+  ]);
+  expect(
+    pairs.every(([x, y]) =>
+      [x, y].every((v) => Number.isInteger(v) && v > 0 && v < 10),
+    ),
+  ).toBe(true);
+  if (c.includes("상위")) {
+    const k = Number(c.match(/상위 \$(\d+)\$명/)![1]);
+    // 합계를 정렬하는 대신 각 학생보다 높은 점이 몇 개인지 따로 센다.
+    const ranks = pairs.map(
+      ([x, y]) => pairs.filter(([u, v]) => u + v > x + y).length,
+    );
+    const team = pairs.filter((_, i) => ranks[i] < k);
+    expect(team).toHaveLength(k);
+    expect(Math.min(...team.map(([x, y]) => x + y))).toBeGreaterThan(
+      Math.max(...pairs.filter((_, i) => ranks[i] >= k).map(([x, y]) => x + y)),
+    );
+    return team.reduce((s, [x, y]) => s + x + y, 0) / k;
+  }
+  const diff = Number(c.match(/차가 \$(\d+)\$점/)![1]);
+  const mean = Number(c.match(/평균이 \$(\d+)\$점/)![1]);
+  const math = c.includes("수학 점수가 과학 점수보다");
+  let count = 0;
+  for (const [x, y] of pairs) {
+    expect(x).not.toBe(y);
+    expect(Math.abs(x - y)).not.toBe(diff);
+    expect((x + y) / 2).not.toBe(mean);
+    if (x > y === math && Math.abs(x - y) > diff && (x + y) / 2 > mean) count++;
+  }
+  return count;
+}
+it("모눈점에서 다시 세고 조건을 바꾸면 결과가 달라진다", () => {
+  const keys = new Set<string>();
+  for (const { body } of DOTS_CATALOG.built()) {
+    const answer = readScatter(body);
+    expect(bareNumber(body.answer)).toBe(answer);
+    const content = body.content.includes("상위")
+      ? body.content.replace(/상위 \$(\d+)\$/, () => "상위 $1$")
+      : body.content.replace(/차가 \$(\d+)\$/, () => "차가 $12$");
+    expect(readScatter({ ...body, content })).not.toBe(answer);
+    const { points } = body.figureSpec as Scatter;
+    const signature = (arr: number[]) =>
+      arr
+        .map(
+          (x) => (x - Math.min(...arr)) / (Math.max(...arr) - Math.min(...arr)),
+        )
+        .map((x) => x.toFixed(5))
+        .sort()
+        .join();
+    const sums = points.map(([x, y]) => x + y);
+    keys.add(signature(sums));
+    expect(body.distractors).toHaveLength(4);
+    expect(body.distractors!.map(bareNumber)).not.toContain(answer);
+  }
+  expect(keys.size).toBe(8);
+});
+function bareNumber(s: string) {
+  return Number(s.slice(1, -1));
+}
 
 type Table = { headers: string[]; rows: string[][] };
 function spread(p: GapProblem) {
