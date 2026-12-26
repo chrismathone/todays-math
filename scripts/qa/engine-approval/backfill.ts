@@ -2,7 +2,7 @@
  * 채택 명부의 문항을 승인 표에 채운다. 기본은 드라이런(읽기 전용 거래)이다.
  *
  *   T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/engine-approval/backfill.ts"
- *   $T --source recovery|items|x1|gap|five [--batches HC10104/객관식,…]   넣을 행 · 이미 있는 행 · 없는 행 · 다른 행을 센다
+ *   $T --source recovery|items|x1|gap|five|gap1 [--batches HC10104/객관식,…]   넣을 행 · 이미 있는 행 · 없는 행 · 다른 행을 센다
  *   ALLOW_SHARED_IMPORT=1 $T --source items --out <폴더> --manifest-sha <지문> --apply [--leave-out <수>]
  *
  * 행 지문을 다시 만들어 명부와 같은 것만 넣는다. 다시 돌리면 0행을 넣는다.
@@ -38,8 +38,10 @@ async function main() {
   const apply = process.argv.includes("--apply");
   // 늘린 판은 차시를 몇 개씩 올린다. 올리는 묶음만 넣는다(나머지를 «없는 행»으로 세지 않는다).
   const keys = arg("batches")?.split(",");
-  if (keys && (source === "recovery" || source === "gap"))
+  if (keys && (source === "recovery" || source === "gap" || source === "gap1"))
     throw new Error("--batches 는 items · x1 만");
+  if (source === "gap1" && process.argv.includes("--leave-out"))
+    throw new Error("공통수학1 보강은 260행이 모두 맞아야 한다");
   const wanted = readWanted(source, keys);
   const manifestSha = wanted[0]!.manifestSha;
   if (apply) {

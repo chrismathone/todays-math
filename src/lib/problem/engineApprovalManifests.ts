@@ -65,4 +65,9 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     sha256: "a91af4b857f779415095482b2280dd60463a75f797da8a3b76044bf0e6a92654",
     note: "공통수학2 390 · 대수 468 · 미적분1 492 · 확률과 통계 207 · 기하 116 — 막혔던 보강 문항의 새 판 1,673행",
   },
+  {
+    // 되돌리기용 정확 목록에는 없다.
+    sha256: "906a8b8843df5e6ed0db7d98ae047ba82b2b5baf86de66ca2f3e743ef698ef63",
+    note: "공통수학1 보강 260행 — 12월 25일 92행 · 26일 168행",
+  },
 ];

@@ -55,7 +55,10 @@ export const openEntry = (r: OpenRow): HighEngineEntry => ({
 });
 
 /** 명부 안의 앞뒤가 맞는가. DB 도 생성 코드도 부르지 않는다. */
-export function openFaults(m: OpenManifest): string[] {
+export function openFaults(
+  m: OpenManifest,
+  grades: readonly string[] = GRADES,
+): string[] {
   const out: string[] = [];
   if (m.version !== OPEN_VERSION) out.push("명부의 판이 다르다");
   if (!m.rows.length) out.push("빈 명부");
@@ -70,7 +73,7 @@ export function openFaults(m: OpenManifest): string[] {
       at.questionType !== r.questionType
     )
       out.push(`${r.externalId}: 열쇠와 다르다`);
-    if (!(GRADES as readonly string[]).includes(r.grade))
+    if (!grades.includes(r.grade))
       out.push(`${r.externalId}: 여는 과목이 아니다`);
     if (r.actualFormat !== FORMATS[r.questionType])
       out.push(`${r.externalId}: 실제 형식`);

@@ -72,6 +72,9 @@ scripts/qa/reports/high-common1-items/*
 scripts/qa/reports/high-common1-items-x1/*
 !scripts/qa/reports/high-common1-items-x1/manifest.json.gz
 !scripts/qa/reports/high-gap-open/
+!scripts/qa/reports/high-gap-common1/
+scripts/qa/reports/high-gap-common1/*
+!scripts/qa/reports/high-gap-common1/manifest.json.gz
 # 변형 공간 자 — **「얼마나 더 늘릴 수 있나」의 유일한 근거**(2026-09-02).
 # `scripts/import/plans/…-대량확대*.json` 이 이 값에서 소단원별 벌 수를 정했다.
 # 다시 뽑으려면 엔진을 3,861번 × 40회 돌려야 해서 몇 분이 걸리고, 없으면 다음 회차가

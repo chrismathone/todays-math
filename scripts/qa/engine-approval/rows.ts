@@ -21,6 +21,11 @@ import {
 } from "../high-gap-audit/adoption/manifest";
 import { MANIFEST_PATH as RECOVERY_PATH } from "../high-gap-audit/adoption/live-entries";
 import {
+  common1Faults,
+  COMMON1_PATH,
+  loadedCommon1,
+} from "../high-gap-audit/common1/manifest";
+import {
   digestOf,
   openEntry,
   openFaults,
@@ -52,6 +57,8 @@ export const SOURCES = {
   gap: OPEN_PATH,
   /** 위 다섯 과목에서 막혔던 행을 대신하는 명부. 그대로 여는 행과 새 행이 같이 있다. */
   five: FIVE_PATH,
+  /** 공통수학1 보강 260행. 적재 원장의 문항 ID 도 견준다. */
+  gap1: COMMON1_PATH,
 } as const;
 export type Source = keyof typeof SOURCES;
 
@@ -59,6 +66,7 @@ export type Source = keyof typeof SOURCES;
 type Row = Omit<Stored, "metadata"> & {
   id: string;
   unitId: string;
+  actualFormatVersion?: string | null;
   groupKey: string | null;
   figureSource: string | null;
   solutionSource: string;
@@ -66,6 +74,7 @@ type Row = Omit<Stored, "metadata"> & {
   metadata: ProblemMetadata | null;
   /** 이미 있는 승인 */
   approvedSha: string | null;
+  eligible?: boolean;
   approvedDigest: string | null;
 };
 export type Wanted = HighEngineEntry & {
@@ -110,10 +119,15 @@ export function wantedOf(
       },
     }));
   }
-  if (source === "gap" || source === "five") {
+  if (source === "gap" || source === "five" || source === "gap1") {
     const five = source === "five" ? (JSON.parse(json) as FiveManifest) : null;
     const open = JSON.parse(json) as OpenManifest;
-    const broken = five ? fiveFaults(five) : openFaults(open);
+    const ids = source === "gap1" ? loadedCommon1() : null;
+    const broken = five
+      ? fiveFaults(five)
+      : ids
+        ? common1Faults(open, ids)
+        : openFaults(open);
     if (broken.length) throw new Error(broken.slice(0, 20).join("\n"));
     const fresh = new Map(
       (five?.rows ?? []).flatMap((r) =>
@@ -126,7 +140,25 @@ export function wantedOf(
       rowDigest: want.rowDigest,
       faults: (r) => {
         const made = fresh.get(want.externalId);
+        const why: string[] = [];
+        if (ids) {
+          if (!r.eligible) why.push("검수 승인 · 출제 허용");
+          if (r.approvedSha !== null && r.approvedSha !== manifestSha)
+            why.push("다른 명부로 승인됨");
+          if (ids.get(want.externalId) !== r.id)
+            why.push("적재 원장의 문항 ID");
+          if (r.actualFormatVersion !== open.formatVersion)
+            why.push("형식 규칙의 판");
+          if (
+            r.difficulty !== want.difficulty ||
+            r.grade !== want.grade ||
+            r.familyKey !== want.familyKey ||
+            r.questionType !== want.questionType
+          )
+            why.push("과목 · 난도 · 유형 · 형식");
+        }
         return [
+          ...why,
           ...(r.unitId === want.unitId ? [] : ["차시"]),
           ...(!made || (r.id === made.id && r.groupKey === made.groupKey)
             ? []
@@ -193,15 +225,22 @@ export async function tableExists(tx: Tx) {
   return r!.t !== null;
 }
 
-async function read(tx: Tx, ids: readonly string[], approvals: boolean) {
-  const rows = await tx.$queryRaw<Row[]>(Prisma.sql`
+export async function readApprovalRows(
+  tx: Tx,
+  ids: readonly string[],
+  approvals: boolean,
+) {
+  const rows = await tx.$queryRaw<
+    (Row & { actualFormatVersion: string | null })[]
+  >(Prisma.sql`
     SELECT p.id::text AS id, p.external_id AS "externalId", p.family_key AS "familyKey",
       p.unit_id::text AS "unitId", u.grade, u.chapter, u.section, p.difficulty::text AS difficulty,
       p.problem_type AS "problemType", p.question_type AS "questionType",
       p.content, p.answer, p.solution, p.figure_svg AS "figureSvg",
-      p.actual_format AS "actualFormat", p.actual_format_digest AS "actualFormatDigest",
+      p.actual_format AS "actualFormat", p.actual_format_version AS "actualFormatVersion", p.actual_format_digest AS "actualFormatDigest",
       p.question_group_key AS "groupKey", p.figure_source AS "figureSource",
       p.solution_source::text AS "solutionSource",
+      (p.review_status = 'approved' AND p.direct_use_allowed) AS eligible,
       (p.source = 'manual' AND p.pool = 'shared' AND p.user_id IS NULL
         AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
         AND p.source_file IS NULL AND p.exam_id IS NULL
@@ -243,7 +282,7 @@ export async function plan(tx: Tx, wanted: readonly Wanted[]): Promise<Plan> {
   const approvals = await tableExists(tx);
   const out: Plan = { existing: 0, ready: [], missing: [], faults: [] };
   for (const part of chunks(wanted)) {
-    const rows = await read(
+    const rows = await readApprovalRows(
       tx,
       part.map((w) => w.externalId),
       approvals,
