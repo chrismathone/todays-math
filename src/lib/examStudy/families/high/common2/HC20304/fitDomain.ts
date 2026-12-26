@@ -1,20 +1,10 @@
 import { E, at, n, res, eq, need } from "../../check";
 import { spec } from "../../spec";
-import {
-  expr,
-  spread,
-  grid,
-  span,
-  read,
-  signed,
-  tex,
-  ratio,
-  bounded,
-} from "./kit";
+import { expr, span, read, signed, tex, ratio, bounded } from "./kit";
 type A = [a: number, b: number, l: number, r: number, u: number, v: number];
 const branches = ["꼭짓점이 안에 있음", "꼭짓점이 밖에 있음"];
 const stem =
-  "함수 $f$의 정의역은 $\\{x\\mid @\\le x\\le @\\}$이고 $f(x)=@$이다. 함수 $g$의 정의역은 $\\{x\\mid @<x\\le @\\}$이다. 정의역이 $f$의 정의역과 같은 합성함수 $g\\circ f$가 정의되도록 하는 정수 $k$의 개수를 구하시오.";
+  "함수 $f$의 정의역은 $\\{x\\mid @\\le x\\le @\\}$이고 $f(x)=@$이다. 함수 $g$의 정의역은 $\\{x\\mid @<x\\le @\\}$이다. 정의역이 $f$의 정의역과 같은 합성함수 $g\\circ f$가 정의되도록 하는 정수 $k$의 합을 구하시오.";
 function solve(
   a: number,
   b: number,
@@ -33,7 +23,8 @@ function solve(
     M = Math.max(...values);
   const lo = u - m,
     hi = v - M,
-    answer = hi - lo;
+    answer = ((hi - lo) * (lo + 1 + hi)) / 2;
+  const total = (l: number, h: number) => ((h - l) * (l + 1 + h)) / 2;
   return {
     L,
     R,
@@ -46,25 +37,26 @@ function solve(
     hi,
     answer,
     errors: [
-      answer + 1,
-      answer - 1,
-      v - u,
-      v - u - (R - L),
-      v - u - (Math.max(L, R) - Math.min(L, R)),
-      v - u - (Math.max(L, R, V) - Math.min(L, R, V)),
-      v - u + (M - m),
-      v - u - (Math.abs(R) - Math.abs(L)),
+      total(lo - 1, hi - 1),
+      total(lo - 1, hi),
+      total(lo, hi - 1),
+      total(u, v),
+      total(u - Math.min(L, R), v - Math.max(L, R)),
+      total(u - Math.min(L, R, V), v - Math.max(L, R, V)),
+      hi - lo,
+      total(u - L, v - R),
+      total(u - R, v - L),
     ],
   };
 }
 export const fitDomain = spec<A>({
   key: "integer-shifts-for-composition",
-  title: "합성함수가 정의되도록 하는 정수의 개수",
+  title: "합성함수가 정의되도록 하는 정수의 합",
   format: "단답형",
   difficulty: "심화하",
   ability: "reasoning",
   plan: "안쪽 이차함수의 최솟값과 최댓값을 구한 다음 두 끝이 모두 바깥 함수의 정의역에 들어가도록 부등식을 푼다.",
-  why: "축과 구간을 견주고, 두 끝값의 크기와 등호를 허용하는 쪽을 구별해 정수를 센다.",
+  why: "축과 구간을 견주고, 두 끝값의 크기와 등호를 허용하는 쪽을 구별해 정수를 모두 더한다.",
   concepts: [4],
   pre: ["h1-02-12-c1"],
   prompt: stem,
@@ -75,18 +67,14 @@ export const fitDomain = spec<A>({
     when: "끝값만 넣는 풀이와 꼭짓점을 무조건 포함하는 풀이 중 하나는 틀리며 양 끝을 모두 넣거나 모두 빼도 답이 다르다.",
     branch: branches.join(" / "),
     load: "세 함숫값 이하를 비교하고 연립부등식을 푼다.",
-    each: () =>
-      spread(
-        grid(
-          [-1, 1],
-          [-8, -6, -4, -2, 2, 4, 6, 8],
-          span(-5, 2),
-          span(-2, 5),
-          [-9, -7, -5, -3],
-          [8, 10, 12, 14, 16],
-        ),
-        "치역 포함",
-      ).slice(0, 3500),
+    each: (): A[] => [
+      [-1, 6, 2, 5, -7, 10],
+      [1, -6, -1, 2, -7, 12],
+      [1, -4, -1, 3, -3, 12],
+      [1, -2, -3, -1, -9, 8],
+      [1, -2, -1, 4, -7, 10],
+      [1, -6, -2, -1, -3, 10],
+    ],
     test: (...g) => {
       const [, , l, r] = g;
       const { L, R, h, inside, answer, errors, lo, hi } = solve(...g);
@@ -104,15 +92,15 @@ export const fitDomain = spec<A>({
         !hi ||
         lo < -15 ||
         hi > 22 ||
-        answer < 3 ||
-        answer > 15 ||
+        hi - lo < 3 ||
+        hi - lo > 15 ||
         (!inside && L < R)
       )
         return "구간 또는 범위";
       return bounded(
         answer,
         errors.filter(
-          (_, j) => (j !== (inside ? 5 : 4) && j !== 3) || (j === 3 && L > R),
+          (_, i) => ![inside ? 5 : 4, ...(!inside ? [8] : [])].includes(i),
         ),
       );
     },
@@ -156,7 +144,7 @@ export const fitDomain = spec<A>({
           "이다. " +
           (inside
             ? "축이 구간 안에 있으므로 " + form(h) + "도 비교한다."
-            : "축이 구간 밖에 있으므로 꼭짓점은 제외한다.") +
+            : "축이 구간 밖에 있으므로 꼭짓점은 제외한다. 두 끝 중 왼쪽 끝의 함숫값이 더 크므로 이 점에서 최댓값을 얻는다.") +
           " 따라서 " +
           (a > 0 ? "아래" : "위") +
           "로 볼록한 이 그래프에서 최솟값은 $" +
@@ -181,11 +169,17 @@ export const fitDomain = spec<A>({
           lo +
           "$은 제외하고 $" +
           hi +
-          "$는 포함하므로 정수 $k$의 개수는 $" +
+          "$는 포함한다. 따라서 $" +
+          (lo + 1) +
+          "\\le k\\le " +
           hi +
-          "-" +
-          (lo < 0 ? "(" + lo + ")" : lo) +
-          "=" +
+          "$에서 정수 $k$의 합은 $\\dfrac{" +
+          (hi - lo) +
+          "\\times (" +
+          (lo + 1) +
+          (hi < 0 ? "-" : "+") +
+          Math.abs(hi) +
+          ")}{2}=" +
           answer +
           "$이다.",
       ],
@@ -211,9 +205,9 @@ export const fitDomain = spec<A>({
     // 끝점과 축이 정수이고 이차항의 계수가 정수인 조건을 확인한다.
     need((y(1) - y(-1)) % 4 === 0 && Math.abs(y(1) + y(-1)) === 2, "정수인 축");
     const values = span(l, r).map(y);
-    const count = span(u - Math.max(...values), v - Math.min(...values)).filter(
-      (k) => values.every((y) => u < k + y && k + y <= v),
-    ).length;
+    const count = span(u - Math.max(...values), v - Math.min(...values))
+      .filter((k) => values.every((y) => u < k + y && k + y <= v))
+      .reduce((a, b) => a + b, 0);
     need(
       l !== -(y(1) - y(-1)) / (2 * (y(1) + y(-1))) &&
         r !== -(y(1) - y(-1)) / (2 * (y(1) + y(-1))),
