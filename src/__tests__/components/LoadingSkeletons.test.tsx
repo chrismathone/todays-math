@@ -67,7 +67,7 @@ describe("페이지 로딩 스켈레톤", () => {
     expect(
       screen.getByRole("status", { name: "화면을 불러오는 중" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "오늘 작업" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "오늘 수업" })).toHaveAttribute(
       "href",
       "/",
     );

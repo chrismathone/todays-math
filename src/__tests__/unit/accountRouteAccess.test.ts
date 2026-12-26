@@ -14,7 +14,7 @@ const account: AccountAccess = {
   menus: [...ALL_WORKSPACE_MENUS],
 };
 describe("account approval and menu route policy", () => {
-  it("«오늘 작업»의 시간표는 홈과 수업 메뉴가 둘 다 켜진 계정의 읽기만 연다", () => {
+  it("«오늘 수업»의 시간표는 홈과 수업 메뉴가 둘 다 켜진 계정의 읽기만 연다", () => {
     const path = "/api/home/lessons";
     const allowed = (menus: AccountAccess["menus"], method = "GET") =>
       accountRouteAllowed({ ...account, menus }, method, path);

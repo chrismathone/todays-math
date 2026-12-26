@@ -43,7 +43,7 @@ type IconName =
   | "check"
   | "close";
 const labels: Record<View, string> = {
-  home: "오늘 작업",
+  home: "오늘 수업",
   bank: "문제은행",
   studio: "자료 제작",
   export: "시험지 · 내보내기",

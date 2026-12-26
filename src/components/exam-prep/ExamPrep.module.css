@@ -1,6 +1,139 @@
-/* 두 열과 간격은 수학 홈과 같은 `components/home/Home.module.css` 가 정한다 — 여기는 시험 준비 구역의 안쪽만. */
-.dashboard > * > section {
-  margin-bottom: 0;
+/* «학교별 내신 대비» — 수학 · 영어 한 벌. 폭 · 간격 · 꺾이는 폭은 «오늘 수업»(home/Home.module.css)과 같다. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  /* 오른쪽이 왼쪽보다 길면 남는 높이는 마지막 줄이 받는다 — 구역 사이가 벌어지지 않는다 */
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.pickerSlot,
+.scopeSlot,
+.workSlot {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.pickerSlot {
+  grid-row: 1;
+}
+
+.scopeSlot {
+  grid-row: 2;
+}
+
+.workSlot {
+  grid-row: 3;
+}
+
+.sideSlot {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 고르기 띠 */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink, #172b4d);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.picker > .field {
+  flex: 0 1 280px;
+}
+
+.picker > .field[data-fit] {
+  flex: 0 1 auto;
+}
+
+.label {
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.field small {
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip,
+.field :is(select, input) {
+  min-height: var(--control-height, 44px);
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: var(--control-radius, 8px);
+  background: #fff;
+  color: var(--ink, #172b4d);
+  font: inherit;
+  font-size: var(--text-body, 14px);
+}
+
+.chip {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.chip:hover:enabled,
+.field :is(select, input):hover:enabled {
+  border-color: var(--learn-focus, #91a9da);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent, #3159df);
+  background: var(--learn-soft, #edf2ff);
+  color: var(--learn-accent-hover, #2447b8);
+}
+
+.field :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* «출제 설정» 의 칸들 */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.fields > .field:only-child {
+  grid-column: 1 / -1;
 }
 
 .panel {
@@ -293,14 +426,59 @@
   overflow-wrap: anywhere;
 }
 
-.dashboard :is(button, a):focus-visible {
+.layout :is(button, a, input, select, summary):focus-visible {
   outline: 3px solid var(--learn-focus, #82a1ff);
   outline-offset: 3px;
 }
 
+/* 준비 단계에서 옮겨 온 구역 — 눌러서 온 자리이지 고르는 칸이 아니다 */
+.panel:focus {
+  outline: none;
+}
+
+/* 문제가 길게 이어져도 설정과 «만들기» 가 곁에 남는다 — 다 들어가는 높이에서만 */
+@media (min-width: 1051px) and (min-height: 900px) {
+  .sideSlot {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 312px;
+    gap: 16px;
+  }
+
+  .sideSlot {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .pickerSlot,
+  .scopeSlot,
+  .sideSlot,
+  .workSlot {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 760px) {
-  .panel {
+  .panel,
+  .picker {
     padding: 16px;
+  }
+
+  .picker > .field,
+  .picker > .field[data-fit] {
+    flex-basis: 100%;
   }
 
   .setRow {

@@ -29,86 +29,153 @@ import type { ArithmeticV2SheetPayload } from "@/contracts/arithmeticV2.contract
 const stamp = "2026-10-08T00:00:00.000Z";
 const homeId = (n: number) =>
   `30000000-0000-4000-8000-${String(900 + n).padStart(12, "0")}`;
-/** 수학 «오늘 작업» — 주말이 아니면 날마다 같은 수업 셋 */
+/** 두 과목이 같이 쓰는 예시 학생 — 지어낸 이름 */
+const homeStudents = (from: number, count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: homeId(100 + from + index),
+    name: `학생 ${"가나다라마바사아자차카타파하"[from + index]}`,
+  }));
+const isWeekday = (day: string) => weekOf(day).indexOf(day) < 5;
+/** 수학 «오늘 수업» — 주말이 아니면 날마다 같은 수업 셋 */
 function homeLessons(asked: string | null): HomeLessons {
   const today = kstNow(new Date()).day;
   const day = asked ?? today;
-  const open = (value: string) => weekOf(value).indexOf(value) < 5;
+  const students = homeStudents(3, 8);
   return {
     today,
     day,
     week: weekOf(day).map((value) => ({
       day: value,
-      lessons: open(value) ? 3 : 0,
-      drafts: value === today && open(value) ? 2 : 0,
+      count: isWeekday(value) ? 3 : 0,
+      flags: value === today && isWeekday(value) ? 2 : 0,
     })),
-    lessons: open(day)
+    classes: isWeekday(day)
       ? [
           {
             classId: homeId(1),
             name: "초3 기초반",
             grade: "초3",
             times: [{ start: "14:20", end: "16:20" }],
-            students: 6,
             unit: "덧셈과 뺄셈",
-            sheets: [],
+            students: homeStudents(0, 3),
+            works: [],
           },
           {
             classId: homeId(2),
             name: "중1 개념반",
             grade: "중1",
             times: [{ start: "16:20", end: "19:15" }],
-            students: 8,
             unit: "문자와 식",
-            sheets: (day === today ? ["학생 가", "학생 나"] : []).map(
-              (studentName, index) => ({
-                testId: homeId(10 + index),
-                studentName,
-                testType: "daily" as const,
-                status: "draft" as const,
-                auto: true,
-              }),
-            ),
+            students,
+            works:
+              day === today
+                ? [
+                    {
+                      kind: "daily",
+                      taskId: null,
+                      title: null,
+                      endDate: null,
+                      items: students.slice(0, 6).map(({ id }, index) => ({
+                        studentId: id,
+                        state: index < 2 ? "draft" : "printed",
+                        testId: homeId(200 + index),
+                      })),
+                    },
+                  ]
+                : [],
           },
           {
             classId: homeId(3),
             name: "중3 심화반",
             grade: "중3",
             times: [{ start: "19:15", end: "22:00" }],
-            students: 5,
             unit: null,
-            sheets: [],
+            students: homeStudents(9, 5),
+            works: [],
           },
         ]
       : [],
-    classes: 3,
+    total: 3,
     unscheduled: 0,
-    drafts: { today: open(today) ? 2 : 0, past: 0, pastDay: null },
+    drafts: { today: isWeekday(today) ? 2 : 0, past: 0, pastDay: null },
   };
 }
-/** 영어 «오늘 작업» — 진행 중인 과제 하나씩 */
-function homeEnglish(): HomeEnglish {
+/** 영어 «오늘 수업» — 진행 중인 과제 둘 */
+function homeEnglish(asked: string | null): HomeEnglish {
   const today = kstNow(new Date()).day;
+  const day = asked ?? today;
+  const start = addDays(today, -2);
+  const end = addDays(today, 3);
+  const open = (value: string) => start <= value && value <= end;
   const task = {
-    startDate: addDays(today, -2),
-    endDate: addDays(today, 3),
-    targets: 10,
-    dueToday: true,
+    taskId: homeId(20),
+    title: "함께 읽는 즐거움",
+    endDate: end,
   };
+  const students = homeStudents(0, 8);
+  const states = [
+    "pending",
+    "done",
+    "done",
+    "partial",
+    "open",
+    "open",
+    "done",
+    "open",
+  ] as const;
   return {
     today,
-    reading: [
-      {
-        ...task,
-        id: homeId(20),
-        title: "함께 읽는 즐거움",
-        done: 4,
-        pending: 2,
-      },
-    ],
-    listening: [
-      { ...task, id: homeId(21), title: "중3 듣기반", done: 7, pending: 0 },
-    ],
+    day,
+    week: weekOf(day).map((value) => ({
+      day: value,
+      count: open(value) ? 2 : 0,
+      flags: value === end ? 2 : 0,
+    })),
+    classes: open(day)
+      ? [
+          {
+            classId: homeId(4),
+            name: "중2 읽기반",
+            grade: "중2",
+            times: [],
+            unit: null,
+            students,
+            works: [
+              {
+                kind: "reading",
+                ...task,
+                items: students.map(({ id }, index) => ({
+                  studentId: id,
+                  state: states[index]!,
+                  testId: null,
+                })),
+              },
+            ],
+          },
+          {
+            classId: homeId(5),
+            name: "중3 듣기반",
+            grade: "중3",
+            times: [],
+            unit: null,
+            students: homeStudents(8, 5),
+            works: [
+              {
+                kind: "listening",
+                taskId: homeId(21),
+                title: "하루 5문항",
+                endDate: end,
+                items: homeStudents(8, 5).map(({ id }, index) => ({
+                  studentId: id,
+                  state: index < 3 ? "done" : "open",
+                  testId: null,
+                })),
+              },
+            ],
+          },
+        ]
+      : [],
+    pending: [{ taskId: task.taskId, title: task.title, count: 2 }],
     failed: [],
   };
 }
@@ -1386,7 +1453,8 @@ export async function previewFetch(
   if (path === "/api/auth/session") return json(null);
   if (path === "/api/home/lessons")
     return json({ data: homeLessons(url.searchParams.get("day")) });
-  if (path === "/api/english/home") return json({ data: homeEnglish() });
+  if (path === "/api/english/home")
+    return json({ data: homeEnglish(url.searchParams.get("day")) });
   if (path === "/api/english/exams") return json({ data: [exam] });
   if (path.endsWith(`/exams/${exam.id}/materials`))
     return json({

@@ -1,5 +1,5 @@
 /**
- * 🔴 RED → 🟢 — 검토·편집 화면 (D-148 · 25 §1.3). «오늘 작업» 뷰 안 상태(`editing: setId`)로 열린다.
+ * 🔴 RED → 🟢 — 검토·편집 화면 (D-148 · 25 §1.3). «학교별 내신 대비» 뷰 안 상태(`editing: setId`)로 열린다.
  *
  * 구현: src/components/english/EnglishEditor.tsx (뿌리 EnglishStudio 가 마운트)
  *
@@ -436,7 +436,7 @@ describe("[EnglishEditor] 검토·편집", () => {
     );
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘 작업" });
+    await screen.findByRole("heading", { name: "학교별 내신 대비" });
     fireEvent.click(
       await screen.findByRole("button", {
         name: "협력의 가치 · 외부지문 기본 훈련 열기",

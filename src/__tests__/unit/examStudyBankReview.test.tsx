@@ -82,7 +82,7 @@ async function open(menus: AccountAccess["menus"] = ["bank"]) {
   const generate = screen.getByRole("button", { name: "연습 문제 만들기" });
   await waitFor(() => expect(generate).toBeEnabled());
   await user.click(generate);
-  await screen.findByText("만든 연습 2문항");
+  await screen.findByRole("heading", { name: "대비 문제 2" });
   return { user, save, fetcher, generate };
 }
 afterEach(() => {

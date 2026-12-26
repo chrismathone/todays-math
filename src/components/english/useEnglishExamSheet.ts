@@ -35,12 +35,11 @@ import {
 /** 수학 시험지 · 영어 ④ 자동 저장과 같은 간격 */
 const AUTOSAVE_MS = 600;
 export type EnglishExamSheetSaveStatus = "idle" | "saving" | "saved" | "error";
-/** 세트 하나로 시작하는 새 시험지 — 범위에 그 세트가 미리 골라져 있다. 저장하지 않는다(담은 문항이 그 뒤를 말한다). */
+/** 학년이나 세트 하나로 시작하는 새 시험지 — 범위에 미리 골라져 있다. 저장하지 않는다(담은 문항이 그 뒤를 말한다). */
 export type EnglishExamSheetStart = {
-  scopeId: string;
-  /** 그 세트의 학년 */
+  /** 학년(세트면 그 세트의 학년) */
   group: string;
-  count: number;
+  set?: { scopeId: string; count: number };
 };
 
 const fresh = (

@@ -35,6 +35,7 @@ import {
 import PrivateLibrary, {
   type LibraryExtraSource,
 } from "@/components/unified/PrivateLibrary";
+import { EXAM_PREP_LABEL } from "@/components/exam-prep/ExamPrep";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
@@ -58,6 +59,7 @@ import EnglishEditor, { type EnglishEditorHandle } from "./EnglishEditor";
 import EnglishExamBuilder, {
   type EnglishExamSetRequest,
   type EnglishExamSheetRequest,
+  type EnglishNewSheetRequest,
 } from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
 import MakerHead from "./maker/MakerHead";
@@ -65,9 +67,6 @@ import MakerKinds, { type MakerKind } from "./maker/MakerKinds";
 import MakerTabs from "./maker/MakerTabs";
 import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
-import { useEnglishHome } from "./englishHome";
-import h from "@/components/home/Home.module.css";
-import type { HomeDocument } from "@/components/home/HomeParts";
 import type { ReadingSetOption } from "./reading-task/source";
 import {
   SOURCE_LABEL,
@@ -80,7 +79,12 @@ import {
   storeExam,
   type Load,
 } from "./englishClient";
-import type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
+import type {
+  EnglishNotice,
+  EnglishPanelView,
+  EnglishView,
+  TaskOpenRequest,
+} from "./views";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import s from "./EnglishStudio.module.css";
 
@@ -135,11 +139,10 @@ export type EnglishStudioProps = {
    * 정한다. 기본은 꺼짐이고, 꺼져 있으면 단추도 요청도 없다.
    */
   readingTask?: boolean;
-  /** 듣기평가 연습이 열린 서버인가 — «오늘 작업»에 듣기 과제를 싣는다. 기본은 꺼짐(요청도 없다). */
-  listeningPractice?: boolean;
-  /** «오늘 작업»의 이어하기 — 자료 종류마다 여는 문과 메뉴 조건은 셸이 안다 */
-  canOpenDocument?: (item: HomeDocument) => boolean;
-  onOpenDocument?: (item: HomeDocument) => void;
+  /** 홈 «오늘 수업»에서 연 지문 과제 — 그 과제 하나 · «과제 내기» · 목록 */
+  openTaskRequest?: TaskOpenRequest;
+  /** 홈 «오늘 수업»에서 고른 시험 */
+  openExamRequest?: { id: string; version: number };
   /**
    * «시험지 만들기»의 계정 저장(원장님 2026-12-09 «저장되게 만든다») — 셸의 계정 저장소. 없으면 그 화면에만 둔다.
    * `openSheetRequest` 는 영어 «내 시험지»의 «시험지»(시험지 만들기에서 만든 것) 줄을 눌렀을 때, `forgottenSheet` 는 지웠을 때.
@@ -147,8 +150,8 @@ export type EnglishStudioProps = {
   storageScope?: string;
   openSheetRequest?: EnglishExamSheetRequest;
   forgottenSheet?: { id: string; version: number };
-  /** 영어 «내 시험지»의 [새 시험지] — 바뀔 때마다 시험지 만들기가 빈 새 시험지로 선다 */
-  newSheetRequest?: number;
+  /** 영어 «내 시험지»의 [새 시험지] · 홈의 학년 단추 — 바뀔 때마다 시험지 만들기가 빈 새 시험지로 선다 */
+  newSheetRequest?: EnglishNewSheetRequest;
   onSheetOpened?: (version: number) => void;
 };
 
@@ -177,9 +180,9 @@ const HEADERS: Record<
   EnglishPanelView,
   { title: string; description: string }
 > = {
-  english: {
-    title: "오늘 작업",
-    description: "과제와 시험 준비를 이어갑니다.",
+  "english-prep": {
+    title: EXAM_PREP_LABEL,
+    description: "시험마다 자료를 모으고 문제를 만들어 검토합니다.",
   },
   "english-maker": {
     title: "문제 제작",
@@ -312,9 +315,8 @@ function EnglishStudioContent({
   onNotice,
   renderLibrary,
   readingTask = false,
-  listeningPractice = false,
-  canOpenDocument,
-  onOpenDocument,
+  openTaskRequest,
+  openExamRequest,
   storageScope,
   openSheetRequest,
   forgottenSheet,
@@ -349,6 +351,22 @@ function EnglishStudioContent({
     Record<string, Load<EnglishSetSummary[]> | undefined>
   >({});
   const [taskOpen, setTaskOpen] = useState(false);
+  /** 홈에서 과제를 열었다 — 열어 둔 세트 편집보다 앞에 선다(편집은 숨길 뿐이라 닫으면 그대로다) */
+  const [taskFirst, setTaskFirst] = useState(false);
+  const [seenTask, setSeenTask] = useState<number>();
+  if (openTaskRequest && openTaskRequest.version !== seenTask) {
+    setSeenTask(openTaskRequest.version);
+    setTaskOpen(true);
+    setTaskFirst(true);
+  }
+  const [seenExam, setSeenExam] = useState<number>();
+  if (openExamRequest && openExamRequest.version !== seenExam) {
+    setSeenExam(openExamRequest.version);
+    setRequestedExamId(openExamRequest.id);
+  }
+  useEffect(() => {
+    if (openExamRequest) storeExam(openExamRequest.id);
+  }, [openExamRequest]);
   const [editor, setEditor] = useState<EditorSeed | null>(null);
   const editorRef = useRef<EnglishEditorHandle>(null);
   const editorId = useRef<string | null>(null);
@@ -477,6 +495,7 @@ function EnglishStudioContent({
   );
   const requestEditor = useCallback(
     (next: EditorSeed) => {
+      setTaskFirst(false);
       const open = () => {
         selectExam(next.examId);
         setEditor(next);
@@ -573,7 +592,7 @@ function EnglishStudioContent({
   // 고른 시험의 자료·세트는 처음 필요할 때 한 번 읽는다(항목이 없으면 «읽는 중»으로 본다).
   const materialsLoad = examId ? materials[examId] : undefined;
   const setsLoad = examId ? sets[examId] : undefined;
-  const schoolVisible = active && view === "english" && canSchool;
+  const schoolVisible = active && view === "english-prep" && canSchool;
   const needsMaterials =
     schoolVisible ||
     (active && view === "english-maker" && kind === "passage" && canMake);
@@ -728,9 +747,8 @@ function EnglishStudioContent({
           label: "시험지 만들기",
           onClick: () => {
             setSetRequest({
-              scopeId: set.id,
               group: item.grade,
-              count: set.questionCount,
+              set: { scopeId: set.id, count: set.questionCount },
               version: Date.now(),
             });
             callbacks.current.onNavigate("english-questions");
@@ -772,32 +790,12 @@ function EnglishStudioContent({
   }, [exams, sets, requestEditor, refreshSets]);
   // «지문 과제»는 시험 목록을 읽은 뒤에만 — 읽는 중의 화면은 갈래가 달라, 열어 둔 과제가 도중에 걷힌다.
   const canTask = readingTask && canLibrary && exams.status === "ready";
-  const showTask = canTask && taskOpen && view === "english-library" && !editor;
+  const showTask =
+    canTask &&
+    view === "english-library" &&
+    (taskFirst || (taskOpen && !editor));
   const assign = canTask ? editor?.assign : undefined;
-  const showAssign = !!assign && view === "english-library";
-  const home = useEnglishHome({
-    active: schoolVisible,
-    read,
-    exams: examList,
-    onSelectExam: selectExam,
-    onOpenReading:
-      readingTask && canLibrary
-        ? () => {
-            setTaskOpen(true);
-            onNavigate("english-library");
-          }
-        : undefined,
-    onOpenListening:
-      listeningPractice && canListening
-        ? () => onNavigate("english-listening")
-        : undefined,
-    onOpenLibrary: canLibrary ? () => onNavigate("english-library") : undefined,
-    libraryLabel,
-    // 영어 자료의 목록은 «내 시험지» 메뉴가 있어야 읽힌다(관문 `accountRouteAccess.ts`)
-    documents: !!storageScope && canLibrary,
-    canOpenDocument,
-    onOpenDocument,
-  });
+  const showAssign = !!assign && view === "english-library" && !showTask;
   const libraryActions = canTask ? (
     <button type="button" onClick={() => setTaskOpen(true)}>
       지문 과제
@@ -978,8 +976,12 @@ function EnglishStudioContent({
         <PersistentView active={showTask}>
           <ReadingTaskPanel
             active={showTask}
-            backLabel={libraryLabel}
-            onBack={() => setTaskOpen(false)}
+            openRequest={openTaskRequest}
+            backLabel={taskFirst && editor ? "보던 세트" : libraryLabel}
+            onBack={() => {
+              setTaskOpen(false);
+              setTaskFirst(false);
+            }}
           />
         </PersistentView>
       )}
@@ -1007,7 +1009,7 @@ function EnglishStudioContent({
           <>
             <WorkspacePageHeader
               title={header.title}
-              description={home.description}
+              description={header.description}
             >
               {canSchool && (
                 <button
@@ -1019,34 +1021,28 @@ function EnglishStudioContent({
                 </button>
               )}
             </WorkspacePageHeader>
-            <div className={h.columns}>
-              <div className={h.column}>
-                {home.lead}
-                <section className={`${s.card} ${s.empty}`}>
-                  <h2>
-                    {canSchool
-                      ? "첫 시험을 등록해 주세요"
-                      : "등록된 시험이 없습니다"}
-                  </h2>
-                  <p>
-                    {canSchool
-                      ? "학교 · 학년 · 시험 이름을 적으면 자료와 문제 세트를 모을 자리가 생깁니다."
-                      : "학교별 내신 대비 권한이 있는 계정에서 시험을 등록해 주세요."}
-                  </p>
-                  {canSchool && (
-                    <button
-                      type="button"
-                      className={w.primaryButton}
-                      onClick={onNewExam}
-                    >
-                      새 시험 등록
-                      <Icon name="arrow" size={18} />
-                    </button>
-                  )}
-                </section>
-              </div>
-              <aside className={`${h.column} ${h.side}`}>{home.side}</aside>
-            </div>
+            <section className={`${s.card} ${s.empty}`}>
+              <h2>
+                {canSchool
+                  ? "첫 시험을 등록해 주세요"
+                  : "등록된 시험이 없습니다"}
+              </h2>
+              <p>
+                {canSchool
+                  ? "학교 · 학년 · 시험 이름을 적으면 자료와 문제 세트를 모을 자리가 생깁니다."
+                  : "학교별 내신 대비 권한이 있는 계정에서 시험을 등록해 주세요."}
+              </p>
+              {canSchool && (
+                <button
+                  type="button"
+                  className={w.primaryButton}
+                  onClick={onNewExam}
+                >
+                  새 시험 등록
+                  <Icon name="arrow" size={18} />
+                </button>
+              )}
+            </section>
           </>
         ) : (
           <>
@@ -1129,11 +1125,10 @@ function EnglishStudioContent({
               </div>
             )}
             {canSchool && (
-              <PersistentView active={view === "english"}>
+              <PersistentView active={view === "english-prep"}>
                 <EnglishPrepView
-                  description={home.description}
-                  lead={home.lead}
-                  side={home.side}
+                  title={header.title}
+                  description={header.description}
                   exam={exam}
                   exams={examList}
                   onSelectExam={selectExam}

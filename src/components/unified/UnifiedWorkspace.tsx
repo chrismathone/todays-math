@@ -34,6 +34,7 @@ import {
 import type WorksheetEditorComponent from "./WorksheetEditor";
 import { useFormStatus } from "react-dom";
 import { signOutAction } from "@/app/actions/auth";
+import { EXAM_PREP_LABEL } from "@/components/exam-prep/ExamPrep";
 import RouteLinkStatus from "@/components/ui/RouteLinkStatus";
 import {
   WORKSPACE_MENUS,
@@ -50,6 +51,8 @@ import {
   isEnglishPanelView,
   isEnglishView,
   type EnglishPanelView,
+  type TaskOpen,
+  type TaskOpenRequest,
   type EnglishView,
 } from "@/components/english/views";
 import { ConfirmWorkspaceOwner } from "./WorkspaceMasked";
@@ -122,7 +125,7 @@ const ExamPracticeWorkspace = dynamic(
     import("@/components/exam-practice/ExamPracticeWorkspace").then(
       (module) => module.ExamPracticeWorkspace,
     ),
-  { loading: () => <WorkProgress label="기출 대비 연습을 여는 중입니다…" /> },
+  { loading: () => <WorkProgress label="학교별 내신 대비를 여는 중입니다…" /> },
 );
 const ArithmeticWorkbench = dynamic(
   () => import("@/components/arithmetic/ArithmeticWorkbench"),
@@ -228,6 +231,15 @@ const EnglishExamAnalysisView = dynamic(
     ),
   },
 );
+const EnglishToday = dynamic(
+  () => import("@/components/english/EnglishToday"),
+  {
+    ssr: false,
+    loading: () => (
+      <WorkProgress className={s.loading} label="오늘 수업을 여는 중입니다…" />
+    ),
+  },
+);
 const EnglishStudio = dynamic(
   () => import("@/components/english/EnglishStudio"),
   {
@@ -281,7 +293,7 @@ type View =
  * 옆 메뉴의 짜임은 두 제품이 한 벌이다(원장님 2026-10-08 «왼쪽에 많은 탭을 둬도 되지만 편의상 수학 · 영어로
  * 구분한 것 — 통일»). **구분선이 기준이다**(원장님 2026-12-07 «공용 메뉴는 상단에, 별도 과목별 특색 메뉴는
  * 하단으로 · 구분선 기준»): `common` 은 두 제품에 다 있는 메뉴이고 금 위에, 같은 차례로 선다 —
- * 오늘 작업 → 시험지 만들기 → 문제 추출 → 기출분석 → 내 보관함. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
+ * 오늘 수업 → 시험지 만들기 → 문제 추출 → 기출분석 → 내 보관함 → 학교별 내신 대비. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
  * 영어의 문제 추출 · 기출분석은 기능이 생길 때 같은 차례에 끼운다(그때까지 수학 «문제 추출»은 공용 자리에 둔다).
  * 🔴 수학 «기출분석»(`examAnalysis`)도 금 위 — «문제 추출» 다음 · «내 시험지» 앞이다(영어에도 생긴다).
  * 같은 자리의 메뉴는 그림(`icon`)과 좁은 화면의 짧은 이름(`short`)도 맞춘다.
@@ -298,8 +310,8 @@ const requestStamp = () => Date.now();
 const mathNav: NavItem[] = [
   {
     id: "home",
-    label: "오늘 작업",
-    short: "홈",
+    label: "오늘 수업",
+    short: "오늘 수업",
     icon: "home",
     group: "common",
   },
@@ -339,6 +351,14 @@ const mathNav: NavItem[] = [
     icon: "folder",
     group: "common",
   },
+  // 전 이름 «기출 대비 연습» — 영어와 같은 이름 · 같은 화면 틀(원장님 2026-12-26 «학교별 내신대비도 수학/영어 같이 깔맞춤시켜»)
+  {
+    id: EXAM_PRACTICE_VIEW,
+    label: EXAM_PREP_LABEL,
+    short: "내신 대비",
+    icon: "calendar",
+    group: "common",
+  },
   // 여기부터 수학만의 메뉴 — 금 아래
   // 연산대장은 수학만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07 — 전에는 «시험지 만들기» 바로 아래였다)
   {
@@ -346,13 +366,6 @@ const mathNav: NavItem[] = [
     label: "연산대장",
     short: "연산대장",
     icon: "calculator",
-    group: "own",
-  },
-  {
-    id: EXAM_PRACTICE_VIEW,
-    label: "기출 대비 연습",
-    short: "기출 연습",
-    icon: "exam",
     group: "own",
   },
   {
@@ -404,8 +417,8 @@ const mathNav: NavItem[] = [
 const englishNav: NavItem[] = [
   {
     id: "english",
-    label: "오늘 작업",
-    short: "홈",
+    label: "오늘 수업",
+    short: "오늘 수업",
     icon: "home",
     group: "common",
   },
@@ -438,6 +451,14 @@ const englishNav: NavItem[] = [
     label: "내 시험지",
     short: "보관함",
     icon: "folder",
+    group: "common",
+  },
+  // 시험마다 자료를 모으고 준비를 보는 화면 — 전에는 홈의 본문이었다(원장님 2026-12-26). 수학의 같은 메뉴와 짝이다
+  {
+    id: "english-prep",
+    label: EXAM_PREP_LABEL,
+    short: "내신 대비",
+    icon: "calendar",
     group: "common",
   },
   // 여기부터 영어만의 메뉴 — 금 아래
@@ -652,7 +673,7 @@ function UnifiedWorkspaceContent({
   const canEnglish = englishNav.some(
     (item) => isEnglishPanelView(item.id) && can(item.id),
   );
-  const canCreateEnglishExam = can("english");
+  const canCreateEnglishExam = can("english-prep");
   const canOpenEnglishSet = can("english-library");
   const [requestedView, setView] = useState<View | null>(defaultView);
   const [navigationReady, setNavigationReady] = useState(false);
@@ -741,7 +762,7 @@ function UnifiedWorkspaceContent({
       : item,
   );
   const englishView: EnglishPanelView =
-    view && isEnglishPanelView(view) ? view : "english";
+    view && isEnglishPanelView(view) ? view : "english-prep";
   const worksheetView =
     view === "bank" ||
     view === "studio" ||
@@ -995,11 +1016,24 @@ function UnifiedWorkspaceContent({
     id: string;
     version: number;
   }>();
-  const [newEnglishSheet, setNewEnglishSheet] = useState<number>();
+  const [newEnglishSheet, setNewEnglishSheet] = useState<{
+    grade?: string;
+    version: number;
+  }>();
+  /** 영어 홈 «오늘 수업»에서 연 것 — 지문 과제 · 듣기 과제 · 시험 */
+  const [openReadingTask, setOpenReadingTask] = useState<TaskOpenRequest>();
+  const [openListeningTask, setOpenListeningTask] = useState<TaskOpenRequest>();
+  const [openEnglishExam, setOpenEnglishExam] = useState<{
+    id: string;
+    version: number;
+  }>();
   const [newTitle, setNewTitle] = useState("");
   const [quickQuery, setQuickQuery] = useState("");
   const [libraryQuery, setLibraryQuery] = useState("");
   const [importRequest, setImportRequest] = useState<
+    { id: number; files: File[] } | undefined
+  >();
+  const [englishImportRequest, setEnglishImportRequest] = useState<
     { id: number; files: File[] } | undefined
   >();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -1644,6 +1678,11 @@ function UnifiedWorkspaceContent({
     active: view === "library" && canOutputFrom(allowedMenus),
     onOpen: (id) => router.push(`/tests/${id}`),
   });
+  /** 시험지 만들기에 연 시험지가 있어도 빈 새 시험지로(연 것은 계정에 저장돼 있다). 학년을 고르면 그 학년의 범위가 열린다. */
+  function startEnglishSheet(grade?: string) {
+    if (navigate("english-questions"))
+      setNewEnglishSheet({ grade, version: requestStamp() });
+  }
   const renderEnglishLibrary = (
     sets: LibraryExtraSource,
     headerActions?: React.ReactNode,
@@ -1661,14 +1700,7 @@ function UnifiedWorkspaceContent({
         can("english-library") ? openEnglishBankSheet : undefined
       }
       onDeleted={forgetEnglishDocument}
-      onNew={
-        can("english-library")
-          ? () => {
-              // 시험지 만들기에 연 시험지가 있어도 [새 시험지]는 빈 새 시험지로(연 것은 계정에 저장돼 있다)
-              if (navigate("english-questions")) setNewEnglishSheet(Date.now());
-            }
-          : undefined
-      }
+      onNew={can("english-library") ? () => startEnglishSheet() : undefined}
       extras={listeningLibrary ? [sets, listeningLibrary] : [sets]}
     />
   );
@@ -1885,8 +1917,15 @@ function UnifiedWorkspaceContent({
     if (next === "bank") openBank();
     else navigate(next);
   }
+  /** 홈에서 고르거나 끌어 놓은 자료 — 지금 제품의 «문제 추출»로 */
   function receiveFiles(files: File[]) {
-    if (!can("studio") || !files.length) return;
+    if (!files.length) return;
+    if (product === "english") {
+      if (navigate("english-studio"))
+        setEnglishImportRequest({ id: requestStamp(), files });
+      return;
+    }
+    if (!can("studio")) return;
     setImportRequest({ id: Date.now(), files });
     navigate("studio");
   }
@@ -2091,7 +2130,7 @@ function UnifiedWorkspaceContent({
       >
         본문으로 건너뛰기
       </a>
-      {can("studio") && (
+      {(can("studio") || can("english-studio")) && (
         <input
           ref={fileRef}
           hidden
@@ -2250,7 +2289,7 @@ function UnifiedWorkspaceContent({
         </div>
         {/* 옆 메뉴는 두 제품이 같은 짜임 — 브랜드 바로 아래가 메뉴다.
             영어의 «새 시험 등록» 단추는 걷었다(원장님 2026-12-07 «오늘 영어 좌측메뉴도 구조를 오늘 수학과 동일하게»).
-            시험 등록은 «오늘 작업» 머리의 단추로 연다 — 등록 권한(english-school)이 곧 그 화면의 권한이라 길이 끊기지 않는다.
+            시험 등록은 «학교별 내신 대비» 머리의 단추로 연다 — 등록 권한(english-school)이 곧 그 화면의 권한이라 길이 끊기지 않는다.
             수학의 «새 시험지 만들기» 단추도 걷었다(원장님 2026-10-17) — 새 시험지는 홈 · «내 시험지»의 «새 시험지»로 만든다.
             🔴 수학은 둘 다 없는 계정(출력 · 자료 제작 메뉴만)에 새 시험지를 여는 길이 이것뿐이라 그때만 남긴다. */}
         {product === "math" && canCreate && !can("library") && !can("home") && (
@@ -2485,6 +2524,7 @@ function UnifiedWorkspaceContent({
                   hydrated={hydrated}
                   cloudStorage={Boolean(storageScope)}
                   allowedMenus={allowedMenus}
+                  libraryLabel={libraryLabel}
                   onNew={() => setModal("new")}
                   onBank={openBank}
                   onImport={() => fileRef.current?.click()}
@@ -2493,6 +2533,61 @@ function UnifiedWorkspaceContent({
                   onOpenDocument={openDocument}
                   canOpenDocument={canOpenDocument}
                   onNavigate={navigate}
+                />
+              )}
+              {view === "english" && (
+                <EnglishToday
+                  ready={navigationReady}
+                  libraryLabel={libraryLabel}
+                  onNew={
+                    can("english-questions")
+                      ? () => startEnglishSheet()
+                      : undefined
+                  }
+                  onGrade={
+                    can("english-questions") ? startEnglishSheet : undefined
+                  }
+                  onOpenReading={
+                    readingTask && can("english-library")
+                      ? (open?: TaskOpen) => {
+                          if (navigate("english-library"))
+                            setOpenReadingTask({
+                              open,
+                              version: requestStamp(),
+                            });
+                        }
+                      : undefined
+                  }
+                  onOpenListening={
+                    listeningPractice && can("english-listening")
+                      ? (open?: TaskOpen) => {
+                          if (navigate("english-listening"))
+                            setOpenListeningTask({
+                              open,
+                              version: requestStamp(),
+                            });
+                        }
+                      : undefined
+                  }
+                  onOpenExam={(id) => {
+                    if (navigate("english-prep"))
+                      setOpenEnglishExam({ id, version: requestStamp() });
+                  }}
+                  onOpenLibrary={
+                    can("english-library")
+                      ? () => navigate("english-library")
+                      : undefined
+                  }
+                  onImport={
+                    can("english-studio")
+                      ? () => fileRef.current?.click()
+                      : undefined
+                  }
+                  onFiles={receiveFiles}
+                  // 영어 자료의 목록은 «내 시험지» 메뉴가 있어야 읽힌다(관문 `accountRouteAccess.ts`)
+                  documents={Boolean(storageScope) && can("english-library")}
+                  canOpenDocument={canOpenDocument}
+                  onOpenDocument={openDocument}
                 />
               )}
               {navigationReady &&
@@ -2763,6 +2858,7 @@ function UnifiedWorkspaceContent({
                         window.scrollTo({ top: 0, behavior: "instant" });
                       }}
                       canExport={can("english-studio")}
+                      importRequest={englishImportRequest}
                       stepRequest={englishStepRequest}
                       onCropCountChange={setEnglishCropCount}
                       onCropIdsChange={setEnglishCropIds}
@@ -2887,9 +2983,8 @@ function UnifiedWorkspaceContent({
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
                       readingTask={readingTask}
-                      listeningPractice={listeningPractice}
-                      onOpenDocument={openDocument}
-                      canOpenDocument={canOpenDocument}
+                      openTaskRequest={openReadingTask}
+                      openExamRequest={openEnglishExam}
                       storageScope={storageScope}
                       openSheetRequest={openEnglishSheet}
                       forgottenSheet={forgottenEnglishSheet}
@@ -2921,6 +3016,7 @@ function UnifiedWorkspaceContent({
                           : undefined
                       }
                       openSetRequest={openListening}
+                      openTaskRequest={openListeningTask}
                       onSetOpened={(version) =>
                         setOpenListening((current) =>
                           current?.version === version ? undefined : current,

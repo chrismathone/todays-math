@@ -38,7 +38,11 @@ async function authorize(request: Request) {
     routeAccessFor(account.role, request.method, path) !== "allow" ||
     !accountRouteAllowed(account, request.method, path)
   ) {
-    return error("기출 대비 연습을 사용할 권한이 없습니다.", 403, "FORBIDDEN");
+    return error(
+      "학교별 내신 대비를 사용할 권한이 없습니다.",
+      403,
+      "FORBIDDEN",
+    );
   }
   return null;
 }

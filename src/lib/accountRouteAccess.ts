@@ -171,7 +171,7 @@ export function englishRouteAllowed(
   const listeningMaterial = listening || bank;
   const read = method === "GET" || method === "HEAD";
   if (path === "/api/english/questions") return library && read;
-  // «오늘 작업»의 진행 중인 과제 — 과제마다의 메뉴는 라우트가 다시 가른다
+  // «오늘 수업»의 진행 중인 과제 — 과제마다의 메뉴는 라우트가 다시 가른다
   if (path === "/api/english/home") return school && read;
   // 영어 문항 찾기 · 메타데이터 고치기 — 지문 문항과 듣기 문항을 가르는 것은 라우트다(`english/items/http.ts`)
   if (path === "/api/english/items")
@@ -400,7 +400,7 @@ export function accountRouteAllowed(
   )
     return any("studio");
   if (path === "/api/studio/overview") return any("home", "teaching");
-  // «오늘 작업»의 하루 시간표 — 반 · 학생 이름이 실려 두 메뉴가 다 있어야 한다
+  // «오늘 수업»의 하루 시간표 — 반 · 학생 이름이 실려 두 메뉴가 다 있어야 한다
   if (path === "/api/home/lessons")
     return (
       (method === "GET" || method === "HEAD") && any("home") && any("teaching")

@@ -285,7 +285,7 @@ describe("[T4.3 S-03] 메인 — MSW 기본 데이터 (스택)", () => {
 });
 
 describe("[T4.3 S-03] 메인 — 수동 전환·진도 1클릭", () => {
-  it("전체 표 토글로 대장부(내일 테스트 열)를 열고 오늘 작업으로 돌아온다", async () => {
+  it("전체 표 토글로 대장부(내일 테스트 열)를 열고 오늘 수업으로 돌아온다", async () => {
     const { user } = await renderMain();
 
     await user.click(screen.getByRole("button", { name: /전체 표/ }));
@@ -302,7 +302,7 @@ describe("[T4.3 S-03] 메인 — 수동 전환·진도 1클릭", () => {
     // 자동 준비 스케줄러는 없다 — 진도가 있으면 원장이 직접 출제하는 흐름이므로 "직접 출제".
     expect(screen.getAllByText("직접 출제").length).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole("button", { name: /오늘 작업/ }));
+    await user.click(screen.getByRole("button", { name: /오늘 수업/ }));
 
     expect(screen.getByRole("link", { name: "검수" })).toBeInTheDocument();
     expect(

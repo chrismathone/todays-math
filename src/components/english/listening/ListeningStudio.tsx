@@ -21,6 +21,7 @@ import { ListeningAssignments } from "./ListeningAssignments";
 import { ListeningLatest } from "./ListeningLatest";
 import { listeningError, listeningRequest } from "./listeningClient";
 import { useListeningDraft } from "./useListeningDraft";
+import type { TaskOpenRequest } from "../views";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import { replaceScreenQuery, useScreenQuery } from "@/hooks/useScreenQuery";
 import s from "./ListeningTeacherWorkspace.module.css";
@@ -38,6 +39,7 @@ export default function ListeningStudio({
   active = true,
   openSetRequest,
   onSetOpened,
+  openTaskRequest,
   onEditInMaker,
   practice = false,
 }: {
@@ -46,6 +48,8 @@ export default function ListeningStudio({
   practice?: boolean;
   openSetRequest?: { id: string; version: number };
   onSetOpened?: (version: number) => void;
+  /** 홈 «오늘 수업»에서 연 듣기 과제 */
+  openTaskRequest?: TaskOpenRequest;
   /** 문장으로 나뉜 대본(AI 만들기)은 문제 제작에서 고친다 — 음성을 거기서 만든다 */
   onEditInMaker?: (setId: string) => void;
 }) {
@@ -58,6 +62,11 @@ export default function ListeningStudio({
   if (openSetRequest && openSetRequest.version !== seenRequest) {
     setSeenRequest(openSetRequest.version);
     if (area === "practice") setArea("materials");
+  }
+  const [seenTask, setSeenTask] = useState<number>();
+  if (openTaskRequest && openTaskRequest.version !== seenTask) {
+    setSeenTask(openTaskRequest.version);
+    if (practice && area !== "practice") setArea("practice");
   }
   const inPractice = area === "practice";
   // 교사의 «학생 화면»(`/english/listening/practice/student`)에서 «선생님»으로 돌아오면 숙제 화면을 연다 — 꼬리는 읽고 걷는다
@@ -506,6 +515,7 @@ export default function ListeningStudio({
         <div hidden={area !== "practice"}>
           <PracticeTeacherPanel
             active={active && area === "practice"}
+            openRequest={openTaskRequest}
             onEditInMaker={onEditInMaker}
           />
         </div>

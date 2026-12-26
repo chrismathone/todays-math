@@ -33,7 +33,7 @@ describe("managed account editor", () => {
     expect(screen.getByLabelText("지점")).toBeDisabled();
     expect(screen.getByLabelText("계정 유형")).toBeEnabled();
     expect(screen.getByLabelText("이름")).toBeEnabled();
-    expect(screen.getByLabelText("오늘 작업")).toBeEnabled();
+    expect(screen.getByLabelText("오늘 수업")).toBeEnabled();
     expect(
       screen.getByText(/에이와 연동 계정의 소속 지점은/),
     ).toBeInTheDocument();
@@ -103,6 +103,6 @@ describe("managed account editor", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(message),
     );
     expect(screen.queryByText("로그인 상태 다시 확인")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("오늘 작업")).toBeEnabled();
+    expect(screen.getByLabelText("오늘 수업")).toBeEnabled();
   });
 });

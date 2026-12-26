@@ -12,8 +12,10 @@ import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
 import EnglishStudio, {
   type EnglishPanelView,
 } from "@/components/english/EnglishStudio";
-import { isEnglishPanelView } from "@/components/english/views";
-import type { HomeDocument } from "@/components/home/HomeParts";
+import {
+  isEnglishPanelView,
+  type TaskOpenRequest,
+} from "@/components/english/views";
 
 export type HarnessLog = {
   notices: { message: string; tone: "status" | "alert" }[];
@@ -48,21 +50,24 @@ export function makeLog(): HarnessLog {
 }
 
 export function Harness({
-  initialView = "english",
+  initialView = "english-prep",
   openSetId,
   log,
   allowedMenus,
   storageScope,
   openSheetRequest,
   readingTask,
-  listeningPractice,
-  onOpenDocument,
+  openTaskRequest,
+  openExamRequest,
+  newSheetRequest,
 }: {
   /** 지문 과제 스위치 — 셸이 서버에서 받아 내린다. 없으면 꺼짐 */
   readingTask?: boolean;
-  /** 듣기평가 연습 스위치 — 없으면 꺼짐 */
-  listeningPractice?: boolean;
-  onOpenDocument?: (item: HomeDocument) => void;
+  /** 홈 «오늘 수업»에서 넘어온 지문 과제 · 시험 */
+  openTaskRequest?: TaskOpenRequest;
+  openExamRequest?: { id: string; version: number };
+  /** 홈의 학년 단추 · 영어 «내 시험지»의 [새 시험지] */
+  newSheetRequest?: { grade?: string; version: number };
   initialView?: EnglishPanelView;
   openSetId?: string;
   log: HarnessLog;
@@ -83,7 +88,7 @@ export function Harness({
   return (
     <div data-testid="harness" data-view={view}>
       <nav aria-label="영어 메뉴">
-        <button onClick={() => setView("english")}>학교 메뉴</button>
+        <button onClick={() => setView("english-prep")}>학교 메뉴</button>
         <button onClick={() => setView("english-maker")}>만들기 메뉴</button>
         <button onClick={() => setView("english-library")}>보관함 메뉴</button>
         <button onClick={() => setView("english-questions")}>
@@ -127,9 +132,9 @@ export function Harness({
         }
         openSheetRequest={openSheetRequest}
         readingTask={readingTask}
-        listeningPractice={listeningPractice}
-        canOpenDocument={() => true}
-        onOpenDocument={onOpenDocument}
+        openTaskRequest={openTaskRequest}
+        openExamRequest={openExamRequest}
+        newSheetRequest={newSheetRequest}
       />
     </div>
   );

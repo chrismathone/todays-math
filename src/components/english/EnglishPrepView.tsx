@@ -1,18 +1,27 @@
 "use client";
 
 /**
- * 오늘 작업 — 수학 홈과 같은 틀(`components/home`). 진행 중인 과제 · 확인할 것 · 이어하기는 `englishHome.tsx` 가 짓고
- * (`lead` · `side`), 여기는 고른 시험의 준비를 맡는다: 자료와 최근 세트는 본문에, 준비 수와 출제 설정은 오른쪽에.
+ * 학교별 내신 대비 — 고른 시험의 준비를 맡는다: 자료와 최근 세트는 본문에, 준비 수와 출제 설정은 오른쪽에.
+ * 화면 틀은 수학과 한 벌이다(`components/exam-prep/ExamPrep`) — 여기는 영어의 내용만 넣는다.
+ * 과제 · 확인할 것 · 이어하기는 홈 «오늘 수업»(`EnglishToday`)의 일이다.
  * 개수는 읽어 둔 목록이 있으면 그 길이로, 없으면 시험 요약으로 센다.
  * 🔴 D-30 — 카드·행에는 손가락 커서가 없다. 누르는 것은 단추·링크뿐이다.
  */
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type MouseEvent, type RefObject } from "react";
 
-import h from "@/components/home/Home.module.css";
+import ExamPrep, {
+  PrepEmpty,
+  PrepLoadError,
+  PrepPanel,
+  PrepPicker,
+  PrepSettingsFoot,
+  PrepSteps,
+  SchoolExamFields,
+} from "@/components/exam-prep/ExamPrep";
+import p from "@/components/exam-prep/ExamPrep.module.css";
 import ConfirmDialog from "@/components/unified/ConfirmDialog";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
-import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import w from "@/components/unified/Workroom.module.css";
 import {
   ENGLISH_GENERATED_TYPES,
@@ -29,7 +38,6 @@ import {
 
 import AutoGrowTextarea from "./AutoGrowTextarea";
 import EnglishDialog from "./EnglishDialog";
-import EnglishExamPicker from "./EnglishExamPicker";
 import EnglishPhotoReadDialog, {
   createEnglishReadCache,
 } from "./EnglishPhotoReadDialog";
@@ -43,6 +51,7 @@ import {
   PHOTO_FILE_PATTERN,
   SOURCE_LABEL,
   STATUS_TONE,
+  examLabel,
   formatBytes,
   formatChars,
   formatDay,
@@ -55,15 +64,13 @@ import {
 } from "./englishClient";
 import type { EnglishView } from "./views";
 import s from "./EnglishStudio.module.css";
-import p from "./EnglishPrep.module.css";
 
 /** 계약이 내보내지 않는 상한 — `englishMaterialTextCreateSchema.name.max(255)` 와 같은 값 */
 const MATERIAL_NAME_MAX = 255;
 
 export default function EnglishPrepView({
+  title,
   description,
-  lead,
-  side,
   exam,
   exams,
   onSelectExam,
@@ -81,12 +88,8 @@ export default function EnglishPrepView({
   canMake = true,
   canLibrary = true,
 }: {
-  /** 머리의 날짜 */
+  title: string;
   description: string;
-  /** 본문 맨 위 — 진행 중인 과제 */
-  lead?: ReactNode;
-  /** 오른쪽 맨 위 — 확인할 것 · 이어하기 */
-  side?: ReactNode;
   exam: EnglishExam;
   exams: EnglishExam[];
   onSelectExam: (id: string) => void;
@@ -137,9 +140,10 @@ export default function EnglishPrepView({
     {
       label: "자료 등록",
       meta: `${materialCount}개 자료`,
-      onClick: () => setMaterialDialog(true),
-      returnFocus: addRef,
-      enabled: true,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        addRef.current = event.currentTarget;
+        setMaterialDialog(true);
+      },
     },
     {
       label: "문제 제작",
@@ -189,24 +193,33 @@ export default function EnglishPrepView({
 
   return (
     <>
-      <WorkspacePageHeader title="오늘 작업" description={description}>
-        <button type="button" className={w.outlineButton} onClick={onNewExam}>
-          <Icon name="plus" size={18} />새 시험 등록
-        </button>
-      </WorkspacePageHeader>
-      <div className={`${h.columns} ${p.dashboard}`}>
-        <div className={h.column}>
-          {lead}
-          <EnglishExamPicker
-            exams={exams}
-            exam={exam}
-            onSelect={onSelectExam}
-          />
-          <section className={p.panel} aria-label="시험 자료">
-            <div className={p.sectionHead}>
-              <h2 className={p.sectionTitle}>
-                시험 자료 <span className={p.num}>{materialCount}</span>
-              </h2>
+      <ExamPrep
+        title={title}
+        description={description}
+        action={
+          <button type="button" className={w.outlineButton} onClick={onNewExam}>
+            <Icon name="plus" size={18} />새 시험 등록
+          </button>
+        }
+        picker={
+          <PrepPicker>
+            <SchoolExamFields
+              exams={exams.map((item) => ({
+                id: item.id,
+                school: item.school,
+                label: examLabel(item),
+              }))}
+              examId={exam.id}
+              onSelect={onSelectExam}
+            />
+          </PrepPicker>
+        }
+        scope={
+          <PrepPanel
+            title="시험 자료"
+            count={materialCount}
+            description="기출, 시험 범위, 수업 지문을 모아 둡니다."
+            action={
               <button
                 ref={addRef}
                 type="button"
@@ -219,21 +232,15 @@ export default function EnglishPrepView({
                 <Icon name="plus" size={15} />
                 자료 추가
               </button>
-            </div>
-            <p className={p.desc}>기출, 시험 범위, 수업 지문을 모아 둡니다.</p>
+            }
+          >
             {materials.status === "loading" ? (
               <WorkProgress label="자료를 불러오는 중입니다…" />
             ) : materials.status === "error" ? (
-              <div role="alert" className={p.loadError}>
-                <span>{materials.message}</span>
-                <button
-                  type="button"
-                  className={w.outlineButton}
-                  onClick={onRetryMaterials}
-                >
-                  다시 시도
-                </button>
-              </div>
+              <PrepLoadError
+                message={materials.message}
+                onRetry={onRetryMaterials}
+              />
             ) : materials.data.length ? (
               <ul className={p.materials}>
                 {materials.data.map((material) => (
@@ -294,177 +301,141 @@ export default function EnglishPrepView({
                 ))}
               </ul>
             ) : (
-              <div className={p.empty}>
-                <p>아직 등록한 자료가 없습니다.</p>
-                <span>자료 추가에서 파일을 올리거나 지문을 입력하세요.</span>
-              </div>
+              <PrepEmpty title="아직 등록한 자료가 없습니다.">
+                자료 추가에서 파일을 올리거나 지문을 입력하세요.
+              </PrepEmpty>
             )}
-          </section>
-
-          <section className={p.panel} aria-label="대비 문제 세트">
-            <div className={p.sectionHead}>
-              <h2 className={p.sectionTitle}>
-                대비 문제 세트 <span className={p.num}>{setCount}</span>
-              </h2>
-              {canMake && (
+          </PrepPanel>
+        }
+        side={
+          <>
+            <PrepSteps
+              description={formatExamDate(exam.examDate)}
+              steps={steps}
+            />
+            <PrepPanel
+              title="출제 설정"
+              description="이번 시험에서 중점적으로 다룰 유형"
+              action={
                 <button
-                  type="button"
-                  className={w.primaryButton}
-                  onClick={() => onNavigate("english-maker")}
-                >
-                  문제 제작
-                  <Icon name="arrow" size={18} />
-                </button>
-              )}
-            </div>
-            <p className={p.desc}>
-              최근 만든 세트를 열어 검토하고 수업을 준비하세요.
-            </p>
-            {sets.status === "loading" ? (
-              <WorkProgress label="문제 세트를 불러오는 중입니다…" />
-            ) : sets.status === "error" ? (
-              <div role="alert" className={p.loadError}>
-                <span>{sets.message}</span>
-                <button
-                  type="button"
-                  className={w.outlineButton}
-                  onClick={onRetrySets}
-                >
-                  다시 시도
-                </button>
-              </div>
-            ) : sets.data.length ? (
-              <div className={p.sets}>
-                {sets.data.slice(0, 4).map((set) => (
-                  <article key={set.id} className={p.setRow}>
-                    <div className={p.rowBody}>
-                      <span
-                        className={s.pill}
-                        data-tone={STATUS_TONE[set.status]}
-                      >
-                        {set.status}
-                      </span>
-                      <h3 className={p.setTitle}>{set.title}</h3>
-                      <p className={p.rowMeta}>
-                        {[
-                          SOURCE_LABEL[set.source],
-                          set.status === "검토 완료" ? null : "강사 검토 필요",
-                          ...set.types.slice(0, 3),
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    <div className={p.setActions}>
-                      <span className={p.count}>
-                        <b>{set.questionCount}</b>문항
-                      </span>
-                      {canLibrary && (
-                        <button
-                          type="button"
-                          className={w.outlineButton}
-                          aria-label={`${set.title} 열기`}
-                          onClick={() => onOpenSet(set.id)}
-                        >
-                          열기
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className={p.empty}>
-                <p>아직 만든 문제 세트가 없습니다.</p>
-                {canMake && <span>문제 제작에서 첫 초안을 준비하세요.</span>}
-              </div>
-            )}
-            <div className={p.sectionFoot}>
-              <p>모든 문제는 강사 검토 뒤에 씁니다.</p>
-              {canLibrary && (
-                <button
+                  ref={settingsRef}
                   type="button"
                   className={p.quiet}
-                  onClick={() => onNavigate("english-library")}
+                  onClick={() => setSettingsDialog(true)}
                 >
-                  전체 보기
-                  <Icon name="chevron" size={14} />
+                  설정 수정
                 </button>
+              }
+            >
+              {exam.types.length ? (
+                <ul className={p.tags}>
+                  {exam.types.map((type) => (
+                    <li key={type}>{type}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={p.settingsEmpty}>
+                  아직 정하지 않았습니다. «설정 수정»에서 고릅니다.
+                </p>
               )}
-            </div>
-          </section>
-        </div>
-
-        <div className={`${h.column} ${h.side}`}>
-          {side}
-          <section className={p.panel} aria-label="이번 시험 준비 현황">
-            <h2 className={p.sectionTitle}>이번 시험 준비</h2>
-            <p className={p.desc}>{formatExamDate(exam.examDate)}</p>
-            <ul className={p.summary} aria-label="이번 시험 준비">
-              {steps.map((step) => (
-                <li key={step.label}>
-                  <button
-                    type="button"
-                    className={p.summaryLink}
-                    onClick={(event) => {
-                      if (step.returnFocus)
-                        step.returnFocus.current = event.currentTarget;
-                      step.onClick();
-                    }}
-                    disabled={!step.enabled}
-                  >
-                    <span>{step.label}</span>
-                    <small>{step.meta}</small>
-                    <Icon name="chevron" size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className={p.panel} aria-label="출제 설정">
-            <div className={p.sectionHead}>
-              <h2 className={p.sectionTitle}>출제 설정</h2>
+              <PrepSettingsFoot grade={exam.grade}>
+                <button
+                  ref={deleteExamRef}
+                  type="button"
+                  className={p.dangerButton}
+                  onClick={() => {
+                    setDialogError(null);
+                    setExamDeleting(true);
+                  }}
+                >
+                  시험 삭제
+                </button>
+              </PrepSettingsFoot>
+            </PrepPanel>
+          </>
+        }
+      >
+        <PrepPanel
+          title="대비 문제 세트"
+          count={setCount}
+          description="최근 만든 세트를 열어 검토하고 수업을 준비하세요."
+          action={
+            canMake && (
               <button
-                ref={settingsRef}
+                type="button"
+                className={w.primaryButton}
+                onClick={() => onNavigate("english-maker")}
+              >
+                문제 제작
+                <Icon name="arrow" size={18} />
+              </button>
+            )
+          }
+        >
+          {sets.status === "loading" ? (
+            <WorkProgress label="문제 세트를 불러오는 중입니다…" />
+          ) : sets.status === "error" ? (
+            <PrepLoadError message={sets.message} onRetry={onRetrySets} />
+          ) : sets.data.length ? (
+            <div className={p.sets}>
+              {sets.data.slice(0, 4).map((set) => (
+                <article key={set.id} className={p.setRow}>
+                  <div className={p.rowBody}>
+                    <span
+                      className={s.pill}
+                      data-tone={STATUS_TONE[set.status]}
+                    >
+                      {set.status}
+                    </span>
+                    <h3 className={p.setTitle}>{set.title}</h3>
+                    <p className={p.rowMeta}>
+                      {[
+                        SOURCE_LABEL[set.source],
+                        set.status === "검토 완료" ? null : "강사 검토 필요",
+                        ...set.types.slice(0, 3),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <div className={p.setActions}>
+                    <span className={p.count}>
+                      <b>{set.questionCount}</b>문항
+                    </span>
+                    {canLibrary && (
+                      <button
+                        type="button"
+                        className={w.outlineButton}
+                        aria-label={`${set.title} 열기`}
+                        onClick={() => onOpenSet(set.id)}
+                      >
+                        열기
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <PrepEmpty title="아직 만든 문제 세트가 없습니다.">
+              {canMake && "문제 제작에서 첫 초안을 준비하세요."}
+            </PrepEmpty>
+          )}
+          <div className={p.sectionFoot}>
+            <p>모든 문제는 강사 검토 뒤에 씁니다.</p>
+            {canLibrary && (
+              <button
                 type="button"
                 className={p.quiet}
-                onClick={() => setSettingsDialog(true)}
+                onClick={() => onNavigate("english-library")}
               >
-                설정 수정
+                전체 보기
+                <Icon name="chevron" size={14} />
               </button>
-            </div>
-            <p className={p.desc}>이번 시험에서 중점적으로 다룰 유형</p>
-            {exam.types.length ? (
-              <ul className={p.tags}>
-                {exam.types.map((type) => (
-                  <li key={type}>{type}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className={p.settingsEmpty}>
-                아직 정하지 않았습니다. «설정 수정»에서 고릅니다.
-              </p>
             )}
-            <div className={p.settingsFoot}>
-              <span>
-                대상 학년 <b>{exam.grade}</b>
-              </span>
-              <button
-                ref={deleteExamRef}
-                type="button"
-                className={p.dangerButton}
-                onClick={() => {
-                  setDialogError(null);
-                  setExamDeleting(true);
-                }}
-              >
-                시험 삭제
-              </button>
-            </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        </PrepPanel>
+      </ExamPrep>
 
       {materialDialog && (
         <MaterialDialog

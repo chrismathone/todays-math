@@ -1,6 +1,7 @@
 /*
- * 두 제품의 홈 «오늘 작업» — 왼쪽은 오늘 할 일의 본문, 오른쪽은 확인할 것과 이어하기.
+ * 두 제품의 홈 «오늘 수업» — 위에서부터 확인할 것 · 본문 판(한 주 → 반 | 학생) · 시험지 만들기와 이어하기.
  * 글자는 작업실의 네 단계(24 · 18 · 14 · 12), 조작은 44px. 제품색은 `--learn-*` 만 쓴다.
+ * `.columns` · `.column` 은 영어 «학교별 내신 대비»도 쓴다.
  */
 .home {
   padding: var(--workspace-page-padding, 16px 20px);
@@ -31,7 +32,8 @@
   border-radius: 12px;
   background: #fff;
 }
-.panelHead {
+.panelHead,
+.boardHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,7 +41,8 @@
   min-height: var(--control-height, 44px);
   margin-bottom: 8px;
 }
-.panelHead h2 {
+.panelHead h2,
+.boardHead h2 {
   margin: 0;
   outline: none;
   scroll-margin-top: 88px;
@@ -47,12 +50,6 @@
   font-weight: 750;
   line-height: 1.45;
   letter-spacing: -0.4px;
-}
-.count {
-  color: var(--learn-accent-hover);
-  font-size: var(--text-section, 18px);
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
 }
 .panelAction {
   display: flex;
@@ -115,15 +112,21 @@
 .error .quiet {
   color: inherit;
 }
-.pill {
+.pill,
+.todayMark {
   flex: none;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: var(--text-caption, 12px);
   font-weight: 700;
   line-height: 1.5;
+  letter-spacing: 0;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+.todayMark {
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
 }
 .pill[data-tone="warning"] {
   background: var(--learn-warning-bg);
@@ -160,12 +163,67 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ── 확인할 것 ────────────────────────────── */
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.checks h2 {
+  margin: 0;
+  font-size: var(--text-body, 14px);
+  font-weight: 750;
+}
+.checks ul {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  min-width: 0;
+}
+.checks button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--learn-warning-line);
+  border-radius: 8px;
+  background: var(--learn-warning-bg);
+}
+.checks button:hover {
+  border-color: var(--learn-warning);
+}
+.checks svg {
+  flex: none;
+  color: #6b7f9c;
+}
+.checks b {
+  margin-left: 8px;
+  color: var(--learn-warning);
+  font-size: var(--text-section, 18px);
+  font-weight: 750;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.checks .error {
+  flex: 1 1 100%;
+}
+
 /* ── 한 주 ────────────────────────────────── */
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   padding: 4px;
   border-radius: 10px;
   background: var(--learn-bg);
@@ -207,184 +265,293 @@
 .week button[aria-pressed="true"] strong {
   color: var(--learn-accent-hover);
 }
-/* 초안이 남은 날의 점 — 뜻은 단추의 읽는 이름과 아래 목록이 글로 말한다 */
+.week em {
+  color: var(--learn-warning);
+  font-style: normal;
+  font-weight: 700;
+}
+/* 좁아서 글을 못 쓰는 폭의 점 — 뜻은 단추의 읽는 이름이 말한다 */
 .week i {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #d97706;
 }
 
-/* ── 시간표 ───────────────────────────────── */
-.ended {
+/* ── 반 | 학생 ────────────────────────────── */
+.waiting {
+  min-height: 160px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.error + .split,
+.error + .empty {
+  margin-top: 16px;
+}
+.empty {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 64px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  width: 100%;
-  min-height: var(--control-height, 44px);
-  padding: 0 12px;
-  border-radius: 8px;
-  background: var(--learn-bg);
-  color: var(--muted, #596c86);
-  font-size: var(--text-body, 14px);
-  font-weight: 600;
 }
-.ended:hover {
-  background: var(--learn-soft);
-}
-.ended svg {
-  margin-left: auto;
-}
-.ended svg,
-.sheets svg {
-  transform: rotate(90deg);
-}
-.ended[aria-expanded="true"] svg,
-.sheets[aria-expanded="true"] svg {
-  transform: rotate(-90deg);
-}
-.timeline,
-.timeline ul,
-.todo,
-.resume {
+.classes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 620px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
 }
-.slot {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
+.classRow {
+  display: flex;
+  align-items: center;
   gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
 }
-.slot + .slot {
-  border-top: 1px solid #e8edf4;
+.classRow:hover {
+  background: var(--learn-bg);
+}
+.classRow[aria-current] {
+  border-color: var(--learn-line);
+  background: var(--learn-soft);
+}
+.classRow[data-ended]:not([aria-current]) strong,
+.classRow[data-ended]:not([aria-current]) .time {
+  color: var(--muted, #596c86);
+  font-weight: 600;
 }
 .time {
-  padding-top: 17px;
+  flex: none;
+  width: 44px;
   color: #3c4f6d;
   font-size: var(--text-body, 14px);
   font-weight: 750;
   line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.lesson {
-  padding: 6px 0;
+.classes[data-untimed] .time {
+  display: none;
 }
-.lesson + .lesson {
-  border-top: 1px solid #f0f3f8;
+.ratio {
+  flex: none;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.lesson[data-live] {
-  position: relative;
-}
-.lesson[data-live]::before {
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: -10px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--learn-accent-hover);
-  content: "";
-}
-.lessonMain {
+.detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 190px;
-  align-items: center;
   gap: 16px;
-  min-height: 48px;
+  min-width: 0;
+  padding: 4px 0 4px 24px;
+  border-left: 1px solid #e8edf4;
 }
-.lessonName {
+.detailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.detailHead > div:first-child {
+  min-width: 0;
+}
+.detailHead h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  min-width: 0;
-}
-.lessonName strong {
-  font-size: var(--text-body, 14px);
-  font-weight: 700;
-  line-height: 1.5;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--text-section, 18px);
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
   overflow-wrap: anywhere;
 }
-.lessonName strong[data-ended] {
+.detailHead p {
+  margin: 2px 0 0;
   color: var(--muted, #596c86);
-}
-.unit {
-  overflow: hidden;
-  color: #3c4f6d;
   font-size: var(--text-body, 14px);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.6;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
 }
-.sheets,
 .make {
   display: inline-flex;
   align-items: center;
-  justify-self: end;
-  gap: 8px;
+  justify-content: center;
   min-height: var(--control-height, 44px);
-  padding: 0 8px 0 12px;
+  padding: 0 14px;
+  border: 1px solid #d2ddeb;
   border-radius: var(--control-radius, 8px);
+  background: #fff;
+  color: #486185;
   font-size: var(--text-body, 14px);
   font-weight: 600;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
-.sheets:hover,
-.make:hover {
+.make[data-strong] {
+  border-color: var(--learn-line);
   background: var(--learn-soft);
-}
-.make {
-  padding: 0 12px;
   color: var(--learn-accent-hover);
 }
-.sheetList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 6px;
-  padding: 6px 0 10px !important;
+.make:hover {
+  border-color: var(--learn-focus);
 }
-.sheetList a {
+.make[data-strong]:hover {
+  background: var(--learn-soft-hover);
+}
+.work {
+  display: grid;
+  gap: 10px;
+}
+.work + .work {
+  padding-top: 16px;
+  border-top: 1px solid #e8edf4;
+}
+.workHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 28px;
+}
+.workHead h4 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-body, 14px);
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workHead h4 span {
+  margin-left: 8px;
+  font-weight: 600;
+}
+.workHead p {
+  margin: 0;
+  color: var(--muted, #596c86);
+  font-size: var(--text-body, 14px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.workHead .quiet {
+  margin: -8px -8px -8px auto;
+}
+.bar {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e8edf4;
+}
+.bar > span[data-tone="done"] {
+  background: var(--learn-done);
+}
+.bar > span[data-tone="warning"] {
+  background: #d97706;
+}
+.bar > span[data-tone="partial"] {
+  background: #9fb0c8;
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   min-height: var(--control-height, 44px);
   padding: 0 12px;
   border: 1px solid #dbe3ee;
   border-radius: 8px;
+  background: #fff;
   font-size: var(--text-body, 14px);
 }
-.sheetList a:hover {
+a.chip:hover {
   border-color: var(--learn-focus);
   background: var(--learn-soft);
 }
-.sheetList strong {
+.chip strong {
   overflow: hidden;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sheetList small {
+.chip small {
+  flex: none;
   color: var(--muted, #596c86);
   font-size: var(--text-caption, 12px);
+  font-weight: 600;
   white-space: nowrap;
 }
-.sheetList .pill {
-  margin-left: auto;
+.chip[data-tone="warning"] {
+  border-color: var(--learn-warning-line);
+  background: var(--learn-warning-bg);
 }
-.rest {
+.chip[data-tone="warning"] small {
+  color: var(--learn-warning);
+  font-weight: 700;
+}
+.chip[data-tone="done"] small {
+  color: var(--learn-done);
+}
+.chip[data-tone="partial"] small {
+  color: #3c4f6d;
+  font-weight: 700;
+}
+.roster {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
+  gap: 2px 12px;
+  margin: 0;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.roster strong {
+  color: var(--muted, #596c86);
+  font-weight: 600;
 }
 
-/* ── 할 일 · 이어하기 ─────────────────────── */
-.todo button,
+/* ── 이어하기 ─────────────────────────────── */
+.resume {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .resume button {
   display: flex;
   align-items: center;
@@ -395,23 +562,13 @@
   padding: 8px 12px;
   border-radius: 8px;
 }
-.todo button:hover,
 .resume button:hover {
   background: var(--learn-soft);
 }
-.todo svg,
 .resume svg {
   flex: none;
   color: #6b7f9c;
 }
-.todo b {
-  color: var(--learn-warning);
-  font-size: var(--text-section, 18px);
-  font-weight: 750;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.todo li + li,
 .resume li + li {
   border-top: 1px solid #f0f3f8;
 }
@@ -425,39 +582,10 @@
   background: var(--learn-soft);
 }
 
-/* ── 바로 만들기 ──────────────────────────── */
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px 4px 14px;
-  border: 1px solid #c9d6e6;
-  border-radius: 10px;
-}
-.search:focus-within {
-  border-color: var(--learn-accent);
-  box-shadow: 0 0 0 3px var(--learn-soft-hover);
-}
-.search > svg {
-  flex: none;
-  color: #6b7f9c;
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: var(--text-body, 14px);
-}
-.search input::placeholder {
-  color: #64748b;
-}
+/* ── 시험지 만들기 ────────────────────────── */
 .grades {
   display: grid;
   gap: 8px;
-  margin-top: 14px;
 }
 .gradeRow {
   display: flex;
@@ -527,56 +655,6 @@
   font-size: var(--text-caption, 12px);
 }
 
-/* ── 영어 과제 ────────────────────────────── */
-.tasks {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tasks li + li {
-  border-top: 1px solid #f0f3f8;
-}
-.tasks button {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 16px;
-  width: calc(100% + 24px);
-  min-height: 60px;
-  margin: 0 -12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-}
-.tasks button:hover {
-  background: var(--learn-soft);
-}
-.meter {
-  display: grid;
-  gap: 6px;
-  color: #3c4f6d;
-  font-size: var(--text-caption, 12px);
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-.meter > span:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 8px;
-}
-.bar {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #e8edf4;
-}
-.bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--learn-accent);
-}
-
 @media (max-width: 1280px) {
   .columns {
     grid-template-columns: minmax(0, 1fr) 312px;
@@ -585,21 +663,23 @@
   .column {
     gap: 16px;
   }
-  .lessonMain {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
-    gap: 12px;
+  .split {
+    grid-template-columns: 288px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .detail {
+    padding-left: 16px;
   }
 }
 @media (max-width: 1050px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* 한 줄로 서면 할 일이 맨 위 — 본문을 다 내려야 보이면 할 일이 아니다 */
-  .columns > .side {
-    display: contents;
+  .week em {
+    display: none;
   }
-  .columns > .side > :first-child {
-    order: -1;
+  .week i {
+    display: block;
   }
 }
 @media (max-width: 760px) {
@@ -608,6 +688,13 @@
   }
   .panel {
     padding: 12px 16px 16px;
+  }
+  .checks ul {
+    flex: 1 1 100%;
+    flex-direction: column;
+  }
+  .checks button {
+    width: 100%;
   }
   .week {
     gap: 2px;
@@ -623,28 +710,50 @@
     width: 6px;
     height: 6px;
   }
-  .lesson[data-live]::before {
-    left: -6px;
+  /* 폰에서는 반이 옆으로 넘어가고, 고른 반의 학생이 바로 아래에 선다 */
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
-  .slot {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 8px;
+  .classes {
+    flex-direction: row;
+    gap: 6px;
+    max-height: none;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .classes li {
+    flex: none;
+    max-width: 292px;
+  }
+  .classRow small {
+    white-space: nowrap;
+  }
+  .classRow {
+    height: 100%;
+    gap: 8px 10px;
+    border-color: #dbe3ee;
   }
   .time {
-    padding-top: 9px;
+    width: auto;
   }
-  .lessonMain {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
+  .detail {
+    padding: 14px 0 0;
+    border-top: 1px solid #e8edf4;
+    border-left: 0;
   }
-  .unit {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    font-size: var(--text-caption, 12px);
+  .detailHead .actions,
+  .detailHead .make {
+    flex: 1 1 auto;
   }
-  .sheets,
-  .make {
-    padding-inline: 8px 0;
+  .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chip {
+    padding: 0 10px;
   }
   .gradeRow {
     align-items: flex-start;
@@ -655,13 +764,5 @@
   .gradeRow button {
     min-width: 62px;
     padding: 0 10px;
-  }
-  .tasks button {
-    grid-template-columns: minmax(0, 1fr) 16px;
-    gap: 8px 12px;
-  }
-  .tasks .meter {
-    grid-row: 2;
-    grid-column: 1;
   }
 }

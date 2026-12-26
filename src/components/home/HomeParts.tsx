@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * 두 제품의 홈 «오늘 작업»이 같이 쓰는 틀 — 구역 · 할 일 줄 · 이어하기 목록.
+ * 두 제품의 홈 «오늘 수업»이 같이 쓰는 틀 — 구역 · 확인할 것 · 이어하기 목록.
  * 제품색은 작업실의 변수(`--learn-*`)가 정한다. 여기에는 과목을 적지 않는다.
  * 🔴 D-30 — 구역과 줄은 누르는 것이 아니다. 줄 전체가 눌리는 것은 `<button>` · `<a>` 뿐이다.
  */
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode } from "react";
 import { z } from "zod";
 
 import Icon, {
@@ -24,16 +24,11 @@ import h from "./Home.module.css";
 export function HomePanel({
   title,
   titleId,
-  titleRef,
-  count,
   action,
   children,
 }: {
   title: string;
   titleId?: string;
-  /** 할 일을 눌러 이 구역으로 옮겨 올 때의 초점 자리 */
-  titleRef?: Ref<HTMLHeadingElement>;
-  count?: number;
   action?: ReactNode;
   children: ReactNode;
 }) {
@@ -42,10 +37,7 @@ export function HomePanel({
   return (
     <section className={h.panel} aria-labelledby={id}>
       <div className={h.panelHead}>
-        <h2 id={id} ref={titleRef} tabIndex={titleRef ? -1 : undefined}>
-          {title}
-        </h2>
-        {count !== undefined && <span className={h.count}>{count}</span>}
+        <h2 id={id}>{title}</h2>
         {action && <div className={h.panelAction}>{action}</div>}
       </div>
       {children}
@@ -71,7 +63,7 @@ export function HomeError({
   );
 }
 
-export type HomeTodoItem = {
+export type HomeCheck = {
   id: string;
   label: string;
   /** 왜 · 어디의 일인가 — 짧게 */
@@ -81,44 +73,37 @@ export type HomeTodoItem = {
   onOpen: () => void;
 };
 
-/** «확인할 것» — 지금 손이 가야 하는 것만. 없으면 없다고 한 줄. */
-export function HomeTodo({
+/**
+ * «확인할 것» — 지금 손이 가야 하는 것만 본문 위에 한 줄로. 없으면 자리째 없다.
+ * 읽지 못한 것은 «없음»과 가른다 — 본문 판과 다른 읽기가 실패했을 때만 `error` 로 받는다(같은 읽기면 판이 말한다).
+ */
+export function HomeChecks({
   items,
-  loading = false,
-  failed = false,
+  error,
 }: {
-  items: HomeTodoItem[];
-  loading?: boolean;
-  /** 읽지 못했다 — «없습니다»라고 말하지 않는다 */
-  failed?: boolean;
+  items: HomeCheck[];
+  error?: ReactNode;
 }) {
+  if (!items.length) return error || null;
   return (
-    <HomePanel title="확인할 것">
-      {items.length ? (
-        <ul className={h.todo}>
-          {items.map((item) => (
-            <li key={item.id}>
-              <button type="button" onClick={item.onOpen}>
-                <span className={h.rowText}>
-                  <strong>{item.label}</strong>
-                  {item.detail && <small>{item.detail}</small>}
-                </span>
-                <b>{item.amount}</b>
-                <Icon name="chevron" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={h.none} aria-live="polite">
-          {failed
-            ? "확인할 것을 불러오지 못했습니다."
-            : loading
-              ? "확인하는 중입니다…"
-              : "확인할 것이 없습니다."}
-        </p>
-      )}
-    </HomePanel>
+    <section className={h.checks} aria-labelledby="home-checks-title">
+      <h2 id="home-checks-title">확인할 것</h2>
+      {error}
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <button type="button" onClick={item.onOpen}>
+              <span className={h.rowText}>
+                <strong>{item.label}</strong>
+                {item.detail && <small>{item.detail}</small>}
+              </span>
+              <b>{item.amount}</b>
+              <Icon name="chevron" size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

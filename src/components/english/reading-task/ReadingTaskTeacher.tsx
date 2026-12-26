@@ -10,6 +10,7 @@ import { useState } from "react";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 
 import s from "@/components/check-sheet/checkSheet.module.css";
+import type { TaskOpen, TaskOpenRequest } from "../views";
 import { periodText } from "./model";
 import t from "./readingTask.module.css";
 import type {
@@ -37,10 +38,18 @@ type View =
       weekly?: boolean;
     };
 
+const viewOf = (open: TaskOpen | undefined): View =>
+  !open
+    ? { at: "list" }
+    : "form" in open
+      ? { at: "form" }
+      : { at: "task", taskId: open.taskId };
+
 export function ReadingTaskTeacher({
   source,
   active = true,
   set,
+  openRequest,
   onBack,
   backLabel = "내 시험지",
 }: {
@@ -49,16 +58,26 @@ export function ReadingTaskTeacher({
   active?: boolean;
   /** 세트 화면에서 왔다 — 목록이 아니라 그 세트가 담긴 «과제 내기»로 열고, 그 «취소»는 부른 화면으로 돌아간다 */
   set?: ReadingSetOption;
+  /** 홈 «오늘 수업»에서 왔다 — 그 과제 · «과제 내기» · 목록으로 연다 */
+  openRequest?: TaskOpenRequest;
   /** 부른 화면으로 — 없으면 단추가 없다 */
   onBack?: () => void;
   backLabel?: string;
 }) {
   const [view, setView] = useState<View>(
-    set ? { at: "form", set } : { at: "list" },
+    set ? { at: "form", set } : viewOf(openRequest?.open),
   );
   const [status, setStatus] = useState("");
   /** 과제를 내는 중 — 응답이 올 때까지 «과제 내기»를 나가지 못한다 */
   const [creating, setCreating] = useState(false);
+  const [seenRequest, setSeenRequest] = useState(openRequest?.version);
+  if (openRequest && openRequest.version !== seenRequest && !creating) {
+    setSeenRequest(openRequest.version);
+    // 쓰던 «과제 내기»를 다시 부르면 쓰던 그대로 둔다
+    if (!(view.at === "form" && viewOf(openRequest.open).at === "form"))
+      setView(viewOf(openRequest.open));
+    setStatus("");
+  }
   const go = (next: View, message = "") => {
     setView(next);
     setStatus(message);
