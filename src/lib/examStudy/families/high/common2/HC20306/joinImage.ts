@@ -1,3 +1,4 @@
+import { conclusionRule } from "../HC20304/conclusionRule";
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
 import { E, at } from "../../check";
@@ -146,11 +147,13 @@ export const joinImage = spec<A>({
       ")\\end{cases}$이다.";
     const first = expr(m, a),
       second = expr(j, b),
-      line = answer < h ? first : second;
+      line = answer < h ? first : second,
+      constant = answer < h ? a : b;
     return {
       slots: [first, h, second, h, t, signed(d)],
       branch: branches[i]!,
       answer: tex(answer),
+      answerError: "결론에 다른 값을 썼다. " + conclusionRule,
       steps: [
         "먼저 역함수에 넣을 값을 구한다.",
         [
@@ -182,12 +185,11 @@ export const joinImage = spec<A>({
           "$이다. 두 기울기가 모두 " +
           (i ? "음수" : "양수") +
           "이므로 " +
-          range +
-          " 각 구간에서 기울기는 영이 아니며 전체 치역은 실수 전체의 집합이고 양쪽 치역은 겹치지 않는다.",
+          range,
         [
           "$f(" + h + ")=" + c + "$이다. 각 식을 입력에 대하여 풀면 " + inv,
           "두 식을 풀었으나 범위를 생략하거나 원래 구간을 썼다.",
-          "두 구간의 순서를 바꿔 적어도 된다. 앞 오류는 다시 깎지 않는다.",
+          "경계에서 두 식의 값이 같으므로 등호를 다른 한쪽에만 붙여도 된다.",
           "역함수의 입력 범위를 처음 구간과 같다고 보았다.",
           undefined,
           { evidence: "구간을 포함한 역함수의 식" },
@@ -205,12 +207,12 @@ export const joinImage = spec<A>({
             "$을 풀면 $" +
             expr(last, 0) +
             "=" +
-            (y - c) +
-            "$이므로 $x=" +
+            (y - constant) +
+            "$이다. 따라서 $x=" +
             answer +
             "$이다.",
           "입력 범위에 맞는 식을 택했으나 계산이 틀렸다.",
-          "선택한 식으로 바르게 계산하면 앞 오류는 다시 깎지 않는다.",
+          "구한 역함수의 식에 직접 대입하거나 일차방정식을 풀어도 된다. 대입식이 바르면 계산 실수와 따로 본다.",
           "상수항을 반대편에 옮길 때 부호를 그대로 두었다.",
           undefined,
           { evidence: "선택한 일차식으로 풀이" },
