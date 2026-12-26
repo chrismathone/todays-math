@@ -7,6 +7,7 @@ import {
   TRIP_CATALOG,
   DIGITS_CATALOG,
   PAIR_CATALOG,
+  MISS_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -23,6 +24,7 @@ const catalogs = {
   "M2-134": TRIP_CATALOG,
   "M2-135": DIGITS_CATALOG,
   "M2-136": PAIR_CATALOG,
+  "M2-137": MISS_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -63,6 +65,40 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function recover(c: string) {
+  const [a, b, m, n] = numbersInText(c);
+  const p = a / b;
+  // 성공과 실패 네 칸을 서현이만 맞힌 칸부터 채운다.
+  const miss = m / n,
+    sOnly = 1 - p - miss,
+    both = (p * sOnly) / (1 - p),
+    jOnly = 1 - miss - sOnly - both;
+  if (c.includes("혼자"))
+    return (sOnly + both) ** 2 + 2 * (sOnly + both) * (miss + jOnly);
+  if (c.includes("한 명만")) return jOnly + sOnly;
+  if (c.includes("모두 표적을 맞힐")) return both;
+  return both + sOnly;
+}
+function numbersInText(c: string) {
+  return (c.match(/\d+/g) ?? []).map(Number);
+}
+it("성공 여부 네 경우를 채우고 두 사람 모두 실패하는 비율을 바꾼다", () => {
+  for (const { body } of MISS_CATALOG.built()) {
+    const c = body.content;
+    expect(c).toContain("서로 영향을 주지 않고");
+    const p = recover(c);
+    verifyProbability(body, p);
+    expect(
+      recover(
+        c.replace(
+          /(못할 확률은 .*?\{)(\d+)\}/,
+          (_, first, t) => first + Number(t) * 2 + "}",
+        ),
+      ),
+    ).not.toBeCloseTo(p);
   }
 });
 

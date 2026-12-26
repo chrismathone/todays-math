@@ -46,6 +46,15 @@
         "gap-20261222|여러 가지 경우의 수|M2-136"
       ],
       "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "확률의 계산",
+      "typeKeys": [
+        "gap-20261222|확률의 계산|M2-137"
+      ],
+      "variants": 4
     }
   ]
 }

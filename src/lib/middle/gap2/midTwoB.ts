@@ -691,6 +691,103 @@ export const PAIR_CATALOG = fixedCatalog<Queue>(
     ),
 );
 
+type Attempts = {
+  a: Ratio;
+  both: Ratio;
+  ask: string;
+  fraction: Ratio;
+  calculation: string[];
+  errors: [string, Ratio][];
+};
+export const MISS_CATALOG = fixedCatalog<Attempts>(
+  [
+    {
+      a: [3, 8],
+      both: [1, 4],
+      ask: "서현이가 표적을 맞힐",
+      fraction: [3, 5],
+      calculation: [
+        "따라서 서현이가 맞힐 확률은 $1-\\dfrac{2}{5}=\\dfrac{3}{5}$이다.",
+      ],
+      errors: [
+        ["지우가 맞힐 확률로 나눈 뒤 1에서 뺌", [1, 3]],
+        ["서현이의 실패 확률로 답함", [2, 5]],
+        ["지우의 실패 확률에서 두 사람의 실패 확률을 뺌", [3, 8]],
+        ["한 명이라도 맞힐 확률을 답함", [3, 4]],
+      ],
+    },
+    {
+      a: [2, 5],
+      both: [9, 40],
+      ask: "두 사람이 모두 표적을 맞힐",
+      fraction: [1, 4],
+      calculation: [
+        "서현이가 맞힐 확률은 $1-\\dfrac{3}{8}=\\dfrac{5}{8}$이다.",
+        "두 사람 모두 맞히려면 각각 맞힐 확률을 곱하므로 $\\dfrac{2}{5}\\times\\dfrac{5}{8}=\\dfrac{1}{4}$이다.",
+      ],
+      errors: [
+        ["서현이의 실패 확률을 지우의 성공 확률에 곱함", [3, 20]],
+        ["한 명이라도 맞히면 된다고 봄", [31, 40]],
+        ["서현이의 성공 확률에서 멈춤", [5, 8]],
+        ["둘 다 맞히는 경우와 둘 다 빗나가는 경우를 같다고 봄", [9, 40]],
+      ],
+    },
+    {
+      a: [1, 4],
+      both: [2, 5],
+      ask: "두 사람 중 한 명만 표적을 맞힐",
+      fraction: [29, 60],
+      calculation: [
+        "서현이가 맞힐 확률은 $1-\\dfrac{8}{15}=\\dfrac{7}{15}$이다.",
+        "지우만 맞히거나 서현이만 맞혀야 한다. 이 두 경우는 동시에 일어날 수 없다.",
+        "그러므로 $\\dfrac{1}{4}\\times\\dfrac{8}{15}+\\dfrac{3}{4}\\times\\dfrac{7}{15}=\\dfrac{2}{15}+\\dfrac{7}{20}=\\dfrac{29}{60}$이다.",
+      ],
+      errors: [
+        ["두 사람이 성공할 확률을 곧바로 더함", [43, 60]],
+        ["서현이만 성공하는 경우만 셈", [7, 20]],
+        ["적어도 한 명이 맞히면 된다고 봄", [3, 5]],
+        ["두 사람 모두 맞힐 확률을 구함", [7, 60]],
+      ],
+    },
+    {
+      a: [5, 8],
+      both: [1, 6],
+      ask: "이와 같은 조건에서 서현이가 다시 혼자 두 번 던져 한 번 이상 표적을 맞힐",
+      fraction: [65, 81],
+      calculation: [
+        "서현이가 다시 두 번 던져 모두 빗나갈 확률은 $\\dfrac{4}{9}\\times\\dfrac{4}{9}=\\dfrac{16}{81}$이다.",
+        "한 번 이상 맞힐 확률은 $1-\\dfrac{16}{81}=\\dfrac{65}{81}$이다.",
+      ],
+      errors: [
+        ["두 번 다 맞혀야 한다고 생각함", [25, 81]],
+        ["두 번 다 실패할 확률로 답함", [16, 81]],
+        ["정확히 한 번만 맞히는 경우만 셈", [40, 81]],
+        ["한 번만 던질 때로 답함", [5, 9]],
+      ],
+    },
+  ],
+  (r) => {
+    const [x, y] = r.a,
+      [m, n] = r.both;
+    const fail = fracTex(y - x, y),
+      joint = fracTex(m, n);
+    return probability({
+      tag: "성공",
+      code: r.ask,
+      intro: `지우와 서현이가 표적을 향해 공을 한 번씩 던진다. 매번 던진 결과는 서로 영향을 주지 않고, 각자 표적을 맞힐 확률은 매번 같다. 지우가 표적을 맞힐 확률은 $${fracTex(x, y)}$이고 두 사람 모두 표적을 맞히지 못할 확률은 $${joint}$이다.`,
+      ask: r.ask,
+      fraction: r.fraction,
+      steps: [
+        `지우가 맞히지 못할 확률은 $1-${fracTex(x, y)}=${fail}$이다.`,
+        `두 사람이 모두 맞히지 못할 확률은 각자 맞히지 못할 확률의 곱이다.`,
+        `따라서 서현이가 맞히지 못할 확률은 $${joint}\\div${fail}=${fracTex(m * y, n * (y - x))}$이다.`,
+        ...r.calculation,
+      ],
+      errors: r.errors,
+    });
+  },
+);
+
 export const GAP2_MID_TWO_B: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -726,5 +823,12 @@ export const GAP2_MID_TWO_B: TypeEntry[] = [
     "M2-136",
     "지정한 세 사람 중 정확히 한 쌍만 이웃하는 줄의 수",
     PAIR_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "확률의 계산",
+    "M2-137",
+    "둘 다 실패할 확률로 한 사람의 성공 확률을 거꾸로 구해 이용하기",
+    MISS_CATALOG.pick,
   ),
 ];
