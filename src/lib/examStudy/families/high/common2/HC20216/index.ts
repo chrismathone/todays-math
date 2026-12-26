@@ -6,10 +6,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { rootSign } from "./root-sign";
 import { meanDomain } from "./mean-domain";
 import { groupPair } from "./group-pair";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20216",
-  specs: [groupPair, meanDomain],
+  specs: [groupPair, meanDomain, rootSign],
 };
