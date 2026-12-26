@@ -572,7 +572,6 @@ const outer = fixedCatalog(
 
 const feet = fixedCatalog(
   [
-    { a: 8, b: 5, t: 26, d: 34, ask: "AED", base: "BE" },
     { a: 5, b: 9, t: 28, d: 54, ask: "EAB", base: "EC" },
     { a: 7, b: 4, t: 33, d: 24, ask: "AED", base: "EC" },
     { a: 6, b: 11, t: 34, d: 39, ask: "DEC", base: "BE" },
