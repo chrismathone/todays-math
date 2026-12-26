@@ -191,14 +191,14 @@ const pentagon = fixedCatalog(
       "나머지 절반은 두 삼각형 $ABF, DCF$이므로 그 넓이의 합도 전체의 절반이다.",
       "따라서 삼각형 $CFG$의 넓이는 전체의 절반에서 삼각형 $ABF, DFG$의 넓이를 뺀 값이다.",
       "평행사변형에서 세 삼각형 $AHE, CFG, BEF$를 잘라 내면 오각형 $HEFGD$가 남는다.",
-      "따라서 세 사각형 $DBEH$와 두 삼각형 $DFG, ABF$의 넓이의 합에서 삼각형 $BEF$의 넓이를 빼면 된다.",
+      "따라서 사각형 $DBEH$와 두 삼각형 $DFG, ABF$의 넓이의 합에서 삼각형 $BEF$의 넓이를 빼면 된다.",
     ];
 
     const setup =
       "평행사변형 $ABCD$의 네 변 $AB, BC, CD, DA$ 위에 점 $E,F,G,H$를 각각 잡았다. ";
-    let data = `사각형 $DBEH$와 삼각형 $DFG, ABF, BEF$의 넓이가 차례로 $${u}, ${v}, ${w}, ${t}$`;
+    let data = `사각형 $DBEH$와 세 삼각형 $DFG, ABF, BEF$의 넓이가 차례로 $${u}, ${v}, ${w}, ${t}$`;
     if (tag === "밑변의 비") {
-      data = `사각형 $DBEH$와 삼각형 $DFG, ABF$의 넓이가 차례로 $${u}, ${v}, ${w}$이고 $${ratio("AEEB")}=3:2$`;
+      data = `사각형 $DBEH$와 두 삼각형 $DFG, ABF$의 넓이가 차례로 $${u}, ${v}, ${w}$이고 $${ratio("AEEB")}=3:2$`;
       lines.push(
         `삼각형 $ABF$와 $BEF$의 높이가 같으므로 삼각형 $BEF$의 넓이는 $${w}\\times\\dfrac{2}{3+2}=${t}$이다.`,
       );
@@ -208,7 +208,7 @@ const pentagon = fixedCatalog(
       lines.push(`사각형 $DBEH$의 넓이는 $200\\div2-${100 - u}=${u}$이다.`);
     }
     if (tag === "남은 밑변") {
-      data = `평행사변형 $ABCD$의 넓이는 $200$이고 사각형 $DBEH$와 삼각형 $DCF, BEF$의 넓이가 차례로 $${u}, ${100 - w}, ${t}$이다. $${ratio("DGGC")}=3:7$`;
+      data = `평행사변형 $ABCD$의 넓이는 $200$이고 사각형 $DBEH$와 두 삼각형 $DCF, BEF$의 넓이가 차례로 $${u}, ${100 - w}, ${t}$이다. $${ratio("DGGC")}=3:7$`;
       lines.push(
         `삼각형 $ABF$의 넓이는 $200\\div2-${100 - w}=${w}$이다.`,
         `삼각형 $DFG$와 $DFC$는 $F$에서 직선 $DC$까지의 높이가 같아 삼각형 $DFG$의 넓이는 $${100 - w}\\times\\dfrac{3}{10}=${v}$이다.`,
@@ -260,7 +260,7 @@ const relay = fixedCatalog(
       },
       names: "ABCDEFGH",
       segs: ["AB", "BC", "CA", "DE", "EB", "FG", "DC", "GH"],
-      sides: { A: 90, B: 225, C: 315, D: 180, G: 180, E: 0, F: 0, H: 0 },
+      sides: { A: 90, B: 225, C: 315, D: 180, G: 180, E: 0, F: 45, H: 45 },
       size: 256,
     });
     const inverse = tag.includes("안쪽"),
@@ -301,10 +301,10 @@ const relay = fixedCatalog(
 
 const paired = fixedCatalog(
   [
-    { a: 9, b: 6, k: 3, tag: "교점까지" },
-    { a: 12, b: 9, k: 3, tag: "밑변의 차" },
-    { a: 8, b: 12, k: 3, tag: "선분 전체" },
-    { a: 15, b: 9, k: 2, tag: "긴 쪽 조각" },
+    { a: 12, b: 8, k: 1.25, tag: "교점까지" },
+    { a: 16, b: 12, k: 1.25, tag: "밑변의 차" },
+    { a: 10, b: 14, k: 1.5, tag: "선분 전체" },
+    { a: 20, b: 12, k: 1.25, tag: "긴 쪽 조각" },
   ],
   ({ a, b, k, tag }) => {
     const n = a + b,
@@ -313,7 +313,7 @@ const paired = fixedCatalog(
       y = b * k,
       rev = tag === "선분 전체",
       end = tag === "밑변의 차";
-    const u = 0.36,
+    const u = 0.55,
       v = Math.sqrt((w / a) ** 2 - u * u),
       B: XY = [-a * u, a * v],
       C: XY = [0, 0];
@@ -328,8 +328,8 @@ const paired = fixedCatalog(
       },
       segs: ["AE", "AB", "BC", "CD", "DE", "AD"],
       names: "ABCDEX",
-      sides: { A: 225, B: 90, C: 270, D: 90, E: 315, X: 180 },
-      size: 245,
+      sides: { A: 225, B: 90, C: 270, D: 90, E: 315, X: 0 },
+      size: 240,
     });
     const given = `${ol("AC")}=${a}, ${end ? ol("AE") : ol("CE")}=${end ? n : b}, ${rev ? ol("BX") : ol("BC")}=${rev ? x : w}`;
     const ask = rev ? "BC" : end ? "CX" : "BX";
@@ -352,7 +352,7 @@ const paired = fixedCatalog(
             ["부분을 전체로 보고 나머지를 구함", (x * b) / n],
             ["대응비를 거꾸로 씀", (x * n) / b],
             ["두 부분을 같다고 봄", x * 2],
-            ["큰 삼각형의 DE를 답함", (w * b) / a],
+            ["삼각형 CDE의 DE를 답함", (w * b) / a],
           ]
         : [
             ["두 부분의 비를 바꿈", end ? x : y],
