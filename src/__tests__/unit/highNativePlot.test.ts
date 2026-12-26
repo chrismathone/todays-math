@@ -158,3 +158,44 @@ describe("무리함수와 옮긴 반비례 곡선", () => {
       expect(() => plot({ curves: [c] })).toThrow();
   });
 });
+
+it("좌표 이름표의 괄호, 쉼표, 두 수의 차례와 점의 실제 자리를 확인한다", async () => {
+  const p = { dots: [{ at: [-4, 2], name: "$(-4, 2)$" }] } as const;
+  const { spec, svg } = await show("endpoint-label", p, p);
+  const paths = [
+    ...svg.matchAll(/<path data-c="([0-9A-F]+)" d="([^"]*)"[^>]*>/g),
+  ];
+  const get = (code: string) => paths.find((m) => m[1] === code)!;
+  for (const [left, right] of [
+    ["28", "29"],
+    ["34", "32"],
+  ] as const) {
+    const a = get(left),
+      b = get(right);
+    // 글자의 원문과 위치는 두고 실제로 찍힌 두 글자의 모양만 맞바꾼다.
+    const swap = svg.replace(
+      /<path data-c="[0-9A-F]+" d="[^"]*"[^>]*>/g,
+      (tag) =>
+        tag === a[0]
+          ? tag.replace(a[2]!, b[2]!)
+          : tag === b[0]
+            ? tag.replace(b[2]!, a[2]!)
+            : tag,
+    );
+    expect(svgFaults(spec, swap)).toContain(
+      "이름표의 글자 모양이 다릅니다. $(-4, 2)$",
+    );
+  }
+  expect(svgFaults(spec, svg.replace(get("2C")[0], ""))).toContain(
+    "이름표의 글자가 빠졌거나 다릅니다. $(-4, 2)$",
+  );
+  for (const name of ["$)-4, 2($", "$(-4 2)$", "$(2, -4)$"]) {
+    const changed = { dots: [{ at: [-4, 2], name }] } as const;
+    expect(graphFaults(plot(changed), p).length).toBeGreaterThan(0);
+  }
+  // 원문과 찍힌 글자, 검산 대상의 이름까지 일치해도 좌표 자체가 틀린 경우이다.
+  const off = { dots: [{ at: [2, -4], name: "$(-4, 2)$" }] } as const;
+  expect(graphFaults(plot(off), off)).toContain(
+    "점과 이름표에 적힌 좌표가 다릅니다. $(-4, 2)$",
+  );
+});

@@ -346,6 +346,14 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
   /* 점과 끝점 */
   const dots = s.points ?? [];
   const marks = want.dots ?? [];
+  // 점과 이름표를 함께 옮겨도, 좌표로 적힌 이름은 실제 점의 위치와 같아야 한다.
+  for (const label of s.labels) {
+    const pair = /^\$\((-?\d+),\s*(-?\d+)\)\$$/.exec(label.text);
+    if (!pair) continue;
+    const location: Pt = [Number(pair[1]), Number(pair[2])];
+    if (!at(label.at, location) || !dots.some((d) => at(d.at, location)))
+      out.push(`점과 이름표에 적힌 좌표가 다릅니다. ${label.text}`);
+  }
   if (dots.length !== marks.length) out.push("표시한 점의 수가 다릅니다.");
   for (const m of marks) {
     const p = spot(m.at);
