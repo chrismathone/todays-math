@@ -2,7 +2,7 @@
 import type { TypeEntry } from "../types";
 import { mul, type Rad } from "./midD";
 import { type Built, fixedCatalog } from "./midKit";
-import { deg, fig, ol, R, leg, div, T, type XY } from "./midV";
+import { deg, fig, ol, R, sqrtQ, leg, div, T, type XY } from "./midV";
 import { bw, fit, polar, withCircle } from "./midW";
 import { withCircles } from "./midX";
 import { midGapEntry } from "./shared";
@@ -480,6 +480,50 @@ function chainItem([u, v, d]: (typeof CHAIN_ROWS)[number]) {
 }
 export const CHAIN_CATALOG = fixedCatalog(CHAIN_ROWS, chainItem);
 
+// 넓이를 두 번 주지 않도록 AD, CD는 곱만 준다. 넓이 a√3, AD·CD = 4b.
+// AD와 CD의 합의 제곱은 12a이고 곱의 네 배는 16b이므로 3a>4b이면 서로 다른 두 양의 길이가 있다.
+const DIAG_ROWS = [
+  [5, 1],
+  [7, 2],
+  [10, 3],
+  [9, 1],
+  [13, 4],
+  [16, 5],
+] as const;
+function diagItem([a, b]: (typeof DIAG_ROWS)[number]) {
+  const t = a - b,
+    square = 12 * t;
+  const core = "내접사각형의 두 대각이 같다고 보아 ABC를 정삼각형으로 풂";
+  const area = (k: number) => T(R(k, 1, 3));
+  return bw(
+    `diag|${b / a}`,
+    "diag",
+    sqrtQ(square),
+    [
+      { name: core, x: sqrtQ(4 * t) },
+      { name: "삼각형 ABC의 넓이에서 2로 나누지 않음", x: sqrtQ(square, 2) },
+      {
+        name: "삼각형 ACD의 넓이에서 2로 나누지 않음",
+        x: sqrtQ(12 * (a - 2 * b)),
+      },
+      { name: "밑변의 절반인 AH의 길이를 답함", x: sqrtQ(square, 4) },
+      { name: "사각형 전체를 삼각형 ABC의 넓이로 봄", x: sqrtQ(12 * a) },
+    ],
+    core,
+    `원에 내접하는 사각형 $ABCD$에서 $${ol("AB")}=${ol("BC")}$, $\\angle ADC=60^\\circ$, $${ol("AD")}\\times${ol("CD")}=${4 * b}$이다. 사각형 $ABCD$의 넓이가 $${area(a)}$일 때, 대각선 $AC$의 길이를 구하시오.`,
+    [
+      `대각선 $AC$를 긋자. 원에 내접한 사각형의 두 대각의 크기의 합은 $180^\\circ$이므로 $\\angle ABC=180^\\circ-60^\\circ=120^\\circ$이다.`,
+      `삼각형 $ACD$의 넓이는 $\\dfrac{1}{2}\\times${ol("AD")}\\times${ol("CD")}\\times\\sin 60^\\circ=\\dfrac{1}{2}\\times${4 * b}\\times\\dfrac{\\sqrt{3}}{2}=${area(b)}$이다.`,
+      `따라서 삼각형 $ABC$의 넓이는 $${area(a)}-${area(b)}=${area(t)}$이다.`,
+      `점 $B$에서 대각선 $AC$에 내린 수선의 발을 $H$라 하자. 이등변삼각형 $ABC$에서 $${ol("AC")}=x$라 하면 $${ol("AH")}=\\dfrac{x}{2}$이고 $\\angle BAH=\\dfrac{180^\\circ-120^\\circ}{2}=30^\\circ$이다.`,
+      `직각삼각형 $ABH$에서 $${ol("BH")}=${ol("AH")}\\times\\tan 30^\\circ=\\dfrac{\\sqrt{3}}{6}x$이다.`,
+      `삼각형 $ABC$의 넓이로부터 $\\dfrac{1}{2}\\times x\\times\\dfrac{\\sqrt{3}}{6}x=${area(t)}$이므로 $x^2=${square}$이다.`,
+      `길이는 양수이므로 $${ol("AC")}=${T(sqrtQ(square))}$이다.`,
+    ],
+  );
+}
+export const DIAG_CATALOG = fixedCatalog(DIAG_ROWS, diagItem);
+
 export const GAP2_MID_Z: TypeEntry[] = [
   midGapEntry(
     "중3",
@@ -508,5 +552,12 @@ export const GAP2_MID_Z: TypeEntry[] = [
     "M3-158",
     "한 점을 지나는 세 원과 세 내접사각형의 대각",
     CHAIN_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "원주각의 활용",
+    "M3-159",
+    "내접사각형의 대각과 넓이로 구하는 대각선의 길이",
+    DIAG_CATALOG.pick,
   ),
 ];

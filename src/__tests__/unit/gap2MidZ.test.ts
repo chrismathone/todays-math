@@ -5,6 +5,7 @@ import {
   ARC_CATALOG,
   TAN_CATALOG,
   CHAIN_CATALOG,
+  DIAG_CATALOG,
   FOOT_CATALOG,
   GAP2_MID_Z,
 } from "@/lib/middle/gap2/midZ";
@@ -19,6 +20,7 @@ import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
 const CATALOGS = {
+  "M3-159": DIAG_CATALOG,
   "M3-158": CHAIN_CATALOG,
   "M3-157": TAN_CATALOG,
   "M3-156": ARC_CATALOG,
@@ -179,7 +181,28 @@ function solveChain(c: string) {
   expect(candidates).toHaveLength(1);
   return candidates[0]!;
 }
+
+function solveDiag(c: string) {
+  expect(c).toContain("\\overline{AB}=\\overline{BC}");
+  const theta = (numAt(/ADC=(\d+)\^/, c) * Math.PI) / 180;
+  const p = numAt(/CD\}=(\d+)/, c),
+    s = numAt(/넓이가 \$([^$]+)\$/, c);
+  // 같은 두 변의 길이를 넓이에서 역산해 B를 원점으로 잡고 A와 C 사이의 거리를 잰다.
+  const angle = Math.PI - theta;
+  const r = Math.sqrt((2 * s - p * Math.sin(theta)) / Math.sin(angle));
+  const ac = Math.hypot(r - r * Math.cos(angle), r * Math.sin(angle));
+  // D에서 나가는 두 반직선 위에 곱 조건을 맞추는 두 길이가 실제 있는지도 확인한다.
+  const sum = Math.sqrt(ac * ac + 2 * p * (1 + Math.cos(theta)));
+  expect(sum * sum).toBeGreaterThan(4 * p);
+  const ad = (sum + Math.sqrt(sum * sum - 4 * p)) / 2,
+    cd = p / ad;
+  expect(
+    Math.hypot(ad - cd * Math.cos(theta), cd * Math.sin(theta)),
+  ).toBeCloseTo(ac, 9);
+  return ac;
+}
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M3-159": solveDiag,
   "M3-158": solveChain,
   "M3-157": solveTan,
   "M3-156": solveArc,
@@ -324,8 +347,55 @@ it("M3-155에서 현 하나를 바꾼 좌표 풀이가 원래 답을 거른다",
     expect(solveFoot(other)).not.toBeCloseTo(b.answer, 8);
   }
 });
+
+it("조건 하나를 바꾸면 각 풀이기의 답도 달라진다", () => {
+  const changes: Partial<Record<Id, RegExp>> = {
+    "M3-156": /=(\d+)\^/,
+    "M3-157": /=(\d+)\^/,
+    "M3-158": /보다 \$(\d+)\^/,
+    "M3-159": /CD\}=(\d+)/,
+  };
+  for (const [id, re] of Object.entries(changes)) {
+    for (const b of items(id as Id)) {
+      const changed = b.body.content.replace(re, (all: string, n: string) =>
+        all.replace(n, String(Number(n) + (id === "M3-158" ? 2 : 1))),
+      );
+      expect(SOLVE[id as Id](changed), b.key).not.toBeCloseTo(b.answer, 8);
+    }
+  }
+});
+it("세 원에서 잰 세 각이 주어진 비와 차를 만족하고 세 선분이 P에서 만난다", () => {
+  for (const b of items("M3-158")) {
+    const { points } = b.body.figureSpec as {
+      points: Record<string, { x: number; y: number; dot: boolean }>;
+    };
+    const pt = (n: string) => [points[n]!.x, points[n]!.y];
+    const angle = (s: string) => turn(pt(s[0]!), pt(s[1]!), pt(s[2]!));
+    const c = b.body.content,
+      r = grab(/CYD=(\d+):(\d+)/, c);
+    expect(angle("AXB") / angle("CYD")).toBeCloseTo(
+      Number(r[1]) / Number(r[2]),
+      4,
+    );
+    expect(angle("CYD") - angle("AXB")).toBeCloseTo(
+      numAt(/보다 \$(\d+)\^/, c),
+      2,
+    );
+    expect(angle("EZF")).toBeCloseTo(b.answer, 2);
+    for (const s of ["APD", "BPE", "CPF"]) expect(angle(s)).toBeCloseTo(180, 2);
+    for (const [o, names] of [
+      ["L", "AXB"],
+      ["M", "CYD"],
+      ["N", "EZF"],
+    ] as const) {
+      expect(points[o]!.dot).toBe(true);
+      const distance = (n: string) => len(sub(pt(n), pt(o)));
+      for (const n of names) expect(distance(n)).toBeCloseTo(distance("P"), 3);
+    }
+  }
+});
 describe("midZ — 그림", () => {
-  it("모든 문항에 그림 · 캔버스 300 · 치수와 각은 발문에 있는 값만", () => {
+  it("M3-155~158에 그림 · 캔버스 300 · 치수와 각은 발문에 있는 값만", () => {
     for (const id of IDS)
       for (const b of items(id)) {
         const f = b.body.figureSpec as
@@ -335,6 +405,10 @@ describe("midZ — 그림", () => {
               dimensions?: Record<string, { label: string }>;
             }
           | undefined;
+        if (id === "M3-159") {
+          expect(f, b.key).toBeUndefined();
+          continue;
+        }
         expect(f, b.key).toBeDefined();
         expect(f!.canvas?.width, b.key).toBe(300);
         const labels = [
