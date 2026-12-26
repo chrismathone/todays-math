@@ -236,8 +236,11 @@ export const imageOnCircle = spec<Args>({
     const projected = (y: number) => {
       const N = d * d + e * e,
         bias = d * z + e * y + c;
+      const coords = `${fracText(z * N - d * bias, N)}, ${fracText(y * N - e * bias, N)}`;
       return {
-        foot: `(${fracText(z * N - d * bias, N)}, ${fracText(y * N - e * bias, N)})`,
+        foot: coords.includes("\\dfrac")
+          ? `\\left(${coords}\\right)`
+          : `(${coords})`,
         x: fracText(z * N - 2 * d * bias, N),
       };
     };

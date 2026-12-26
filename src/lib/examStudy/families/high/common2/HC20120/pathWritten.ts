@@ -3,6 +3,7 @@ import { E, eq, n, res, need } from "../../check";
 import { spec, type Marked } from "../../spec";
 import {
   rootText,
+  ft,
   pt,
   lineOf,
   gcd2,
@@ -202,10 +203,14 @@ export const pathWritten = spec<Args>({
     const [j, k] = [side(L, A), side(L, B)];
 
     const D = image(B, L);
+    const alternative =
+      Number.isInteger(D.u) && Number.isInteger(D.v)
+        ? pt(D.u, D.v)
+        : `\\left(${ft(D.u)}, ${ft(D.v)}\\right)`;
     const c1: Marked = [
       `${unfold(A, L).replace("\\mathrm{A'}", "\\mathrm{C}")} ${AX}은 선분 $\\mathrm{AC}$의 수직이등분선이므로 $${seg("AP")}=${seg("CP")}$이다.`,
       "길이의 합과 같은 식과 그 근거 중 하나만 보였다.",
-      `점 $\\mathrm{B}$의 대칭점 $\\mathrm{D}${pt(D.u, D.v)}$를 써도 된다. 수선의 발과 거리로 길이의 합을 나타내고 근거를 밝혀도 만점이다.`,
+      `점 $\\mathrm{B}$의 대칭점 $\\mathrm{D}${alternative}$를 써도 된다. 수선의 발과 거리로 길이의 합을 나타내고 근거를 밝혀도 만점이다.`,
       `수선의 발 $${pt(t.h, t.k)}$에서 멈추어 그 점을 대칭점으로 잡았다.`,
       undefined,
       { evidence: "길이의 합을 바꿔 쓴 식과 그 근거" },
