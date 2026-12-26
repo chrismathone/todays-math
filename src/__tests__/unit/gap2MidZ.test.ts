@@ -4,6 +4,7 @@ import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
   ARC_CATALOG,
   TAN_CATALOG,
+  CHAIN_CATALOG,
   FOOT_CATALOG,
   GAP2_MID_Z,
 } from "@/lib/middle/gap2/midZ";
@@ -18,6 +19,7 @@ import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
 const CATALOGS = {
+  "M3-158": CHAIN_CATALOG,
   "M3-157": TAN_CATALOG,
   "M3-156": ARC_CATALOG,
   "M3-155": FOOT_CATALOG,
@@ -162,7 +164,23 @@ function solveTan(c: string) {
   const T = [(P[0]! * k) / 180, 0];
   return turn(P, T, [1, 0]);
 }
+function solveChain(c: string) {
+  const r = grab(/CYD=(\d+):(\d+)/, c),
+    d = grab(/보다 \$(\d+)\^/, c);
+  const candidates: number[] = [];
+  for (let i = 1; i < 180; i++) {
+    const j = i + Number(d[1]);
+    if (j >= 180 || i * Number(r[2]) !== j * Number(r[1])) continue;
+    for (let x = 1; x < 180; x++) {
+      const arcs = [i, j, x].map((v) => 360 - 2 * v);
+      if (arcs.reduce((s, t) => s + t, 0) === 360) candidates.push(x);
+    }
+  }
+  expect(candidates).toHaveLength(1);
+  return candidates[0]!;
+}
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M3-158": solveChain,
   "M3-157": solveTan,
   "M3-156": solveArc,
   "M3-155": solveFoot,

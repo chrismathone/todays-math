@@ -384,6 +384,102 @@ function tangentItem({ tag, t }: TanRow): Built {
 }
 export const TAN_CATALOG = fixedCatalog(TAN_ROWS, tangentItem);
 
+const CHAIN_ROWS = [
+  [5, 6, 21],
+  [5, 6, 23],
+  [7, 9, 30],
+  [6, 7, 19],
+  [8, 9, 14],
+] as const;
+function chainFig(x: number, y: number) {
+  const span = [180 - x, 180 - y, x + y - 180];
+  const pts: Record<string, XY> = { P: [0, 0] };
+  const sides: Record<string, number> = { P: 188 };
+  let start = 8;
+  const pairs = [
+    ["A", "X", "B", "L"],
+    ["C", "Y", "D", "M"],
+    ["E", "Z", "F", "N"],
+  ] as const;
+  for (const [i, [a, b, c, o]] of pairs.entries()) {
+    const half = span[i]! / 2,
+      mid = start + half;
+    pts[o] = polar(1, mid);
+    pts[a] = polar(2 * Math.cos((half * Math.PI) / 180), start);
+    pts[c] = polar(2 * Math.cos((half * Math.PI) / 180), start + 2 * half);
+    pts[b] = polar(2, mid);
+    sides[a] = start - 12;
+    sides[c] = start + 2 * half + 12;
+    sides[b] = mid;
+    sides[o] = mid + 90;
+    start += 2 * half + span[(i + 2) % 3]!;
+  }
+  const f = fig({
+    pts,
+    segs: [
+      "PA",
+      "AX",
+      "XB",
+      "BP",
+      "PC",
+      "CY",
+      "YD",
+      "DP",
+      "PE",
+      "EZ",
+      "ZF",
+      "FP",
+    ],
+    names: "AXBCYDEZFLMN",
+    sides,
+    size: 300,
+  });
+  const s = fit(
+    withCircles(f, [
+      ["L", "P"],
+      ["M", "P"],
+      ["N", "P"],
+    ]),
+  ) as Drawing & { points: Record<string, object> };
+  const [dx, dy] = polar(25, 188 - span[1]! / 2);
+  s.labels = {
+    ...(s.labels as object),
+    P: { text: "P", dx, dy: -dy, font_size: 14 },
+  };
+  for (const n of Object.keys(s.labels as object))
+    s.points[n] = { ...s.points[n], dot: true };
+  return s;
+}
+function chainItem([u, v, d]: (typeof CHAIN_ROWS)[number]) {
+  const k = d / (v - u),
+    x = k * u,
+    y = k * v,
+    z = 360 - x - y;
+  return angleProblem(
+    `chain|${x}|${y}`,
+    "chain",
+    z,
+    [
+      ["마지막 사각형에서 대각을 그대로 답함", 180 - z],
+      ["각 APB와 CPD를 더하지 않고 뺌", 180 - d],
+      ["원 L과 원 N에 내접한 사각형을 합동으로 봄", x],
+      ["원 M과 원 N에 내접한 사각형을 합동으로 봄", y],
+      ["각 APB를 CPD와 같다고 봄", 360 - 2 * y],
+      ["각 CPD를 APB와 같다고 봄", 360 - 2 * x],
+    ],
+    `세 사각형 $PAXB$, $PCYD$, $PEZF$는 각각 서로 다른 세 원 $L$, $M$, $N$에 내접한다. 세 선분 $AD$, $BE$, $CF$는 한 점 $P$에서 만나며 이 점에서 나가는 여섯 반직선은 시계 반대 방향으로 $PA$, $PB$, $PC$, $PD$, $PE$, $PF$의 순서이다. $\\angle AXB:\\angle CYD=${u}:${v}$이고 $\\angle CYD$가 $\\angle AXB$보다 $${deg(d)}$만큼 클 때, $\\angle EZF$의 크기를 구하시오.`,
+    [
+      `주어진 비에 따라 두 각의 크기를 차례로 $${u}x^\\circ$, $${v}x^\\circ$라 하면 두 각의 차가 $${deg(d)}$이므로 $(${v}-${u})x=${d}$이다. 따라서 $x=${k}$이다.`,
+      `그러므로 $\\angle AXB=${deg(x)}$, $\\angle CYD=${deg(y)}$이다.`,
+      `원에 내접한 사각형의 두 대각의 크기의 합은 $180^\\circ$이므로 $\\angle APB=180^\\circ-${deg(x)}=${deg(180 - x)}$, $\\angle CPD=180^\\circ-${deg(y)}=${deg(180 - y)}$이다.`,
+      `세 점 $A$, $P$, $D$가 한 직선 위에 있으므로 $\\angle BPC=180^\\circ-${deg(180 - x)}-${deg(180 - y)}=${deg(180 - z)}$이다.`,
+      `맞꼭지각이므로 $\\angle EPF=\\angle BPC=${deg(180 - z)}$이다. 사각형 $PEZF$는 원 $N$에 내접하므로 $\\angle EZF=180^\\circ-${deg(180 - z)}=${deg(z)}$이다.`,
+    ],
+    chainFig(x, y),
+  );
+}
+export const CHAIN_CATALOG = fixedCatalog(CHAIN_ROWS, chainItem);
+
 export const GAP2_MID_Z: TypeEntry[] = [
   midGapEntry(
     "중3",
@@ -405,5 +501,12 @@ export const GAP2_MID_Z: TypeEntry[] = [
     "M3-157",
     "접선에 평행한 변과 대각선의 교각 · 두 접점을 잇는 현과 지름의 교각",
     TAN_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "원주각의 활용",
+    "M3-158",
+    "한 점을 지나는 세 원과 세 내접사각형의 대각",
+    CHAIN_CATALOG.pick,
   ),
 ];
