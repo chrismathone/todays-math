@@ -65,7 +65,8 @@ export function useEnglishHome({
   const group = useReturnRefresh();
   const { again, login } = group;
   const today = schoolDay(now());
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [picked, setMonth] = useState<string | null>(null);
+  const month = picked ?? today.slice(0, 7);
 
   const heard = useRead(
     useCallback(() => listening.today(), [listening]),

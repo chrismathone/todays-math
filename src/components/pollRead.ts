@@ -9,7 +9,7 @@ export function pollRead(
   firstDelay = delay(),
 ) {
   let stopped = false;
-  let checkingLogin = false;
+  let loginError: unknown;
   let unsubscribe: (() => void) | undefined;
   let timer = setTimeout(tick, firstDelay);
 
@@ -23,22 +23,22 @@ export function pollRead(
     if (stopped) return;
     try {
       if (!(await read()) || stopped) return;
-      checkingLogin = false;
+      loginError = undefined;
     } catch (error) {
       if (stopped) return;
       const kind = readFailure(error);
       if (kind === "login") {
         // 한 번은 다음 주기에 다시 묻는다. 거듭 401이면 복귀 신호만 기다린다.
         unsubscribe = onWindowReturn(() => void tick());
-        if (checkingLogin) {
+        if (loginError) {
           failed(error);
           return;
         }
-        checkingLogin = true;
+        loginError = error;
       } else {
-        failed(error);
+        // 재확인 도중 다른 4xx로 끝나더라도 앞선 로그인 거절을 덮지 않는다.
+        failed(kind === "refused" && loginError ? loginError : error);
         if (kind === "refused") return;
-        checkingLogin = false;
       }
     }
     timer = setTimeout(tick, delay());

@@ -566,6 +566,26 @@ describe("private library board", () => {
   });
 
   // 느린 첫 읽기 중에 창을 오가면 매번 새로 읽느라 첫 목록이 끝없이 밀렸다(2026-12-26).
+  it("첫 응답을 기다리는 사이 다른 탭에서 저장하고 돌아오면 끝난 뒤 한 번 더 읽는다", async () => {
+    const gate = Promise.withResolvers<Response>();
+    const reads = vi
+      .fn()
+      .mockReturnValueOnce(gate.promise)
+      .mockImplementation(async () =>
+        listResponse([
+          boardItems[0]!,
+          { ...boardItems[1]!, title: "옆 탭에서 저장" },
+        ]),
+      );
+    vi.stubGlobal("fetch", reads);
+    render(<PrivateLibrary {...boardProps()} canExport={false} />);
+    fireEvent(document, new Event("visibilitychange"));
+    fireEvent.focus(window);
+    expect(reads).toHaveBeenCalledTimes(1);
+    await act(async () => gate.resolve(listResponse([boardItems[0]!])));
+    expect(await screen.findByText("옆 탭에서 저장")).toBeVisible();
+    expect(reads).toHaveBeenCalledTimes(2);
+  });
   it("does not restart a pending read when the window regains focus", async () => {
     const replies: ((response: Response) => void)[] = [];
     vi.stubGlobal(

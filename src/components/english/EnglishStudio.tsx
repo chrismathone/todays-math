@@ -342,6 +342,8 @@ function EnglishStudioContent({
   const [bankVersion, setBankVersion] = useState(0);
   const [readyBankSeed, setReadyBankSeed] = useState<EnglishBankMakerSeed>();
   const examsVersion = useRef(0);
+  // null은 읽기 완료. 조회 중에는 아직 목록이 확인하지 못한 등록분을 다음 조회로 넘긴다.
+  const pendingExams = useRef<EnglishExam[] | null>(null);
   // 저장 직후 갱신은 이전 GET을 대체한다. 취소를 무시한 응답도 쓰지 않는다.
   const inflight = useRef(new Map<string, AbortController>());
   // 셸이 주는 콜백은 렌더마다 바뀔 수 있다 — 딥링크 효과가 그것 때문에 다시 돌지 않게 최신 것을 ref 로 본다.
@@ -362,24 +364,33 @@ function EnglishStudioContent({
     };
   });
 
-  const loadExams = useCallback(async () => {
-    const version = ++examsVersion.current;
-    try {
-      const body = englishExamListResponseSchema.parse(
-        await read("/api/english/exams"),
-      );
-      if (version === examsVersion.current)
-        setExams({ status: "ready", data: body.data });
-    } catch (error) {
-      // 이미 보이는 목록(등록 직후 등)은 지우지 않는다 — 오류는 목록이 없을 때만 보인다
-      if (version === examsVersion.current)
-        setExams((previous) =>
-          previous.status === "ready"
-            ? previous
-            : { status: "error", message: messageOf(error) },
+  const loadExams = useCallback(
+    async (created: EnglishExam[] = []) => {
+      pendingExams.current = created;
+      const version = ++examsVersion.current;
+      try {
+        const body = englishExamListResponseSchema.parse(
+          await read("/api/english/exams"),
         );
-    }
-  }, [read]);
+        if (version !== examsVersion.current) return;
+        const added = created.filter(
+          (exam) => !body.data.some((item) => item.id === exam.id),
+        );
+        setExams({ status: "ready", data: [...added, ...body.data] });
+      } catch (error) {
+        // 이미 보이는 목록(등록 직후 등)은 지우지 않는다 — 오류는 목록이 없을 때만 보인다
+        if (version === examsVersion.current)
+          setExams((previous) =>
+            previous.status === "ready"
+              ? previous
+              : { status: "error", message: messageOf(error) },
+          );
+      } finally {
+        if (version === examsVersion.current) pendingExams.current = null;
+      }
+    },
+    [read],
+  );
   // 자료함에서 바로 들어오면 아래 대상 확인이 같은 목록을 최신 값으로 읽는다.
   const needExamList = exams.status === "loading" && !(bankSeed && canMake);
   useEffect(() => {
@@ -392,6 +403,7 @@ function EnglishStudioContent({
     if (!bankSeed || !canMake) return;
     const controller = new AbortController();
     const version = ++examsVersion.current;
+    pendingExams.current = [];
     void read("/api/english/exams", { signal: controller.signal })
       .then((value) => {
         const body = englishExamListResponseSchema.parse(value);
@@ -421,6 +433,9 @@ function EnglishStudioContent({
         );
         callbacks.current.onNotice(messageOf(error), "alert");
         callbacks.current.onBankSeedHandled?.(bankSeed.requestId);
+      })
+      .finally(() => {
+        if (version === examsVersion.current) pendingExams.current = null;
       });
     return () => controller.abort();
   }, [bankSeed, canMake, read]);
@@ -776,8 +791,9 @@ function EnglishStudioContent({
             ? { status: "ready", data: [created, ...current.data] }
             : { status: "ready", data: [created] },
         );
-        // 목록이 없던 채로 등록했으면 나머지를 다시 읽는다 — 실패해도 방금 등록한 시험은 남는다(loadExams)
-        if (!hadList) void loadExams();
+        // 첫 등록 직후에는 목록이 이미 보인다. 뒤이어 등록해도 앞서 보낸 목록을 교체한다.
+        if (!hadList || pendingExams.current)
+          void loadExams([created, ...(pendingExams.current ?? [])]);
         selectExam(created.id);
         onNewExamClose();
         onNotice("시험을 등록했습니다.");

@@ -159,6 +159,19 @@ describe("ListeningHome", () => {
     fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
     await waitFor(() => expect(l.calendar).toHaveBeenCalledTimes(2));
   });
+  it("자정 뒤 오늘 몫이 늦고 달력만 새 날짜면 빈 달로 알리지 않는다", async () => {
+    const l = loaders("busy");
+    show(l, true);
+    await waitFor(() => expect(l.calendar).toHaveBeenCalledTimes(1));
+    l.calendar.mockImplementationOnce(async (m) =>
+      fixtureCalendar(m, "2026-12-24", "quiet"),
+    );
+    l.today.mockRejectedValueOnce(new Error("503"));
+    await act(async () => fireEvent.focus(window));
+    expect(l.calendar).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("이 달에는 과제가 없습니다.")).toBeNull();
+    expect(screen.getByText("달력을 불러오지 못했습니다.")).toBeVisible();
+  });
   it("자정에 달력 조회가 실패해도 오늘을 다음 과제로 쓰지 않는다", async () => {
     const l = loaders("quiet");
     l.today

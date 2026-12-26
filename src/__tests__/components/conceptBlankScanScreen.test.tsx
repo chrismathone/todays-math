@@ -495,9 +495,19 @@ it("여분에서만 1쪽 이름 촬영을 안내한다", async () => {
   expect(app.start).not.toHaveBeenCalled();
 });
 describe("scan confirmation and evidence UI", () => {
-  it.each([1, 2])(
-    "채점 중 401이 %i번이면 상태만 다시 확인하고 성공 뒤 오류를 걷는다",
-    async (failures) => {
+  it.each(
+    [
+      [401],
+      [401, 401],
+      [401, 503, 401],
+      [401, 400],
+      [401, 403],
+      [401, 409],
+      [401, 503, 503],
+    ].map((codes) => ({ codes })),
+  )(
+    "채점 조회 $codes 동안 로그인 확인이 실패하면 이름을 가리고 성공 뒤 다시 보인다",
+    async ({ codes }) => {
       const app = assignedSource();
       const done = {
         ...view,
@@ -512,10 +522,8 @@ describe("scan confirmation and evidence UI", () => {
         state: "checking",
         job: { kind: "grade", startedAt: new Date().toISOString() },
       });
-      for (let i = 0; i < failures; i++)
-        app.get.mockRejectedValueOnce(
-          new ScanRequestError("로그인 재확인", 401),
-        );
+      for (const code of codes)
+        app.get.mockRejectedValueOnce(new ScanRequestError("조회 거절", code));
       app.get.mockResolvedValue(done);
       vi.useFakeTimers();
       try {
@@ -534,17 +542,26 @@ describe("scan confirmation and evidence UI", () => {
         await act(() => vi.advanceTimersByTimeAsync(1200));
         await act(() => vi.advanceTimersByTimeAsync(2500));
         expect(app.get).toHaveBeenCalledTimes(3);
-        if (failures === 2) {
-          expect(screen.queryByText(/강하린 · 솔빛반/)).toBeNull();
+        if (codes.length === 3)
+          await act(() => vi.advanceTimersByTimeAsync(2500));
+        if (codes.length > 1 && codes.at(-1) !== 503) {
+          expect(document.body).not.toHaveTextContent("강하린");
           expect(screen.getByRole("alert")).toHaveTextContent("로그인");
           await act(() => vi.advanceTimersByTimeAsync(10000));
-          expect(app.get).toHaveBeenCalledTimes(3);
+          expect(app.get).toHaveBeenCalledTimes(codes.length + 1);
           await act(async () => {
             fireEvent.focus(window);
           });
-          expect(app.get).toHaveBeenCalledTimes(4);
+          if (codes.at(-1) !== 401) {
+            // 400·403·409에서는 로그인 안내로 마치고 자동 갱신도 멈춘다.
+            expect(app.get).toHaveBeenCalledTimes(codes.length + 1);
+            return;
+          }
+          expect(app.get).toHaveBeenCalledTimes(codes.length + 2);
         }
-        expect(screen.queryByText("로그인 재확인")).toBeNull();
+        expect(document.body).toHaveTextContent("강하린");
+        expect(screen.queryByText("로그인 확인이 필요합니다.")).toBeNull();
+        if (codes.at(-1) === 503) expect(app.get).toHaveBeenCalledTimes(4);
       } finally {
         vi.useRealTimers();
       }

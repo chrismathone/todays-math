@@ -1078,6 +1078,43 @@ describe("AI 시험 총평(ea-commentary)", () => {
     ).toMatchObject({ forceRegenerate: true });
   });
 
+  it.each([401, 200])(
+    "분석 중 401·503 → %i 순서에서 로그인 거절은 한 번의 성공으로만 지운다",
+    async (status) => {
+      const row = detail({ status: "ANALYZING" });
+      let count = 0;
+      routes = (c) => {
+        if (c.url === "/api/exam-analysis/p1") {
+          count++;
+          if (count === 2) return new Response(null, { status: 401 });
+          if (count === 3) return new Response(null, { status: 503 });
+          if (count === 4 && status === 401)
+            return new Response(null, { status });
+          return ok({ data: count === 1 ? row : detail() });
+        }
+        return papersRoute()(c) ?? templateRoute(c);
+      };
+      render(<ExamAnalysisView />);
+      const open = await screen.findByRole("button", {
+        name: `${row.title} 열기`,
+      });
+      vi.useFakeTimers();
+      try {
+        await act(async () => fireEvent.click(open));
+        await act(() => vi.advanceTimersByTimeAsync(2000));
+        expect(screen.getByRole("heading", { name: row.title })).toBeVisible();
+        await act(() => vi.advanceTimersByTimeAsync(1000));
+        if (status === 401) {
+          expect(screen.queryByRole("heading", { name: row.title })).toBeNull();
+          expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+          await act(async () => fireEvent.focus(window));
+        }
+        expect(screen.getByRole("heading", { name: row.title })).toBeVisible();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
   it("연속 401 뒤 시험지를 내리고 복귀 때 다시 확인한다", async () => {
     const row = detail({ status: "ANALYZING" });
     let count = 0;

@@ -66,10 +66,12 @@ const task = (
 });
 
 function open({
+  clock = NOW,
   scene = "busy",
   tasks = [],
   week = { count: 0, solvedLater: 0 },
 }: {
+  clock?: () => Date;
   scene?: HomeScene;
   tasks?: EnglishReadingStudentTask[];
   week?: { count: number; solvedLater: number };
@@ -90,7 +92,7 @@ function open({
         reading={reading as unknown as ReadingSource}
         weekly={weekly as unknown as ReadingWeeklySource}
         hrefs={HREFS}
-        now={NOW}
+        now={clock}
       />,
     );
   return { listening, reading, weekly, show };
@@ -195,6 +197,35 @@ describe("영어 홈 — 할 과제", () => {
 
 describe("영어 홈 — 넓은 화면의 달력", () => {
   const month = (name = "2026년 12월") => screen.findByRole("region", { name });
+  it("달을 고르지 않았으면 새해 첫 복귀에서 1월을 읽는다", async () => {
+    let nowDate = new Date("2026-12-31T14:59:30Z");
+    const { show, listening } = open({
+      scene: "busy",
+      tasks: [task("새 과제")],
+      clock: () => nowDate,
+    });
+    listening.today
+      .mockResolvedValueOnce({ date: "2026-12-31", homeworks: [] })
+      .mockResolvedValueOnce({ date: "2027-01-01", homeworks: [] });
+    listening.calendar.mockImplementation(async (month) =>
+      fixtureCalendar(
+        month,
+        listening.today.mock.calls.length === 1 ? "2026-12-31" : "2027-01-01",
+        "clear",
+      ),
+    );
+    show();
+    await month();
+    nowDate = new Date("2026-12-31T15:01:00Z");
+    await act(async () => {
+      fireEvent.focus(window);
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(listening.today).toHaveBeenCalledTimes(2);
+    expect(listening.calendar).toHaveBeenLastCalledWith("2027-01");
+    expect(await month("2027년 1월")).toBeVisible();
+    expect(listening.calendar).toHaveBeenCalledTimes(2);
+  });
   const day = (cal: HTMLElement, name: string) =>
     within(cal).findByRole("button", { name });
 

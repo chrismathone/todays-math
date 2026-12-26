@@ -237,7 +237,8 @@ export function ListeningHome({
                   month={month}
                   days={days}
                   failed={
-                    monthly.state === "failed"
+                    monthly.state === "failed" ||
+                    (monthly.state === "done" && calendar && !currentCalendar)
                       ? "달력을 불러오지 못했습니다."
                       : null
                   }

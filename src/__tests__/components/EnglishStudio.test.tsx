@@ -245,6 +245,54 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("목록이 오기 전에 두 시험을 등록해도 첫 시험만 든 늦은 조회가 둘째 시험을 지우지 못한다", async () => {
+    const release = Promise.withResolvers<void>(),
+      stale = Promise.withResolvers<void>();
+    const first = { ...ENGLISH_MOCK_EXAMS[0]!, school: "처음 등록 중학교" };
+    const second = { ...ENGLISH_MOCK_EXAMS[1]!, school: "나중 등록 중학교" };
+    let calls = 0,
+      creates = 0;
+    server.use(
+      http.get("/api/english/exams", async () => {
+        const no = ++calls;
+        if (no === 1) await release.promise;
+        if (no === 2) await stale.promise;
+        return HttpResponse.json({
+          data: no === 1 ? [] : no === 2 ? [first] : [second, first],
+        });
+      }),
+      http.post("/api/english/exams", () =>
+        HttpResponse.json({ data: ++creates === 1 ? first : second }),
+      ),
+    );
+    render(<Harness log={makeLog()} />);
+    const add = async (school: string) => {
+      if (!screen.queryByRole("dialog"))
+        fireEvent.click(
+          screen.getAllByRole("button", { name: /새 시험 등록/ }).at(-1)!,
+        );
+      const dialog = within(await screen.findByRole("dialog"));
+      fireEvent.change(dialog.getByRole("textbox", { name: "학교 이름" }), {
+        target: { value: school },
+      });
+      fireEvent.click(dialog.getByRole("button", { name: "등록" }));
+      await screen.findByRole("button", { name: school });
+    };
+
+    await waitFor(() => expect(calls).toBe(1));
+    await add(first.school);
+    await waitFor(() => expect(calls).toBe(2));
+    await add(second.school);
+    release.resolve();
+    stale.resolve();
+    await waitFor(() => expect(calls).toBe(3));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: second.school }),
+      ).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.getByRole("button", { name: first.school })).toBeVisible();
+  });
   it("«새 시험 등록» 창에서 등록하면 그 시험이 골라진다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);

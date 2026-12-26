@@ -391,14 +391,16 @@ function PrivateLibraryContent({
   const requestId = useRef(0);
   /** 지금 읽고 있는 번호 — 창에 돌아올 때 겹쳐 읽지 않게 한다. */
   const reading = useRef(0);
+  const returnQueued = useRef(false);
   const invalidateReads = useCallback(() => ++requestId.current, []);
   // Background refreshes preserve rows and dialogs. Only the latest read may
   // update the list, including when a mutation completes during an older read.
   const refresh = useCallback(
-    async (quiet = false) => {
+    async function readLibrary(quiet = false) {
       const request = invalidateReads();
       if (!client) return;
       reading.current = request;
+      returnQueued.current = false;
       if (!quiet) setLoading(true);
       try {
         const next = await client.library<StoredLibraryKind>(
@@ -413,12 +415,18 @@ function PrivateLibraryContent({
         setError("");
       } catch (cause) {
         if (request !== requestId.current) return;
-        if (readFailure(cause) === "login") setLibraryDenied(true);
+        if (readFailure(cause) === "login") {
+          returnQueued.current = false;
+          setLibraryDenied(true);
+        }
         if (readFailure(cause) === "refused") setItems([]);
         setError(cloudError(cause));
       } finally {
         if (reading.current === request) reading.current = 0;
-        if (request === requestId.current) setLoading(false);
+        if (request === requestId.current) {
+          setLoading(false);
+          if (returnQueued.current) void readLibrary(true);
+        }
       }
     },
     [client, invalidateReads, branchId, mineOnly, english],
@@ -436,17 +444,12 @@ function PrivateLibraryContent({
     for (const source of extras) if (source.unauthorized) source.onRefresh();
   };
   const returned = useEffectEvent(() => {
-    if (loginRequired) void retryDenied();
-  });
-  useEffect(() => {
-    if (loginRequired) return onWindowReturn(() => returned());
-  }, [loginRequired]);
-  const focused = useEffectEvent(() => {
-    if (
-      loginRequired ||
-      (reading.current !== 0 && reading.current === requestId.current)
-    )
+    if (loginRequired) return void retryDenied();
+    // 읽는 동안 다른 탭에서 저장했을 수 있다. 복귀 신호가 겹쳐도 이번 응답이 끝난 뒤 한 번만 더 확인한다.
+    if (reading.current !== 0 && reading.current === requestId.current) {
+      returnQueued.current = true;
       return;
+    }
     void refresh(true);
     void refreshPublications();
   });
@@ -458,13 +461,13 @@ function PrivateLibraryContent({
       if ((event as CustomEvent).detail === storageScope) void refresh(true);
     };
     // 읽는 중에 다시 부르면 먼저 간 읽기를 버리게 되어, 느린 때일수록 첫 목록이 더 늦는다.
-    window.addEventListener("focus", focused);
+    const stop = onWindowReturn(() => returned());
     window.addEventListener("private-library-change", changed);
     return () => {
       invalidateReads();
       invalidatePublications();
       window.removeEventListener("private-library-change", changed);
-      window.removeEventListener("focus", focused);
+      stop();
     };
   }, [
     refresh,
