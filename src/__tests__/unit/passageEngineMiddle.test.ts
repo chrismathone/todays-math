@@ -5,6 +5,7 @@ import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
 import {
   carriedIssues,
   checkUnit,
+  newWritingIssues,
   fromJudge,
   GUESS_ISSUE,
   guessedBefore,
@@ -31,6 +32,7 @@ import {
 } from "@/lib/english/passage-engine/plan";
 import {
   blindPrompt,
+  reviewPrompt,
   scenarioSystem,
   writerPrompt,
   writerSystem,
@@ -593,6 +595,62 @@ const draftOf = (
 const issues = (slot: UnitSlot, draft: UnitDraft) =>
   checkUnit(slot, draft).join("\n");
 
+describe("새 원고에서만 고쳐 쓰는 자리", () => {
+  const slot = slotFor({
+    questions: [{ q: 1, type: "insertion", level: "high", answer: 1 }],
+  });
+  it("중등 삽입 상에서 순서말이나 바로 뒤의 한 낱말 짝만으로 풀면 돌려보낸다", () => {
+    for (const marked of [
+      "A or B? [[1.1||The second way helps two people check the amount.]] You're one of them.",
+      "A or B? [[1.1||In either case, we have a choice.]] We can go.",
+      "A race. [[1.1||The computer gives you the winner’s time.]] That time belongs to someone else!",
+      "A bulb. [[1.1||Much of what they make travels down to this hidden part and stays there.]] The bulb uses that stored food.",
+    ]) {
+      const draft = draftOf(marked);
+      expect(newWritingIssues(slot, draft).join()).toContain("지시어");
+      expect(newWritingIssues(slotFor(), draft)).toEqual([]);
+    }
+  });
+  it("중등의 외국 돈 계산과 글에 없는 낱말 틀을 따로 찾는다", () => {
+    const draft = draftOf("Add 25 cents twice and give back two quarters.");
+    draft.glossary = [
+      { word: "from A to B", ko: "부터" },
+      { word: "quarter", ko: "25센트" },
+    ];
+    expect(newWritingIssues(slot, draft)).toHaveLength(2);
+    expect(newWritingIssues(slot, draftOf("The first quarter ends."))).toEqual(
+      [],
+    );
+    const wrong = draftOf(TEXT);
+    wrong.glossary = [
+      { word: "sit down", ko: "앉다" },
+      { word: "for a long time", ko: "오래" },
+      { word: "in the park", ko: "공원에서" },
+    ];
+    expect(newWritingIssues(slot, wrong)).toHaveLength(1);
+    expect(newWritingIssues(slot, wrong).join()).toContain("in the park");
+  });
+  it("한 낱말만 따라가면 되는지 다음 문장의 호응과 여러 번 나온 말도 구별한다", () => {
+    const draft = draftOf(
+      "A time. [[1.1||She records the time.]] That time is wrong. [[1.2||]] That time looks better.",
+    );
+    expect(newWritingIssues(slot, draft)).toEqual([]);
+    const obvious = draftOf(
+      "A time. [[1.1||She records the time.]] That time is wrong. [[1.2||]] A new day starts.",
+    );
+    expect(newWritingIssues(slot, obvious).join()).toContain("지시어");
+  });
+  it("고2에서 한 문장에 겹친 추상 명사만 골라낸다", () => {
+    const draft = draftOf(
+      "The automatic collection and transmission of weather data allow a single website to display observations from multiple locations.",
+    );
+    expect(newWritingIssues(slotFor({ grade: "고2" }), draft).join()).toContain(
+      "추상 명사",
+    );
+    expect(newWritingIssues(slotFor({ grade: "고3" }), draft)).toEqual([]);
+  });
+});
+
 describe("학년에 맞는가", () => {
   it("쉬운 중1 글은 지난다", () => {
     expect(issues(slotFor(), draftOf(TEXT))).toBe("");
@@ -829,6 +887,28 @@ describe("학년에 맞는가", () => {
 
 describe("중학교 지시문", () => {
   const scenario = { id: "x", situation: "글감", point: "말", arc: "전개" };
+  it("중학교 삽입 상은 양쪽의 뜻으로 두 후보를 가르고, 고2는 주체와 동작을 드러낸다", () => {
+    const slot = slotFor({
+      questions: [{ q: 1, type: "insertion", level: "high", answer: 1 }],
+    });
+    const prompt = writerPrompt(slot, scenario);
+    expect(prompt).toContain("다른 자리 한 곳");
+    expect(prompt).toContain("돈 단위");
+    expect(prompt).toContain("from A to B");
+    const review = reviewPrompt([
+      {
+        slot,
+        draft: draftOf(
+          "A. [[1.1||New.]] B. [[1.2||]] C. [[1.3||]] D. [[1.4||]] E. [[1.5||]] F.",
+        ),
+      },
+    ]);
+    expect(review).toContain("두 자리가 맞으면");
+    expect(review).toContain("지시어 하나");
+    expect(writerPrompt(planBatch("고2", 1)[0], scenario)).toContain(
+      "추상 명사",
+    );
+  });
   it("모든 칸의 지시문에 빈 자리가 없고 고등학생용 말이 섞이지 않는다", () => {
     for (const grade of MIDDLE_GRADES) {
       for (const slot of planBatch(grade, 1)) {

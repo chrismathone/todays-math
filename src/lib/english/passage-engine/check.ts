@@ -491,6 +491,81 @@ function earlyPoints(
   });
 }
 
+/** 쓰고 고칠 때만 돌려보낸다. 이미 검수한 글의 싣기 · 재검사는 checkUnit이 맡는다. */
+export function newWritingIssues(slot: UnitSlot, draft: UnitDraft): string[] {
+  const issues: string[] = [];
+  const texts = originalsOf(draft);
+  if (slot.grade === "고2") {
+    for (const sentence of texts.flatMap((text) =>
+      text.split(/(?<=[.!?])\s+/),
+    )) {
+      // 추상 명사의 흔한 접미사로 후보를 좁힌다. 실제로 주체와 동작이 흐려졌는지는 검수자가 본다.
+      const nouns = englishTokens(sentence).filter((word) =>
+        /(?:[ts]ions?|ments?|ness|ities|ity|uncertainty)$/.test(word),
+      );
+      if (nouns.length >= 3)
+        issues.push(
+          `한 문장에 추상 명사가 겹칩니다(${nouns.join(", ")}). 주체와 동작을 동사로 풀어 쓰세요.`,
+        );
+    }
+  }
+  if (!isMiddle(slot.grade)) return issues;
+  const text = texts.join("\n");
+  if (
+    /\b(?:cents?|dimes?|nickels?|pence|shillings?)\b/i.test(text) ||
+    (/\bquarters?\b/i.test(text) &&
+      /\b(?:cash|bills?|coins?|change|dollars?|pay|price|buy|cost)\b/i.test(
+        text,
+      ))
+  )
+    issues.push(
+      "외국 돈 단위와 거스름돈 계산을 몰라도 풀 수 있는 상황으로 고치세요.",
+    );
+  for (const { word } of draft.glossary) {
+    // hasPhrase는 from A to B의 A와 B를 빈칸으로 본다. 풀이에는 실제 표현이 필요하다.
+    if (/\s/.test(word) && !hasPhrase(text, word.toLowerCase()))
+      issues.push(
+        `낱말 풀이 «${word}»에 글에 없는 표현이 있습니다. 본문에 나온 표현을 그대로 적으세요.`,
+      );
+  }
+  for (const { q, type, level } of slot.questions) {
+    if (type !== "insertion" || level !== "high") continue;
+    const places = draft.texts.flatMap(({ marked }) => {
+      const pieces = piecesOf(marked);
+      return pieces.flatMap((mark, i) => {
+        if (typeof mark === "string" || mark.q !== q) return [];
+        const after = pieces[i + 1];
+        const echo =
+          typeof after === "string"
+            ? /^\s*(?:That|This|These|Those) ([a-z]+)\b/i
+                .exec(after)?.[1]
+                .toLowerCase()
+            : undefined;
+        return [{ given: mark.original, echo }];
+      });
+    });
+    const answer = places.find((one) => one.given);
+    if (!answer) continue;
+    const { given, echo } = answer;
+    // 같은 명사를 받는 지시어가 다른 후보 자리에도 있으면 짝만으로 고를 수 없다.
+    const uniqueEcho =
+      echo &&
+      englishTokens(given).includes(echo) &&
+      places.filter((place) => place.echo === echo).length === 1;
+    if (
+      /^(?:The (?:first|second|third|former|latter|other)|In (?:either case|both cases)|This|That|These|Those|Both|Either|Neither)\b/i.test(
+        given,
+      ) ||
+      /\b(?:this|these|those) [a-z]/i.test(given) ||
+      uniqueEcho
+    )
+      issues.push(
+        `문항 ${q}: 지시어 하나로 자리가 드러날 수 있습니다. 앞의 사실과 뒤의 결과를 함께 읽어야 고를 수 있게 고치세요.`,
+      );
+  }
+  return issues;
+}
+
 export function checkUnit(
   slot: UnitSlot,
   draft: UnitDraft,
