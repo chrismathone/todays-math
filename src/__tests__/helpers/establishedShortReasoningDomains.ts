@@ -108,6 +108,13 @@ export const establishedShortReasoningDomains = new Map<string, number>([
   ["reasoning-m2-lower-system-midpoint-witnesses", 8],
   ["reasoning-m2-lower-system-missing-denominator", 8],
   ["reasoning-m2-lower-system-shuffled-coordinates", 8],
+  // gap4d — 중3-2 서술형 여섯 갈래, 갈래마다 두 문항(2026-12-26 등록)
+  ["reasoning-m3-gap4-alternating-chords", 2],
+  ["reasoning-m3-gap4-chord-altitude", 2],
+  ["reasoning-m3-gap4-three-equal-areas", 2],
+  ["reasoning-m3-gap4-trapezoid-diameter", 2],
+  ["reasoning-m3-gap4-trig-root-error", 2],
+  ["reasoning-m3-gap4-two-exterior-angles", 2],
   // m3WrittenPhase2NinthStats
   ["reasoning-m3-high-box-feasible-record-counts", 8],
   ["reasoning-m3-high-box-overlap-unmarked-score", 8],

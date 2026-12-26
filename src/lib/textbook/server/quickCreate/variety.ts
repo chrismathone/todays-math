@@ -529,12 +529,14 @@ function seedRequiredFamilies<T extends LessonProblem>(
           !stems.has(member.stemKey),
       )
       .map((member, order) => ({ member, order }))
+      // 교재가 고른 난이도 안의 문항이 먼저(원장님 12-26) — 그 안에서 자리 난이도에 가깝게.
+      // 그 유형에 교재 난이도의 문항이 없을 때만 밖의 문항으로 유형을 채운다.
       .sort(
         (a, b) =>
-          Math.abs(ladderIndex(a.member.row.difficulty) - target) -
-            Math.abs(ladderIndex(b.member.row.difficulty) - target) ||
           Number(!difficulties.includes(a.member.row.difficulty)) -
             Number(!difficulties.includes(b.member.row.difficulty)) ||
+          Math.abs(ladderIndex(a.member.row.difficulty) - target) -
+            Math.abs(ladderIndex(b.member.row.difficulty) - target) ||
           a.order - b.order,
       );
     for (const { member } of candidates) {

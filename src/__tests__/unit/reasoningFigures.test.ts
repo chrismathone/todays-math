@@ -39,15 +39,15 @@ describe("서술형 작도 · 실제 조판본 검수", () => {
             !statistics &&
             !printed.typeset &&
             /[가-힣]/.test(printed.text) &&
-            /^[가-힣A-Za-z ℃()]+$/.test(printed.text)
+            /^[가-힣A-Za-z0-9 ℃()]+$/.test(printed.text)
           ) {
             // Native v2 graph labels use a baseline plus upright text spans.
             // Apply the same conservative native width allowance to ASCII
-            // units and Korean characters before checking the frame.
+            // units, digits (그림그래프의 «10개») and Korean before checking the frame.
             const metrics = statisticsLabelMetrics({
               ...printed,
               text: printed.text
-                .replace(/[A-Za-z]/g, " ")
+                .replace(/[A-Za-z0-9]/g, " ")
                 .replaceAll("℃", "가"),
             });
             l = {
