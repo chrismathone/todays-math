@@ -1,3 +1,4 @@
+import { fillTable } from "../../lib/examStudy/families/high/common2/HC20304/fillTable";
 import { describe, it, expect } from "vitest";
 import {
   reassociate,
@@ -51,4 +52,21 @@ it("HC20304 합성 순서를 바꾼 값과 음수에서 절댓값을 빠뜨린 �
   expect(F(-17) - 5).toBe(10);
   expect(19 - G(-2)).toBe(6);
   expect(F(-17) - G(-2)).toBe(2);
+});
+it("HC20304 일대일대응 표에서 안쪽 g를 생략하면 입력이 달라진다", () => {
+  let seen = 0;
+  for (const args of fillTable.more!.each()) {
+    const item = fillTable.make(...(args as Parameters<typeof fillTable.make>));
+    const table = item.slots.slice(0, 4).map(Number);
+    const xs = [2, 4, 7, 13];
+    let i = 0;
+    const stem = (fillTable.prompt as readonly string[])[
+      item.form!
+    ]!.replaceAll("@", () => String(item.slots[i++]));
+    for (const [, u] of stem.matchAll(/\(f\\circ g\)\((\d+)\)/g)) {
+      expect(table[xs.indexOf(Number(u))]).not.toBe(Number(u));
+      seen++;
+    }
+  }
+  expect(seen).toBe(9);
 });

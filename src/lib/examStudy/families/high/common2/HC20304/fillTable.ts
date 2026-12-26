@@ -39,14 +39,14 @@ function solve(
     remaining,
     z,
     k,
-    answer: z - k,
+    answer: (query(g, p) === p ? z : s) - k,
     errors: [
       k - z,
       z + k,
       t - s,
       u - v,
       p - w,
-      z - t,
+      ...(query(g, p) === p ? [z - t] : [z - k, t - z]),
       z - s,
       ...candidates.filter((y) => y !== z).map((y) => y - k),
       z - z,
@@ -57,7 +57,7 @@ const selected: Args[] = [
   [[2, 2, 13, 7], 4, 7, 4, 2, 13],
   [[4, 4, 2, 4], 7, 7, 13, 4, 13],
   [[2, 13, 2, 7], 2, 13, 4, 2, 13],
-  [[2, 2, 7, 13], 4, 7, 2, 2, 13],
+  [[7, 7, 2, 13], 4, 7, 2, 7, 13],
   [[2, 2, 7, 4], 7, 4, 13, 2, 17],
 ];
 const prompt =
@@ -67,6 +67,7 @@ const prompts = [
   prompt.replace("$(f\\circ g)(@)=@$", "$(g\\circ f)(@)=@$"),
   prompt.replace("$(f\\circ g)(@)=@$일 때", "$(f\\circ g)(@)+f(@)=@$이면"),
 ];
+const query = (g: number[], p: number) => (g.join() === "7,7,2,13" ? 2 : p);
 const mode = (g: number[]) =>
   g.join() === "2,2,13,7" ? 1 : g.join() === "2,2,7,4" ? 2 : 0;
 function trial([g, p, q, r, t, s]: Args, f: number[]) {
@@ -146,7 +147,8 @@ export const fillTable = spec<Args>({
             .filter((row) => trial(args, row))
             .map(
               (row) =>
-                at(row, p) - at(row, special === 1 || special === 2 ? 13 : w),
+                at(row, query(args[0], p)) -
+                at(row, special === 1 || special === 2 ? 13 : w),
             ),
         );
       const good = answers(bij);
@@ -235,7 +237,7 @@ export const fillTable = spec<Args>({
       "여러 칸을 표나 식으로 한꺼번에 정해도 근거가 있으면 만점이다.";
     return {
       form: 0,
-      slots: [...g, p, t, q, t, r, s, p, w],
+      slots: [...g, p, t, q, t, r, s, query(g, p), w],
       answer: tex(answer),
       branch: branches[i]!,
       answerError: "결론에 다른 값을 썼다. " + conclusionRule,
@@ -314,7 +316,13 @@ export const fillTable = spec<Args>({
           undefined,
           { evidence: "남은 대응" },
         ],
-        "따라서 구하는 값은 $" + z + "-" + k + "=" + answer + "$이다.",
+        "따라서 구하는 값은 $" +
+          (query(g, p) === p ? z : s) +
+          "-" +
+          k +
+          "=" +
+          answer +
+          "$이다.",
       ],
     };
   },
@@ -369,7 +377,10 @@ export const fillTable = spec<Args>({
         at(row, at(g, q!)) === a &&
         at(row, at(g, r!)) === s,
     );
-    need(f.length === 1 && p === y && w !== y && a === t, "대응이 하나");
+    need(
+      f.length === 1 && query(g, p!) === y && w !== y && a === t,
+      "대응이 하나",
+    );
     const val = (x: number) => at(f[0]!, x);
     return res(
       n(val(y!) - val(w!)),
