@@ -4,11 +4,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { admissible } from "./admissible";
 import { absoluteEqual } from "./absolute-equal";
 import { jointBound } from "./joint-bound";
 import { findFalse } from "./find-false";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20215",
-  specs: [findFalse, jointBound, absoluteEqual],
+  specs: [findFalse, jointBound, absoluteEqual, admissible],
 };
