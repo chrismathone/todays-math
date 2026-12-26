@@ -208,6 +208,10 @@ it("분할점 네 길이와 교점의 위치를 대조한다", () =>
     line(p, "ADB", "AEC", "BPE", "CPD");
     const [a, b, x, y, z] = nums(c);
     expect(len(p, "AD") / len(p, "DB")).toBeCloseTo(a / b, 4);
+    if (c.includes("AC}=")) {
+      expect(len(p, "CP") / len(p, "PD")).toBeCloseTo(x / y, 4);
+      return (z * len(p, "AE")) / len(p, "AC");
+    }
     expect(len(p, "AE") / len(p, "EC")).toBeCloseTo(x / y, 4);
     expect(a * y).not.toBe(b * x);
     const scale =

@@ -445,6 +445,25 @@ const cross = fixedCatalog(
       minW: 310,
       size: 240,
     });
+
+    if (a === 3)
+      return numeric(
+        "역산",
+        "교점에서 두 번째 변으로",
+        21,
+        `삼각형 $ABC$의 두 변 $AB, AC$ 위에 점 $D,E$를 각각 잡고 두 선분 $CD, BE$의 교점을 $P$라 하자. $${ratio("ADDB")}=3:2$, $${ol("CP")}=55$, $${ol("PD")}=14$, $${ol("AC")}=54$일 때 선분 $AE$의 길이를 구하시오.`,
+        [
+          "$D$를 지나 $BE$와 평행한 직선이 직선 $AC$와 만나는 점을 $F$라 하자.",
+          "삼각형 $ABE$에서 $DF\\parallel BE$이므로 $AF:AE=AD:AB=3:5$이다. 따라서 점 $F$는 $A,E$ 사이에 있다.",
+          "$AF:FE=3:2$이므로 $AE:FE=5:2$이다.",
+          "삼각형 $CDF$에서 $PE\\parallel DF$이므로 $CE:EF=CP:PD=55:14$이다.",
+          "$EF$가 $14$칸이면 $AE$는 $14\\times5\\div2=35$칸이다.",
+          "$AE:EC=35:55=7:11$이므로 $AE=54\\times7\\div18=21$이다.",
+        ],
+        [["AD와 DB의 비가 그대로 AC에 옮겨 간다고 봄", (54 * 3) / 5]],
+        image,
+      );
+
     const g = lengths[given]!,
       ans = lengths[ask]!,
       rev = given !== "CD";
