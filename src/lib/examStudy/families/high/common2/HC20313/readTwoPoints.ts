@@ -44,7 +44,7 @@ export const readTwoPoints = spec<A>({
   ),
   args: [],
   more: {
-    domain: "두 점은 끝점이 아니고 각 점의 두 좌표를 축에 표시한다.",
+    domain: "끝점을 제외한 두 점 옆에 각각 좌표를 표시한다.",
     when: "한 점만 고정하면 다른 점에서 실제로 다른 값이 나오는 두 식이 있다.",
     branch: branches.join(" / "),
     load: "좌표 두 쌍, 연립, 함숫값",
