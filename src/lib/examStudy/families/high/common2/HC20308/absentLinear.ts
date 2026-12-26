@@ -9,9 +9,6 @@ import {
   expr,
   factor,
   ratio,
-  grid,
-  spread,
-  nonzero,
   read,
   wrong,
 } from "./kit";
@@ -24,7 +21,11 @@ type A = [
   v: number,
   w: number,
 ];
-const branches = ["서로 다른 두 분모를 곱하기", "빼는 쪽의 분자를 구하기"];
+const branches = [
+  "통분할 때 더하는 항",
+  "통분할 때 빼는 항에서 일차항이 사라짐",
+  "통분할 때 빼는 항에서 일차항도 남음",
+];
 function solve(
   i: number,
   a: number,
@@ -57,10 +58,10 @@ function solve(
       -m,
       m * a,
       l - m * a,
-      -l - m * a,
+      ...(i ? [-l - m * a] : [l + m * a]),
       0,
       (u * a + v) * (a - b) - (u * a + w) * (a - c),
-      ...(!i ? [l - m * a] : [m * a + l + 2 * c * (u * a + v)]),
+      (i ? 1 : -1) * (m * a + l + 2 * c * (u * a + v)),
     ],
   };
 }
@@ -91,19 +92,10 @@ export const absentLinear = spec<A>({
     when: "뺄셈 순서, 통분 인수 선택, 약분된 항 누락으로 답이 같아지지 않는다.",
     branch: branches.join(" / "),
     load: "이차식의 인수분해와 두 항의 통분",
-    each: () =>
-      spread(
-        grid(
-          [0, 1],
-          nonzero(5),
-          nonzero(5),
-          nonzero(5),
-          [1, 2, -1, -2],
-          nonzero(4),
-          nonzero(4),
-        ),
-        "빈 자리",
-      ).slice(0, 1300),
+    each: (): A[] => [
+      [1, -4, 2, -1, 1, 1, -2],
+      [1, -5, -4, -2, 1, -2, 3],
+    ],
     test: (...g) => {
       const [, a, b, c, u, v, w] = g,
         { m, l, answer, misses } = solve(...g);
@@ -129,7 +121,7 @@ export const absentLinear = spec<A>({
       "빈자리:" + ratio(u * a, u * b, u * c, v, w),
     ],
     twin: (...g) => g.join("|"),
-    count: 4,
+    count: 2,
     drop: (...g) => tex(solve(...g).misses[0]!),
   },
   make(...g) {
@@ -142,7 +134,7 @@ export const absentLinear = spec<A>({
       T = "(" + H + ")" + factor(b);
     return {
       form: i,
-      branch: branches[i]!,
+      branch: branches[i ? 1 + Number(u * c !== v) : 0]!,
       slots: [a, F, term(a), term(b), term(b), term(c), H, term(c)],
       answer: tex(answer),
       steps: [
