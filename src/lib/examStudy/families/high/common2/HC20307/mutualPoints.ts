@@ -39,8 +39,7 @@ function solve(m: number, j: number, h: number, c: number) {
       h + l + r,
       p + q + 2 * h,
       root + (pair ? p + q : 0),
-      h + root + (pair ? p + h : 0),
-      h + root + (pair ? q + h : 0),
+      ...(pair ? [h + root + p + h, h + root + q + h] : []),
       3 * h + l + r + p,
       2 * h + l + r + 2 * h + p + q,
     ],
@@ -127,7 +126,7 @@ export const mutualPoints = spec<A>({
           "$이다. 각 입력 범위에 맞는 값은 $x=" +
           fixed +
           "$뿐이다.",
-        "$p<q$이면 $f(p)>f(q)$이다. 두 입력이 같은 조각에 있으면 $q-p$가 $p$와 $q$의 차에 기울기를 곱한 값이어서 기울기가 $-1$이어야 한다. 그런 조각은 없다.",
+        "좌표를 맞바꾸어도 조건이 같으므로 서로 다른 두 좌표는 $p<q$인 경우만 먼저 본다. 두 입력이 같은 구간에 있으면 $q-p$가 $p$와 $q$의 차에 기울기를 곱한 값이어서 기울기가 $-1$이어야 한다. 그런 조각은 없다.",
         "$p\\le " +
           h +
           "<q$이면 $u=p" +
