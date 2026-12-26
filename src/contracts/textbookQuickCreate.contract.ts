@@ -178,6 +178,11 @@ const quickCreateRequestBase = textbookRequestSchema.extend({
   /** 칸 여섯의 지면 색 — 교재 설정에 저장한다. 없으면 지금 색. */
   theme: textbookThemeSchema.optional(),
   insertLectureQr: z.boolean().optional(),
+  /**
+   * 일일테스트 연계(원장님 2026-12-26) — 차시마다 미리 만든 일일테스트의 다섯 유형을 교재 문항에 담고,
+   * 시험지 문항(네 회차 · 같은 문항의 다른 형식)은 뺀다. 끌 때는 칸을 싣지 않는다(옛 요청 해시 그대로).
+   */
+  linkDailyTests: z.boolean().optional(),
   title: textbookTitleSchema
     .transform((title) => title.trim())
     .refine((title) => title.length > 0)

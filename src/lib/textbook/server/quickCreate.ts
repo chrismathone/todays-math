@@ -287,6 +287,7 @@ export async function createQuickTextbook(
           ...(input.theme ? { theme: input.theme } : {}),
           ...academyConfigEntry(academy),
           ...(input.insertLectureQr ? { insertLectureQr: true } : {}),
+          ...(input.linkDailyTests ? { linkDailyTests: true } : {}),
         });
         await tx.execute(
           `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count", "display_code", "title", "updated_at")
