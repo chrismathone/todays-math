@@ -91,13 +91,15 @@ export const commonPoint = spec<A>({
           "=" +
           expr(b, -b).replace("x", "m") +
           "$이다.",
-        "따라서 $n=" +
-          expr(-k, k).replace("x", "m") +
-          "$이고 $g(x)=m(" +
-          expr(1, -k) +
-          ")" +
-          signed(k) +
-          "$이다.",
+        a === 2
+          ? "따라서 $g(x)=m(x-2)+2$이다."
+          : "따라서 $n=" +
+            expr(-k, k).replace("x", "m") +
+            "$이고 $g(x)=m(" +
+            expr(1, -k) +
+            ")" +
+            signed(k) +
+            "$이다.",
         "모든 $m\\ne 0$에 대하여 $g(" +
           k +
           ")=" +
