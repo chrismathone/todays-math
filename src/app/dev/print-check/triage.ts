@@ -398,7 +398,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     verdict: "내부",
     sheet: "exam-study",
     line: "기출 대비 그래프의 눈금·점 이름·길이가 화면과 같고 잘리지 않는다",
-    prep: "기출 대비 연습에서 그림 있는 유형을 만들어 2단으로 출력",
+    prep: "학교별 내신 대비에서 그림 있는 유형을 만들어 2단으로 출력",
     how: "기출 대비 생성은 결정적(src/lib/examStudy · 유료 모델 없음). 그림 필수 가족을 generateExamStudy 로 고정 seed 생성 → ExamPracticeWorkspace 가 쓰는 WorksheetPrint 로 1·2단 Chromium A4 렌더(Vite 하네스 또는 로그인한 로컬 dev). 판정: 화면 SVG 와 지면 SVG 바이트 동일, 그림 bbox 가 단 안·다음 문항과 겹침 0, 그림 라벨(labelTexts — <text> 만 세지 말 것)에 공개 조건의 눈금·점 이름·길이 전부 포함, 음영 영역 path 존재.",
     notes:
       "그림 정보의 «뜻이 맞나»는 엔진의 조건 검산 몫이고 지면은 같은 SVG 를 싣는지만 본다.",

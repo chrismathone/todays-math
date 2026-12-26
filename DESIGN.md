@@ -36,7 +36,8 @@
 | 앱 셸·탐색·계정·최대화 | [UnifiedWorkspace.tsx](src/components/unified/UnifiedWorkspace.tsx), [Workroom.module.css](src/components/unified/Workroom.module.css)   |
 | 의미색·글자 토큰       | [globals.css](src/app/globals.css), [fonts.ts](src/app/fonts.ts)                                                                         |
 | 페이지 제목과 행동     | [WorkspacePageHeader.tsx](src/components/unified/WorkspacePageHeader.tsx), [CSS](src/components/unified/WorkspacePageHeader.module.css)  |
-| 수학 홈·최근 작업      | [WorkroomHome.tsx](src/components/unified/WorkroomHome.tsx), [CSS](src/components/unified/WorkroomHome.module.css)                       |
+| 두 제품의 홈 «오늘 수업» | [공용 화면 TodayScreen.tsx](src/components/home/TodayScreen.tsx) · [한 주와 반 TodayBoard.tsx](src/components/home/TodayBoard.tsx) · [CSS](src/components/home/Home.module.css), 자료만 넘기는 [수학 WorkroomHome.tsx](src/components/unified/WorkroomHome.tsx) · [영어 EnglishToday.tsx](src/components/english/EnglishToday.tsx) |
+| 두 제품의 학교별 내신 대비 | [공용 틀 ExamPrep.tsx](src/components/exam-prep/ExamPrep.tsx) · [CSS](src/components/exam-prep/ExamPrep.module.css), [수학 ExamPracticeWorkspace.tsx](src/components/exam-practice/ExamPracticeWorkspace.tsx) · [영어 EnglishPrepView.tsx](src/components/english/EnglishPrepView.tsx) |
 | 시험지 범위·문항 구성  | [ExamBuilder.tsx](src/components/exam-builder/ExamBuilder.tsx), [CSS](src/components/exam-builder/ExamBuilder.module.css)                  |
 | 자료·세트 행 목록      | [PrivateLibrary.tsx](src/components/unified/PrivateLibrary.tsx), [EnglishLibraryView.tsx](src/components/english/EnglishLibraryView.tsx) |
 | 영어 메뉴별 기준       | [메뉴별 적용표](docs/design/workspace-ui-rules-20261008.md)                                                                              |
@@ -163,7 +164,7 @@
 
 - `WorkspacePageHeader`가 h1·짧은 설명·오른쪽 행동을 소유한다. 공통 높이는 최소 60px, 아래 간격 16px, 행동 간격 8px다.
 - 부모가 페이지 제목을 그렸으면 자식은 h2부터 쓴다. 상단 breadcrumb는 h1의 대체물이 아니다.
-- 수학 홈은 숨긴 h1 뒤에 바로 작업을 시작하는 기존 예외다. 이를 근거로 모든 화면 제목을 숨기지 않는다.
+- 두 제품의 홈도 같은 머리를 쓴다. 제목은 «오늘 수업», 설명은 그 화면이 하는 일 한 줄이다. 날짜는 머리가 아니라 한 주 띠 위에 선다(D-169).
 - 로컬 탭은 최상위 사이드바와 다른 위계다. 기존 `role=tab`이면 화살표 이동을 포함한 탭 동작을 유지한다. 단순 pressed 버튼 그룹에 이름만 tab이라고 붙여 역할을 바꾸지 않는다.
 - 검색과 핵심 범위는 항상 보인다. 부가 조건은 펼침으로 두고 활성 조건과 해제 방법을 남긴다. 필터 초기화가 자료·시험 선택까지 지우지 않게 한다.
 
@@ -221,19 +222,28 @@
 
 4/8/12/16/20/24px는 **새 작업의 간격 척도**이며 같은 이름의 전역 spacing 변수가 이미 있다는 뜻은 아니다. 기존 gap 18/22px 같은 값은 이유 있는 구현 차이로 기록한다. 외곽 여백은 셸 또는 페이지 한 곳만 소유한다.
 
-### 5.2 홈: 현재 맥락과 실제 작업
+### 5.2 홈과 학교별 내신 대비: 두 과목이 같은 화면
 
 ```text
-페이지 제목                                      주 행동
-주 작업 열                              보조 열(340px 기본)
-학교·시험 선택                          시험 날짜·실제 준비 수량
-시험 자료 목록                          출제 설정·관리
-최근 문제 세트 목록
+오늘 수업 · 설명                                  새 시험지 만들기
+확인할 것(있을 때만)
+날짜 · 한 주 띠
+반 목록(340px)            고른 반: 그날의 시험지 · 과제 · 학생 · 다음 행동
+시험지 만들기(학년) · 자료 가져오기               이어하기(360px)
+
+학교별 내신 대비 · 설명                           주 행동
+학교 · 시험 고르기                                이번 시험 준비(세 걸음)
+범위 또는 자료                                    출제 설정
+대비 문제
 ```
 
-영어 홈은 자료와 최근 세트가 주 영역이다. 보조 열은 1250px 이하에서 300px, 1050px 이하에서 한 열로 합친다. 학교가 세 개 이하면 칩, 네 개 이상이면 선택기를 쓴다. 학교/시험이 늘어도 상단 높이가 계속 커지지 않게 한다.
+두 화면 모두 구역의 차례 · 이름 자리 · 모양은 공용 부품이 정하고, 과목은 자료와 행동만 넘긴다. 과목마다 따로 짓지 않는다. 다른 것은 내용이다: 홈의 반은 수학이 그날 수업하는 반, 영어가 그날 과제를 받은 반이다. 내신 대비의 범위는 수학이 «연습할 범위», 영어가 «시험 자료»다.
 
-큰 단계 배너, 같은 수량의 반복 요약, 같은 새 시험 버튼의 반복 강조를 추가하지 않는다. 홈은 환영 문구보다 첫 자료·최근 작업을 빨리 보여준다.
+홈의 보조 열과 내신 대비의 오른쪽 열은 360px, 1280px 이하에서 312px, 1050px 이하에서 한 열이다. 폰의 차례는 문서의 차례다 — 내신 대비는 고르기 → 범위 → 준비 · 설정 → 문제. 학교는 세 개 이하면 단추, 네 개 이상이면 선택기를 쓴다.
+
+«확인할 것»에는 누르면 처리하는 자리로 가는 것만 적고, 셀 수 없거나 못 읽은 값을 0으로 적지 않는다. 확인할 것이 없으면 칸을 세우지 않는다.
+
+큰 단계 배너, 같은 수량의 반복 요약, 같은 새 시험 버튼의 반복 강조를 추가하지 않는다. 홈은 환영 문구보다 오늘의 반과 최근 작업을 빨리 보여준다.
 
 ### 5.3 검색·선택: 문제은행과 자료은행
 

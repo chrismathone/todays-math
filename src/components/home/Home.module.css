@@ -1,0 +1,768 @@
+/*
+ * 두 제품의 홈 «오늘 수업» — 위에서부터 확인할 것 · 본문 판(한 주 → 반 | 학생) · 시험지 만들기와 이어하기.
+ * 글자는 작업실의 네 단계(24 · 18 · 14 · 12), 조작은 44px. 제품색은 `--learn-*` 만 쓴다.
+ * `.columns` · `.column` 은 영어 «학교별 내신 대비»도 쓴다.
+ */
+.home {
+  padding: var(--workspace-page-padding, 16px 20px);
+  padding-bottom: 40px;
+  color: var(--ink, #172b4d);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px;
+}
+.columns[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ── 구역 ─────────────────────────────────── */
+.panel {
+  min-width: 0;
+  padding: 16px 20px 20px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  background: #fff;
+}
+.panelHead,
+.boardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: var(--control-height, 44px);
+  margin-bottom: 8px;
+}
+.panelHead h2,
+.boardHead h2 {
+  margin: 0;
+  outline: none;
+  scroll-margin-top: 88px;
+  font-size: var(--text-section, 18px);
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+}
+.panelAction {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: -8px;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--control-height, 44px);
+  padding: 0 8px;
+  border-radius: var(--control-radius, 8px);
+  color: var(--learn-accent-hover);
+  font-size: var(--text-body, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.quiet:hover,
+.step:hover {
+  background: var(--learn-soft);
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--control-radius, 8px);
+  color: #52617a;
+}
+.step:not([data-next]) svg {
+  transform: rotate(180deg);
+}
+.none,
+.note {
+  margin: 0;
+  color: var(--muted, #596c86);
+  font-size: var(--text-body, 14px);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.note {
+  margin-top: 12px;
+  font-size: var(--text-caption, 12px);
+}
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 8px;
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+  font-size: var(--text-body, 14px);
+}
+.error .quiet {
+  color: inherit;
+}
+.pill,
+.todayMark {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-caption, 12px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.todayMark {
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.pill[data-tone="warning"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.pill[data-tone="done"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.pill[data-tone="live"] {
+  background: var(--learn-accent-hover);
+  color: #fff;
+}
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.rowText > strong {
+  overflow: hidden;
+  font-size: var(--text-body, 14px);
+  font-weight: 700;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowText small {
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+  line-height: 1.5;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 확인할 것 ────────────────────────────── */
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.checks h2 {
+  margin: 0;
+  font-size: var(--text-body, 14px);
+  font-weight: 750;
+}
+.checks ul {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  min-width: 0;
+}
+.checks button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--learn-warning-line);
+  border-radius: 8px;
+  background: var(--learn-warning-bg);
+}
+.checks button:hover {
+  border-color: var(--learn-warning);
+}
+.checks svg {
+  flex: none;
+  color: #6b7f9c;
+}
+.checks b {
+  margin-left: 8px;
+  color: var(--learn-warning);
+  font-size: var(--text-section, 18px);
+  font-weight: 750;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.checks .error {
+  flex: 1 1 100%;
+}
+
+/* ── 한 주 ────────────────────────────────── */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--learn-bg);
+}
+.week button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 72px;
+  padding: 8px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink, #172b4d);
+  font-variant-numeric: tabular-nums;
+}
+.week button:hover {
+  background: #fff;
+}
+.week span,
+.week small {
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+  line-height: 1.4;
+}
+.week strong {
+  font-size: var(--text-section, 18px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.week button[aria-current="date"] span {
+  color: var(--learn-accent-hover);
+  font-weight: 700;
+}
+.week button[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: #fff;
+}
+.week button[aria-pressed="true"] strong {
+  color: var(--learn-accent-hover);
+}
+.week em {
+  color: var(--learn-warning);
+  font-style: normal;
+  font-weight: 700;
+}
+/* 좁아서 글을 못 쓰는 폭의 점 — 뜻은 단추의 읽는 이름이 말한다 */
+.week i {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+/* ── 반 | 학생 ────────────────────────────── */
+.waiting {
+  min-height: 160px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.error + .split,
+.error + .empty {
+  margin-top: 16px;
+}
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 64px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.classes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 620px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.classRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.classRow:hover {
+  background: var(--learn-bg);
+}
+.classRow[aria-current] {
+  border-color: var(--learn-line);
+  background: var(--learn-soft);
+}
+.classRow[data-ended]:not([aria-current]) strong,
+.classRow[data-ended]:not([aria-current]) .time {
+  color: var(--muted, #596c86);
+  font-weight: 600;
+}
+.time {
+  flex: none;
+  width: 44px;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.classes[data-untimed] .time {
+  display: none;
+}
+.ratio {
+  flex: none;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.detail {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 4px 0 4px 24px;
+  border-left: 1px solid #e8edf4;
+}
+.detailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.detailHead > div:first-child {
+  min-width: 0;
+}
+.detailHead h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--text-section, 18px);
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.detailHead p {
+  margin: 2px 0 0;
+  color: var(--muted, #596c86);
+  font-size: var(--text-body, 14px);
+  line-height: 1.6;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.make {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height, 44px);
+  padding: 0 14px;
+  border: 1px solid #d2ddeb;
+  border-radius: var(--control-radius, 8px);
+  background: #fff;
+  color: #486185;
+  font-size: var(--text-body, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.make[data-strong] {
+  border-color: var(--learn-line);
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.make:hover {
+  border-color: var(--learn-focus);
+}
+.make[data-strong]:hover {
+  background: var(--learn-soft-hover);
+}
+.work {
+  display: grid;
+  gap: 10px;
+}
+.work + .work {
+  padding-top: 16px;
+  border-top: 1px solid #e8edf4;
+}
+.workHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 28px;
+}
+.workHead h4 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-body, 14px);
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workHead h4 span {
+  margin-left: 8px;
+  font-weight: 600;
+}
+.workHead p {
+  margin: 0;
+  color: var(--muted, #596c86);
+  font-size: var(--text-body, 14px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.workHead .quiet {
+  margin: -8px -8px -8px auto;
+}
+.bar {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e8edf4;
+}
+.bar > span[data-tone="done"] {
+  background: var(--learn-done);
+}
+.bar > span[data-tone="warning"] {
+  background: #d97706;
+}
+.bar > span[data-tone="partial"] {
+  background: #9fb0c8;
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--control-height, 44px);
+  padding: 0 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  background: #fff;
+  font-size: var(--text-body, 14px);
+}
+a.chip:hover {
+  border-color: var(--learn-focus);
+  background: var(--learn-soft);
+}
+.chip strong {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip small {
+  flex: none;
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip[data-tone="warning"] {
+  border-color: var(--learn-warning-line);
+  background: var(--learn-warning-bg);
+}
+.chip[data-tone="warning"] small {
+  color: var(--learn-warning);
+  font-weight: 700;
+}
+.chip[data-tone="done"] small {
+  color: var(--learn-done);
+}
+.chip[data-tone="partial"] small {
+  color: #3c4f6d;
+  font-weight: 700;
+}
+.roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.roster strong {
+  color: var(--muted, #596c86);
+  font-weight: 600;
+}
+
+/* ── 이어하기 ─────────────────────────────── */
+.resume {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resume button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 24px);
+  min-height: 56px;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.resume button:hover {
+  background: var(--learn-soft);
+}
+.resume svg {
+  flex: none;
+  color: #6b7f9c;
+}
+.resume li + li {
+  border-top: 1px solid #f0f3f8;
+}
+.current {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: 10px;
+  background: var(--learn-soft);
+}
+
+/* ── 시험지 만들기 ────────────────────────── */
+.grades {
+  display: grid;
+  gap: 8px;
+}
+.gradeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gradeRow > strong {
+  flex: none;
+  width: 32px;
+  color: #3c4f6d;
+  font-size: var(--text-body, 14px);
+  font-weight: 700;
+}
+.gradeRow > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gradeRow button {
+  min-width: 72px;
+  min-height: var(--control-height, 44px);
+  padding: 0 14px;
+  border: 1px solid #dbe3ee;
+  border-radius: var(--control-radius, 8px);
+  font-size: var(--text-body, 14px);
+  font-weight: 600;
+}
+.gradeRow button:hover {
+  border-color: var(--learn-focus);
+  background: var(--learn-soft);
+}
+.total {
+  margin: 0 8px 0 auto;
+  color: var(--muted, #596c86);
+  font-size: var(--text-body, 14px);
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  margin: 12px 0 0;
+  color: var(--learn-danger);
+  font-size: var(--text-body, 14px);
+  line-height: 1.6;
+}
+.drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  border: 1px dashed #b8c7da;
+  border-radius: 12px;
+  background: #fff;
+}
+.drop[data-over] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+}
+.drop h2 {
+  margin: 0;
+  font-size: var(--text-body, 14px);
+  font-weight: 700;
+}
+.drop p {
+  margin: 2px 0 0;
+  color: var(--muted, #596c86);
+  font-size: var(--text-caption, 12px);
+}
+
+@media (max-width: 1280px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 312px;
+    gap: 16px;
+  }
+  .column {
+    gap: 16px;
+  }
+  .split {
+    grid-template-columns: 288px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .detail {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 1050px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .week em {
+    display: none;
+  }
+  .week i {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .panel {
+    padding: 12px 16px 16px;
+  }
+  .checks ul {
+    flex: 1 1 100%;
+    flex-direction: column;
+  }
+  .checks button {
+    width: 100%;
+  }
+  .week {
+    gap: 2px;
+    margin: 0 -8px 12px;
+  }
+  .week button {
+    min-height: 64px;
+    padding: 6px 0;
+  }
+  .week i {
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+  }
+  /* 폰에서는 반이 옆으로 넘어가고, 고른 반의 학생이 바로 아래에 선다 */
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .classes {
+    flex-direction: row;
+    gap: 6px;
+    max-height: none;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .classes li {
+    flex: none;
+    max-width: 292px;
+  }
+  .classRow small {
+    white-space: nowrap;
+  }
+  .classRow {
+    height: 100%;
+    gap: 8px 10px;
+    border-color: #dbe3ee;
+  }
+  .time {
+    width: auto;
+  }
+  .detail {
+    padding: 14px 0 0;
+    border-top: 1px solid #e8edf4;
+    border-left: 0;
+  }
+  .detailHead .actions,
+  .detailHead .make {
+    flex: 1 1 auto;
+  }
+  .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chip {
+    padding: 0 10px;
+  }
+  .gradeRow {
+    align-items: flex-start;
+  }
+  .gradeRow > strong {
+    line-height: 44px;
+  }
+  .gradeRow button {
+    min-width: 62px;
+    padding: 0 10px;
+  }
+}

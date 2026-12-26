@@ -13,16 +13,26 @@
 
 현재 `.viewContent/.studioContent/.library`는 셸의 페이지 여백을 받는다. EnglishStudio와 Maker가 같은 여백을 다시 더하지 않는다. 새 메뉴를 만들 때 먼저 어느 부모에서 렌더링되는지 확인한다.
 
-## 2. 영어 여섯 메뉴
+## 2. 두 과목이 같이 쓰는 두 화면과 영어 메뉴
 
-### 오늘의 작업 — `english`
+### 오늘 수업 — `home` · `english` (2026-12-26, D-169)
 
-구현: [EnglishPrepView](../../src/components/english/EnglishPrepView.tsx), [EnglishPrep CSS](../../src/components/english/EnglishPrep.module.css), [EnglishExamPicker](../../src/components/english/EnglishExamPicker.tsx).
+수학과 영어가 같은 화면이다. 구현: [TodayScreen](../../src/components/home/TodayScreen.tsx)(구역의 차례) · [TodayBoard](../../src/components/home/TodayBoard.tsx)(한 주 · 반 · 학생) · [HomeParts](../../src/components/home/HomeParts.tsx)(확인할 것 · 이어하기) · [CSS](../../src/components/home/Home.module.css). 과목은 자료만 넘긴다: [수학 WorkroomHome](../../src/components/unified/WorkroomHome.tsx) · [영어 EnglishToday](../../src/components/english/EnglishToday.tsx).
 
-- 주 영역: 학교·시험 맥락, 시험 자료, 최근 문제 세트. 보조 영역: 날짜·실제 준비 수량·설정.
-- 넓은 화면은 주 열+340px, 1250px 이하 보조 열 300px, 1050px 이하 한 열. 패널 padding 20px, 모바일 16px.
-- 학교 세 개 이하는 칩, 네 개 이상은 select. 선택한 학교의 첫 시험을 고르는 기존 동작을 유지한다.
-- 자료 추가·사진 읽기·출제 설정·시험 삭제는 기존 하위 작업이다. 새 최상위 메뉴로 늘리지 않는다.
+- 확인할 것(있을 때만) → 날짜와 한 주 띠 → 왼쪽 반 목록 · 오른쪽 고른 반 → 시험지 만들기(학년 단추) · 자료 가져오기 → 이어하기.
+- 반은 수학이 그날 수업하는 반(`GET /api/home/lessons`), 영어가 그날 과제를 받은 반(`GET /api/english/home`)이다. 두 주소는 읽기만 한다.
+- 학년 단추는 그 학년이 골라진 채 시험지 만들기를 연다. 홈에 검색 칸은 없다 — 전의 검색어는 시험지 만들기로 넘어가지 않고 버려졌다.
+- 과제 · 시험은 그 과제 · 그 시험으로 바로 연다(`TaskOpenRequest`). 쓰던 «과제 내기»가 있으면 쓰던 글을 남긴다.
+- 쓰지 않는 메뉴의 칸은 그리지 않고, 읽지 못한 것은 «없음»과 갈라 말한다.
+
+### 학교별 내신 대비 — `exam-practice` · `english-prep` (2026-12-26, D-169)
+
+수학(전 이름 «기출 대비 연습»)과 영어가 같은 틀 [ExamPrep](../../src/components/exam-prep/ExamPrep.tsx) · [CSS](../../src/components/exam-prep/ExamPrep.module.css)를 쓴다. 옆 메뉴도 같은 자리(금 위의 마지막) · 같은 그림이다.
+
+- 학교 · 시험 고르기 → 수학 «연습할 범위» / 영어 «시험 자료» → 만든 문제. 오른쪽 열은 «이번 시험 준비» 세 걸음과 «출제 설정»이다.
+- 학교 세 개 이하는 단추, 네 개 이상은 select. 학교를 바꾸면 그 학교의 첫 시험을 고른다.
+- 영어의 자료 추가 · 사진 읽기 · 출제 설정 · 시험 삭제는 이 화면의 하위 작업이다. 새 최상위 메뉴로 늘리지 않는다. 구현: [EnglishPrepView](../../src/components/english/EnglishPrepView.tsx).
+- 수학의 출제 계약은 아래 «학교별 내신 대비(수학)»를 따른다.
 - 실제 상태 수량은 섹션 이동에 쓰이며 별도의 장식 KPI나 추정 완료율을 만들지 않는다.
 
 ### 시험지 만들기 — `english-questions`
@@ -190,15 +200,15 @@
 
 학생 목록은 지점 권한과 반 소속을 검사하는 `/api/branch/students`로 읽으며, 반 선택기는 운영 중인 반만 받는다. 실계정·실DB 검증과 구분한 예시 데이터의 폭별 화면·동작 검증은 [수정 보고서](../planning/tracks/reports/branch-accounts-fix-codex-20261019.md)에 기록한다.
 
-### 기출 대비 연습 — `/#exam-practice` (2026-12-15)
+### 학교별 내신 대비(수학) — `/#exam-practice` (2026-12-15, 이름과 틀은 2026-12-26)
 
 2026-12-13 작업트리의 초3~중3 ‘서술형 추론’은 학년·교재 차시·개념을 고르고 기본부터 심화상까지 한 난도, 심화중·상 묶음 또는 전체를 선택한다. 연산은 제외한다. 개념별 유형 수는 고른 난도에 맞춰 표시하며, 연결한 유형이 없으면 다른 차시나 난도로 보충하지 않는다. 선택한 유형마다 한 문항씩 만든다. 같은 유형의 다른 조건은 ‘유형 직접 선택’에서 여러 문항으로 연습한다. 학교별 요구 충족이나 실제 정답률을 추정하지 않는다. 풀이를 펼치면 난도 근거와 부분점수 기준을 함께 확인한다. 구조화된 한 문항짜리 채점표는 기존 서술형 풀이 공간과 교사용 채점표 지면에 연결한다.
 
 시험지의 수량 부족 안내에서 ‘같은 차시의 서술형 추론 문제 보기’를 누르면 차시만 가져온다. 생성과 인쇄는 문제은행에 저장하지 않는다. 문제은행 권한이 있는 승인된 원장이 결과에서 문항을 선택하고 ‘검수 대기에 담기’를 눌러야 선택분만 보관한다. 시험지와 교재에 쓰려면 별도 검수 승인이 필요하다. [난도별 공급과 남은 공백](../reports/descriptive-bank-foundations-20261213.md)에 생성 목록과 문제은행 재고를 구분해 기록했다.
 
-수학 작업실의 `기출 대비 연습`에서 연다. 공통 셸이 메뉴·검색·계정·여백을 관리하고 [ExamPracticeWorkspace](../../src/components/exam-practice/ExamPracticeWorkspace.tsx)와 [CSS](../../src/components/exam-practice/ExamPracticeWorkspace.module.css)가 조건과 문항 검토를 관리한다. 승인된 원장의 기존 연습 권한을 확인한다. `/exam/practice`를 열면 검증한 학년과 차시를 작업실로 전달한다. `/exam`의 연습 링크와 시험지 수량 부족 안내도 같은 작업실로 연결한다.
+수학 작업실의 `학교별 내신 대비`(전 이름 `기출 대비 연습`)에서 연다. 공통 셸이 메뉴·검색·계정·여백을 관리하고 [ExamPracticeWorkspace](../../src/components/exam-practice/ExamPracticeWorkspace.tsx)와 [CSS](../../src/components/exam-practice/ExamPracticeWorkspace.module.css)가 조건과 문항 검토를 관리한다. 승인된 원장의 기존 연습 권한을 확인한다. `/exam/practice`를 열면 검증한 학년과 차시를 작업실로 전달한다. `/exam`의 연습 링크와 시험지 수량 부족 안내도 같은 작업실로 연결한다.
 
-- 조건 `.85fr` + 결과 `1.15fr`, gap 24px이며 named container 860px 이하에서 쌓고 420px 이하에서 세부 조건을 한 열로 배치한다. 공통 제목·토큰·44px 조작·초점 표시를 사용한다.
+- 화면의 짜임은 영어와 같은 [ExamPrep](../../src/components/exam-prep/ExamPrep.tsx)이 정한다. 범위를 고르는 방법 셋(학교 검토 범위 · 유형 직접 선택 · 서술형 추론)은 맨 위 띠의 단추다. 문제를 만들면 «대비 문제» 구역으로 옮겨 간다. 종이에 찍히는 «기출 대비 자작 연습» · 출처 표기는 그대로다.
 - 검토된 학교·학년 범위와 일반 유형 선택을 구분한다. 일반 유형에 입력한 학교 이름은 수학 조건을 바꾸지 않는다. 학교 자료의 확인 범위와 완결/기초 요소/확인 전/미제공 요구를 표시하며, 실제 난도 보정이나 학교 전체 대응률로 설명하지 않는다.
 - 결과는 실제 제공 문항 수와 완전/부분/미제공 상태를 보여 준다. 정답·풀이는 기본으로 닫혀 있고 본래 서술형에는 채점 기준을 보존한다. 다른 조건으로 재생성할 때 같은 논리 조합이면 유한 재시도 후 기존 문항과 안내를 유지한다. 조건 변경 뒤 도착한 응답은 버린다.
 - 출력은 기존 `WorksheetEditor`·여섯 양식·PDF/HWPX 클라이언트다. 기본은 자작 연습 표시와 풀이 공간이 있는 워크북이며, 추가·제거·순서 변경·저장 행동은 노출하지 않는다. 출력 직전 서버에서 같은 레시피와 내용 지문을 재확인한다. 기존 양식의 인쇄 예외를 유지한다.
@@ -230,7 +240,7 @@
 | 보관함 맥락     | 선택기 아래 현재 시험 설명이 남아 있음                                               | 실제 중복 여부와 조회 범위 설명의 필요를 함께 검토               |
 | 범용 AI 제작    | 시험에 생성·권한·저장이 묶여 있음                                                    | 학교/시험 맥락과 제작 조건을 구분하는 제품 설계 검토             |
 
-수학 홈은 넓은 화면에서 주 열+340px(1600px 이상 360px), 최근 목록과 viewport 관련 높이 계산을 사용하는 별도 구성이다. 이를 모든 화면에 고정 높이를 걸라는 규칙으로 복제하지 않는다. 모바일 홈은 마지막 여백 24px도 따로 가진다.
+수학 홈([WorkroomHome](../../src/components/unified/WorkroomHome.tsx) · [HomeLessons](../../src/components/home/HomeLessons.tsx))의 본문은 그날의 수업이다. 한 주 띠에서 날을 고르고, 끝난 수업은 접고, 초안이 있는 반은 펼쳐 바로 시험지로 간다. 시간표가 하나도 없는 학원에는 반을 모두 세운다. 옛 홈의 최근 목록 높이 계산과 1,500px 폭 제한은 없앴다(셸의 공용 여백을 쓴다).
 
 ## 4. 확인 방법과 기능 경계
 

@@ -259,6 +259,71 @@ describe("숙제 — 숙제 출제 폼", () => {
   });
 });
 
+describe("홈 «오늘 수업»에서 바로 연다", () => {
+  it("고른 과제의 검사표 · «과제 출제» · 출제한 과제로 연다", async () => {
+    const source = createLocalTeacherSource();
+    const list = await source.homeworks();
+    const check = vi.spyOn(source, "check");
+    const { rerender } = render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    for (const [i, homework] of list.entries()) {
+      check.mockClear();
+      rerender(
+        <PracticeTeacher
+          source={source}
+          openRequest={{
+            open: { taskId: homework.homeworkId },
+            version: i + 1,
+          }}
+        />,
+      );
+      expect(screen.getByRole("tab", { name: "검사표" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await waitFor(() =>
+        expect(check.mock.calls.map(([id]) => id)).toContain(
+          homework.homeworkId,
+        ),
+      );
+    }
+    rerender(
+      <PracticeTeacher
+        source={source}
+        openRequest={{ open: { form: true }, version: 11 }}
+      />,
+    );
+    expect(
+      await screen.findByRole("button", { name: "출제하기" }),
+    ).toBeVisible();
+    rerender(<PracticeTeacher source={source} openRequest={{ version: 12 }} />);
+    expect(
+      await screen.findByRole("heading", { name: "출제한 과제 3개" }),
+    ).toBeVisible();
+  });
+
+  it("처음부터 고른 과제로 열면 기본 과제가 그것을 덮지 않는다", async () => {
+    const source = createLocalTeacherSource();
+    const list = await source.homeworks();
+    const check = vi.spyOn(source, "check");
+    // 목록을 읽은 뒤 저절로 고르는 과제가 어느 것이든, 그것이 아닌 과제로 연다
+    for (const homework of list) {
+      check.mockClear();
+      render(
+        <PracticeTeacher
+          source={source}
+          openRequest={{ open: { taskId: homework.homeworkId }, version: 1 }}
+        />,
+      );
+      await screen.findByRole("table", { name: "검사표" });
+      expect(new Set(check.mock.calls.map(([id]) => id))).toEqual(
+        new Set([homework.homeworkId]),
+      );
+      cleanup();
+    }
+  });
+});
+
 describe("검사표", () => {
   it("11월 칸 · 한 번에 맞힘 · 반 합계 · 지난 숙제를 안 한 학생 띠", async () => {
     const source = setup();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import type { TaskOpenRequest } from "../../views";
 import { PracticeTeacher } from "./PracticeTeacher";
 import { createHttpTeacherSource } from "./source";
 
@@ -10,9 +11,11 @@ import { createHttpTeacherSource } from "./source";
  */
 export default function PracticeTeacherPanel({
   active,
+  openRequest,
   onEditInMaker,
 }: {
   active: boolean;
+  openRequest?: TaskOpenRequest;
   onEditInMaker?: (setId: string) => void;
 }) {
   // 교사 API 원천은 한 번만 만든다
@@ -21,6 +24,7 @@ export default function PracticeTeacherPanel({
     <PracticeTeacher
       source={source}
       active={active}
+      openRequest={openRequest}
       onEditInMaker={onEditInMaker}
     />
   );

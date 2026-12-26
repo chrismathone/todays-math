@@ -5,16 +5,19 @@ import { useState } from "react";
 
 import { createHttpReadingTaskSource } from "./httpSource";
 import { ReadingTaskTeacher } from "./ReadingTaskTeacher";
+import type { TaskOpenRequest } from "../views";
 import type { ReadingSetOption } from "./source";
 
 export default function ReadingTaskPanel({
   active,
   set,
+  openRequest,
   backLabel,
   onBack,
 }: {
   active: boolean;
   set?: ReadingSetOption;
+  openRequest?: TaskOpenRequest;
   backLabel: string;
   onBack: () => void;
 }) {
@@ -24,6 +27,7 @@ export default function ReadingTaskPanel({
       source={source}
       active={active}
       set={set}
+      openRequest={openRequest}
       backLabel={backLabel}
       onBack={onBack}
     />

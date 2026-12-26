@@ -226,7 +226,7 @@ describe("branch-capped personal account menus", () => {
   });
   it("owners follow the branch checklist, retain blocked personal choices, and can edit allowed items", () => {
     render(<ReviewHarness />);
-    expect(screen.getByRole("checkbox", { name: "오늘의 작업" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "오늘 수업" })).toBeChecked();
     const blocked = screen.getByRole("checkbox", { name: /^시험지 만들기/ });
     expect(blocked).not.toBeChecked();
     expect(blocked).toBeDisabled();
@@ -318,11 +318,9 @@ describe("branch-capped personal account menus", () => {
       screen.getByRole("checkbox", { name: "시험지 만들기" }),
     ).toBeChecked();
     expect(
-      screen.getByRole("checkbox", { name: /^오늘의 작업/ }),
+      screen.getByRole("checkbox", { name: /^오늘 수업/ }),
     ).not.toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: /^오늘의 작업/ }),
-    ).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: /^오늘 수업/ })).toBeDisabled();
     expect(patches()).toHaveLength(0);
   });
   it("unknown destination policy fails closed and prevents a move until known", async () => {

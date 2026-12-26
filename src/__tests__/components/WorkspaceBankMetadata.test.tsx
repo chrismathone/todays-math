@@ -13,7 +13,7 @@ import { createMathExamBuilderSource } from "@/components/exam-builder/mathSourc
 import type { BankData, StudioProblem } from "@/components/unified/types";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 
-// 은행 수치는 «문제은행 바로 검색» 칸 안에만 있다 — 지금 시험지 카드의 «0 문항»과 가른다.
+// 은행 수치는 «시험지 만들기» 칸 안에만 있다 — 지금 시험지 카드의 «0 문항»과 가른다.
 const bankRegion = () =>
   document.querySelector<HTMLElement>('[aria-labelledby="quick-bank-title"]');
 const bankZero = () =>
@@ -84,8 +84,11 @@ describe("deferred workspace bank metadata", () => {
     );
     vi.stubGlobal("fetch", requests);
     render(<WorkroomHome {...homeProps} />);
-    expect(screen.getByText("시험지 만들기를 여는 중입니다…")).toBeVisible();
-    expect(screen.getByRole("button", { name: "문제 찾기" })).toBeEnabled();
+    expect(screen.getByText("학년을 불러오는 중입니다…")).toBeVisible();
+    // 학년을 기다리는 동안에도 홈의 다른 일은 누를 수 있다
+    expect(
+      screen.getByRole("button", { name: "새 시험지 만들기" }),
+    ).toBeEnabled();
     expect(bankZero()).toBeNull();
     await act(async () =>
       finish(
@@ -101,7 +104,7 @@ describe("deferred workspace bank metadata", () => {
       await screen.findByRole("button", { name: "중1 문제 찾기" }),
     ).toBeVisible();
     expect(screen.queryByText("23")).toBeNull();
-    expect(screen.queryByText("시험지 만들기를 여는 중입니다…")).toBeNull();
+    expect(screen.queryByText("학년을 불러오는 중입니다…")).toBeNull();
     expect(requests).toHaveBeenCalledWith(
       "/api/studio/problems?identity=question&view=curriculum",
       expect.objectContaining({
@@ -136,7 +139,9 @@ describe("deferred workspace bank metadata", () => {
     expect(
       await screen.findByText(/문제은행 연결을 확인해 주세요/),
     ).toBeVisible();
-    expect(screen.getByRole("button", { name: "문제 찾기" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "새 시험지 만들기" }),
+    ).toBeEnabled();
     expect(bankZero()).toBeNull();
     unmount();
     const requests = vi.fn<typeof fetch>(() => new Promise(() => {}));
@@ -155,7 +160,9 @@ describe("deferred workspace bank metadata", () => {
       expect(
         await screen.findByText(/문제은행 연결을 확인해 주세요/),
       ).toBeVisible();
-      expect(screen.getByRole("button", { name: "문제 찾기" })).toBeEnabled();
+      expect(
+        screen.getByRole("button", { name: "새 시험지 만들기" }),
+      ).toBeEnabled();
       expect(bankZero()).toBeNull();
     },
   );

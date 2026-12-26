@@ -252,7 +252,7 @@ export async function testBuiltPractice(
       }
       sizes.push(size);
       await page
-        .getByRole("heading", { name: `만든 연습 ${size}문항`, exact: true })
+        .getByRole("heading", { name: `대비 문제 ${size}`, exact: true })
         .waitFor();
       for (const w of [390, 1440]) {
         await page.setViewportSize({ width: w, height: 942 });

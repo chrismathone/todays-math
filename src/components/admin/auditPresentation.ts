@@ -120,6 +120,8 @@ function locationLabel(value: unknown, branchId: unknown) {
     (hash === "english" || WORKSPACE_MENUS.some((menu) => menu.id === hash))
   )
     return menuLabel(hash, branchId);
+  if (path === "/" && (hash === "english-prep" || hash === "exam-practice"))
+    return "학교별 내신 대비";
   if (path === "/") return "작업실";
   if (path === "/admin" || path === "/api/admin/users") return "계정 관리";
   if (/^\/(?:api\/)?concept-blank(?:\/|$)/.test(path)) return "개념 백지";

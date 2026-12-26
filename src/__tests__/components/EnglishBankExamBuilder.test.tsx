@@ -123,6 +123,13 @@ describe("지문 문항 은행에서 담는 시험지", () => {
     });
   });
 
+  it("홈에서 학년을 골라 오면 그 학년의 갈래부터 보인다", async () => {
+    open({ newSheetRequest: { grade: "고1", version: 1 } });
+    // 학년은 이미 골라져 있다 — 다시 고르지 않고 갈래를 누른다
+    await screen.findByRole("button", { name: /^어법 · 어휘/ });
+    expect(screen.getByRole("button", { name: "학년 변경" })).toBeVisible();
+  });
+
   it("검토 카드는 지면 그대로 — 지문 · 보기 옆에 정답과 해설", async () => {
     open();
     await compose([["고1", "중심 내용", "요지"]]);

@@ -1,21 +1,46 @@
 "use client";
+
+/**
+ * 수학 홈 «오늘 수업» — 화면의 짜임은 두 과목 공용 `TodayScreen` 이 정하고, 여기는 수학의 자료와 행동만 넘긴다.
+ * 본문은 그날의 수업과 시험지, 아래는 문제은행 학년 · 자료 끌어 놓기 · 이어하기.
+ *
+ * 켜진 메뉴만 묻고 그린다: 수업은 «수업 · 학생 관리», 시험지는 시험지를 볼 수 있는 계정, 이어하기는 «내 시험지».
+ */
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import Icon from "./WorkspaceIcon";
-import WorkProgress from "./WorkProgress";
-import type { BankData, StudioProblem } from "./types";
-import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
-import { unifiedBankCurriculumSchema } from "@/contracts/unifiedBankBootstrap.contract";
+
+import {
+  HomeResume,
+  useRecentDocuments,
+  type HomeCheck,
+  type HomeDocument,
+} from "@/components/home/HomeParts";
+import {
+  BoardButton,
+  BoardLink,
+  useTodayPick,
+  type TodaySubject,
+} from "@/components/home/TodayBoard";
+import TodayScreen, {
+  GradeStart,
+  SourceDrop,
+} from "@/components/home/TodayScreen";
+import { useHomeRead, useKstNow } from "@/components/home/useHomeRead";
+import h from "@/components/home/Home.module.css";
 import {
   WORKSPACE_MENUS,
   canOutputFrom,
   type WorkspaceMenu,
 } from "@/contracts/accountAccess.contract";
-import s from "./WorkroomHome.module.css";
-const TeachingOverview = dynamic(() => import("./TeachingOverview"), {
-  ssr: false,
-  loading: () => <WorkProgress label="수업 공간을 준비하고 있어요…" />,
-});
+import { homeLessonsResponseSchema } from "@/contracts/home.contract";
+import { unifiedBankCurriculumSchema } from "@/contracts/unifiedBankBootstrap.contract";
+import { replaceScreenQuery } from "@/hooks/useScreenQuery";
+import { dayTitle } from "@/lib/home/day";
+import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
+
+import Icon from "./WorkspaceIcon";
+import type { BankData, StudioProblem } from "./types";
+import w from "./Workroom.module.css";
+
 export interface RecentWorksheet {
   id: string;
   title: string;
@@ -23,8 +48,11 @@ export interface RecentWorksheet {
   updatedAt: string;
 }
 interface Props {
+  /** 내 자료가 계정에 보관되는가 — 아니면 «이어하기»는 이 브라우저의 시험지다 */
   cloudStorage?: boolean;
   allowedMenus?: WorkspaceMenu[];
+  /** 보관함 이름 — 옆 메뉴와 같은 이름을 셸이 정한다(지점 계정은 «우리학원 시험지») */
+  libraryLabel?: string;
   data: BankData;
   deferBankMetadata?: boolean;
   navigationReady?: boolean;
@@ -37,13 +65,14 @@ interface Props {
   recent: RecentWorksheet[];
   hydrated: boolean;
   onNew: () => void;
-  onBank: (filters?: { q?: string; grade?: string }) => void;
+  onBank: (filters?: { grade?: string }) => void;
   onImport: () => void;
   onFiles: (files: File[]) => void;
   onOpen: (id: string) => void;
-  onNavigate: (
-    view: "bank" | "studio" | "export" | "teaching" | "library",
-  ) => void;
+  /** 계정 자료를 하던 단계로 연다. 종류마다의 메뉴는 `canOpenDocument` 가 본다. */
+  onOpenDocument?: (item: HomeDocument) => void;
+  canOpenDocument?: (item: HomeDocument) => boolean;
+  onNavigate: (view: "export" | "teaching" | "library") => void;
 }
 export function formatDraftDate(value: string) {
   const date = new Date(value);
@@ -56,8 +85,19 @@ export function formatDraftDate(value: string) {
         minute: "2-digit",
       }).format(date);
 }
+const parseLessons = (body: unknown) =>
+  homeLessonsResponseSchema.parse(body).data;
+const SUBJECT: TodaySubject = {
+  unit: "수업",
+  flag: "초안",
+  offTime: "수업 외",
+  loading: "수업을 불러오는 중입니다…",
+  failed: "수업을 불러오지 못했습니다.",
+  empty: "수업이 없는 날입니다.",
+};
+
 export default function WorkroomHome({
-  data: initialData,
+  data,
   deferBankMetadata = false,
   navigationReady = true,
   draft,
@@ -69,32 +109,211 @@ export default function WorkroomHome({
   onImport,
   onFiles,
   onOpen,
+  onOpenDocument,
+  canOpenDocument,
   onNavigate,
   allowedMenus = WORKSPACE_MENUS.map((menu) => menu.id),
+  libraryLabel = "내 시험지",
 }: Props) {
   const can = (menu: WorkspaceMenu) => allowedMenus.includes(menu);
   const canOutput = canOutputFrom(allowedMenus);
   const canOpenSaved = canOutputFrom(allowedMenus, "library");
   const canCreate = can("bank") || can("studio") || can("library");
-  const canBank = can("bank");
-  const showPrimary = can("bank") || can("studio") || can("library");
-  const showSecondary = canOutput || can("teaching");
-  const continueView =
-    !hydrated || draft.problems.length
-      ? "export"
-      : can("bank")
-        ? "bank"
-        : can("studio")
-          ? "studio"
-          : "export";
-  const [query, setQuery] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const [bankData, setBankData] = useState<{
-    grades: string[];
-    error?: string;
-  }>();
+  const canTeach = can("teaching");
+
+  const now = useKstNow();
+  const pick = useTodayPick(now);
+  const lessons = useHomeRead(
+    canTeach && navigationReady && pick.day
+      ? `/api/home/lessons?day=${pick.day}`
+      : null,
+    parseLessons,
+  );
+  const documents = useRecentDocuments(
+    cloudStorage && navigationReady && can("library"),
+  );
+
+  const waiting = lessons.data?.drafts;
+  const pastDay = waiting?.past ? waiting.pastDay : null;
+  const checks: HomeCheck[] = [
+    ...(now && waiting?.today
+      ? [
+          {
+            id: "today",
+            label: "오늘 시험지 초안",
+            detail: "확정하면 인쇄할 수 있습니다",
+            amount: `${waiting.today}장`,
+            onOpen: () => pick.onReveal(now.day),
+          },
+        ]
+      : []),
+    ...(waiting && pastDay
+      ? [
+          {
+            id: "past",
+            label: "확인하지 않고 지난 초안",
+            detail: `최근 7일 · 마지막 ${dayTitle(pastDay)}`,
+            amount: `${waiting.past}장`,
+            onOpen: () => pick.onReveal(pastDay),
+          },
+        ]
+      : []),
+  ];
+  const { total = 0, unscheduled = 0 } = lessons.data ?? {};
+
+  const editing = hydrated && canOutput && draft.problems.length > 0;
+  const local = (
+    !cloudStorage && hydrated && canOpenSaved ? recent : []
+  ).filter((item) => !editing || item.id !== draft.id);
+  return (
+    <TodayScreen
+      description={
+        canOutput
+          ? "반마다 그날의 시험지와 진도를 확인합니다."
+          : "반마다 그날 오는 학생과 진도를 확인합니다."
+      }
+      onNew={canCreate ? onNew : undefined}
+      checks={checks}
+      board={
+        canTeach
+          ? {
+              read: lessons,
+              now,
+              pick,
+              subject: SUBJECT,
+              sheets: canOutput,
+              nothing: lessons.data && !total ? "등록된 반이 없습니다." : null,
+              note: !unscheduled
+                ? null
+                : unscheduled === total
+                  ? "받은 수업 시간표가 없어 반을 모두 보입니다."
+                  : `시간표가 없는 반 ${unscheduled}개는 시험지가 있는 날에만 보입니다.`,
+              actions: (item, day) =>
+                item && (
+                  <>
+                    <BoardButton
+                      onClick={() => {
+                        replaceScreenQuery({ teachingTab: "lessons" });
+                        onNavigate("teaching");
+                      }}
+                    >
+                      진도 기록
+                    </BoardButton>
+                    {canOutput && item.classId && now && day >= now.day && (
+                      <BoardLink
+                        href={`/tests/new?classId=${item.classId}`}
+                        label={`${item.name} 시험지 만들기`}
+                      >
+                        시험지 만들기
+                      </BoardLink>
+                    )}
+                  </>
+                ),
+            }
+          : undefined
+      }
+      make={
+        can("bank") && (
+          <BankGrades
+            data={data}
+            deferred={deferBankMetadata}
+            ready={navigationReady}
+            onPick={(grade) => onBank({ grade })}
+          />
+        )
+      }
+      source={
+        can("studio") && <SourceDrop onImport={onImport} onFiles={onFiles} />
+      }
+      resume={
+        (can("library") || canOutput) && (
+          <HomeResume
+            documents={cloudStorage && can("library") ? documents : undefined}
+            canOpen={canOpenDocument ?? (() => false)}
+            onOpen={(item) => onOpenDocument?.(item)}
+            today={now?.day}
+            leadId={editing ? draft.id : undefined}
+            lead={
+              editing || local.length ? (
+                <>
+                  {editing && (
+                    <div className={h.current}>
+                      <div className={h.rowText}>
+                        <strong>{draft.title || "제목 없는 시험지"}</strong>
+                        <small>
+                          만들고 있는 시험지 · {draft.problems.length}문항
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        className={w.outlineButton}
+                        onClick={() => onNavigate("export")}
+                      >
+                        시험지 편집 이어가기
+                      </button>
+                    </div>
+                  )}
+                  <LocalRecent items={local} onOpen={onOpen} />
+                </>
+              ) : undefined
+            }
+            empty={
+              cloudStorage || hydrated
+                ? "아직 만든 자료가 없습니다."
+                : `${libraryLabel}에서 저장한 자료를 엽니다.`
+            }
+            onAll={can("library") ? () => onNavigate("library") : undefined}
+            allLabel={libraryLabel}
+          />
+        )
+      }
+    />
+  );
+}
+
+/** 계정 저장소가 없을 때 — 이 브라우저에 보관한 시험지 */
+function LocalRecent({
+  items,
+  onOpen,
+}: {
+  items: RecentWorksheet[];
+  onOpen: (id: string) => void;
+}) {
+  if (!items.length) return null;
+  return (
+    <ul className={h.resume}>
+      {items.slice(0, 6).map((item) => (
+        <li key={item.id}>
+          <button type="button" onClick={() => onOpen(item.id)}>
+            <Icon name="paper" size={20} />
+            <span className={h.rowText}>
+              <strong>{item.title || "제목 없는 시험지"}</strong>
+              <small>
+                {item.problemCount}문항 · {formatDraftDate(item.updatedAt)}
+              </small>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 문제은행에 문항이 있는 학년 — 처음 화면에 실려 오지 않았으면 이름만 따로 읽는다. */
+function BankGrades({
+  data: initial,
+  deferred,
+  ready,
+  onPick,
+}: {
+  data: BankData;
+  deferred: boolean;
+  ready: boolean;
+  onPick: (grade: string) => void;
+}) {
+  const [loaded, setLoaded] = useState<{ grades: string[]; error?: string }>();
   useEffect(() => {
-    if (!deferBankMetadata || !navigationReady || !canBank) return;
+    if (!deferred || !ready) return;
     const controller = new AbortController();
     // Home links need grade names, not all lesson inventories or a global tally.
     void fetch(
@@ -108,359 +327,33 @@ export default function WorkroomHome({
       .then(async (response) => {
         if (!response.ok) throw new Error("bank unavailable");
         const value = unifiedBankCurriculumSchema.parse(await response.json());
-        if (!controller.signal.aborted) setBankData(value);
+        if (!controller.signal.aborted) setLoaded(value);
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setBankData({
-            grades: initialData.grades.map((item) => item.grade),
+          setLoaded({
+            grades: initial.grades.map((item) => item.grade),
             error:
               "문제은행 연결을 확인해 주세요. 문제 추출은 바로 사용할 수 있습니다.",
           });
       });
     return () => controller.abort();
-  }, [deferBankMetadata, navigationReady, canBank, initialData]);
-  const data = bankData ?? {
-    grades: initialData.grades.map((item) => item.grade),
-    error: initialData.error,
+  }, [deferred, ready, initial]);
+  const { grades, error } = loaded ?? {
+    grades: initial.grades.map((item) => item.grade),
+    error: initial.error,
   };
-  const bankLoading = deferBankMetadata && !bankData;
-  const total = initialData.grades.reduce((sum, g) => sum + g.count, 0);
-  const gradeGroups = [
-    { prefix: "초", label: "초등" },
-    { prefix: "중", label: "중등" },
-  ];
-  const visibleDrafts = recent.slice(0, 8);
   return (
-    <main className={s.home}>
-      <h1 className={s.srOnly}>오늘의 작업</h1>
-      {!showPrimary && !showSecondary && (
-        <p className={s.accessNotice}>
-          이용 가능한 작업 메뉴가 없습니다. 관리자에게 메뉴 이용 권한을 요청해
-          주세요.
-        </p>
-      )}
-      <div
-        className={s.dashboard}
-        data-single-column={!showPrimary || !showSecondary}
-      >
-        {showPrimary && (
-          <div className={s.primaryColumn}>
-            {can("bank") && (
-              <section
-                className={s.bankCard}
-                aria-labelledby="quick-bank-title"
-              >
-                <div className={s.bankHeading}>
-                  <div>
-                    <span className={s.blueIcon}>
-                      <Icon name="bank" size={24} />
-                    </span>
-                    <div>
-                      <span className={s.eyebrow}>시험지 만들기</span>
-                      <h2 id="quick-bank-title">
-                        수업에 맞는 시험지를 구성하세요
-                      </h2>
-                    </div>
-                  </div>
-                  {!bankLoading && (!deferBankMetadata || data.error) && (
-                    <span className={s.databaseCount}>
-                      {data.error ? (
-                        "연결 확인 필요"
-                      ) : (
-                        <>
-                          <b>{total.toLocaleString()}</b>문항
-                        </>
-                      )}
-                    </span>
-                  )}
-                </div>
-                <form
-                  className={s.quickSearch}
-                  role="search"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    onBank({ q: query.trim() });
-                  }}
-                >
-                  <Icon name="search" size={23} />
-                  <input
-                    id="workspace-home-search"
-                    aria-label="문제은행 바로 검색"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="문제 내용, 단원, 문제 번호로 검색"
-                  />
-                  <button type="submit">
-                    문제 찾기
-                    <Icon name="arrow" size={18} />
-                  </button>
-                </form>
-                {bankLoading ? (
-                  <WorkProgress label="시험지 만들기를 여는 중입니다…" />
-                ) : (
-                  <div className={s.gradeGroups}>
-                    {gradeGroups.map((group) => (
-                      <div className={s.gradeGroup} key={group.prefix}>
-                        <div>
-                          <strong>{group.label}</strong>
-                        </div>
-                        <div>
-                          {data.grades
-                            .filter((grade) => grade.startsWith(group.prefix))
-                            .sort((a, b) => a.localeCompare(b, "ko"))
-                            .map((g) => (
-                              <button
-                                key={g}
-                                aria-label={`${g} 문제 찾기`}
-                                onClick={() => onBank({ grade: g })}
-                              >
-                                <strong>
-                                  {g.replace(group.prefix, "")}학년
-                                </strong>
-                                <Icon name="chevron" size={15} />
-                              </button>
-                            ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className={s.bankFoot}>
-                  <button onClick={() => onBank()}>
-                    시험지 만들기
-                    <Icon name="arrow" size={16} />
-                  </button>
-                </div>
-                {data.error && (
-                  <p className={s.inlineError} role="status">
-                    {data.error}
-                  </p>
-                )}
-              </section>
-            )}
-            {can("studio") && (
-              <section
-                className={`${s.importCard} ${dragging ? s.dragging : ""}`}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={(event) => {
-                  if (
-                    !event.currentTarget.contains(event.relatedTarget as Node)
-                  )
-                    setDragging(false);
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  setDragging(false);
-                  const files = Array.from(event.dataTransfer.files);
-                  if (files.length) onFiles(files);
-                }}
-                aria-labelledby="source-import-title"
-              >
-                <div className={s.sourceIllustration} aria-hidden="true">
-                  <span />
-                  <div>
-                    <Icon name="crop" size={26} />
-                    <i>PDF</i>
-                  </div>
-                </div>
-                <div className={s.importCopy}>
-                  <h2 id="source-import-title">내 자료에서 문제 가져오기</h2>
-                  <p>이 영역에 PDF나 이미지를 끌어 놓으세요.</p>
-                </div>
-                <button className={s.importButton} onClick={onImport}>
-                  <Icon name="upload" size={18} />
-                  <span>자료 가져오기</span>
-                </button>
-              </section>
-            )}
-            {can("library") && (
-              <section
-                className={s.recentSection}
-                aria-labelledby="recent-drafts-heading"
-              >
-                <div className={s.sectionHeader}>
-                  <div>
-                    <Icon name="clock" size={21} />
-                    <h2 id="recent-drafts-heading">최근 작업</h2>
-                    {hydrated && <span>{recent.length}</span>}
-                  </div>
-                  <button onClick={() => onNavigate("library")}>
-                    모두 보기
-                    <Icon name="chevron" size={16} />
-                  </button>
-                </div>
-                {!hydrated ? (
-                  <div className={s.recentEmpty}>
-                    <span>
-                      <Icon name="folder" size={27} />
-                    </span>
-                    <div>
-                      <strong>저장한 시험지 이어하기</strong>
-                      <p>내 시험지에서 저장한 자료를 열어 보세요.</p>
-                    </div>
-                    <button onClick={() => onNavigate("library")}>
-                      내 시험지 <Icon name="arrow" size={17} />
-                    </button>
-                  </div>
-                ) : visibleDrafts.length ? (
-                  <div
-                    className={s.recentList}
-                    role="region"
-                    aria-label="최근 시험지 목록"
-                    tabIndex={0}
-                  >
-                    {visibleDrafts.map((item) => (
-                      <button
-                        key={item.id}
-                        disabled={!canOpenSaved}
-                        onClick={() => canOpenSaved && onOpen(item.id)}
-                      >
-                        <span className={s.documentIcon}>
-                          <Icon name="paper" size={22} />
-                        </span>
-                        <span className={s.recentInfo}>
-                          <strong title={item.title || "제목 없는 시험지"}>
-                            {item.title || "제목 없는 시험지"}
-                            {item.id === draft.id && <i>현재 작업</i>}
-                          </strong>
-                          <small>
-                            {item.problemCount}문항<span>·</span>
-                            {formatDraftDate(item.updatedAt)}
-                          </small>
-                        </span>
-                        {canOpenSaved && (
-                          <span className={s.resume}>
-                            이어하기
-                            <Icon name="arrow" size={17} />
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className={s.recentEmpty}>
-                    <span>
-                      <Icon name="folder" size={27} />
-                    </span>
-                    <div>
-                      <strong>첫 시험지를 만들어보세요</strong>
-                      <p>
-                        문제를 담으면 작업이 자동으로 저장되고, 여기에서 이어갈
-                        수 있어요.
-                      </p>
-                    </div>
-                    {canCreate && (
-                      <button onClick={onNew}>
-                        새 시험지
-                        <Icon name="plus" size={17} />
-                      </button>
-                    )}
-                  </div>
-                )}
-                <p className={s.localNote}>
-                  <Icon name="save" size={14} />
-                  {cloudStorage
-                    ? "내 계정에 보관됩니다. 다른 기기에서도 로그인해 이어서 작업하세요."
-                    : "이 브라우저에 보관됩니다. 다른 기기에서는 작업 파일을 불러오세요."}
-                </p>
-              </section>
-            )}
-          </div>
-        )}
-        {showSecondary && (
-          <aside className={s.secondaryColumn}>
-            {canOutput && (
-              <section
-                className={s.activeDraft}
-                aria-labelledby="active-draft-heading"
-              >
-                <div className={s.activeHeading}>
-                  <h2 id="active-draft-heading">만들고 있는 시험지</h2>
-                </div>
-                <div className={s.draftPreview}>
-                  <div className={s.tinyPaper} aria-hidden="true">
-                    <small>오늘 수학</small>
-                    <b>수학 학습지</b>
-                    <i />
-                    <span>01</span>
-                    <i />
-                    <span>02</span>
-                    <i />
-                  </div>
-                  <div>
-                    <span className={s.draftCaption}>
-                      {hydrated ? "현재 작업" : "시험지 편집"}
-                    </span>
-                    <h3>
-                      {hydrated
-                        ? draft.title || "제목 없는 시험지"
-                        : "시험지 작업 이어하기"}
-                    </h3>
-                    {hydrated && (
-                      <strong className={s.problemTotal}>
-                        {draft.problems.length}
-                        <small> 문항</small>
-                      </strong>
-                    )}
-                  </div>
-                </div>
-                {draft.problems.length > 0 ? (
-                  <div className={s.draftSources}>
-                    <span>
-                      <i />
-                      시험지 만들기{" "}
-                      <b>
-                        {
-                          draft.problems.filter(
-                            (p) => !p.sourceLabel && !p.croppedImage,
-                          ).length
-                        }
-                      </b>
-                    </span>
-                    <span>
-                      <i />내 자료{" "}
-                      <b>
-                        {
-                          draft.problems.filter(
-                            (p) => p.sourceLabel || p.croppedImage,
-                          ).length
-                        }
-                      </b>
-                    </span>
-                  </div>
-                ) : (
-                  <p className={s.draftEmptyText}>
-                    {hydrated
-                      ? "아직 담은 문제가 없습니다."
-                      : "편집 화면에서 이전 작업을 불러옵니다."}
-                  </p>
-                )}
-                <button
-                  className={s.primaryButton}
-                  onClick={() => onNavigate(continueView)}
-                >
-                  {draft.problems.length || continueView === "export"
-                    ? "시험지 편집 이어가기"
-                    : "첫 문제 담기"}
-                  <Icon name="arrow" size={19} />
-                </button>
-                {canCreate && (
-                  <button className={s.newDraftButton} onClick={onNew}>
-                    <Icon name="plus" size={16} />새 시험지 만들기
-                  </button>
-                )}
-              </section>
-            )}
-            {can("teaching") && (
-              <TeachingOverview onOpen={() => onNavigate("teaching")} />
-            )}
-          </aside>
-        )}
-      </div>
-    </main>
+    <GradeStart
+      grades={grades}
+      loading={deferred && !loaded}
+      error={error}
+      total={
+        deferred || error
+          ? undefined
+          : initial.grades.reduce((sum, grade) => sum + grade.count, 0)
+      }
+      onPick={onPick}
+    />
   );
 }
