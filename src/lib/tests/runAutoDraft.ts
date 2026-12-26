@@ -471,9 +471,15 @@ async function draftAll(args: {
       units,
     }).unitIds;
     // 일일테스트 후보는 그날 진도가 선 학생이 묶음에 있을 때만 읽는다(계획만 있는 묶음은 한 번 읽기 그대로).
-    const needsDaily = group.students.some((st) =>
-      progressToday.has(`${st.classId}/${st.id}`),
-    );
+    // 진도별 고정 시험지가 있는 차시면 일일테스트 한 장만 — 일일 · 확인은 같은 시험지다(원장님 2026-12-26
+    // «확인테스트 일일테스트 문제는 구분안해도 됨 · 언제 치느냐 기준»). 모든 학생이 같은 회차를 받는다(`fixedSet.ts`).
+    const hasFixedSet =
+      (await db.dailyTestSet.count({
+        where: { unitId: group.rangeEndUnitId },
+      })) > 0;
+    const needsDaily =
+      hasFixedSet ||
+      group.students.some((st) => progressToday.has(`${st.classId}/${st.id}`));
     const capacityByKind = {
       review: await loadCapacityRows(group.unitIds),
       daily: needsDaily ? await loadCapacityRows(dailyUnitIds) : [],
@@ -487,9 +493,11 @@ async function draftAll(args: {
       const dailyToday = progressToday.has(`${st.classId}/${st.id}`);
       // 확인테스트 범위가 일일테스트와 같은 한 차시면(이력이 없는 첫 수업 — D-63 current-only) 같은 시험지가
       // 두 장이 된다 — 그날은 일일테스트 하나만 세운다.
-      const kinds = AUTO_DRAFT_KINDS.filter((k) =>
-        k === "daily" ? dailyToday : !(dailyToday && sameRange),
-      );
+      const kinds = hasFixedSet
+        ? (["daily"] as const)
+        : AUTO_DRAFT_KINDS.filter((k) =>
+            k === "daily" ? dailyToday : !(dailyToday && sameRange),
+          );
       if (kinds.length === 2) tally.targets += 1;
       for (const testType of kinds) {
         const key = `${st.classId}/${st.id}/${testType}`;
@@ -501,9 +509,11 @@ async function draftAll(args: {
         //    (2026-09-18 시뮬레이션 ⑴). 최근 출제는 출제와 같은 함수·같은 열쇠(반 소유자)로
         //    학생마다 다시 읽는다 — 같은 회차에서 앞 시험지가 쓴 문항이 이미 DB 에 있다.
         const recent = await loadRecentProblemIds(cls.userId, day);
+        // 고정 시험지는 최근 출제를 빼지 않으므로(같은 시험지가 목적) 부족 판정도 걸지 않는다
         if (
+          !(hasFixedSet && testType === "daily") &&
           draftCapacityOf(capacityByKind[testType], recent) <
-          cls.defaultProblemCount
+            cls.defaultProblemCount
         ) {
           // 만들지 말고 **기록만** 남긴다 — 화면이 「직접 출제」로 안내한다(D-64 와 같은 결).
           tally.skips.push({ studentId: st.id, testType, reason: "lacking" });
@@ -546,7 +556,8 @@ async function draftAll(args: {
                 testDate: day,
               },
           // 🔴 이 회차가 세운 시험지라는 표시 — 서버 안 인자로만(요청 계약에는 칸이 없다)
-          { autoDraftRunId: runId },
+          // 일일테스트는 진도별 고정 시험지로(원장님 2026-12-26) — 세트가 없는 차시는 예전처럼 뽑는다
+          { autoDraftRunId: runId, fixedDailySet: true },
         ).catch(() => null);
 
         if (response?.status === 201) {

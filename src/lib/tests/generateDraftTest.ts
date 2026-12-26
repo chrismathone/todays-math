@@ -30,6 +30,8 @@ import { autoDraftBindingAllowed } from "./autoDraftScope";
 
 import { loadRecentProblemIds } from "./recentProblemIds";
 import { selectionStillCurrent } from "./selectionCurrent";
+import { loadFixedSet } from "@/lib/dailySets/fixedSet";
+import type { EligibleProblem } from "@/lib/findEligibleProblems";
 
 /** 서버 안에서만 넘기는 인자 — 요청 계약(`TestGenerateRequest`)에 **없다**(D-133 ⑴). */
 export interface DraftTestOrigin {
@@ -40,6 +42,12 @@ export interface DraftTestOrigin {
    * 🔴 요청 본문에서 옮겨 담지 말 것 — 밖에서 채울 수 있으면 표지가 거짓말이 된다. 계약은 strict 라 칸을 넣으면 400 이다.
    */
   autoDraftRunId?: string;
+  /**
+   * 일일테스트를 진도별 고정 시험지(`daily_test_set`)로 낸다 — 아침 자동 초안만 켠다(원장님 2026-12-26
+   * «미리 생성된 일일테스트 시험지를 배정 · 모든 학생이 같은 시험지»). 그 차시에 세트가 없거나 세트 문항이 출제
+   * 자격을 잃었으면 예전처럼 뽑는다. 고정 시험지에는 최근 출제 빼기(D-20)를 걸지 않는다 — 같은 시험지가 목적이다.
+   */
+  fixedDailySet?: boolean;
 }
 
 export async function generateDraftTest(
@@ -179,9 +187,18 @@ export async function generateDraftTest(
         : "최근 사용 제외와 유형 제한을 적용하면 요청한 형식으로 구성할 수 없습니다. 형식별 수나 범위를 조정해 주세요.",
       formatted.status === "search_limit" ? 409 : 422,
     );
-  const selected = formatted?.result ?? selectProblems(selectionArgs);
+  const fixed =
+    origin.fixedDailySet && input.testType === "daily" && !input.formats
+      ? await fixedSelection(
+          input.classId,
+          current!.unitId,
+          input.testDate,
+          eligible,
+        )
+      : null;
+  const selected = fixed ?? formatted?.result ?? selectProblems(selectionArgs);
 
-  if (selected.problems.length < count) {
+  if (!fixed && selected.problems.length < count) {
     const recentSet = new Set(recentProblemIds);
     const usable = eligible.filter((p) => !recentSet.has(p.id));
     /**
@@ -339,4 +356,21 @@ function thinnestUnitId(
     }
   }
   return best;
+}
+
+/**
+ * 진도별 고정 시험지 — 고른 회차의 다섯 문항을 자리 차례대로. 하나라도 출제 풀에 없으면(자격을 잃음) null.
+ */
+async function fixedSelection(
+  classId: string,
+  unitId: string,
+  testDate: string,
+  eligible: readonly EligibleProblem[],
+): Promise<{ problems: EligibleProblem[]; shortfall: [] } | null> {
+  const set = await loadFixedSet(db, { classId, unitId, testDate });
+  if (!set) return null;
+  const byId = new Map(eligible.map((p) => [p.id, p]));
+  const problems = set.problemIds.map((id) => byId.get(id));
+  if (problems.some((p) => !p)) return null;
+  return { problems: problems as EligibleProblem[], shortfall: [] };
 }
