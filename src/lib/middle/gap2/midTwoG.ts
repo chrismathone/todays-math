@@ -552,6 +552,11 @@ const contacts = fixedCatalog(
       rights: [["A", "C", "B"]],
       size: 336,
     });
+    if (u === 5)
+      Object.assign((image.labels as Record<string, object>).M!, {
+        dx: -20,
+        dy: 0.01,
+      });
     const points = image.points as Record<string, { x: number; y: number }>;
     const scale = (points.B!.x - points.A!.x) / c;
     Object.assign(image, {
@@ -575,7 +580,7 @@ const contacts = fixedCatalog(
       u + ":" + v,
       "공통 수선 위의 접점",
       ans,
-      `$\\angle ACB=90^\\circ$인 삼각형 $ABC$의 꼭짓점 $C$에서 빗변 $AB$에 내린 수선의 발을 $D$라 하자. ${data}이다. 두 삼각형 $ACD, BCD$의 내접원이 ${where}에 닿는 점을 각각 $${pair[0]}, ${pair[1]}$이라 할 때 선분 $${pair}$의 길이를 구하시오.`,
+      `$\\angle ACB=90^\\circ$인 삼각형 $ABC$의 꼭짓점 $C$에서 빗변 $AB$에 내린 수선의 발을 $D$라 하자. ${data}이다. 삼각형 $ACD$와 삼각형 $BCD$의 내접원이 ${where}에 닿는 점을 각각 $${pair[0]}, ${pair[1]}$이라 할 때 선분 $${pair}$의 길이를 구하시오.`,
       [
         ...(u === 5
           ? [
@@ -586,7 +591,9 @@ const contacts = fixedCatalog(
             ? []
             : u === 3
               ? ["피타고라스 정리로 $BC^2=25^2-15^2=400$이므로 $BC=20$이다."]
-              : []),
+              : [
+                  "피타고라스 정리로 $AB^2=60^2+80^2=10000$이다. $100^2=10000$이므로 $AB=100$이다.",
+                ]),
         ...(u === 9
           ? [
               "두 직각삼각형 $ACD, CBD$는 $\\angle ACD=\\angle CBD$이므로 닮았다. 따라서 $AD:CD=CD:BD$이다.",
@@ -598,8 +605,8 @@ const contacts = fixedCatalog(
               `$BD=${c}-${d}=${e}$이고 $CD:BC=AC:AB$이므로 $CD=${b}\\times${a}\\div${c}=${h}$이다.`,
             ]),
         "내심에서 두 직각변에 반지름을 내리면 접점 둘과 내심, 직각 꼭짓점이 정사각형을 이룬다. 따라서 직각 꼭짓점에서 각 접점까지의 길이는 반지름과 같다.",
-        "내심은 각의 이등분선 위에 있으므로 한 꼭짓점에서 두 접점까지 생기는 두 직각삼각형이 합동이다. 접선 길이가 같아 두 직각변의 길이의 합에서 빗변의 길이를 빼면 반지름의 두 배가 남는다.",
-        `따라서 $D${pair[0]}=(${d}+${h}-${a})\\div2=${small}$이다.`,
+        "내심에서 두 접점으로 그은 반지름은 각각 변에 수직이다. 꼭짓점과 내심을 이은 선분이 공통 빗변이고 한 예각도 같으므로 두 직각삼각형은 합동이다. 따라서 한 꼭짓점에서 두 접점까지의 거리는 같다.",
+        `두 직각변의 길이의 합에서 빗변의 길이를 빼면 반지름의 두 배가 남는다. 따라서 $D${pair[0]}=(${d}+${h}-${a})\\div2=${small}$이다.`,
         `마찬가지로 $D${pair[1]}=(${e}+${h}-${b})\\div2=${big}$이다.`,
         onBase
           ? "두 점은 $D$의 양쪽에 있으므로 $KL=12+16=28$이다."
