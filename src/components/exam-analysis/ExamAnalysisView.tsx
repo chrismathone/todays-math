@@ -14,6 +14,7 @@ import {
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import ConfirmDialog from "@/components/unified/ConfirmDialog";
 import Icon from "@/components/unified/WorkspaceIcon";
+import ListPager, { LIST_PAGE_SIZE } from "@/components/unified/ListPager";
 import WorkProgress from "@/components/unified/WorkProgress";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import tv from "@/components/unified/TeachingView.module.css";
@@ -203,10 +204,7 @@ export function ListTop({
   const order = tabs.map(([id]) => id);
   return (
     <>
-      <WorkspacePageHeader
-        title="기출분석"
-        description="시험지의 문항별 단원 · 난이도 · 유형을 분석합니다."
-      >
+      <WorkspacePageHeader title="기출분석">
         {canUpload === true && (
           <button type="button" className={w.primaryButton} onClick={onUpload}>
             <Icon name="upload" size={18} />
@@ -289,7 +287,7 @@ const GRADE_TONE: Record<string, string> = {
   고2: "#8b5cf6",
   고3: "#f386ce",
 };
-const PAGE_SIZE = 20;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 const day = (iso: string) => {
   const d = new Date(iso);
@@ -394,7 +392,6 @@ export function ListScreen({
   const data = result?.data;
   const total = data?.meta.total ?? 0;
   const rows = data?.data ?? [];
-  const pages = Math.max(1, data?.meta.totalPages ?? 1);
   const owners = data?.meta.owners ?? [];
   const ownerName = filters.teacherId
     ? (owners.find((o) => o.id === filters.teacherId)?.name ?? "고른 사람")
@@ -650,34 +647,14 @@ export function ListScreen({
         </p>
       )}
       {data && rows.length > 0 && (
-        <div className={s.pager}>
-          <span>
-            {total}개 중 {(page - 1) * PAGE_SIZE + 1}–
-            {(page - 1) * PAGE_SIZE + rows.length} · {page} / {pages}쪽
-          </span>
-          <span>
-            <button
-              type="button"
-              className={`${w.outlineButton} ${s.pageButton}`}
-              aria-label="앞 쪽"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((n) => n - 1)}
-            >
-              <span className={s.backIcon}>
-                <Icon name="chevron" size={18} />
-              </span>
-            </button>
-            <button
-              type="button"
-              className={`${w.outlineButton} ${s.pageButton}`}
-              aria-label="다음 쪽"
-              disabled={page >= pages || loading}
-              onClick={() => setPage((n) => n + 1)}
-            >
-              <Icon name="chevron" size={18} />
-            </button>
-          </span>
-        </div>
+        <ListPager
+          total={total}
+          page={page}
+          shown={rows.length}
+          size={PAGE_SIZE}
+          busy={loading}
+          onPage={setPage}
+        />
       )}
       {ownersOpen && (
         <PickerDialog

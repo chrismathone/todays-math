@@ -437,7 +437,7 @@ describe("exam study generation, review and common output", () => {
     "keeps generation closed without a practice output menu: %s",
     async (menu) => {
       render(<ExamPracticeWorkspace allowedMenus={[menu]} />);
-      await screen.findByRole("combobox", { name: "학교·검토 자료" });
+      await screen.findByRole("combobox", { name: "시험 고르기" });
       expect(
         screen.getByRole("button", { name: "연습 문제 만들기" }),
       ).toBeDisabled();
@@ -451,7 +451,7 @@ describe("exam study generation, review and common output", () => {
     const user = await open();
     await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
     expect(
-      await screen.findByRole("heading", { name: "만든 연습 1문항" }),
+      await screen.findByRole("heading", { name: "대비 문제 1" }),
     ).toBeVisible();
     const post = fetcher.mock.calls.find((call) => call[1]?.method === "POST")!;
     const body = JSON.parse(String(post[1].body));
@@ -493,7 +493,7 @@ describe("exam study generation, review and common output", () => {
       "단답형",
     );
     await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
-    await screen.findByRole("heading", { name: "만든 연습 1문항" });
+    await screen.findByRole("heading", { name: "대비 문제 1" });
     const body = JSON.parse(
       String(
         fetcher.mock.calls.find((call) => call[1]?.method === "POST")![1].body,
@@ -543,7 +543,7 @@ describe("exam study generation, review and common output", () => {
     });
     const user = await open();
     await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
-    await screen.findByRole("heading", { name: "만든 연습 1문항" });
+    await screen.findByRole("heading", { name: "대비 문제 1" });
     const next = () =>
       user.click(screen.getByRole("button", { name: "이어서 새 문항 만들기" }));
     await next();
@@ -562,9 +562,7 @@ describe("exam study generation, review and common output", () => {
       [first, second],
       [first, second],
     ]);
-    expect(
-      screen.getByRole("heading", { name: "만든 연습 1문항" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "대비 문제 1" })).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "양식 구성·출력으로" }),
     );
@@ -597,7 +595,7 @@ describe("exam study generation, review and common output", () => {
     });
     const user = await open();
     await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
-    await screen.findByRole("heading", { name: "만든 연습 1문항" });
+    await screen.findByRole("heading", { name: "대비 문제 1" });
     await user.click(
       screen.getByRole("button", { name: "이어서 새 문항 만들기" }),
     );
@@ -607,9 +605,7 @@ describe("exam study generation, review and common output", () => {
     expect(
       fetcher.mock.calls.filter((call) => call[1]?.method === "POST"),
     ).toHaveLength(4);
-    expect(
-      screen.getByRole("heading", { name: "만든 연습 1문항" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "대비 문제 1" })).toBeVisible();
   });
 
   it("uses the existing common editor without fake storage and rechecks the pinned recipe before output", async () => {
@@ -727,7 +723,7 @@ describe("exam study generation, review and common output", () => {
       expect(
         await screen.findByRole(
           "heading",
-          { name: "만든 연습 10문항" },
+          { name: "대비 문제 10" },
           { timeout: 10_000 },
         ),
       ).toBeVisible();
@@ -768,9 +764,7 @@ describe("exam study generation, review and common output", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "권한이 없습니다.",
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: "다시 불러오기" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: "연습 문제 만들기" }),
@@ -806,7 +800,7 @@ describe("exam study generation, review and common output", () => {
       );
     });
     expect(
-      screen.queryByRole("heading", { name: "만든 연습 1문항" }),
+      screen.queryByRole("heading", { name: "대비 문제 1" }),
     ).not.toBeInTheDocument();
   });
 });

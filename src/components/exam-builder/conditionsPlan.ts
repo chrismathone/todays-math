@@ -82,9 +82,37 @@ export const DIFFICULTY_STEP_TIERS = [
   "심화중",
   "심화상",
 ] as const;
-/** 이 사다리에서 단계를 쓸 수 있나 — 단계표의 칸이 다 있어야 한다(수학 사다리). */
+/** 난이도 칸마다의 단계표 — 단계 이름과 칸의 비율. 칸 이름이 다 있는 사다리에서만 쓴다. */
+const STEP_TABLES: readonly {
+  tiers: readonly string[];
+  labels: readonly string[];
+  weights: readonly (readonly number[])[];
+}[] = [
+  {
+    tiers: DIFFICULTY_STEP_TIERS,
+    labels: DIFFICULTY_STEPS.map((_, index) => `${index + 1}단계`),
+    weights: DIFFICULTY_STEPS,
+  },
+  // 영어 — 칸이 셋이라 단계도 셋(원장님 2026-12-26 «영어 난이도 지정은 안했나»)
+  {
+    tiers: ["하", "중", "상"],
+    labels: ["쉽게", "보통", "어렵게"],
+    weights: [
+      [5, 4, 1],
+      [3, 4, 3],
+      [1, 4, 5],
+    ],
+  },
+];
+const stepTable = (tiers: readonly string[]) =>
+  STEP_TABLES.find((table) => table.tiers.every((t) => tiers.includes(t)));
+
+/** 이 사다리에서 고를 수 있는 단계의 이름(쉬운 것부터). 단계표가 없는 사다리면 빈 목록이다. */
+export const stepLabels = (tiers: readonly string[]): readonly string[] =>
+  stepTable(tiers)?.labels ?? [];
+/** 이 사다리에서 단계를 쓸 수 있나 — 단계표의 칸이 다 있어야 한다. */
 export const stepsSupported = (tiers: readonly string[]) =>
-  DIFFICULTY_STEP_TIERS.every((tier) => tiers.includes(tier));
+  stepTable(tiers) !== undefined;
 
 /** 단계의 비율을 총 문항에 맞춘 사다리 — 큰 나머지 차례로 한 문항씩(합이 꼭 `total`). 사다리 밖 칸은 지정 없음. */
 export function stepLadder(
@@ -92,7 +120,8 @@ export function stepLadder(
   total: number,
   tiers: readonly string[],
 ): Ladder {
-  const weights = DIFFICULTY_STEPS[step] ?? [];
+  const table = stepTable(tiers) ?? STEP_TABLES[0]!;
+  const weights = table.weights[step] ?? [];
   const sum = weights.reduce((a, b) => a + b, 0) || 1;
   const raw = weights.map((w) => (w / sum) * total);
   const out = raw.map(Math.floor);
@@ -107,7 +136,7 @@ export function stepLadder(
   }
   return Object.fromEntries(
     tiers.map((tier) => {
-      const index = (DIFFICULTY_STEP_TIERS as readonly string[]).indexOf(tier);
+      const index = table.tiers.indexOf(tier);
       return [tier, index < 0 ? null : out[index]];
     }),
   );
@@ -119,7 +148,7 @@ export function matchingStep(
   total: number,
   tiers: readonly string[],
 ): number | null {
-  for (let step = 0; step < DIFFICULTY_STEPS.length; step += 1) {
+  for (let step = 0; step < stepLabels(tiers).length; step += 1) {
     const want = stepLadder(step, total, tiers);
     if (tiers.every((tier) => (ladder[tier] ?? null) === want[tier]))
       return step;

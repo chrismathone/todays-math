@@ -1161,6 +1161,10 @@ label.sequenceLesson {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+/* 단계가 셋(영어)이면 넓어도 한 줄을 셋으로 채운다 */
+.quickSteps.quickStepsThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .root :is(.quickSteps, .quickPresets) button[aria-pressed="true"] {
   border-color: var(--learn-accent);
   color: var(--learn-accent);

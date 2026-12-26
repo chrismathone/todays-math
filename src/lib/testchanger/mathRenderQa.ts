@@ -46,7 +46,7 @@ interface MdNode {
  */
 export function checkPaperRender(text: string): PaperRenderCheck {
   const markdown = preprocessMarkdown(
-    normalizeOcrText(solutionForDisplay(text) ?? ""),
+    normalizeOcrText(solutionForDisplay(text, { keepRubric: true }) ?? ""),
   );
   const tree = unified().use(remarkParse).use(remarkMath).parse(markdown);
   let html = "";

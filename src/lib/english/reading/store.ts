@@ -91,7 +91,8 @@ export interface ReadingViewer {
   isSuperAdmin?: boolean;
   branchId?: string | null;
 }
-function taskScope(viewer: ReadingViewer, first: number) {
+/** 과제 표의 별칭은 `t` — `first` 는 이 조건이 쓰는 첫 매개변수 번호다 */
+export function taskScope(viewer: ReadingViewer, first: number) {
   if (viewer.isSuperAdmin === true) return { sql: "TRUE", values: [] };
   if (viewer.isAdmin === true && viewer.branchId)
     return { sql: `t.branch_id = $${first}::uuid`, values: [viewer.branchId] };

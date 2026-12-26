@@ -33,21 +33,19 @@ describe("managed account editor", () => {
     expect(screen.getByLabelText("지점")).toBeDisabled();
     expect(screen.getByLabelText("계정 유형")).toBeEnabled();
     expect(screen.getByLabelText("이름")).toBeEnabled();
-    expect(screen.getByLabelText("오늘의 작업")).toBeEnabled();
+    expect(screen.getByLabelText("오늘 수업")).toBeEnabled();
     expect(
       screen.getByText(/에이와 연동 계정의 소속 지점은/),
     ).toBeInTheDocument();
   });
   it("saves a managed account type without attempting a source branch edit", async () => {
-    const fetch = vi
-      .fn()
-      .mockImplementation(async (_url, init) =>
-        init?.method === "PATCH"
-          ? Response.json({
-              data: { ...account, branchRole: "manager", isAdmin: true },
-            })
-          : Response.json({ data: [] }),
-      );
+    const fetch = vi.fn().mockImplementation(async (_url, init) =>
+      init?.method === "PATCH"
+        ? Response.json({
+            data: { ...account, branchRole: "manager", isAdmin: true },
+          })
+        : Response.json({ data: [] }),
+    );
     vi.stubGlobal("fetch", fetch);
     render(
       <AccountReview
@@ -105,6 +103,6 @@ describe("managed account editor", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(message),
     );
     expect(screen.queryByText("로그인 상태 다시 확인")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("오늘의 작업")).toBeEnabled();
+    expect(screen.getByLabelText("오늘 수업")).toBeEnabled();
   });
 });

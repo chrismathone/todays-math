@@ -31,7 +31,7 @@ type LoadState =
   | ({ status: "ready" } & MainDashboardData);
 
 /**
- * 메인이 헤더에 더 붙이는 「전체 표 ⇄ / 오늘 작업 ⇄」 버튼의 모양.
+ * 메인이 헤더에 더 붙이는 「전체 표 ⇄ / 오늘 수업 ⇄」 버튼의 모양.
  *
  * 🔴 **상수로 뺀 이유** — 이 버튼은 헤더의 폭을 실제로 먹는데, 로그인 없이 헤더를
  *    볼 자리가 없어서 시안·계측이 매번 이걸 **빠뜨리거나 베껴** 썼다. 베끼면 갈린다.
@@ -356,7 +356,7 @@ export function MainScreen({
           onClick={() => setViewOverride(view === "stack" ? "ledger" : "stack")}
           className={MAIN_VIEW_TOGGLE_CLASS}
         >
-          {view === "stack" ? "전체 표 ⇄" : "오늘 작업 ⇄"}
+          {view === "stack" ? "전체 표 ⇄" : "오늘 수업 ⇄"}
         </button>
       }
     >

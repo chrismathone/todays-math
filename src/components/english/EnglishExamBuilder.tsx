@@ -37,6 +37,8 @@ export type EnglishExamSheetRequest = {
 
 /** 영어 «내 시험지»의 세트 줄 [시험지 만들기] — `version` 이 바뀔 때마다 한 번 */
 export type EnglishExamSetRequest = EnglishExamSheetStart & { version: number };
+/** 빈 새 시험지 — 홈에서 학년을 골라 왔으면 그 학년의 범위가 열린다. `version` 이 바뀔 때마다 한 번 */
+export type EnglishNewSheetRequest = { grade?: string; version: number };
 
 /**
  * 오늘 영어 «시험지 만들기» — 지문 문항 은행에서 문항을 골라 시험지를 엮는다. 짜임은 수학과 같다(단계 띠 → 제목 줄 → 범위 | 구성
@@ -72,8 +74,8 @@ export default function EnglishExamBuilder({
   openRequest?: EnglishExamSheetRequest;
   /** 내 시험지에서 지운 시험지 — 지금 연 것이면 빈 새 시험지로 돌아간다 */
   forgottenId?: { id: string; version: number };
-  /** 영어 «내 시험지»의 [새 시험지] — 값이 바뀔 때마다 빈 새 시험지로 */
-  newRequest?: number;
+  /** 영어 «내 시험지»의 [새 시험지] · 홈의 학년 단추 */
+  newRequest?: EnglishNewSheetRequest;
   setRequest?: EnglishExamSetRequest;
   onOpened?: (version: number) => void;
   onOpenFailed?: (message: string) => void;
@@ -128,9 +130,12 @@ export default function EnglishExamBuilder({
   }, [openRequest, open]);
   const renewed = useRef(0);
   useEffect(() => {
-    if (!newRequest || renewed.current === newRequest) return;
-    renewed.current = newRequest;
-    void reset();
+    if (!newRequest || renewed.current === newRequest.version) return;
+    renewed.current = newRequest.version;
+    void reset(
+      undefined,
+      newRequest.grade ? { group: newRequest.grade } : undefined,
+    );
   }, [newRequest, reset]);
   const started = useRef(0);
   useEffect(() => {
@@ -258,8 +263,8 @@ function EnglishSetExamBuilder({
       onOutputIntent={() => {
         void loadOutput();
       }}
-      initialScopeIds={sheet.start && [sheet.start.scopeId]}
-      initialScopeCount={sheet.start?.count}
+      initialScopeIds={sheet.start?.set && [sheet.start.set.scopeId]}
+      initialScopeCount={sheet.start?.set?.count}
       initialGroup={initialGroup}
       status={status}
       renderQuestion={(item) => (

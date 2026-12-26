@@ -1535,14 +1535,15 @@ describe("AI 시험 총평(ea-commentary)", () => {
 /* ───────────── ea-polish — 1단계 화면 D-07 합의(리드 · Codex 2026-12-07) ───────────── */
 
 describe("ea-polish · 목록", () => {
-  it("머리 문장 — 1단계에서 하는 일만(D-08)", async () => {
+  it("머리 — 보조 문장 없이 제목만(원장님 2026-12-26 «보조멘트 제거»)", async () => {
     routes = papersRoute();
     render(<ExamAnalysisView />);
     expect(
-      await screen.findByText(
-        "시험지의 문항별 단원 · 난이도 · 유형을 분석합니다.",
-      ),
+      await screen.findByRole("heading", { level: 1, name: "기출분석" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText("시험지의 문항별 단원 · 난이도 · 유형을 분석합니다."),
+    ).toBeNull();
   });
 
   it("🔴 지우기 — [열기] 옆 휴지통 · 확인 창(제목 · 원본 파일 문장) · 지운 뒤 목록을 다시 읽는다", async () => {

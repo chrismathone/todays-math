@@ -57,6 +57,8 @@ export default function Preview({
         isSuperAdmin: true,
       }}
       storageScope="workspace-preview"
+      readingTask
+      listeningPractice
       allowedMenus={WORKSPACE_MENUS.map((menu) => menu.id)}
     />
   );
