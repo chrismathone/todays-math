@@ -18,7 +18,7 @@
  *  - 입력 칸은 하나다 — 문장이 바뀌면 자리만 옮긴다(폰 자판이 내려갔다 올라오지 않게 · 검토 S8).
  *  - 수정안(`run.revised`)은 [다시 재생] · [넘기기] 단추와 Space · Enter 가 없다(원장님 2026-12-22) — 문장이 끝나면
  *    `REPEAT_GAP_MS` 쉬고 같은 문장을 다시 튼다. 맞히면 곧장 다음 문장 · 넘기기는 없다. 소리를 못 틀면 되풀이를 멈추고
- *    그때만 [다시 재생] 하나.
+ *    그때만 [다시 재생] 하나. 자리를 비워도(`REPEAT_IDLE_MS` 동안 입력 없음) 같은 꼴로 멈추고, 아무 키나 치면 이어진다.
  *  - 수정안은 한/영 키를 안 눌러도 된다 — 한글 자판으로 치면 조합이 끝나기를 기다리지 않고 한 타마다 같은 자리의 영문 키로
  *    판정한다(원장님 2026-12-22 «ㅁㄱㄱㅑㅍㄷㅇ 라고 쳐도 arrived» — 화면이 컴퓨터의 한/영 상태를 바꿀 수는 없다).
  * 빈칸 · 답은 서버가 준 지면(`run.dictation.sheet`) 그대로다 — 화면이 빈칸을 고르지 않는다.
@@ -60,6 +60,8 @@ export const KEYBOARD_NOTICE = "영문 자판으로 바꿔 주세요.";
 const DICTATION_FAILED = "받아쓰기를 보내지 못했습니다.";
 /** 수정안 — 문장 끝에서 다시 틀 때까지 쉬는 틈(원장님 2026-12-22 «1~2초») */
 export const REPEAT_GAP_MS = 1500;
+/** 수정안 — 이만큼 아무것도 안 치면 되풀이를 멈춘다(2026-12-26 — 켜 둔 화면이 이틀 동안 같은 문장을 틀며 신호를 보냈다) */
+export const REPEAT_IDLE_MS = 3 * 60_000;
 
 /** 지금 문장의 자리 — 빈칸 · 빈칸마다 맞게 친 글자 수 · 그 칸의 빨간 글자 */
 interface Cursor {
@@ -302,6 +304,9 @@ export function PracticeDictation({
   // 수정안 — 다시 틀기를 기다리는 틈(걷는 손) · 소리를 못 틀어 되풀이가 멈췄나
   const gap = useRef<(() => void) | null>(null);
   const [halted, setHalted] = useState(false);
+  // 수정안 — 마지막으로 친 때(문장이 지금이 된 때부터) · 자리를 비워 멈췄나(소리를 못 틀어 멈춘 것과 가른다)
+  const touchedAt = useRef(0);
+  const idle = useRef(false);
   const stopGap = () => {
     gap.current?.();
     gap.current = null;
@@ -326,6 +331,11 @@ export function PracticeDictation({
           // 끝까지 들었고 아직 그 문장이면 쉬었다 다시 — 맞혀서 다음 문장으로 가면 이 재생은 멈춤(false)으로 온다
           if (!repeat || !finished) return;
           if (curRef.current !== index || submitting.current) return;
+          if (clock.now() - touchedAt.current >= REPEAT_IDLE_MS) {
+            idle.current = true;
+            setHalted(true);
+            return;
+          }
           gap.current = clock.after(REPEAT_GAP_MS, () => {
             gap.current = null;
             if (curRef.current === index && !submitting.current)
@@ -379,6 +389,7 @@ export function PracticeDictation({
       box?.blur();
       return;
     }
+    touchedAt.current = clock.now();
     play(cur, true);
     const bubble = currentRef.current;
     if (box && bubble) box.style.top = `${bubble.offsetTop}px`;
@@ -386,7 +397,7 @@ export function PracticeDictation({
       box.focus({ preventScroll: true });
     if (bubble && typeof bubble.scrollIntoView === "function")
       bubble.scrollIntoView({ block: "nearest" });
-  }, [cur, retry, play]);
+  }, [clock, cur, retry, play]);
 
   // 보낸 묶음은 붙든다 — 끝내 못 보내면 [다시 보내기]가 같은 묶음을 다시 보낸다(검토 F3)
   const submit = useCallback(
@@ -426,6 +437,7 @@ export function PracticeDictation({
       setArmed(false);
       setForeign(false);
       setHalted(false);
+      idle.current = false;
       stopGap();
       const next = scored.find((i) => i > entry.index);
       curRef.current = next ?? null;
@@ -507,7 +519,17 @@ export function PracticeDictation({
     setCursor({ ...at, wrong: null });
   }
 
+  /** 학생이 무엇이든 쳤다 — 자리를 비워 멈춘 되풀이면 다시 잇는다 */
+  function touch() {
+    touchedAt.current = clock.now();
+    if (!idle.current) return;
+    idle.current = false;
+    setHalted(false);
+    if (cur !== null) play(cur, true);
+  }
+
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    touch();
     // 조합 중의 키(Enter 로 낱말 확정 · Space · 지우기)는 자판의 것이다(2차 F2-2)
     if (composing.current || event.nativeEvent.isComposing) return;
     if (event.key === "Backspace") {
@@ -561,6 +583,7 @@ export function PracticeDictation({
   }
 
   function onChange(event: React.ChangeEvent<HTMLInputElement>) {
+    touch();
     // 조합 중(예측 자판 · 한글)에는 자판이 낱말을 통째로 다시 보낸다 — 확정 전에는 판정하지도 칸을 비우지도 않는다(2차 F2-2).
     // 영문 밖 글자(한글 조합)면 안내만 바로(F9)
     if (
@@ -692,7 +715,7 @@ export function PracticeDictation({
                     </p>
                   ) : null}
                   {repeat ? (
-                    // 수정안 — 단추 없이 되풀이 · 소리를 못 틀어 멈췄을 때만 다시 틀 단추
+                    // 수정안 — 단추 없이 되풀이 · 소리를 못 틀었거나 자리를 비워 멈췄을 때만 다시 틀 단추
                     halted ? (
                       <div className={s.bact}>
                         <button
@@ -701,6 +724,8 @@ export function PracticeDictation({
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => {
                             player.unlock();
+                            touchedAt.current = clock.now();
+                            idle.current = false;
                             setHalted(false);
                             play(x.index);
                           }}

@@ -16,6 +16,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ListeningPracticeApp } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
 import {
+  REPEAT_GAP_MS,
+  REPEAT_IDLE_MS,
+} from "@/components/learn/english-listening/practice/PracticeDictation";
+import {
   buildDictation,
   itemNames,
 } from "@/lib/english/listening/practice/dictation";
@@ -295,6 +299,89 @@ describe("받아쓰기", () => {
     await act(async () => audio.last().finish());
     act(() => clock.tick(1500));
     expect(audio.plays.length).toBe(before + 2);
+  });
+
+  describe("수정안 — 자리를 비우면 되풀이를 멈춘다(2026-12-26 — 켜 둔 화면이 이틀 동안 같은 문장을 틀었다)", () => {
+    type Opened = Awaited<ReturnType<typeof toRevisedDictation>>;
+    /** 한 바퀴 — 문장이 끝나고(2초) 틈을 쉰다 */
+    const cycle = async ({ audio, clock }: Opened) => {
+      await act(async () => audio.last().finish());
+      act(() => clock.tick(REPEAT_GAP_MS));
+    };
+    /** 되풀이가 멈출 때까지 돌리고 걸린 시간을 낸다 */
+    const untilHalted = async (opened: Opened) => {
+      const from = opened.clock.now().getTime();
+      for (let i = 0; i < 200 && !opened.audio.last().settled; i++)
+        await cycle(opened);
+      return opened.clock.now().getTime() - from;
+    };
+    const again = () =>
+      within(current()).queryByRole("button", { name: "다시 재생" });
+
+    it("글자를 하나도 안 친 채 3분이면 멈추고 [다시 재생] 하나 · 누르면 다시 되풀이", async () => {
+      const opened = await toRevisedDictation();
+      const { audio, clock } = opened;
+      const took = await untilHalted(opened);
+      expect(took).toBeGreaterThanOrEqual(REPEAT_IDLE_MS);
+      expect(took).toBeLessThan(REPEAT_IDLE_MS + 10_000);
+      const before = audio.plays.length;
+      act(() => clock.tick(3_600_000));
+      expect(audio.plays.length).toBe(before);
+      fireEvent.click(again()!);
+      expect(audio.plays.length).toBe(before + 1);
+      expect(again()).toBeNull();
+      await cycle(opened);
+      expect(audio.plays.length).toBe(before + 2);
+    });
+
+    it("치고 있으면 틀린 글자뿐이어도 멈추지 않는다", async () => {
+      const opened = await toRevisedDictation();
+      for (let i = 0; i < 200; i++) {
+        if (i % 30 === 0) type("z");
+        await cycle(opened);
+      }
+      expect(opened.audio.last().settled).toBe(false);
+      expect(again()).toBeNull();
+    });
+
+    it("멈춘 뒤 아무 키나 누르면 단추 없이 이어진다 · 친 글자는 그대로 들어간다", async () => {
+      const opened = await toRevisedDictation();
+      const { audio } = opened;
+      await untilHalted(opened);
+      const before = audio.plays.length;
+      fireEvent.keyDown(input(), { key: "Shift" });
+      expect(audio.plays.length).toBe(before + 1);
+      expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 });
+      expect(again()).toBeNull();
+      await untilHalted(opened);
+      // 폰 자판은 keydown 없이 글자만 올 수 있다
+      type("w");
+      expect(audio.last().settled).toBe(false);
+      expect(cells(current(), "filled")).toBe(1);
+    });
+
+    it("멈춘 뒤 맞혀서 넘어간 문장도 되풀이한다", async () => {
+      const opened = await toRevisedDictation();
+      const { audio } = opened;
+      await untilHalted(opened);
+      type(answers("basic")[0]!.join(""));
+      await waitFor(() =>
+        expect(within(current()).getByText(/· 2 \/ 3$/)).toBeTruthy(),
+      );
+      expect(again()).toBeNull();
+      await cycle(opened);
+      expect(audio.plays.filter((p) => p.startMs === 2000)).toHaveLength(2);
+    });
+
+    it("소리를 못 틀어 멈춘 것은 키로 다시 틀지 않는다 — 단추로만", async () => {
+      const { audio } = await toRevisedDictation();
+      await act(async () => audio.last().fail("paused"));
+      const before = audio.plays.length;
+      fireEvent.keyDown(input(), { key: "Shift" });
+      type("z");
+      expect(audio.plays.length).toBe(before);
+      expect(again()).toBeTruthy();
+    });
   });
 
   it("수정안 — 한글 자판으로 쳐도 한 타마다 같은 자리 영문 키로 들어간다 · 마지막 키도 조합 확정을 기다리지 않는다 · 확정 때 다시 세지 않는다(원장님 2026-12-22)", async () => {
