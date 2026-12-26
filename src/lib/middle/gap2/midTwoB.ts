@@ -894,6 +894,178 @@ export const DECIMAL_CATALOG = fixedCatalog<FiniteRow>(
     ),
 );
 
+// 077. 가로축 쪽 삼각형으로 보고, 세로축을 밑변으로 쓰는 경우에만 두 좌표를 바꿔 그린다.
+type DiceRow = {
+  vertical: boolean;
+  left: number;
+  right: number;
+  slope: number;
+  zone: "안" | "안과 변" | "밖";
+  hits: number;
+  steps: string[];
+  errors: [string, number][];
+};
+function diceDiagram({ vertical, left, right, slope }: DiceRow) {
+  const pt = (x: number, y: number): XY => (vertical ? [y, x] : [x, y]);
+  const peak = (right + left * slope) / (1 + slope),
+    height = right - peak;
+  const xEnd = right + 1.2,
+    yEnd = height + 2;
+  const axis = { arrows: "end", stroke_width: 1 };
+  const graph = fig({
+    pts: {
+      O: [0, 0],
+      L: [-0.65, 0],
+      D: [0, -0.65],
+      x: [vertical ? yEnd : xEnd, 0],
+      y: [0, vertical ? xEnd : yEnd],
+      A: pt(left, 0),
+      B: pt(right, 0),
+      P: pt(peak, height),
+      E: pt(left - 0.55 / slope, -0.55),
+      F: pt(peak + 1 / slope, height + 1),
+      G: pt(right + 0.55, -0.55),
+      H: pt(peak - 1, height + 1),
+    },
+    segs: [["L", "x", axis], ["D", "y", axis], "EF", "GH"],
+    names: `Oxy${left ? "A" : ""}BP`,
+    sides: {
+      O: 225,
+      x: 270,
+      y: 180,
+      A: vertical ? 180 : 270,
+      B: vertical ? 180 : 270,
+      P: vertical || slope === 2 ? 0 : 90,
+    },
+    size: 216,
+  });
+  const points = graph.points as Record<
+    string,
+    { x: number; y: number; dot?: boolean }
+  >;
+  for (const vertex of [left ? "A" : "O", "P", "B"]) points[vertex]!.dot = true;
+  return graph;
+}
+export const DICE_CATALOG = fixedCatalog<DiceRow>(
+  [
+    {
+      vertical: false,
+      left: 1,
+      right: 9,
+      slope: 1,
+      zone: "안",
+      hits: 8,
+      steps: [
+        "삼각형 안에서는 점이 $x$축보다 위에 있고 두 직선보다 아래에 있다.",
+        "$a=1,2$이면 $b$가 $a-1$보다 작을 수 없다.",
+        "$a=3,4,5$일 때 가능한 $b$는 차례로 $1$부터 $1,2,3$까지이다.",
+        "$a=6$일 때는 $b$가 $9-6=3$보다 작아야 하므로 $1,2$가 된다.",
+        "따라서 $1+2+3+2=8$가지이다.",
+      ],
+      errors: [
+        ["두 직선 위에서 변에 놓인 점까지 셈", 15],
+        ["오른쪽 변을 포함함", 10],
+        ["첫째 직선 쪽 변만 포함함", 12],
+        ["가로 눈이 6인 경우를 빠뜨림", 6],
+      ],
+    },
+    {
+      vertical: true,
+      left: 0,
+      right: 8,
+      slope: 1,
+      zone: "안과 변",
+      hits: 15,
+      steps: [
+        "삼각형 안과 변에서는 $a$가 $b$보다 크지 않고 $8-b$보다도 크지 않다.",
+        "$b=1,2,3,4$일 때 $a$는 $1$부터 각각 $1,2,3,4$까지 가능하다.",
+        "$b=5,6$일 때에는 $8-b$까지 가능하므로 각각 $3,2$가지이다.",
+        "따라서 $1+2+3+4+3+2=15$가지이다.",
+      ],
+      errors: [
+        ["변 위의 점을 모두 뺌", 9],
+        ["대각선 위만 뺌", 11],
+        ["내려가는 직선 위만 뺌", 12],
+        ["세로 눈이 6인 경우를 빼먹음", 13],
+      ],
+    },
+    {
+      vertical: false,
+      left: 0,
+      right: 7,
+      slope: 2,
+      zone: "안",
+      hits: 10,
+      steps: [
+        "두 직선 모두보다 아래에 있어야 한다. 두 직선의 높이는 $2a=7-a$인 $a=\\dfrac{7}{3}$에서 같아진다.",
+        "$a=1,2$이면 $b$는 $2a$보다 작아야 하므로 각각 $1,3$가지이다.",
+        "$a=3,4,5,6$이면 $b$는 $7-a$보다 작아야 하므로 각각 $3,2,1,0$가지이다.",
+        "따라서 $1+3+3+2+1=10$가지이다.",
+      ],
+      errors: [
+        ["올라가는 변만 포함함", 12],
+        ["내려가는 변만 포함함", 14],
+        ["두 변을 모두 포함함", 16],
+        ["서로 같은 두 눈이 나온 경우를 제외함", 7],
+      ],
+    },
+    {
+      vertical: true,
+      left: 2,
+      right: 10,
+      slope: 1,
+      zone: "밖",
+      hits: 26,
+      steps: [
+        "삼각형의 내부 또는 변 위에 있는 경우를 먼저 센다. 이때 $b$는 $a+2$ 이상이고 $10-a$ 이하이다.",
+        "$b=1,2$이면 가능한 $a$가 없다.",
+        "$b=3,4,5,6$일 때에는 $a$가 $1$부터 각각 $1,2,3,4$까지 가능하다.",
+        "따라서 삼각형 안과 변에 놓이는 경우는 $1+2+3+4=10$가지이다.",
+        "나머지는 $36-10=26$가지이다.",
+      ],
+      errors: [
+        ["변 위를 바깥에 포함함", 30],
+        ["두 변 위의 공통 꼭짓점을 두 번 뺌", 25],
+        ["삼각형 내부와 변 위만 셈", 10],
+        ["삼각형 바깥이면서 두 눈이 같은 경우를 빼고 셈", 20],
+      ],
+    },
+  ],
+  (r) => {
+    const axis = r.vertical ? "y" : "x";
+    const eq1 = r.vertical
+      ? r.left
+        ? "y=x+2"
+        : "y=x"
+      : r.slope === 2
+        ? "y=2x"
+        : r.left
+          ? "y=x-1"
+          : "y=x";
+    const eq2 = `y=-x+${r.right}`,
+      base = r.left ? "ABP" : "OBP";
+    const task =
+      r.zone === "안"
+        ? "내부에 있을"
+        : r.zone === "밖"
+          ? "외부에 있을"
+          : "내부 또는 변 위에 있을";
+    return probability({
+      tag: "두 주사위",
+      code: [axis, eq1, eq2, r.zone].join("|"),
+      fraction: [r.hits, 36],
+      intro: `그림과 같이 삼각형 $${base}$의 세 변은 각각 두 직선 $${eq1}$, $${eq2}$ 및 $${axis}$축 위에 있다. 서로 다른 두 주사위를 한 번씩 던져 나온 눈을 차례로 $a,b$라 하자. 두 주사위는 각각 $1$부터 $6$까지의 눈이 같은 정도로 나오고 서로 영향을 주지 않는다.`,
+      ask: `점 $(a,b)$가 이 삼각형의 ${task}`,
+      steps: [
+        "두 주사위의 눈의 순서쌍은 모두 $6\\times6=36$가지이다.",
+        ...r.steps,
+      ],
+      errors: r.errors.map(([name, n]) => [name, [n, 36]]),
+      fig: diceDiagram(r),
+    });
+  },
+);
+
 export const GAP2_MID_TWO_B: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -943,5 +1115,12 @@ export const GAP2_MID_TWO_B: TypeEntry[] = [
     "M2-138",
     "두 분수에서 유한소수 조건을 만족하는 분자의 개수",
     DECIMAL_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "확률의 뜻과 성질",
+    "M2-139",
+    "두 주사위의 눈을 나타내는 점과 두 직선 및 좌표축이 만든 삼각형",
+    DICE_CATALOG.pick,
   ),
 ];

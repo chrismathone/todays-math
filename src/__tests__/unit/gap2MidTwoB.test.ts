@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
   GAP2_MID_TWO_B,
@@ -9,6 +9,7 @@ import {
   PAIR_CATALOG,
   MISS_CATALOG,
   DECIMAL_CATALOG,
+  DICE_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -27,6 +28,7 @@ const catalogs = {
   "M2-136": PAIR_CATALOG,
   "M2-137": MISS_CATALOG,
   "M2-138": DECIMAL_CATALOG,
+  "M2-139": DICE_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -67,6 +69,53 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function diceCount(c: string) {
+  const [limit] = printed(c.split("y=-x+")[1]);
+  let hits = 0;
+  for (let x = 1; x <= 6; x++)
+    for (let y = 1; y <= 6; y++) {
+      const first = c.includes("$y$축")
+        ? y - (c.includes("x+2") ? 2 : 0) - x
+        : (c.includes("2x") ? 2 * x : x - 1) - y;
+      const second = limit - x - y;
+      const d = Math.min(first, second);
+      if (c.includes("외부") ? d < 0 : c.includes("변 위") ? d >= 0 : d > 0)
+        hits++;
+    }
+  return hits / 36;
+}
+it("주사위의 모든 순서쌍을 검사하고 두 직선과 좌표축의 교점이 그림과 같은지 본다", () => {
+  for (const { body } of DICE_CATALOG.built()) {
+    const c = body.content;
+    const { points } = body.figureSpec as Triangle;
+    const { O, x, y, A, B, P } = points;
+    const unit = (B.x - O.x + O.y - B.y) / printed(c.split("y=-x+")[1])[0];
+    const coord = (p: Dot) => [(p.x - O.x) / unit, (O.y - p.y) / unit];
+    for (const p of [A, P]) {
+      const [a, b] = coord(p);
+      expect(b).toBeCloseTo(
+        c.includes("2x")
+          ? 2 * a
+          : c.includes("x+2")
+            ? a + 2
+            : c.includes("x-1")
+              ? a - 1
+              : a,
+        5,
+      );
+    }
+    expect(x.y).toBe(O.y);
+    expect(y.x).toBe(O.x);
+    for (const p of [B, P]) {
+      const [a, b] = coord(p);
+      expect(a + b).toBeCloseTo(printed(c.split("y=-x+")[1])[0], 5);
+    }
+    const answer = diceCount(c);
+    verifyProbability(body, answer);
+    expect(diceCount(c.replace(/y=-x\+\d+/, "y=-x+5"))).not.toBeCloseTo(answer);
   }
 });
 
