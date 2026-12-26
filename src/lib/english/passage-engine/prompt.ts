@@ -45,6 +45,7 @@
  * p27 (2026-12-25) — 검수자에게 해석은 바로잡은 문장으로 싣는다고 알린다. 모르고 돌려보내 해석에 괄호 메모가 붙었다(중2-8-31).
  * p28 (2026-12-25) — 고등 요지 23문항(묶음 7 ~ 9) 가운데 11이 정답이 가장 긴 보기였다. p19 의 줄을 고등에는 절반에만 붙인다.
  * p29 (2026-12-26) — 조건 영작의 낱말은 섞어 주고 인정 답이 많으면 조건을 좁힌다. 고등 함축 의미는 다섯 묶음에 걸쳐 정답 길이를 고루 배정한다.
+ * p30 (2026-12-26) — 중학교 삽입 상은 양쪽의 뜻을 확인한다. 외국 돈 계산과 낱말 풀이 틀을 피하고 고2는 추상 명사를 겹치지 않는다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -83,7 +84,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p29";
+export const PASSAGE_PROMPT_VERSION = "p30";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -179,6 +180,11 @@ const seenBefore = (grade: PassageGrade, { id, situation, point }: Scenario) =>
 export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
   [
     `학년: ${GRADE_NOTE[slots[0].grade]}`,
+    ...(isMiddle(slots[0].grade)
+      ? [
+          "한국 학생이 경험할 만한 일에서 고르세요. 외국 돈 단위나 제도에 관한 사전 지식이 없어도 풀 수 있어야 합니다.",
+        ]
+      : []),
     "",
     `[칸 ${slots.length}개]`,
     ...slots.map(
@@ -292,6 +298,7 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
       : []),
     ...(questions.some(({ type }) => type === "gist") ? [LONG_GIST] : []),
     "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 씁니다",
+    "외국 돈 단위(quarter 동전, 센트 계산 등)나 낯선 제도를 알아야 풀리는 상황은 피합니다. glossary의 숙어는 본문에서 연이어 찾을 수 있는 꼴로 싣습니다. from A to B처럼 빈자리에 기호를 넣지 않습니다.",
     "glossary 는 익힐 낱말 · 숙어와 이 학년이 모를 말로 열둘에서 열여섯 개입니다. 초등학교 낱말이 아니면 쉬워 보여도(yard · empty · shape · stick) 넣고, 초등학교 낱말(water · market · soft)은 넣지 않습니다",
   ];
 }
@@ -317,6 +324,11 @@ function heightLines(slot: UnitSlot): string[] {
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
   return [
     gloss,
+    ...(slot.grade === "고2"
+      ? [
+          "한 문장에 추상 명사를 겹쳐 쌓지 않습니다. 사람이 무엇을 하는지 주어와 동사로 보여 주세요. 쉬운 순서 문항은 특히 재료와 동작이 보이는 예를 들고, 문장을 늘릴 때는 절로 잇습니다.",
+        ]
+      : []),
     ...implicationLength(slot),
     ...(slot.questions.some(({ type }) => type === "title")
       ? [
@@ -409,6 +421,12 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
         `■ 문항 ${q} — ${spec.ko} · ${LEVEL_NOTE[level]}`,
         `- 발문: ${stem.replace("{L}", "")}`,
         `- ${spec.note}`,
+        ...(isMiddle(slot.grade) && type === "insertion" && level === "high"
+          ? [
+              "- 지시어 하나만 짝지어도 자리가 드러나면 상이 아닙니다. 순서말, 대명사, 같은 낱말의 반복 없이도 앞의 사실과 뒤의 결과를 잇는 한 단계가 필요하게 씁니다. 주변 문장에 정답만 가리키는 말도 두지 않습니다.",
+              "- 다른 자리 한 곳 이상도 표현과 문법은 이어지되 앞의 사실이나 뒤 문장의 전제와 충돌해야 합니다. 다섯 곳에 직접 넣어 정답이 하나인지 확인하고, 가장 헷갈리는 자리의 앞뒤가 왜 어긋나는지 오답 해설에 밝힙니다.",
+            ]
+          : []),
         ...(spec.shape === "mark"
           ? type === "reference" &&
             slot.questions.some((o) => o.type === "order")
@@ -548,6 +566,23 @@ export const reviewPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     `당신은 영어 시험의 마지막 검수자입니다. 아래는 한국 ${units[0].slot.grade} 학생용 독해 문항과 정답 · 해설입니다. 학생에게 나가면 안 되는 것만 찾습니다. 파일이나 명령은 쓰지 말고 글만 읽고 답하세요.`,
     `기준 — ${GRADE_NOTE[units[0].slot.grade]}`,
     "보는 것:",
+    ...(units.some(({ slot }) => isMiddle(slot.grade))
+      ? [
+          "- sense: 외국 돈 단위나 낯선 제도를 알아야 풀리거나, glossary에 본문에 없는 숙어 틀이 있다.",
+          ...(units.some(({ slot }) =>
+            slot.questions.some(
+              ({ type, level }) => type === "insertion" && level === "high",
+            ),
+          )
+            ? [
+                "- level: 중학교 삽입 상은 각 자리에 넣어 본다. 지시어 하나나 낱말 반복만으로 답이 드러나거나, 표현상 가능하지만 내용으로 탈락하는 자리가 하나도 없으면 돌려보낸다. sense: 앞의 사실과 뒤의 전제를 함께 읽어도 두 자리가 맞으면 둘 다 적는다.",
+              ]
+            : []),
+        ]
+      : []),
+    ...(units[0].slot.grade === "고2"
+      ? ["- level: 한 문장에 추상 명사가 겹쳐 주체와 동작을 알아보기 어렵다."]
+      : []),
     "- fact: 글이 사실로 말하는 것(claims 와 글 전체)이 틀렸거나 지어낸 연구 · 통계 · 실존 인물이 있다.",
     "- explanation: 해설이나 오답의 까닭이 글과 다르거나 틀린 문법 설명이다.",
     "- translation: 해석이나 낱말 뜻이 틀려 학생이 다르게 알게 된다. 의역은 잘못이 아니다. 문항이 일부러 틀리게 둔 곳(도표 · 어법 · 어휘)은 해석에 영어까지 바로잡은 문장으로 싣는 것이 맞다 — 글과 다르다고 적지 않고, 고쳤다는 표시를 달라고도 하지 않는다.",

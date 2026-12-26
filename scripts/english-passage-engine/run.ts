@@ -24,6 +24,7 @@ import { z } from "zod";
 import {
   carriedIssues,
   checkUnit,
+  newWritingIssues,
   fromJudge,
   tidyDraft,
   drawIssues,
@@ -541,7 +542,10 @@ export class BatchRun {
       : read;
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
-      ? await this.machineIssues(slot, parsed.data)
+      ? [
+          ...(await this.machineIssues(slot, parsed.data)),
+          ...newWritingIssues(slot, parsed.data),
+        ]
       : [
           ...record.issues,
           `${BAD_SHAPE}: ${parsed.error.issues
