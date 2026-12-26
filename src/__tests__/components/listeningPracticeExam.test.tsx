@@ -22,6 +22,7 @@ import {
   ASSET,
   fakePlayer,
   flaky,
+  ITEM,
   practiceSet,
   practiceSource,
   SET_ID,
@@ -399,6 +400,67 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     await later(t, 1200);
     await waitFor(() => expect(net.count("next")).toBe(2));
     expect(await screen.findByText(STEP2)).toBeTruthy();
+  });
+
+  it("다른 창이 마감 1초 전에 답을 저장해도 충돌 뒤 새 판 번호로 저절로 넘긴다", async () => {
+    const { t, audio, net, source } = await startFlakyExam();
+    await act(async () => audio.last().finish());
+    await later(t, 9000);
+    const id = net.sent.find((event) => event.type === "played")!.id;
+    const first = await source.getExam(id);
+    const changed = await source.examEvent(id, first.revision, {
+      type: "answer",
+      index: 0,
+      itemId: ITEM(1),
+      choice: 2,
+    });
+    expect(changed.current).toBe(0);
+    await later(t, 1000);
+    expect(net.count("next")).toBe(1);
+    await later(t, 2500);
+    expect(
+      net.sent.filter((e) => e.type === "next").map((e) => e.revision),
+    ).toEqual([first.revision, changed.revision]);
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("넘김이 저장된 뒤 응답과 충돌 확인을 차례로 잃어도 같은 걸음을 한 번만 넘긴다", async () => {
+    let reads = 0;
+    const { t, audio, net } = await startFlakyExam(
+      (n) => n.fail("next", 1, "lost"),
+      (source) => ({
+        ...source,
+        getExam: async (id) => {
+          if (++reads === 1) throw new TypeError("Failed to fetch");
+          return source.getExam(id);
+        },
+      }),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    await later(t, 1000);
+    expect(reads).toBe(1);
+    await later(t, 2500);
+    expect(net.count("next")).toBe(3);
+    expect(reads).toBe(2);
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+    await later(t, 5000);
+    expect(net.count("next")).toBe(3);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("서버에서 새로 온 거절 코드는 정해진 일곱 번까지만 확인한다", async () => {
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail("next", 8, new PracticeSourceError(409, "UNKNOWN", "미확인")),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    for (let i = 0; i < 6; i++) await later(t, 2500);
+    expect(net.count("next")).toBe(7);
+    expect(screen.getByRole("alert").textContent).toBe("미확인");
+    await later(t, 32_000);
+    expect(net.count("next")).toBe(7);
   });
 
   it("«재생함»(played)이 끝내 안 가면 한 줄 + [듣기 시작] — 누르면 «재생함»부터 보내고 튼다(F5)", async () => {
