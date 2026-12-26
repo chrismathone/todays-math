@@ -200,7 +200,7 @@ export const absoluteCancel = spec<A>({
     const a = root(U!),
       b = root(V!);
     need(
-      read(slots[0]!) === a && (i || read(slots[1]!) === b) && a < b,
+      read(slots[0]!) === a && (i === 1 || read(slots[1]!) === b) && a < b,
       "경계",
     );
     const F = E(A!),
