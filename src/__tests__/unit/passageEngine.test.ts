@@ -1020,6 +1020,14 @@ describe("기계 검사", () => {
         ),
       );
     expect(say("no book, teach, a habit를 쓸 것")).toContain("조동사 can");
+    for (const given of [
+      "no book, can, teach, a habit",
+      "No book / can / teach",
+      "book · teach · habit",
+    ])
+      expect(say(given)).toContain("답의 차례");
+    for (const given of ["teach, no book, can, a habit", "book, habit"])
+      expect(say(given)).not.toContain("답의 차례");
     expect(say("no book, can, teach, a habit를 쓸 것")).not.toContain(
       "조동사 can",
     );
@@ -1160,6 +1168,14 @@ describe("지시문", () => {
         for (const { type } of slot.questions)
           expect(prompt).toContain(PASSAGE_TYPES[type as PassageType].ko);
       }
+  });
+  it("조건 영작은 쓸 낱말을 섞어 주게 한다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      const slot = planBatch(grade, 13).find((unit) =>
+        unit.questions.some(({ type }) => type === "write_condition"),
+      )!;
+      expect(writerPrompt(slot, scenario)).toContain("답의 차례와 다르게 섞");
+    }
   });
   it("목표 낱말은 배정한 폭의 가운데보다 낮게 알린다 — 쓰는 쪽이 늘 목표의 1.15배로 쓴다", () => {
     for (const grade of PASSAGE_GRADES)

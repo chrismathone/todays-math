@@ -80,7 +80,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p28";
+export const PASSAGE_PROMPT_VERSION = "p29";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -405,6 +405,11 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
                 ]
               : []),
         `- level: ${LEVEL_STEPS[level].join(" 또는 ")}`,
+        ...(type === "write_condition"
+          ? [
+              "- 쓸 낱말은 쉼표로 나누고 답의 차례와 다르게 섞습니다. 여러 낱말을 한 덩이로 줄 때도 덩이끼리 섞습니다.",
+            ]
+          : []),
         ...(type === "grammar"
           ? [
               `- 틀린 표시는 익힐 문법(${slot.grammarTopic})이나 그와 이어진 것을 묻습니다.`,

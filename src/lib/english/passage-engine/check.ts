@@ -422,6 +422,32 @@ export const loneHead = (choices: readonly string[], answer: number): boolean =>
 
 const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
 
+/** 은행에서 차례를 섞을 때와 같은 자로 잰다. 덩이의 첫말을 견주고 어형을 못 짚은 한 곳은 건너뛴다. */
+function inAnswerOrder(text: string, answer: string): boolean {
+  const list = text.match(/[a-z][a-z'’ -]*(?:\s*[,/·]\s*[a-z][a-z'’ -]*)+/i);
+  if (!list) return false;
+  const given = list[0].split(/[,/·]/);
+  if (given.length < 3) return false;
+  const stem = (word: string) =>
+    word.replace(/(?:ing|ed|es|s|e|d|n|en)$/, "").slice(0, 5);
+  const words = englishTokens(answer);
+  let cursor = 0;
+  let hits = 0;
+  for (const part of given) {
+    const head = englishTokens(part)[0];
+    const matches = (word: string) =>
+      word === head || stem(word) === stem(head);
+    const next = words.findIndex((word, i) => i >= cursor && matches(word));
+    if (next < 0) {
+      if (words.some(matches)) return false;
+      continue;
+    }
+    cursor = next + 1;
+    hits++;
+  }
+  return hits >= 3 && hits >= given.length - 1;
+}
+
 /** 어법 문항이 묻는 자리마다 아직 안 배운 문법인가 — 어법은 정답 표시, 어형은 세 자리 모두 */
 function earlyPoints(
   grade: MiddleGrade,
@@ -809,6 +835,10 @@ export function checkUnit(
           `조건에 조동사 ${modal}가 없어 다른 조동사로 써도 맞습니다. 쓸 낱말에 넣으세요.`,
         );
       for (const { kind, text } of conditions) {
+        if (type === "write_condition" && inAnswerOrder(text, answers[0]))
+          say(
+            "쓸 낱말이 답의 차례 그대로입니다. 낱말과 조건은 그대로 두고 차례를 섞으세요.",
+          );
         const count = /(\d+)\s*(?:낱말|단어)/.exec(text);
         if (kind === "words" && type === "write_condition" && count) {
           const real = wordCount(answers[0]);
