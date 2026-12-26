@@ -73,11 +73,16 @@ export const contraDivisor = spec<Row>({
     },
     audit(id) {
       const { ans, contra, slots } = proofs[id];
-      const modulus = slots.at(-1)!;
-      const witness = range(1, modulus).some(
-        (x) => [x % 2 === 0, x % 3 !== 2, x % 4 !== 0, x % 5 !== 0][id],
-      );
-      if (!witness) return "대우의 가정 누락";
+      // 앞 두 식은 역이 거짓이다. 뒤 두 식에서는 결론을 부정한 조건에서 원식을 대입한다.
+      const [a, b, c] = slots;
+      const n = [1, 8, 2, 5][id];
+      const value = [
+        n * n - a * n + b,
+        n * n - a * n + b,
+        n * (n + a),
+        n * n + a * 4,
+      ][id];
+      if (value % (c ?? b) === 0) return "나머지 판단이 되지 않는 예";
       return ans === contra || !contra.includes("아니") ? "부정 누락" : false;
     },
     twin: (id) => String(id),

@@ -64,7 +64,15 @@ export const missingCase = spec<Row>({
     },
     audit(a, b, k) {
       const { v, u } = lost(a, b, k);
-      return [u, v].some((x) => x === v && x === u) ? "반례 중복" : false;
+      const satisfies = [
+        v * v === a * v,
+        (v - a) * (v - b) === 2 * (v - a),
+        (v - a) ** 2 === b * b,
+        (v - a) ** 2 === (2 * v - b) ** 2,
+      ];
+      return !satisfies[k] || v === u
+        ? "반례가 가정을 만족하지 않거나 결론도 참"
+        : false;
     },
     twin: (...v) => v.join(":"),
     same: (...v) => ["missing-case:" + v.join(":")],

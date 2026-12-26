@@ -77,7 +77,22 @@ export const bothFail = spec<Row>({
     },
     audit(id) {
       const { ans, assume, wrong } = proofs[id];
-      return ans === assume || wrong === ans ? "부정 또는 순환 논증" : false;
+      const missedCase = [
+        [1, 2],
+        [1, 2, 2],
+        [1, 0],
+        [-1, -1, -1],
+      ][id];
+      const [x, y, z] = missedCase;
+      const fails = [
+        (x * x + y * y) % 4 !== 2,
+        (x * y + y * z + z * x) % 2 !== 1,
+        y < 1,
+        x * y * z < 0,
+      ][id];
+      return !fails || ans === assume || wrong === ans
+        ? "부정 또는 순환 논증"
+        : false;
     },
     twin: (id) => String(id),
     same: (id) => ["deny:" + proofs[id].branch],
