@@ -127,7 +127,94 @@ const quarter = fixedCatalog(
   },
 );
 
-export const catalogs = [quarter];
+const solid = fixedCatalog(
+  [
+    { a: 13, b: 13, tag: "정사면체" },
+    { a: 16, b: 10, tag: "마주 보는 모서리" },
+    { a: 12, b: 20, tag: "길이의 비" },
+    { a: 14, b: 18, tag: "한 면의 둘레" },
+    { a: 18, b: 12, tag: "모서리의 합" },
+  ],
+  ({ a, b, tag }) => {
+    const A: XY = [a * 0.08, a * 0.7],
+      B: XY = [-b / 2, 0],
+      C: XY = [b / 2, 1],
+      D: XY = [0, -a * 0.28],
+      dash = { dash: "4 3", stroke_width: 0.95 };
+    const image = marked({
+      pts: {
+        A,
+        B,
+        C,
+        D,
+        E: mix(A, B),
+        F: mix(B, D),
+        G: mix(D, C),
+        H: mix(C, A),
+      },
+      names: "ABCDEFGH",
+      segs: [
+        "AB",
+        "BD",
+        "DC",
+        "CA",
+        "AD",
+        ["B", "C", dash],
+        "EF",
+        "GH",
+        ["F", "G", dash],
+        ["E", "H", dash],
+      ],
+      sides: { A: 90, B: 180, C: 0, D: 270, E: 135, F: 225, G: 315, H: 45 },
+      size: 247,
+    });
+    let data = `사면체 $ABCD$에서 $${ol("AD")}=${a}, ${ol("BC")}=${b}$이다.`;
+    const prep: string[] = [];
+    if (tag === "정사면체")
+      data = `모든 모서리의 길이가 $${a}$인 정사면체 $ABCD$가 있다.`;
+    if (tag === "길이의 비") {
+      data = `사면체 $ABCD$에서 두 모서리 $AD, BC$의 길이의 비가 $3:5$이고 $${ol("AD")}=${a}$이다.`;
+      prep.push("$AD:BC=3:5$이므로 $BC=12\\times5\\div3=20$이다.");
+    }
+    if (tag === "한 면의 둘레") {
+      data =
+        "사면체 $ABCD$의 한 면 $ABD$의 세 변의 길이의 합은 $46$이고 $AB+BD=32$, $BC=18$이다.";
+      prep.push("$AD=46-32=14$이다.");
+    }
+    if (tag === "모서리의 합") {
+      data =
+        "사면체 $ABCD$의 여섯 모서리의 길이의 합은 $94$이고 $AB+BD+DC+CA=64$, $BC=12$이다.";
+      prep.push("$AD=94-64-12=18$이다.");
+    }
+    return numeric(
+      tag,
+      "네 면의 중점",
+      a + b,
+      data +
+        " 모서리 $AB, BD, DC, CA$의 중점을 차례로 $E,F,G,H$라 할 때 사각형 $EFGH$의 둘레의 길이를 구하시오.",
+      [
+        ...prep,
+        `삼각형 $ABD$와 $ACD$에서 두 변의 중점을 이은 선분은 나머지 한 변의 길이의 절반이므로 $EF=HG=AD\\div2=${a / 2}$이다.`,
+        `마찬가지로 삼각형 $BDC$와 $BAC$에서 $FG=EH=BC\\div2=${b / 2}$이다.`,
+        `따라서 둘레의 길이는 $(${a / 2}+${b / 2})\\times2=${a + b}$이다.`,
+      ],
+      [
+        ["중점 연결 선분을 모서리 전체로 봄", 2 * (a + b)],
+        ["두 변만 더함", (a + b) / 2],
+        ...(a !== b
+          ? ([
+              ["모두 AD의 절반이라고 봄", 2 * a],
+              ["모두 BC의 절반이라고 봄", 2 * b],
+            ] as [string, number][])
+          : []),
+      ],
+      image,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [quarter, solid];
 export const GAP2_MID_TWO_F: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -135,5 +222,12 @@ export const GAP2_MID_TWO_F: TypeEntry[] = [
     "M2-158",
     "중점 연결선의 중점에서 평행선을 그어 나눈 넓이",
     quarter.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형의 두 변의 중점을 연결한 선분",
+    "M2-159",
+    "사면체 네 모서리의 중점으로 만든 사각형의 둘레",
+    solid.pick,
   ),
 ];

@@ -132,3 +132,44 @@ it("세 중점과 평행을 재고 물은 부분의 꼭짓점으로 넓이를 �
       ? use("AGFE") + use("DBHF")
       : use(keys.at(-1)!);
   }));
+
+it("투영된 네 중점과 별도로 공간에서 네 선분의 길이를 구한다", () =>
+  verify(1, (c, p) => {
+    for (const [a, e, b] of ["AEB", "BFD", "DGC", "CHA"]) {
+      line(p, a + e + b);
+      expect(len(p, a + e)).toBeCloseTo(len(p, e + b), 5);
+    }
+    parallel(p, "EFAD", "FGBC", "GHAD", "HEBC");
+    const [x, y, z, w] = nums(c);
+    const a = c.includes("정사면체")
+      ? x
+      : c.includes("여섯")
+        ? x - y - z
+        : c.includes("세 변")
+          ? x - y
+          : c.includes("비가")
+            ? z
+            : x;
+    const b = c.includes("정사면체")
+      ? x
+      : c.includes("여섯")
+        ? z
+        : c.includes("세 변")
+          ? z
+          : c.includes("비가")
+            ? (a * y) / x
+            : y;
+    const t: Record<string, number[]> = {
+      A: [0, 0, a / 2],
+      B: [-b / 2, Math.sqrt((a * a + b * b) / 4), 0],
+      C: [b / 2, Math.sqrt((a * a + b * b) / 4), 0],
+      D: [0, 0, -a / 2],
+    };
+    const q = ["AB", "BD", "DC", "CA"].map(([i, j]) =>
+      t[i].map((v, h) => (v + t[j][h]) / 2),
+    );
+    return q.reduce(
+      (s, u, i) => s + Math.hypot(...u.map((v, h) => v - q[(i + 1) % 4][h])),
+      0,
+    );
+  }));
