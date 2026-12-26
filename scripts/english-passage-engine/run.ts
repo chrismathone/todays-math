@@ -93,8 +93,8 @@ const MAX_MACHINE_TRIES = 6;
  * 약한 풀이자가 반을 넘기지 못했다. 같은 풀이자가 평가원 문항(최근 여섯 번, 84문항)은 글 없이 51% 맞혔다(2026-12-25).
  */
 const WEAK_TURNS = 8;
-const CODEX_WRITER = "gpt-6.3-astra";
-const CODEX_SOLVER = "gpt-6.2-sol";
+const CODEX_WRITER = "gpt-6.2-sol";
+const CODEX_SOLVER = "gpt-6.1-sol";
 
 export type Writer = "claude" | "codex";
 export const writerOption = (value: string | null): Writer => {
@@ -105,13 +105,14 @@ export const writerOption = (value: string | null): Writer => {
 
 export class PassageModels {
   readonly writerModel: string;
-  readonly solverModel = CODEX_SOLVER;
+  readonly solverModel: string;
 
   constructor(
     private readonly pool: Pick<CliPool, "codex" | "claude" | "judge">,
     readonly writer: Writer,
   ) {
     this.writerModel = writer === "codex" ? CODEX_WRITER : "opus";
+    this.solverModel = writer === "codex" ? CODEX_SOLVER : CODEX_WRITER;
   }
 
   async topics(system: string, prompt: string) {

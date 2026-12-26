@@ -26,6 +26,7 @@ describe("쓰는 모델 · 푸는 모델", () => {
   it("기본은 글감 · 쓰기 · 고치기 · 검수를 Claude로 하고 풀이만 별도로 부른다", async () => {
     const pool = fakePool();
     const models = new PassageModels(pool, "claude");
+    expect(models.solverModel).toBe("gpt-6.2-sol");
     await models.topics("글감", "칸");
     await models.write("짓기", "쓰기", false, false);
     await models.write("짓기", "고치기", true, false);
@@ -48,6 +49,8 @@ describe("쓰는 모델 · 푸는 모델", () => {
   it("코덱스 글감 · 쓰기 · 고치기는 한 모델이고 답을 안 보고 푸는 모델은 다르다", async () => {
     const pool = fakePool();
     const models = new PassageModels(pool, "codex");
+    expect(models.writerModel).toBe("gpt-6.2-sol");
+    expect(models.solverModel).toBe("gpt-6.1-sol");
     expect(await models.topics("글감", "칸")).toEqual([]);
     await models.write("짓기", "쓰기", false, false);
     await models.write("짓기", "고치기", true, false);
@@ -67,6 +70,14 @@ describe("쓰는 모델 · 푸는 모델", () => {
       { model: models.solverModel },
     ]);
     expect(models.solverModel).not.toEqual(models.writerModel);
+    expect(calls.slice(4, 6).map(([, , options]) => options?.model)).toEqual([
+      models.solverModel,
+      models.solverModel,
+    ]);
+    for (const [, , options] of calls) {
+      expect(options?.model).toBeDefined();
+      expect(options?.model).not.toMatch(/astra/i);
+    }
     expect(calls).toHaveLength(7);
     expect(pool.claude).not.toHaveBeenCalled();
     expect(pool.judge).not.toHaveBeenCalled();
