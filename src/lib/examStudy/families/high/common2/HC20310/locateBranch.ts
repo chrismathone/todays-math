@@ -6,11 +6,11 @@ import { general, minusText, normal, readGeneral, shape } from "./kit";
 type Args = [side: number, p: number, q: number, k: number];
 const CASES: Args[] = [
   [0, 2, 3, 1],
-  [1, -2, 4, -9],
-  [0, 3, -2, -13],
-  [1, 3, 4, -16],
-  [0, -4, -3, 17],
-  [1, -3, 2, 14],
+  [1, -5, 3, -13],
+  [0, 4, -5, -14],
+  [1, -5, 4, -16],
+  [0, 7, -3, 17],
+  [1, -5, -3, 9],
 ];
 const BRANCH = ["오른쪽에서 높이 판단", "아래쪽에서 좌우 판단"] as const;
 const WHY = [
@@ -38,6 +38,8 @@ function bad(_side: number, p: number, q: number, k: number) {
     Math.abs(p * q) === Math.abs(k)
   )
     return "점근선이나 보기가 겹침";
+  if (CASES.filter(([, x, y, z]) => z * (z - x * y) < 0).length < 5)
+    return "분자의 상수항과 남는 분자의 부호가 다른 문항이 다섯 미만";
   const rows = [option(p, q, k), ...choices(p, q, k)];
   if (new Set(rows).size !== 5) return "중복 보기";
   return false;
@@ -60,7 +62,7 @@ export const locateBranch = spec<Args>({
   args: [],
   more: {
     domain:
-      "두 점근선의 상수는 절댓값 4 이하, 두 좌표 차의 곱은 절댓값 17 이하의 정수이다.",
+      "두 점근선의 상수는 절댓값 7 이하, 두 좌표 차의 곱은 절댓값 17 이하의 정수이다.",
     when: "좌표를 바꾸거나 부호를 달리하면 조건에 어긋난다. 점근선이 같은 두 보기의 가지는 서로 다른 부분에 놓인다.",
     branch: BRANCH.join(" / "),
     load: "두 직선과 좌표의 대소",

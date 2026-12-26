@@ -4,7 +4,7 @@ import { spec } from "../../spec";
 import { general, normal, readGeneral, shape, minusText } from "./kit";
 type Args = [p: number, q: number, k: number, u: number, v: number, w: number];
 const CASES: Args[] = [
-  [5, 6, 23, 1, 10, -3],
+  [5, 6, 23, 1, -3, 10],
   [5, -6, -25, 1, -4, 3],
   [-5, 6, -29, -7, -1, 3],
   [-6, -6, 31, -4, -1, 2],

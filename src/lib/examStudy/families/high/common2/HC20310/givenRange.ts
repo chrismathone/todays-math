@@ -5,7 +5,7 @@ import { linear, par, plusText, readLinear, shape } from "./kit";
 type Args = [both: number, p: number, q: number, c: number, b: number];
 const CASES: Args[] = [
   [0, 3, -2, 6, 1],
-  [1, 3, 3, 3, -5],
+  [1, 2, 4, 4, 1],
   [0, 2, 3, 6, -5],
   [1, -3, -2, 6, 1],
 ];
@@ -16,14 +16,16 @@ const WHY = [
   "분모의 일차항의 계수를 분자의 일차항의 계수로 나누어 치역에서 빠지는 값으로 보았다.",
   "치역에서 빠지는 값을 $x=1$일 때의 함숫값으로 보았다.",
   "분모의 상수항을 그대로 $m$의 값으로 보고 일차항의 계수의 비를 구했다.",
+  "치역에서 빠지는 값을 분자와 분모의 일차항의 계수의 비에 음의 부호를 붙인 값으로 보아 $a$의 부호만 바꾸었다.",
 ];
-const code = (both: number, i: number) => (both && i === 3 ? 4 : i);
+const code = (both: number, i: number, c: number) =>
+  both && i === 3 ? 4 : both && c === 4 && i === 0 ? 5 : i;
 function solve(both: number, p: number, q: number, c: number, b: number) {
   const d = -p * c,
     a = c * q;
   const answer = both ? a + c : a;
   const wrong = both
-    ? [-answer, q + c, c / q + c, d * (q + 1)]
+    ? [c === 4 ? c - a : -answer, q + c, c / q + c, d * (q + 1)]
     : [-a, q, c / q, q * (c + d) - b];
   return { a, d, answer, wrong };
 }
@@ -75,7 +77,7 @@ export const givenRange = spec<Args>({
   args: [],
   more: {
     domain:
-      "분모의 일차항의 계수는 3 또는 6이고 분모의 근과 치역에서 빠지는 값은 절댓값 3 이하인 정수이다.",
+      "분모의 일차항의 계수는 4 또는 6이고 분모의 근과 치역에서 빠지는 값은 절댓값 4 이하인 정수이다.",
     when: "분모의 근과 계수의 비로 계수가 결정된다. 계수의 부호나 비의 순서를 바꾸거나 분모의 계수를 생략하는 풀이를 거른다.",
     branch: BRANCH.join(" / "),
     load: "실수해가 없는 일차방정식과 계수의 비",
@@ -91,7 +93,7 @@ export const givenRange = spec<Args>({
       return (
         row.wrong!.some(
           ([v, w], i) =>
-            v !== `$${values.options[i]}$` || w !== WHY[code(g[0], i)],
+            v !== `$${values.options[i]}$` || w !== WHY[code(g[0], i, g[3])],
         ) && "보기와 오류 재계산이 다르다"
       );
     },
@@ -104,7 +106,7 @@ export const givenRange = spec<Args>({
       bottom = both ? plusText("mx", d) : linear(c, d);
     const wrongs: Wrong[] = wrong.map((v, i) => [
       `$${v}$`,
-      WHY[code(both, i)]!,
+      WHY[code(both, i, c)]!,
     ]);
 
     return {
@@ -119,8 +121,9 @@ export const givenRange = spec<Args>({
               `정의역에서 빠지는 값은 $${p}$이므로 $${p}m${d > 0 ? "+" : ""}${d}=0$에서 $m=${c}$이다.`,
             ]
           : []),
+        "치역에서 한 값만 빠지므로 함숫값이 일정하지 않다. 분모의 근에서 분자도 $0$이면 약분한 식이 상수가 된다.",
         `주어진 식을 정리하면 $(${linear(c, 0, "y")}-a)x=${linear(-d, b, "y")}$이다.`,
-        `$${linear(c, 0, "y")}-a\\ne 0$이면 $x$의 값이 하나로 정해진다. 치역에서 $${q}$만 빠지므로 $${c}\\times ${par(q)}-a=0$에서 $a=${a}$이다.`,
+        `$${linear(c, 0, "y")}-a\\ne 0$이면 해가 하나이다. $x=${p}$이면 원래 분모는 $0$이고 분자는 $0$이 아니므로 이 값은 정리한 식의 해가 될 수 없다. 치역에서 $${q}$만 빠지므로 $${c}\\times ${par(q)}-a=0$에서 $a=${a}$이다.`,
         `이때 $y=${q}$를 대입하면 우변은 $${-d * q + b}$이므로 실제로 해가 없다.` +
           (both ? ` 따라서 $a+m=${answer}$이다.` : ""),
       ],
@@ -150,6 +153,11 @@ function read(s: readonly string[], form: number) {
     a,
     c,
     rhs: -at(0),
-    options: [-m - a, m + q, m + c / q, form ? d + q * d : at(1)],
+    options: [
+      form && m === 4 ? m - a : -m - a,
+      m + q,
+      m + c / q,
+      form ? d + q * d : at(1),
+    ],
   };
 }

@@ -82,10 +82,10 @@ export const missingInput = spec<Args>({
       slots: [ratio(num, den)],
       answer: `정의역에서 ${xs}, 치역에서 ${ys}`,
       steps: [
-        "정의역을 따로 정하지 않은 함수의 정의역은 분모를 $0$으로 하지 않는 실수 전체이다.",
+        "정의역을 따로 정하지 않은 이 분수식의 정의역은 분모가 $0$이 되지 않는 실수 전체이다.",
         `처음 식의 분모가 $0$이 되는 $x$의 값은 ${xs}이다. 이 값을 제외하고 약분하면 $y=${h ? ratio(u, v) : u}$이다.`,
         h
-          ? `$y=${ratio(u, v)}$에서 $${minusText("y", a)}=0$이면 해가 없고 그 밖의 경우에는 $x=${ratio(linear(h, b, "y"), minusText("y", a))}$로 하나씩 정해진다. $x=${h}$에서 분자가 $${a * h + b}$이므로 이 해는 $${h}$와 다르다.`
+          ? `$y=${ratio(u, v)}$에서 $${minusText("y", a)}=0$이면 해가 없고 다른 경우에는 $x=${ratio(linear(h, b, "y"), minusText("y", a))}$로 하나씩 정해진다. 약분한 식에서 $x=${h}$일 때 분모는 $0$, 분자는 $${a * h + b}$이므로 분모를 곱해 얻은 방정식의 해는 $${h}$와 다르다.`
           : `$y=${u}$에서 실수 $y$마다 $x=${ratio(minusText("y", b), String(a))}$로 하나씩 정해진다.`,
         `약분한 식에서 $x=${p}$일 때 $y=${h ? ratio(at, minusText(p, h)) : at}=${y}$이다. 따라서 치역에서 제외하는 값은 ${ys}이다.`,
       ],

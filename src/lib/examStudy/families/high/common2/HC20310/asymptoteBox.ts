@@ -9,9 +9,12 @@ const CASES: Args[] = [
   [2, 3, 38, 1],
   [-4, 2, 58, -1],
   [3, -4, -52, 1],
-  [-3, -2, -56, -1],
+  [-3, -2, -56, 0],
 ];
-const BRANCH = ["세로 점근선의 오른쪽", "세로 점근선의 왼쪽"] as const;
+const BRANCH = [
+  "세로 점근선의 오른쪽",
+  "세로 점근선의 왼쪽 또는 그래프 전체",
+] as const;
 const seg = (s: string) => `\\overline{\\mathrm{${s}}}`;
 const stem =
   "유리함수 $y=@$의 그래프에서 두 점근선의 교점을 $\\mathrm{C}$라 하자. ";
@@ -19,7 +22,7 @@ const tail =
   "임의의 점 $\\mathrm{P}$에서 $y$축에 평행한 점근선과 $x$축에 평행한 점근선에 내린 수선의 발을 각각 $\\mathrm{H}$, $\\mathrm{K}$라 하자. 직사각형 $\\mathrm{CHPK}$의 넓이가 점 $\\mathrm{P}$를 어떻게 잡아도 일정함을 보이고 그 넓이를 구하는 과정을 서술하시오.";
 function bad(p: number, q: number, k: number, side: number) {
   const b = k - p * q;
-  if (!p || !q || !k || Math.abs(side) !== 1) return "두 변 조건";
+  if (!p || !q || !k || Math.abs(side) > 1) return "두 변 조건";
   const area = Math.abs(k);
   const slips = [
     Math.abs(b),
@@ -43,10 +46,13 @@ export const asymptoteBox = spec<Args>({
   concepts: [1, 3, 5],
   pre: [],
   bundle: "가지의 위치",
-  prompt: ["오른쪽", "왼쪽"].map(
-    (side) =>
-      stem + `이 그래프에서 점 $\\mathrm{C}$보다 ${side}에 있는 ` + tail,
-  ),
+  prompt: [
+    ...["오른쪽", "왼쪽"].map(
+      (side) =>
+        stem + `이 그래프에서 점 $\\mathrm{C}$보다 ${side}에 있는 ` + tail,
+    ),
+    stem + "이 그래프 위의 " + tail,
+  ],
   args: [],
   more: {
     domain:
@@ -81,35 +87,42 @@ export const asymptoteBox = spec<Args>({
       b = k - p * q;
     const x = right ? minusText("t", p) : `${p}-t`;
     const y = above ? minusText("u", q) : `${q}-u`;
-    const alt = "그래프 위의 임의의 점에 대하여 ";
+    const dx = minusText("t", p),
+      dy = minusText("u", q);
+    const form = side === 0 ? 2 : right ? 0 : 1;
     const m1: Marked = [
       `식을 고쳐 쓰면 $y=${normal(p, q, k)}$이다. 두 점근선은 $x=${p}$, $y=${q}$이다.`,
       "식은 바르게 고쳤으나 점근선 하나를 빠뜨렸거나 두 점근선만 구했다.",
-      "분모의 근과 일차항의 계수의 비를 구하고 나머지를 따로 계산해도 된다.",
+      "거리식에서 두 점근선과 남는 분자가 드러나도 만점이다.",
       `분모의 상수항을 그대로 읽어 세로 점근선을 $x=${-p}$로 보았다.`,
       undefined,
       { evidence: "두 점근선과 남는 분자" },
     ];
     const m2: Marked = [
-      `$t${right ? ">" : "<"}${p}$이므로 $u${above ? ">" : "<"}${q}$이다. 두 변의 길이는 $${seg("PH")}=${x}$, $${seg("PK")}=${y}$이다.`,
-      "한 길이만 구했거나 두 거리를 구하고 부호의 근거를 빠뜨렸다.",
-      alt +
-        "두 좌표 차의 절댓값을 거리로 써도 된다. 앞의 오류는 다시 깎지 않는다.",
+      side === 0
+        ? `점 $\\mathrm{P}$에서 두 직선 $x=${p}$, $y=${q}$까지의 거리이므로 $${seg("PH")}=|${dx}|$, $${seg("PK")}=|${dy}|$이다.`
+        : `$t${right ? ">" : "<"}${p}$이므로 $u${above ? ">" : "<"}${q}$이다. 두 변의 길이는 $${seg("PH")}=${x}$, $${seg("PK")}=${y}$이다.`,
+      "한 길이만 옳거나 부호의 근거가 빠졌다. 음의 길이는 여기서만 감점한다.",
+      side === 0
+        ? "가지별로 부호를 정해도 된다. 앞의 오류는 다시 깎지 않는다."
+        : "좌표 차의 절댓값도 인정한다. 앞의 오류는 다시 깎지 않는다.",
       `점근선까지의 거리 대신 좌표축까지의 거리 $|t|$, $|u|$를 썼다.`,
       undefined,
       { evidence: "두 길이와 부호의 근거" },
     ];
     const m3: Marked = [
-      `$${y}=\\dfrac{${z}}{${x}}$이므로 $${seg("PH")}\\times ${seg("PK")}=(${x})\\times\\dfrac{${z}}{${x}}=${z}$이다.`,
+      side === 0
+        ? `주어진 식에서 $(${dx})(${dy})=${k}$이므로 $${seg("PH")}\\times ${seg("PK")}=|(${dx})(${dy})|=${z}$이다.`
+        : `$${y}=\\dfrac{${z}}{${x}}$이므로 $${seg("PH")}\\times ${seg("PK")}=(${x})\\times\\dfrac{${z}}{${x}}=${z}$이다.`,
       "두 변을 곱했으나 식을 정리하지 못했거나 한 점에서만 확인했다.",
-      "좌표 차의 곱에 절댓값을 씌워 일정함을 보여도 된다. 앞의 오류는 다시 깎지 않는다.",
+      "가로 거리를 문자로 두거나 좌표 차의 곱에 절댓값을 씌워도 된다. 앞의 오류는 다시 깎지 않는다.",
       `두 변의 곱을 반으로 나누어 $${z / 2}$로 썼다.`,
       undefined,
       { evidence: "임의의 점에서 길이의 곱 계산" },
     ];
     return scrub({
       branch: BRANCH[right ? 0 : 1],
-      form: right ? 0 : 1,
+      form,
       slots: [general(q, b, 1, -p)],
       answer: `$${z}$`,
       answerError:

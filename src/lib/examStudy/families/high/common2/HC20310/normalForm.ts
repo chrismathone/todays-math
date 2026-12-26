@@ -96,7 +96,14 @@ export const normalForm = spec<Args>({
       x = minusText("x", p),
       q = fracText(a, c),
       r = fracText(k * c, c);
-    const reduced = `${k < 0 ? "-" : ""}${ratio(fracText(Math.abs(k * c), c), x)}${a > 0 ? "+" : ""}${q}`;
+    const reduced =
+      k < 0 && c > 1 && (k * c) % c !== 0
+        ? `-\\dfrac{${Math.abs(k * c)}}{${c}(${x})}${a > 0 ? "+" : ""}${q}`
+        : `${k < 0 ? "-" : ""}${ratio(fracText(Math.abs(k * c), c), x)}${a > 0 ? "+" : ""}${q}`;
+    const relation =
+      c > 1 && (k * c) % c !== 0
+        ? `따라서 $(${x})(y${a > 0 ? "-" : "+"}${fracText(Math.abs(a), c)})=${r}$이므로 $k=${r}$이다.`
+        : `따라서 $k=${r}$이다.`;
     return {
       form: hidden,
       branch: BRANCH[hidden]!,
@@ -111,7 +118,7 @@ export const normalForm = spec<Args>({
             ]
           : [
               `분자를 고쳐 쓰면 $${linear(a, b)}=${a}(${x})${k > 0 ? "+" : ""}${k * c}$이다.`,
-              `분모가 $${c === 1 ? x : c + "(" + x + ")"}$이므로 $y=${reduced}$이다. 따라서 $k=${r}$이다.`,
+              `분모가 $${c === 1 ? x : c + "(" + x + ")"}$이므로 $y=${reduced}$이다. ${relation}`,
             ]),
       ],
     };

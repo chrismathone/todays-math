@@ -14,8 +14,8 @@ const BRANCH = ["주어진 입력의 함숫값", "주어진 함숫값의 입력"
 const CASES: Args[] = [
   [0, 3, 4, 4, 2, 1],
   [1, 2, -3, 5, 1, -1],
-  [0, 3, 4, 6, 10, 5],
-  [1, 2, 3, 7, -1, 1],
+  [0, 3, 4, 6, -2, -3],
+  [1, 4, 3, -1, 7, 5],
   [0, -2, -3, 1, 4, -5],
   [1, 3, -3, 7, 3, -6],
 ];
@@ -67,7 +67,7 @@ function bad(...g: Args) {
   return false;
 }
 const common =
-  "유리함수 $y=f(x)$의 그래프의 두 점근선은 $x=@$, $y=@$이고, 이 그래프는 점 $@$를 지난다. ";
+  "상수 $a$, $b$, $c$에 대하여 함수 $f(x)=\\dfrac{ax+b}{x+c}$의 그래프의 두 점근선은 $x=@$, $y=@$이고, 이 그래프는 점 $@$를 지난다. ";
 export const onePoint = spec<Args>({
   key: "one-point",
   format: "단답형",
@@ -102,7 +102,7 @@ export const onePoint = spec<Args>({
     const [inverse, p, q, u, v, t] = g;
     const { k, answer } = solve(...g);
     const x = minusText("x", p);
-    const f = `\\dfrac{a}{${x}}${q > 0 ? "+" : ""}${q}`;
+    const f = `\\dfrac{k}{${x}}${q > 0 ? "+" : ""}${q}`;
     const expr = normal(p, q, k);
     return {
       form: inverse,
@@ -110,8 +110,8 @@ export const onePoint = spec<Args>({
       slots: [p, q, `(${u}, ${v})`, t],
       answer: `$${answer}$`,
       steps: [
-        `두 점근선이 $x=${p}$, $y=${q}$이므로 $f(x)=${f}$ $(a\\ne 0)$으로 놓는다.`,
-        `그래프가 점 $(${u}, ${v})$를 지나므로 $a=(${minusText(u, p)})(${minusText(v, q)})=${k}$이다.`,
+        `분모의 근과 일차항의 계수의 비가 두 점근선을 정한다. 두 점근선이 $x=${p}$, $y=${q}$이므로 $f(x)=${f}$ $(k\\ne 0)$으로 놓는다.`,
+        `그래프가 점 $(${u}, ${v})$를 지나므로 $k=(${minusText(u, p)})(${minusText(v, q)})=${k}$이다.`,
         `따라서 $f(x)=${expr}$이다.`,
         inverse
           ? `$f(t)=${t}$에서 $(${minusText("t", p)})(${minusText(t, q)})=${k}$이므로 $t=${answer}$이다.`
@@ -128,6 +128,6 @@ export const onePoint = spec<Args>({
     const b = v * (u - p) - q * u;
     need(!!(b + p * q) && t !== (form ? q : p), "점근선 위의 점");
     const n = form ? (b + t * p) / (t - q) : (q * t + b) / (t - p);
-    return res(n, [eq("a", b + p * q)]);
+    return res(n, [eq("k", b + p * q)]);
   },
 });
