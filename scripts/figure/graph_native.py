@@ -5,9 +5,10 @@ monotone families allow endpoint validation of the *whole* closed domain.
 """
 from dataclasses import dataclass
 import math
+from typing import Optional
 
 
-NATIVE_TYPES = ('exponential', 'logarithm')
+NATIVE_TYPES = ('exponential', 'logarithm', 'radical')
 NATIVE_FIELDS = {'type', 'base', 'domain', 'amplitude', 'xScale', 'xShift', 'yShift', 'dashed'}
 SAMPLE_STEPS = 400
 
@@ -47,7 +48,7 @@ def power(base, exponent):
 @dataclass(frozen=True)
 class NativeCurve:
     kind: str
-    base: float
+    base: Optional[float]
     amplitude: float
     x_scale: float
     x_shift: float
@@ -62,17 +63,28 @@ class NativeCurve:
             raise ValueError('Unsupported native curve type.')
         if 'dashed' in spec and not isinstance(spec['dashed'], bool):
             raise ValueError('Native curve dashed must be boolean.')
-        base = finite_number(spec.get('base'))
+        if spec['type'] == 'radical':
+            if 'base' in spec:
+                raise ValueError('제곱근은 밑을 받지 않습니다.')
+            base = None
+        else:
+            base = finite_number(spec.get('base'))
+            if base <= 0 or base == 1:
+                raise ValueError('Native curve requires base>0 and base!=1.')
         amplitude = finite_number(spec.get('amplitude', 1))
         scale = finite_number(spec.get('xScale', 1))
-        if base <= 0 or base == 1 or amplitude == 0 or scale == 0:
-            raise ValueError('Native curve requires base>0, base!=1 and nonzero amplitude/xScale.')
+        if amplitude == 0 or scale == 0:
+            raise ValueError('Native curve requires nonzero amplitude/xScale.')
         domain = interval(spec.get('domain'))
         if not x_range[0] <= domain[0] < domain[1] <= x_range[1]:
             raise ValueError('Native curve domain must fit xRange without clipping.')
         curve = cls(spec['type'], base, amplitude, scale,
                     finite_number(spec.get('xShift', 0)),
                     finite_number(spec.get('yShift', 0)), domain)
+        if curve.kind == 'radical':
+            cutoff = domain[0] if scale > 0 else domain[1]
+            if (cutoff - curve.x_shift) * (1 if scale > 0 else -1) < 0:
+                raise ValueError('근호 안이 음수인 구간이 있습니다.')
         for x in domain:
             y = curve.value(x)
             if not y_range[0] <= y <= y_range[1]:
@@ -81,7 +93,11 @@ class NativeCurve:
 
     def value(self, x):
         argument = checked(self.x_scale * (x - self.x_shift))
-        if self.kind == 'exponential':
+        if self.kind == 'radical':
+            if argument < 0 or (x != self.x_shift and argument == 0):
+                raise ValueError('근호 안이 음수이거나 계산 범위보다 작습니다.')
+            result = math.sqrt(argument)
+        elif self.kind == 'exponential':
             result = power(self.base, argument)
         else:
             if argument <= 0:
