@@ -151,7 +151,6 @@ const hyp = fixedCatalog(
       names: "ABCD",
       segs: ["AB", "BC", "CA", "BD"],
       sides: { A: 90, B: 225, C: 315, D: 45 },
-      rights: [["A", "B", "C"]],
       size: 190,
     });
     const square = a === 3 || a === 5,
