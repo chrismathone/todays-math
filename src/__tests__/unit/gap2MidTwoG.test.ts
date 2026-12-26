@@ -190,9 +190,16 @@ it("두 원의 접촉, 원 위 점과 두 각, 직사각형 넓이를 좌표로 
     const scale = R / len(p, "AO");
     for (const k of ["OB", "OC", "OD", "OE"])
       expect(len(p, k) * scale).toBeCloseTo(R, 4);
-    for (const k of ["AB", "BC", "CA"]) {
-      expect((2 * area(p, "I" + k) * scale) / len(p, k)).toBeCloseTo(r, 4);
+    if (!c.includes("ADE$의 넓이가"))
+      for (const k of ["AB", "BC", "CA"]) {
+        expect((2 * area(p, "I" + k) * scale) / len(p, k)).toBeCloseTo(r, 4);
+      }
+    if (c.includes("ADE$의 넓이가")) {
+      expect(area(p, "ABC") * scale ** 2).toBeCloseTo(r, 3);
+      expect(area(p, "ADE") * scale ** 2).toBeCloseTo(nums(c)[2], 3);
     }
+    if (c.includes("넓이의 합을"))
+      return (area(p, "ABE") + area(p, "BCE")) * scale ** 2;
     expect(len(p, "AE")).toBeCloseTo(len(p, "EC"), 4);
     expect(p.E.y).toBeLessThan(p.A.y);
     return area(p, c.match(/삼각형 \$([A-Z]+)\$의 넓이를/)![1]) * scale ** 2;
