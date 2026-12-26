@@ -6,6 +6,10 @@
  * same transaction — they were verified against the pre-correction text (`designatedSlotLocks.ts`).
  * Never writes ProblemReviewLog or fabricates a person's approval.
  */
+import {
+  withActualFormat,
+  fillMissingActualFormats,
+} from "../../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -391,7 +395,9 @@ async function main() {
             pool: "shared",
           };
           // exam-wiring: 기출아님 — 잠긴 교과서 문항의 변형(source=transformed)만 넣는다.
-          const created = await tx.problem.create({ data });
+          const created = await tx.problem.create({
+            data: withActualFormat(data),
+          });
           return {
             problemCode: patch.problemCode,
             id: created.id,
@@ -402,6 +408,8 @@ async function main() {
       );
       ledger.outcomes.push(outcome);
       save("receipt.json", ledger);
+      if (outcome.result === "corrected-held" && "id" in outcome && outcome.id)
+        await fillMissingActualFormats(prisma, [outcome.id]);
     }
     const rows = await prisma.problem.findMany({
       where: {

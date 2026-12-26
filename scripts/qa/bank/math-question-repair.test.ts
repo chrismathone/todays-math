@@ -197,7 +197,7 @@ describe("real local PostgreSQL repair semantics", () => {
   it("discovers future FK references and performs full-row SQL CAS without touching codes or timestamps", async () => {
     const pg = new PGlite();
     try {
-      await pg.exec(`CREATE TABLE problem(id text PRIMARY KEY,origin_problem_id text REFERENCES problem(id),content text,answer text,solution text,figure_svg text,problem_code text,updated_at text,question_group_key text,family_key text,external_id text);
+      await pg.exec(`CREATE TABLE problem(id text PRIMARY KEY,actual_format text,actual_format_version text,actual_format_digest text,question_type text,problem_type text,origin_problem_id text REFERENCES problem(id),content text,answer text,solution text,figure_svg text,problem_code text,updated_at text,question_group_key text,family_key text,external_id text);
         CREATE TABLE basket_item(problem_id text REFERENCES problem(id));
         CREATE TABLE exam_question(problem_id text REFERENCES problem(id));
         CREATE TABLE problem_answer(problem_id text REFERENCES problem(id));
@@ -231,6 +231,7 @@ describe("real local PostgreSQL repair semantics", () => {
       expect(after.problem_code).toBe("KEEP-CODE");
       expect(after.updated_at).toBe("KEEP-TIME");
       expect(after.question_group_key).toBeNull();
+      expect(after.actual_format_digest).toMatch(/^[a-f0-9]{64}$/);
       await expect(updatePayloadCas(tx, before, payload)).rejects.toThrow(
         /CAS/,
       );

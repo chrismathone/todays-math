@@ -22,6 +22,7 @@
  * 2026-08-16 에 실제로 승인 직후 재추출이 돌아 5,816 이 6,042 가 됐다.
  * 지문이 다르면 숫자가 승인받은 그 숫자가 아니므로 멈춘다.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -266,7 +267,9 @@ export async function runApply(apply: boolean): Promise<void> {
               .map((r) => ({ ...r, userId: user.id }));
             // exam-wiring: 기출·배선됨 — 적재 직후 syncExamMetadata 로 그 편의 Exam 을 세운다
             const res = await tx.problem.createMany({
-              data: chunk as never,
+              data: (
+                chunk as import("@prisma/client").Prisma.ProblemCreateManyInput[]
+              ).map(withActualFormat) as never,
               skipDuplicates: true,
             });
             inserted += res.count;

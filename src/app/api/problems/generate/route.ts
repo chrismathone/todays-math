@@ -2,6 +2,7 @@
  * POST /api/problems/generate — AI 문제 생성 후 pending으로 적재.
  * 대응 계약: src/contracts/problem.contract.ts
  */
+import { withActualFormat } from "@/lib/problem/writeActualFormat";
 import type { NextRequest } from "next/server";
 
 import {
@@ -73,21 +74,23 @@ async function handlePost(request: NextRequest) {
     //    반환 순서는 입력 순서 = 응답 순서라 계약(배열)도 그대로다.
     // exam-wiring: 기출아님 — AI 생성물(source=ai_generated)만 넣는다. 원본 시험지가 없다
     const created = await db.problem.createManyAndReturn({
-      data: drafts.map((draft) => ({
-        userId: session.id,
-        unitId: draft.unitId,
-        source: draft.source,
-        originProblemId: draft.originProblemId,
-        difficulty: draft.difficulty,
-        problemType: draft.problemType,
-        // ⚠️ 이 줄이 빠지면 DB 는 널이 되고 화면은 `[?형식]` 을 그린다 — **에러가 안 난다**
-        //    (원장님 지적 2026-08-26). `src/__tests__/api/aiGenerateQuestionType.test.ts` 가 지킨다.
-        questionType: draft.questionType,
-        content: draft.content,
-        answer: draft.answer,
-        solution: draft.solution,
-        reviewStatus: draft.reviewStatus,
-      })),
+      data: drafts.map((draft) =>
+        withActualFormat({
+          userId: session.id,
+          unitId: draft.unitId,
+          source: draft.source,
+          originProblemId: draft.originProblemId,
+          difficulty: draft.difficulty,
+          problemType: draft.problemType,
+          // ⚠️ 이 줄이 빠지면 DB 는 널이 되고 화면은 `[?형식]` 을 그린다 — **에러가 안 난다**
+          //    (원장님 지적 2026-08-26). `src/__tests__/api/aiGenerateQuestionType.test.ts` 가 지킨다.
+          questionType: draft.questionType,
+          content: draft.content,
+          answer: draft.answer,
+          solution: draft.solution,
+          reviewStatus: draft.reviewStatus,
+        }),
+      ),
     });
 
     return jsonOk(

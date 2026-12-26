@@ -1,4 +1,5 @@
 /** A single source transaction inserts exactly two pending rows, or inserts nothing. */
+import { withActualFormat } from "../../../../src/lib/problem/writeActualFormat";
 import { Prisma, type PrismaClient, type Problem } from "@prisma/client";
 import type {
   DbRetryFigures,
@@ -124,7 +125,7 @@ export async function insertDbRetryPendingPair(
         // No skipDuplicates, upsert, UPDATE, partial completion or promotion.
         // exam-wiring: 기출아님 — 교과서 문항의 변형(재시험용)만 넣는다. 시험지 편이 없다.
         const created = await tx.problem.createManyAndReturn({
-          data: livePlanned,
+          data: livePlanned.map(withActualFormat),
           select: { id: true, externalId: true },
         });
         if (created.length !== 2)

@@ -9,6 +9,7 @@
  * 표기를 붙이기 전의 글과 정확히 같을 때만 고친다. 교재 확정본 말고 다른 표가 가리키면 멈춘다 — 확정본은 글을 따로
  * 얼려 두고, 발행 대조도 옛 글과 새 글을 모두 받는다(`captureLectures`). 하나라도 어긋나면 전부 되돌린다.
  */
+import { fillMissingActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { SQL_NOW, type TextbookDb } from "../../../src/lib/textbook/server/sql";
@@ -80,7 +81,8 @@ export async function syncLecturePresentation(
       legacyRows(id).map((row) => [row.external_id, row] as const),
     ),
   );
-  return db.transaction(async (tx) => {
+  const changed: string[] = [];
+  const outcome = await db.transaction(async (tx) => {
     const units = await matchUnits(
       tx,
       { ...batch, lectures },
@@ -156,8 +158,11 @@ export async function syncLecturePresentation(
         isDeepStrictEqual(await rest(), before),
       "고친 뒤 되읽은 문항이 원천과 다르거나 다른 칸이 바뀌었습니다.",
     );
+    changed.push(...moves.map((m) => m.id));
     return result;
   });
+  await fillMissingActualFormats(db, changed);
+  return outcome;
 }
 
 async function main() {

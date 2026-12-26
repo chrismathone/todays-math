@@ -256,7 +256,7 @@ describe("local PostgreSQL bounded apply/idempotence/revert", () => {
         CREATE TYPE problem_pool AS ENUM ('shared','private');
         CREATE TYPE review_status AS ENUM ('pending','approved','rejected');
         CREATE TYPE solution_source AS ENUM ('none','original','ai');
-        CREATE TABLE problem(id uuid PRIMARY KEY,external_id text UNIQUE,unit_id uuid,family_key text,question_type text,difficulty difficulty,problem_type text,content text,answer text,solution text,figure_svg text,figure_urls text[] DEFAULT '{}',figure_dims integer[] DEFAULT '{}',figure_source_mm double precision[] DEFAULT '{}',choice_figure_index integer[] DEFAULT '{}',figure_source text,source problem_source,pool problem_pool,origin_problem_id uuid REFERENCES problem(id),source_material_id uuid,review_status review_status,direct_use_allowed boolean,solution_source solution_source,updated_at timestamptz NOT NULL,problem_code text DEFAULT ('QA-'||substr(md5(random()::text),1,12)),question_group_key text);
+        CREATE TABLE problem(id uuid PRIMARY KEY,actual_format text,actual_format_version text,actual_format_digest text,external_id text UNIQUE,unit_id uuid,family_key text,question_type text,difficulty difficulty,problem_type text,content text,answer text,solution text,figure_svg text,figure_urls text[] DEFAULT '{}',figure_dims integer[] DEFAULT '{}',figure_source_mm double precision[] DEFAULT '{}',choice_figure_index integer[] DEFAULT '{}',figure_source text,source problem_source,pool problem_pool,origin_problem_id uuid REFERENCES problem(id),source_material_id uuid,review_status review_status,direct_use_allowed boolean,solution_source solution_source,updated_at timestamptz NOT NULL,problem_code text DEFAULT ('QA-'||substr(md5(random()::text),1,12)),question_group_key text);
         CREATE TABLE basket_item(problem_id uuid REFERENCES problem(id));CREATE TABLE exam_question(problem_id uuid REFERENCES problem(id));CREATE TABLE problem_answer(problem_id uuid REFERENCES problem(id));CREATE TABLE problem_outer_wall_quarantine(problem_id uuid REFERENCES problem(id));CREATE TABLE problem_report(problem_id uuid REFERENCES problem(id));CREATE TABLE problem_review_log(problem_id uuid REFERENCES problem(id));CREATE TABLE test_problem(problem_id uuid REFERENCES problem(id));CREATE TABLE textbook_problem_snapshot(problem_id uuid REFERENCES problem(id),source_ref jsonb,source_key text);`);
       await expect(
         pg.exec(
@@ -398,6 +398,9 @@ describe("local PostgreSQL bounded apply/idempotence/revert", () => {
           .filter((row) => row.id !== baseline[0]!.id)
           .every((row) => String(row.question_group_key).startsWith("q:v1:")),
       ).toBe(true);
+      for (const r of after.filter((row) => row.id !== baseline[0]!.id)) {
+        expect(r.actual_format_digest).toMatch(/^[a-f0-9]{64}$/);
+      }
       const repeated = await executeBounded(options, prisma);
       expect("inserted" in repeated && repeated.inserted).toEqual([]);
       expect("matched" in repeated && repeated.matched).toHaveLength(2);

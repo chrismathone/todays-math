@@ -100,11 +100,20 @@ it("드라이런은 세기만 하고, 적용하면 표기를 붙인 문항의 �
 
   expect(await run(true)).toEqual({ listed: n, rows: n, updated: n });
   const target = new Map(rowsOf(false).map((r) => [r.external_id, r]));
-  const text = new Set(["content", "answer", "solution", "updated_at"]);
+  const text = new Set([
+    "content",
+    "answer",
+    "solution",
+    "updated_at",
+    "actual_format",
+    "actual_format_version",
+    "actual_format_digest",
+  ]);
   for (const [i, row] of (await bank()).entries()) {
     const key = row.external_id as string;
     expect(row).toMatchObject(target.get(key)!);
     if (!presented.includes(key)) expect(row).toEqual(before[i]);
+    else expect(row.actual_format_digest).toMatch(/^[a-f0-9]{64}$/);
     for (const name of Object.keys(row))
       if (!text.has(name)) expect(row[name], name).toEqual(before[i][name]);
   }

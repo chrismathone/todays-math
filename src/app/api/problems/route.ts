@@ -8,6 +8,7 @@
  * 항상 review_status='pending'으로 시작하며, 승격은 PATCH /api/problems/{id}/review-status
  * 전용 엔드포인트를 통해서만 가능하다(D-22).
  */
+import { withActualFormat } from "@/lib/problem/writeActualFormat";
 import type { NextRequest } from "next/server";
 
 import {
@@ -81,7 +82,7 @@ async function handlePost(request: NextRequest) {
     //   examId·sourceFile·questionNumber 가 **아예 없다**(problemCreateSchema). 원본 시험지를
     //   가리킬 값이 없으므로 Exam 을 만들 수 없다. 지어내지 않고 비워 둔다.
     created = await db.problem.create({
-      data: {
+      data: withActualFormat({
         userId: session.id,
         unitId: parsed.data.unitId,
         source: parsed.data.source,
@@ -104,7 +105,7 @@ async function handlePost(request: NextRequest) {
         answer: text.answer,
         solution: text.solution ?? null,
         pool: parsed.data.pool ?? DEFAULT_PROBLEM_POOL,
-      },
+      }),
     });
   } catch (error) {
     if (isPrismaErrorCode(error, "P2003")) {

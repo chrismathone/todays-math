@@ -3,6 +3,7 @@
  * 로컬 docker/개발 DB이거나, ALLOW_SHARED_IMPORT=1 이고 대상이 Supabase일 때 실행한다.
  * 그 외 원격은 INSERT를 하지 않고 리포트만 남긴다.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -208,7 +209,9 @@ export async function loadClassifiedAtomically(
       for (let i = 0; i < missing.length; i += LOAD_BATCH_SIZE) {
         const chunk = missing.slice(i, i + LOAD_BATCH_SIZE);
         // exam-wiring: 기출·배선됨 — 적재 직후 syncExamMetadata 로 그 편의 Exam 을 세운다
-        const result = await tx.problem.createMany({ data: chunk });
+        const result = await tx.problem.createMany({
+          data: chunk.map(withActualFormat),
+        });
         inserted += result.count;
       }
 

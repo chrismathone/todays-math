@@ -95,6 +95,9 @@ const loadFigure = async (path: string) => figures.get(path) ?? null;
 
 beforeAll(async () => {
   pg = await openTextbookDb();
+  await pg.exec(
+    "ALTER TABLE problem ADD COLUMN IF NOT EXISTS question_group_key text",
+  );
   db = pgliteTextbookDb(pg);
   world = await seedWorld(pg);
   branchId = await insertBranch(pg);

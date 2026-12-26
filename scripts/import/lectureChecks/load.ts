@@ -3,6 +3,7 @@
  * --reviews <JSON> 은 실제 독립 검수 기록이다. --apply는 ALLOW_SHARED_IMPORT=1과 함께 쓴다.
  * --prepare-figures --apply 는 공개용 파일만 준비하고 DB 연결 없이 끝난다.
  */
+import { classifyFact } from "../../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import {
@@ -63,7 +64,12 @@ type Unit = {
 };
 type Options = { apply: boolean; readFigure: FigureReader };
 // 문항 묶음 키는 별도 검증 도구만 쓴다. 기존 행에서는 NULL인지 대조만 한다.
-const insertColumns = columns.filter((name) => name !== "question_group_key");
+const insertColumns = [
+  ...columns.filter((name) => name !== "question_group_key"),
+  "actual_format",
+  "actual_format_version",
+  "actual_format_digest",
+];
 // Prisma 원시 질의와 PGlite 모두 열거형을 같은 텍스트 값으로 돌려준다.
 const enums = new Set([
   "source",
@@ -189,7 +195,24 @@ export async function loadLectureChecks(
         `INSERT INTO "problem" (id, ${insertColumns.join(", ")}, updated_at)
         SELECT gen_random_uuid(), ${insertColumns.map((c) => "r." + c).join(", ")}, ${SQL_NOW}
         FROM jsonb_populate_recordset(NULL::"problem", $1::jsonb) AS r`,
-        [JSON.stringify(fresh)],
+        [
+          JSON.stringify(
+            fresh.map((row) => {
+              const fact = classifyFact({
+                ...row,
+                familyKey: row.family_key,
+                questionType: row.question_type,
+                problemType: row.problem_type,
+              });
+              return {
+                ...row,
+                actual_format: fact.actualFormat,
+                actual_format_version: fact.actualFormatVersion,
+                actual_format_digest: fact.actualFormatDigest,
+              };
+            }),
+          ),
+        ],
       );
       requireValid(inserted === fresh.length, "적재 건수 불일치");
       const missing = await compareBank(tx, batch, rows, lock, readFigure);

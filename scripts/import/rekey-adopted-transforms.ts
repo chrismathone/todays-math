@@ -29,6 +29,7 @@
  * ㉢ 지운 만큼 넣었는지 세고, 다르면 멈춘다.
  * ㉣ 공유 DB 쓰기는 `ALLOW_SHARED_IMPORT=1` 없이는 막힌다 (D-31).
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -133,7 +134,10 @@ async function main(): Promise<void> {
       //   같은 행을 문항류만 바꿔 다시 넣는 것이고, 대상은 **어떤 표도 참조하지
       //   않는 행**뿐이라 시험지 배선이 걸릴 수 없다.
       return tx.problem.create({
-        data: { ...rest, familyKey: t.origin_family } as never,
+        data: withActualFormat({
+          ...rest,
+          familyKey: t.origin_family,
+        }) as never,
       });
     });
     moved.push({

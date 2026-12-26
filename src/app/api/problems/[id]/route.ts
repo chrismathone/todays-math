@@ -6,6 +6,7 @@
  * ⚠️ reviewStatus는 이 엔드포인트로 수정할 수 없다(계약이 strictObject로 거부) — 승격은
  * PATCH /api/problems/{id}/review-status 전용 엔드포인트를 통해서만 가능하다(D-22).
  */
+import { classifyFact } from "@/lib/problem/writeActualFormat";
 import type { NextRequest } from "next/server";
 
 import {
@@ -127,9 +128,15 @@ async function handlePatch(request: NextRequest, { params }: RouteContext) {
 
   let updated;
   try {
-    updated = await db.problem.update({
-      where: { id },
-      data: { ...parsed.data, ...text },
+    updated = await db.$transaction(async (tx) => {
+      const row = await tx.problem.update({
+        where: { id },
+        data: { ...parsed.data, ...text },
+      });
+      return tx.problem.update({
+        where: { id },
+        data: { ...classifyFact(row), updatedAt: row.updatedAt },
+      });
     });
   } catch (error) {
     if (parsed.data.unitId && isPrismaErrorCode(error, "P2003")) {

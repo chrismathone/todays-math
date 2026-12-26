@@ -125,6 +125,8 @@ it("실제 PGlite에서 쓰기 직전 재독해·원장 선기록·멱등 재개
     expect(await updateLockedRows(tx, [original], "test", () => { journals++; })).toBe(0);
     await pg.exec("COMMIT");
     expect(journals).toBe(1);
+    // 빈 칸으로 읽은 직후 다른 거래가 이미 쓴 판은 잠금을 잡을 때 다시 확인한다.
+    expect(await updateLockedRows(tx, [original], "different-version", () => { journals++; }, true)).toBe(0);
     await expect(updateLockedRows(tx, [original], "different-version", () => { journals++; })).rejects.toThrow("FORMAT_EXISTING_VERSION_MISMATCH");
     expect(journals).toBe(1);
   } finally { await pg.close(); }

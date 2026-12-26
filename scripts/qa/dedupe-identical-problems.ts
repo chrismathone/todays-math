@@ -48,6 +48,7 @@
  * DB 보다 **먼저** 적는다. `--revert` 가 그대로 되살린다 — `problem_code` 도 그대로
  * 돌아온다(부여 트리거가 «명시된 코드는 존중한다»).
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -477,7 +478,11 @@ async function revert(
     // exam-wiring: 되돌리기 — 원장의 행을 **그대로** 되살린다. 새 기출이 아니라 우리가
     // 지운 행이고 `Exam` 은 지운 적이 없다. 그래서 편을 다시 짓지 않고(그러면 짝이 다른
     // 편에 있는 문항이 사라진다) 아래에서 `examQuestion` 링크만 원래대로 돌려놓는다.
-    await prisma.problem.create({ data: row as never });
+    await prisma.problem.create({
+      data: withActualFormat(
+        row as import("@prisma/client").Prisma.ProblemCreateManyInput,
+      ) as never,
+    });
     done += 1;
   }
   let back0 = 0;

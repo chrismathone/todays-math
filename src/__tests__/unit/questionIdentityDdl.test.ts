@@ -1,21 +1,21 @@
 // @vitest-environment node
-import {
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { Prisma } from "@prisma/client";
+import { MIGRATION_PATH } from "../../../scripts/db/problem-actual-format";
+import {
+  withActualFormat,
+  classifyFact,
+} from "@/lib/problem/writeActualFormat";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
+import { assignProvenEngineQuestionGroups } from "../../../scripts/import/assignQuestionGroups";
 import { QUESTION_IDENTITY_FIELDS } from "@/lib/problem/questionPairProof";
 import {
   executeQuestionBackfill,
-  assignProvenEngineQuestionGroups,
   prepareQuestionBackfill,
   questionManifestSha,
   protectedQuestionWrite,
@@ -62,10 +62,10 @@ function adapter(
     },
   } as QuestionOperatorClient;
 }
-const client = (observe?: ObserveSql) => ({
-  ...adapter(pg, observe),
+const client = (observe?: ObserveSql, db = pg) => ({
+  ...adapter(db, observe),
   $transaction: <T>(fn: (tx: QuestionOperatorClient) => Promise<T>) =>
-    pg.transaction((tx) => fn(adapter(tx, observe))),
+    db.transaction((tx) => fn(adapter(tx, observe))),
 });
 const receipt = (
   manifest: Awaited<ReturnType<typeof prepareQuestionBackfill>>,
@@ -99,8 +99,7 @@ async function seedPairs(count: number) {
     [count, "x+1=3", "x+1=3\n① 1\n② 2\n③ 3\n④ 4\n⑤ 5"],
   );
 }
-beforeAll(async () => {
-  pg = new PGlite();
+async function installIdentity(pg: PGlite) {
   await pg.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;
     CREATE TABLE problem(id uuid PRIMARY KEY,unit_id uuid NOT NULL DEFAULT '00000000-0000-4000-8000-000000000001',source text NOT NULL DEFAULT 'manual',family_key text DEFAULT 'mid:unit|01',difficulty text NOT NULL DEFAULT '기본',problem_type text NOT NULL DEFAULT '계산',origin_problem_id uuid,source_material_id uuid,content text NOT NULL,answer text NOT NULL,solution text DEFAULT 'same',figure_svg text,figure_urls text[] NOT NULL DEFAULT '{}',figure_dims int[] NOT NULL DEFAULT '{}',figure_source_mm double precision[] NOT NULL DEFAULT '{}',choice_figure_index int[] NOT NULL DEFAULT '{}',figure_source text,external_id text UNIQUE,question_type text,problem_code text,review_status text NOT NULL DEFAULT 'approved',direct_use_allowed boolean NOT NULL DEFAULT true,pool text NOT NULL DEFAULT 'shared',created_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z',updated_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z');
     CREATE TABLE problem_outer_wall_quarantine(problem_id uuid PRIMARY KEY REFERENCES problem(id));
@@ -113,6 +112,10 @@ beforeAll(async () => {
     GRANT SELECT ON problem_outer_wall_quarantine TO anon,authenticated,service_role;
   `);
   await pg.exec(ddl);
+}
+beforeAll(async () => {
+  pg = new PGlite();
+  await installIdentity(pg);
 }, 60000);
 afterAll(async () => {
   await pg?.close();
@@ -902,3 +905,97 @@ describe("additive key invalidation and protected backfill on real local Postgre
     }
   });
 });
+
+it("엔진 적재 뒤 짝을 증명하면 최종 키의 형식 세 칸이 맞고 재적재해도 그대로다", async () => {
+  const db = new PGlite();
+  try {
+    await installIdentity(db);
+    await db.exec("ALTER TABLE problem ADD COLUMN question_number integer");
+    await db.exec(readFileSync(MIGRATION_PATH, "utf8"));
+    const host = client(undefined, db);
+    const pair = [
+      {
+        id: SA,
+        questionType: "단답형",
+        content: "x+1=3",
+        answer: "2",
+        code: "S-A",
+      },
+      {
+        id: MC,
+        questionType: "객관식",
+        content: "x+1=3\n① 1\n② 2\n③ 3\n④ 4\n⑤ 5",
+        answer: "②",
+        code: "M-C",
+      },
+    ].map((row) => ({
+      ...row,
+      externalId: "engine-mid:unit|01|s1|v0|" + row.questionType,
+      familyKey: "mid:unit|01",
+      problemType: "계산",
+    }));
+    const load = async () => {
+      for (const item of pair) {
+        const r = withActualFormat(item);
+        await db.query(
+          `INSERT INTO problem(id,external_id,question_type,content,answer,problem_code,family_key,problem_type,actual_format,actual_format_version,actual_format_digest)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(external_id) DO NOTHING`,
+          [
+            r.id,
+            r.externalId,
+            r.questionType,
+            r.content,
+            r.answer,
+            r.code,
+            r.familyKey,
+            r.problemType,
+            r.actualFormat,
+            r.actualFormatVersion,
+            r.actualFormatDigest,
+          ],
+        );
+      }
+      return assignProvenEngineQuestionGroups(
+        host,
+        pair.map((r) => r.externalId),
+      );
+    };
+    const read = () =>
+      db
+        .query<{
+          id: string;
+          questionGroupKey: string;
+          actualFormat: string;
+          actualFormatDigest: string;
+          actualFormatVersion: string;
+        }>(
+          `SELECT id, question_group_key AS "questionGroupKey",actual_format AS "actualFormat",actual_format_digest AS "actualFormatDigest",actual_format_version AS "actualFormatVersion" FROM problem ORDER BY id`,
+        )
+        .then((result) => result.rows);
+    expect(await load()).toEqual({ proved: 1, unproved: 0, unchanged: 0 });
+    const saved = await read();
+    expect(saved).toHaveLength(2);
+    expect(saved[0]!.questionGroupKey).toMatch(/^q:v1:[a-f0-9]{64}$/);
+    for (const row of saved) {
+      const item = pair.find((r) => r.id === row.id)!;
+      expect(row.questionGroupKey).toBe(saved[0]!.questionGroupKey);
+      expect(row).toMatchObject(
+        classifyFact({ ...item, questionGroupKey: row.questionGroupKey }),
+      );
+      expect(row.actualFormatDigest).not.toBe(
+        classifyFact(item).actualFormatDigest,
+      );
+    }
+    expect(await load()).toEqual({ proved: 0, unproved: 0, unchanged: 1 });
+    expect(await read()).toEqual(saved);
+    // 키 거래 직후 끊겨 한쪽만 빈 경우, 이미 키가 같아도 현재 행으로 재시도한다.
+    await db.query(
+      "UPDATE problem SET actual_format=NULL,actual_format_version=NULL,actual_format_digest=NULL WHERE id=$1",
+      [SA],
+    );
+    expect(await load()).toEqual({ proved: 0, unproved: 0, unchanged: 1 });
+    expect(await read()).toEqual(saved);
+  } finally {
+    await db.close();
+  }
+}, 60000);

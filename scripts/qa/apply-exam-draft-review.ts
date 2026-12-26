@@ -21,6 +21,7 @@
  * · 제품 렌더러로 after 를 그려 본다(`.math-raw` · 붉은 글씨면 안 덮는다 — 적재기 ㉡ 과 같은 규율).
  * · 원장은 DB 보다 먼저 쓴다. 되돌릴 때는 지금 값이 내가 쓴 값일 때만.
  */
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -198,6 +199,10 @@ async function run(doApply: boolean): Promise<void> {
       }),
     ),
   );
+  await fillMissingActualFormats(
+    prisma,
+    todo.map((t) => t.problemId),
+  );
   const back = await prisma.problem.findMany({
     where: { id: { in: todo.map((t) => t.problemId) } },
     select: { id: true, answer: true, solution: true, content: true },
@@ -221,6 +226,7 @@ async function revert(): Promise<void> {
   const led = JSON.parse(readFileSync(LEDGER, "utf8")) as { rows: LedgerRow[] };
   let restored = 0;
   let skipped = 0;
+  const changed: string[] = [];
   for (const t of led.rows) {
     const now = await prisma.problem.findUnique({
       where: { id: t.problemId },
@@ -240,7 +246,9 @@ async function revert(): Promise<void> {
       data: toData(t.before),
     });
     restored += 1;
+    changed.push(t.problemId);
   }
+  await fillMissingActualFormats(prisma, changed);
   console.log(`되돌림 ${restored} · 남이 고쳐서 건너뜀 ${skipped}`);
 }
 

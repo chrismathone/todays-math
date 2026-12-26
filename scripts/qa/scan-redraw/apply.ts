@@ -62,6 +62,7 @@
  * 새 그림에 기존 판정 문을 모두 적용한다. 열림은 유지하며, 본문이 그대로면 트리거가 지운 메타데이터를 같은 거래에서 복구한다.
  * 갱신 백업의 `kind: "refresh-open"` 은 되돌릴 때도 열림을 유지하라는 표지다.
  */
+import { fillMissingActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -798,7 +799,7 @@ export async function applyPlan(
   backupPath: string,
 ): Promise<number> {
   if (plan.changes.length === 0) return 0;
-  return prisma.$transaction(
+  const result = await prisma.$transaction(
     async (tx) => {
       const ids = plan.changes.map((change) => change.id);
       // 문항부터 잠그고 원본 메타데이터를 뜬다(FK 가 새 메타데이터를 붙이는 동안에도 스냅샷과 그림 변경 사이가 안 벌어진다).
@@ -862,6 +863,11 @@ export async function applyPlan(
     },
     { timeout: 120_000, maxWait: 20_000 },
   );
+  await fillMissingActualFormats(
+    prisma,
+    plan.changes.map((c) => c.id),
+  );
+  return result;
 }
 
 /** 되돌리기 — 지금 값이 우리가 쓴 값(after · 열림)일 때만 before 로. 갱신 백업은 열림을 유지한다. */
@@ -869,7 +875,8 @@ export async function revertChanges(
   prisma: Pick<PrismaClient, "$transaction">,
   changes: BackupChange[],
 ): Promise<{ reverted: number; skipped: string[] }> {
-  return prisma.$transaction(
+  const changed: string[] = [];
+  const result = await prisma.$transaction(
     async (tx) => {
       const skipped: string[] = [];
       let reverted = 0;
@@ -903,12 +910,15 @@ export async function revertChanges(
         // 원본 행은 그림을 되돌리며 트리거가 지금 행을 지운 뒤에 넣는다.
         if (!refresh || invalidatesMetadata(change))
           await restoreMetadata(tx, change);
+        changed.push(change.id);
         reverted += 1;
       }
       return { reverted, skipped };
     },
     { timeout: 120_000, maxWait: 20_000 },
   );
+  await fillMissingActualFormats(prisma, changed);
+  return result;
 }
 
 /**

@@ -38,6 +38,7 @@
  * 프로덕션에서 보인다** — 2026-08-20 의 「DB 는 즉시 최신인데 파일은 밀어야 간다」가
  * 구조적으로 안 생긴다.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -45,10 +46,8 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import { classifyFormat } from "@/lib/problem/provenance";
-import {
-  assignProvenEngineQuestionGroups,
-  type QuestionTransactionHost,
-} from "./question-group-backfill";
+import { assignProvenEngineQuestionGroups } from "./assignQuestionGroups";
+import type { QuestionTransactionHost } from "./question-group-backfill";
 import {
   generateNativeDescriptive,
   nativeDescriptiveDefinition,
@@ -1520,8 +1519,7 @@ export async function applyEnginePlan(
       // Referencing an original does not make this synthetic row an exam/book item.
       const originProblemId = sourceReferences.get(r.externalId) ?? null;
       const review = engineSourceReviewState(originProblemId, figureless);
-      // exam-wiring: 기출아님 — 우리 엔진이 낸 **자작** 문항이다(`source=manual`).
-      // 원본 시험지가 아예 없으므로 `Exam` 을 세울 것도, 되돌릴 링크도 없다.
+
       const data = {
         unitId: r.unitId,
         source: "manual", // 자작 — 우리 엔진이 낸 결정론적 문항이다 (AI 아님)
@@ -1558,8 +1556,9 @@ export async function applyEnginePlan(
       async (tx) => {
         const records: { problemId: string; metadata: ProblemMetadata }[] = [];
         for (const { data, metadata } of batch) {
+          // exam-wiring: 기출아님 — 자체 엔진이 만든 문항만 싣는다.
           const { id } = await tx.problem.create({
-            data,
+            data: withActualFormat(data),
             select: { id: true },
           });
           records.push({ problemId: id, metadata });
@@ -1627,7 +1626,7 @@ export async function applyEnginePlan(
     return;
   }
   // Keys are assigned only AFTER persisted content, rendered figures and provenance
-  // have been read back. No family/seed-only identity, INSERT guess or format rewrite.
+  // have been read back. Format refill runs separately after each key transaction commits.
   const questionGroups = await assignProvenEngineQuestionGroups(
     db as unknown as QuestionTransactionHost,
     created.map((row) => row.externalId),

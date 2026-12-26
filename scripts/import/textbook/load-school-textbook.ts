@@ -65,6 +65,10 @@
  * 전부를 한꺼번에 잠그거나 목록으로 푸는 일은 `hold-school-textbook.ts`, 실린 것을 세는 일은 `census.ts`.
  */
 import {
+  fillMissingActualFormats,
+  withActualFormat,
+} from "../../../src/lib/problem/writeActualFormat";
+import {
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -1080,6 +1084,10 @@ async function refresh(
     ]);
     if (batchLocks.length)
       slotsLocked += (results.at(-1) as { count: number }).count;
+    await fillMissingActualFormats(
+      prisma,
+      batch.map((change) => change.id),
+    );
     done = Math.min(start + 200, changes.length);
     console.log(`  ${done}/${changes.length}`);
   }
@@ -1249,23 +1257,25 @@ async function main(): Promise<void> {
       const chunk = fresh.slice(start, start + 500);
       // exam-wiring: 기출아님 — 출판사 교과서 평가 자료(source=school_textbook, D-161)다. 학교 시험지 편이 없다.
       const result = await prisma.problem.createMany({
-        data: chunk.map((row) => ({
-          unitId: row.unitId,
-          source: "school_textbook" as const,
-          difficulty: row.difficulty,
-          problemType: row.problemType,
-          questionType: row.questionType,
-          // 본문 · 정답 · 해설 · 잠금 · 그림 — `--refresh` 가 맞추는 칸들과 같은 함수에서 온다
-          ...columnsOfRow(row),
-          externalId: row.externalId,
-          sourceFile: row.sourceFile,
-          examId: row.materialKey,
-          questionNumber: row.questionNumber,
-          // 검토자가 정답 없이 풀어 출판사 정답과 맞춘 문항만 여기까지 온다
-          reviewStatus: "approved" as const,
-          pool: "shared" as const,
-          sourceMaterialId: materialId.get(row.materialKey)!,
-        })),
+        data: chunk.map((row) =>
+          withActualFormat({
+            unitId: row.unitId,
+            source: "school_textbook" as const,
+            difficulty: row.difficulty,
+            problemType: row.problemType,
+            questionType: row.questionType,
+            // 본문 · 정답 · 해설 · 잠금 · 그림 — `--refresh` 가 맞추는 칸들과 같은 함수에서 온다
+            ...columnsOfRow(row),
+            externalId: row.externalId,
+            sourceFile: row.sourceFile,
+            examId: row.materialKey,
+            questionNumber: row.questionNumber,
+            // 검토자가 정답 없이 풀어 출판사 정답과 맞춘 문항만 여기까지 온다
+            reviewStatus: "approved" as const,
+            pool: "shared" as const,
+            sourceMaterialId: materialId.get(row.materialKey)!,
+          }),
+        ),
         skipDuplicates: true,
       });
       inserted += result.count;

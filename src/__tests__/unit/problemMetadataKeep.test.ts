@@ -205,7 +205,7 @@ describe("DB — 실제 트리거 위에서(PGlite · Prisma 경로) · 갱신 �
         updated_at timestamp(3) NOT NULL DEFAULT now(),
         unit_id uuid,
         difficulty integer,
-        family_key text,
+        family_key text, question_group_key text, actual_format text, actual_format_version text, actual_format_digest text,
         question_type text,
         problem_type text,
         figure_svg text,
@@ -290,6 +290,18 @@ describe("DB — 실제 트리거 위에서(PGlite · Prisma 경로) · 갱신 �
       ]),
     );
     expect(kept.result).toBe(1);
+    const { fillMissingActualFormats }=await import("@/lib/problem/writeActualFormat");
+    expect((await pg.query("SELECT actual_format FROM problem WHERE id=$1",[id(1)])).rows).toEqual([{actual_format:null}]);
+    await fillMissingActualFormats(client,[id(1)]);
+    const proof = await pg.query(
+      "SELECT actual_format, actual_format_version, actual_format_digest FROM problem WHERE id=$1",
+      [id(1)],
+    );
+    expect(proof.rows[0]).toMatchObject({
+      actual_format: expect.any(String),
+      actual_format_version: expect.stringMatching(/^format-v1:4632f774/),
+      actual_format_digest: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
     expect(kept.restored).toEqual([id(1)]);
     expect(kept.dropped).toEqual([]);
     expect((await row(1))!.figure_svg).toBe(NEW_SVG);

@@ -39,6 +39,7 @@
  * 비우고, 커밋 뒤 되읽어 빈 행이 있으면 정본 도구(backfill → enrich) 이름과 함께 알리고 종료 코드 1 로 끝낸다
  * (`src/lib/problem/metadata/keep.ts` — 스캔 그림 도구와 같은 함수).
  */
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { gunzipSync, gzipSync } from "node:zlib";
 import {
   existsSync,
@@ -890,6 +891,10 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
         ),
       { timeout: 120_000, maxWait: 20_000 },
     );
+    await fillMissingActualFormats(
+      prisma,
+      part.map((c) => c.problemId),
+    );
     written += kept.result;
     restored += kept.restored.length;
     for (const [id, snapshot] of kept.snapshots) hadMetadata.set(id, snapshot);
@@ -1002,6 +1007,7 @@ async function revert(ledgerFile: string): Promise<void> {
       for (const [id, snapshot] of kept.snapshots)
         hadMetadata.set(id, snapshot);
     }
+    await fillMissingActualFormats(prisma, ids.slice(i, i + 200));
   }
   console.log(
     `되돌림 ${restored} · 남이 고쳐서 건너뜀 ${skipped} · 부가 정보 되넣음 ${metadataRestored}`,

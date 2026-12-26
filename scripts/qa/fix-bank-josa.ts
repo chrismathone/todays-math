@@ -16,14 +16,12 @@
  *   되맞춘다: 키는 **전에 있던 행에만**(옛 지문으로 되짚는다), 지금 글로도 짝이 증명될 때만 같은 값으로 넣는다.
  * · 원장은 DB 보다 먼저 쓴다(덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { fixJosaFaults } from "../../src/lib/elementary/rules";
 import { practiceJosa } from "../../src/lib/examStudy/practiceJosa";
-import {
-  ACTUAL_FORMAT_VERSION,
-  actualFormatDigest,
-} from "../../src/lib/problem/actualFormat";
+import { actualFormatDigest } from "../../src/lib/problem/actualFormat";
 import {
   lockProblemMetadata,
   readProblemMetadata,
@@ -254,7 +252,7 @@ const partnerOf = (externalId: string) =>
     ? externalId.replace("|단답형", "|객관식")
     : externalId.replace("|객관식", "|단답형");
 
-/** 글을 쓴 뒤 트리거가 비운 묶음 키와 형식 칸을 되맞춘다. 여러 번 돌려도 같다. */
+/** 묶음 키를 맞춘 거래가 끝난 뒤 비어 있는 형식 칸을 채운다. 여러 번 돌려도 같다. */
 async function settle(changes: Change[], apply: boolean): Promise<void> {
   const count = { 키되돌림: 0, 키있음: 0, 형식채움: 0 };
   const unproved: string[] = [];
@@ -323,23 +321,15 @@ async function settle(changes: Change[], apply: boolean): Promise<void> {
             if (done.count !== 1)
               throw new Error(`그사이 바뀌었다: ${externalId}`);
           }
-          const done = await tx.problem.updateMany({
-            where: { ...where, questionGroupKey: key },
-            data: {
-              actualFormat: classifyFormat(row),
-              actualFormatVersion: ACTUAL_FORMAT_VERSION,
-              actualFormatDigest: actualFormatDigest({
-                ...row,
-                questionGroupKey: key,
-              }),
-            },
-          });
-          if (done.count !== 1)
-            throw new Error(`그사이 바뀌었다: ${externalId}`);
         }
       },
       { timeout: 60_000, maxWait: 10_000 },
     );
+    if (apply)
+      await fillMissingActualFormats(
+        db,
+        part.map((c) => c.id),
+      );
   }
   console.log(apply ? "되맞춤" : "되맞출 것(세기만)", count);
   if (unproved.length)

@@ -25,6 +25,7 @@
  *
  * ⚠️ 옛 래스터는 **남긴다.** 지우면 되돌릴 파일이 없다.
  */
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -372,6 +373,10 @@ async function main() {
   const l = JSON.parse(readFileSync(LEDGER, "utf-8"));
   l.applied = true;
   writeFileSync(LEDGER, JSON.stringify(l, null, 1), "utf-8");
+  await fillMissingActualFormats(
+    prisma,
+    rows.map((r) => r.id),
+  );
   await prisma.$disconnect();
 }
 
@@ -384,6 +389,7 @@ async function revert(prisma: PrismaClient) {
   const l = JSON.parse(readFileSync(LEDGER, "utf-8")) as { rows: LedgerRow[] };
   let done = 0,
     skipped = 0;
+  const changed: string[] = [];
   for (const r of l.rows) {
     const cur = await prisma.problem.findUnique({
       where: { id: r.id },
@@ -403,7 +409,9 @@ async function revert(prisma: PrismaClient) {
         data: { figureUrls: r.beforeUrls, figureDims: r.beforeDims },
       });
     done++;
+    changed.push(r.id);
   }
+  if (APPLY) await fillMissingActualFormats(prisma, changed);
   console.log(
     `되돌리기${APPLY ? "" : " (드라이런)"}: ${done} · 건너뜀 ${skipped}` +
       (skipped

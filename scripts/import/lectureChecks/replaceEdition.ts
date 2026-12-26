@@ -7,6 +7,7 @@
  * 바꾸는 칸은 external_id · family_key · figure_svg 와 문항류 표의 열쇠뿐이다. 문항 번호와 문항 코드는 그대로다.
  * 그림은 모서리 이음만 다를 때, 문항은 어느 표도 가리키지 않을 때만 옮긴다. 하나라도 어긋나면 전부 되돌린다.
  */
+import { fillMissingActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { LECTURE_CHECK_PREFIX } from "../../../src/lib/problem/lectureCheck";
@@ -112,7 +113,8 @@ export async function replaceLectureEditions(
     requirePermission();
     requireApproval(batch);
   }
-  return db.transaction(async (tx) => {
+  const changed: string[] = [];
+  const outcome = await db.transaction(async (tx) => {
     const expected = await matchUnits(
       tx,
       batch,
@@ -212,8 +214,11 @@ export async function replaceLectureEditions(
         `${id} 옮긴 뒤 되읽은 문항이 원천과 다릅니다.`,
       );
     }
+    changed.push(...moves.map((m) => m.id));
     return result;
   });
+  await fillMissingActualFormats(db, changed);
+  return outcome;
 }
 
 async function main() {
