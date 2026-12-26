@@ -399,27 +399,16 @@ function twoRatio(
   const standard = twoLens(a, b),
     span = 2 * (row.a + row.b);
   const reverse = (chord: Rad) => mul(R(span), div(row.v, chord));
-  const core = "AH와 AP를 구분하지 않고 거꾸로 셈";
+  const core = "AH를 AP로 보아 AB를 두 배로 구함";
   return bw(
     key,
     "part",
     reverse(standard.ap),
     [
       { name: core, x: reverse(standard.ah) },
-      {
-        name: "지름과 반지름을 더할 때 AN을 AB로 봄",
-        x: reverse(twoLens(a, b, R(span)).ap),
-      },
-      { name: "AN을 MN으로 봄", x: reverse(twoLens(a, b, R(span / 2)).ap) },
-      {
-        name: "피타고라스 식에서 반지름의 제곱을 더함",
-        x: reverse(
-          mul(
-            root(add(mul(standard.an, standard.an), mul(b, b))),
-            R(2 * row.a, 2 * row.a + row.b),
-          ),
-        ),
-      },
+      { name: "AB의 절반인 두 반지름의 합을 답함", x: add(a, b) },
+      { name: "AN의 길이를 답함", x: standard.an },
+      { name: "AP를 AT로 보고 거꾸로 셈", x: reverse(standard.at) },
     ],
     core,
     `${base} 선분 $AB$의 길이를 구하시오.`,
@@ -595,6 +584,7 @@ function rectItem(row: RectRow): Built {
                       name: "CE를 구한 뒤 TE의 절반만 더함",
                       x: R(k - xn + w - r, 2),
                     },
+                    { name: "DE를 AD로 봄", x: R(w) },
                   ]),
               {
                 name: "DC를 반지름으로 보고 CE를 다시 계산하여 DE를 구함",
@@ -1126,14 +1116,8 @@ function exItem(row: ExRow): Built {
         `피타고라스 정리에 의하여 $${ol("AD")}=\\sqrt{${a}^{2}+${d}^{2}}=${ad}$이다.`,
       ];
   const order = out
-    ? [
-        `$Q$가 $O$ 너머라면 $${ol("DT")}-${ol("AT")}=${ol("OD")}+${ol("OA")}>${ol("AD")}$가 되어 불가능하다. $Q$가 선분 $OD$ 위에 있어도 $${ol("AT")}+${ol("DT")}=${ol("OD")}-${ol("OA")}<${ol("AD")}$가 된다.`,
-        `따라서 $O$, $D$, $Q$는 이 순서로 놓인다. $${ol("AT")}$와 $${ol("DT")}$의 차가 $${ol("AD")}$보다 작으므로 $A$, $T$, $D$가 이 순서로 놓인다.`,
-      ]
-    : [
-        `$${ol("AT")}+${ol("DT")}\\ge ${ol("OA")}+${ol("OD")}>${ol("AD")}$이고 $${ol("AT")}-${ol("DT")}\\ge ${ol("OA")}-${ol("OD")}>-${ol("AD")}$이므로 $A$, $D$, $T$가 이 순서로 놓인다.`,
-        `$Q$가 $O$ 너머이면 $${ol("AT")}-${ol("DT")}=${ol("OA")}-${ol("OD")}$이고 $D$ 너머이면 두 길이의 차가 $${ol("OA")}+${ol("OD")}$가 된다. 둘 다 $${ol("AD")}$와 다르므로 $Q$는 선분 $OD$ 위에 있다.`,
-      ];
+    ? "그림과 같이 세 점은 각각 $O$, $D$, $Q$의 순서와 $A$, $T$, $D$의 순서로 놓이므로"
+    : "그림과 같이 세 점은 각각 $O$, $Q$, $D$의 순서와 $A$, $D$, $T$의 순서로 놓이므로";
   const last =
     ask === "OI"
       ? [
@@ -1152,8 +1136,8 @@ function exItem(row: ExRow): Built {
     [
       ...first,
       `두 반지름 $IP$, $IQ$는 각각 $OA$, $OD$에 수직이고 길이가 같으므로 사각형 $OPIQ$는 정사각형이다. 원 $I$의 반지름의 길이를 $x$라 하면 $${ol("OP")}=${ol("OQ")}=x$이다.`,
-      `원 밖의 한 점에서 그은 두 접선의 길이가 같으므로 $${ol("AT")}=${ol("AP")}=x${out ? "-" : "+"}${a}$, $${ol("DT")}=${ol("DQ")}$이다.`,
-      ...order,
+      `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("AT")}=${ol("AP")}$, $${ol("DT")}=${ol("DQ")}$이다.`,
+      `${order} $${ol("AT")}=${ol("AP")}=x${out ? "-" : "+"}${a}$, $${ol("DT")}=${ol("DQ")}=${out ? `x-${T(od)}` : `${T(od)}-x`}$이다.`,
       out
         ? `$${ol("AD")}=${ol("AT")}+${ol("DT")}$이므로 $${ad}=(x-${a})+(x-${T(od)})$이다.`
         : `$${ol("AD")}=${ol("AT")}-${ol("DT")}$이므로 $${ad}=(x+${a})-(${T(od)}-x)$이다.`,

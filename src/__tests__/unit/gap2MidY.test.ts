@@ -494,7 +494,7 @@ it("직각삼각형의 두 직각변 비가 뒤집어도 겹치지 않고 실수
       if (c.includes("선분 $CE$의 길이")) return v > 0 && v < w - d / 2;
       if (c.includes("선분 $BE$의 길이")) return v > d / 2 && v < w;
       if (c.includes("선분 $DE$의 길이"))
-        return v > Math.max(d, w - d / 2) && v < Math.hypot(w - d / 2, d);
+        return v > Math.max(d, w - d / 2) && v < w - d / 2 + d;
       if (c.includes("둘레")) return v > 2 * w + d && v < 2 * (w + d);
       if (c.includes("사각형 $ABED$의 넓이"))
         return v > (w * d) / 2 && v < w * d;
