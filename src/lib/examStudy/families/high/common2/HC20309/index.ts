@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { pairedFractions } from "./pairedFractions";
+import { threePoles } from "./threePoles";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20309",
-  specs: [pairedFractions],
+  specs: [pairedFractions, threePoles],
 };
