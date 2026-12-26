@@ -16,6 +16,7 @@ import { quadrants } from "./quadrants";
 import { symmetricPair } from "./symmetricPair";
 import { lattice } from "./lattice";
 import { asymptoteBox } from "./asymptoteBox";
+import { sameBranch } from "./sameBranch";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
@@ -31,5 +32,6 @@ export const lesson: HighLessonSpecs = {
     symmetricPair,
     lattice,
     asymptoteBox,
+    sameBranch,
   ],
 };
