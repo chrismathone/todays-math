@@ -10,8 +10,16 @@ import { missingInput } from "./missingInput";
 import { givenRange } from "./givenRange";
 import { locateBranch } from "./locateBranch";
 import { onePoint } from "./onePoint";
+import { twoPoints } from "./twoPoints";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
-  specs: [normalForm, missingInput, givenRange, locateBranch, onePoint],
+  specs: [
+    normalForm,
+    missingInput,
+    givenRange,
+    locateBranch,
+    onePoint,
+    twoPoints,
+  ],
 };
