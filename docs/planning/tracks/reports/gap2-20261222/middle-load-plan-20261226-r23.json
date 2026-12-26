@@ -37,6 +37,15 @@
         "gap-20261222|확률의 뜻과 성질|M2-135"
       ],
       "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "typeKeys": [
+        "gap-20261222|여러 가지 경우의 수|M2-136"
+      ],
+      "variants": 4
     }
   ]
 }

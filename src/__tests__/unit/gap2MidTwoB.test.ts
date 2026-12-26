@@ -6,6 +6,7 @@ import {
   HEIGHTS_CATALOG,
   TRIP_CATALOG,
   DIGITS_CATALOG,
+  PAIR_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -21,6 +22,7 @@ const catalogs = {
   "M2-133": HEIGHTS_CATALOG,
   "M2-134": TRIP_CATALOG,
   "M2-135": DIGITS_CATALOG,
+  "M2-136": PAIR_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -61,6 +63,34 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function countQueue(c: string) {
+  const [n] = numbers(c);
+  let hits = 0;
+  function walk(q: number[]) {
+    if (q.length < n) {
+      for (let i = 0; i < n; i++) if (!q.includes(i)) walk([...q, i]);
+      return;
+    }
+    if (c.includes("맨 앞") && q[0] !== 0) return;
+    if (c.includes("네 번째") && q[3] !== (c.includes("라는") ? 3 : 0)) return;
+    if (q.filter((person, i) => person < 3 && q[i + 1] < 3).length === 1)
+      hits++;
+  }
+  walk([]);
+  return hits;
+}
+it("줄마다 세 사람끼리 이웃한 쌍을 직접 센 뒤 자리 조건을 바꾼다", () => {
+  for (const { body } of PAIR_CATALOG.built()) {
+    const p = countQueue(body.content);
+    expect(numericValue(body.answer)).toBe(p);
+    expect(
+      countQueue(
+        body.content.replace(/\$(\d+)\$/, (_, n) => `$${Number(n) - 1}$`),
+      ),
+    ).not.toBe(p);
   }
 });
 
