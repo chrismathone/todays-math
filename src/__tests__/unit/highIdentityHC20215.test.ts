@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { lesson } from "@/lib/examStudy/families/high/common2/HC20215";
-import { int } from "@/lib/examStudy/families/high/common2/HC20215/../../check";
+import {
+  E,
+  same,
+} from "@/lib/examStudy/families/high/common2/HC20215/../../check";
 
 it("HC20215 해설에서 숫자로만 된 등식의 양변을 다시 계산한다", () => {
   let items = 0;
@@ -23,7 +26,7 @@ it("HC20215 해설에서 숫자로만 된 등식의 양변을 다시 계산한�
               );
             for (let i = 1; i < eq.length; i++) {
               if (!numeric(eq[i - 1]) || !numeric(eq[i])) continue;
-              expect(int(eq[i - 1]), line).toBe(int(eq[i]));
+              expect(same(E(eq[i - 1]), E(eq[i])), line).toBe(true);
               checked++;
             }
           }
