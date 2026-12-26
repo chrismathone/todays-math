@@ -1,21 +1,15 @@
 import { E, at, n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
-import {
-  grid,
-  spread,
-  nonzero,
-  read,
-  expr,
-  tex,
-  signed,
-  wrong,
-  span,
-} from "./kit";
-type A = [m: number, j: number, h: number, c: number];
-const branches = ["서로 바뀌는 두 점도 있음", "제자리인 점 하나"];
+import { read, expr, tex, signed, wrong } from "./kit";
+type A = [m: number, j: number, h: number, c: number, product?: number];
+const branches = [
+  "서로 바뀌는 두 점도 있음",
+  "제자리인 점 하나",
+  "세 점의 가로 좌표를 곱함",
+];
 const prompt =
   "실수 전체의 집합에서 자기 자신으로의 함수 $f$가\n\n$f(x)=\\begin{cases}@ & (x\\le @)\\\\ @ & (x>@)\\end{cases}$\n\n일 때, 두 그래프 $y=f(x)$, $y=f^{-1}(x)$의 모든 공통점의 $x$좌표의 합을 구하시오.";
-function solve(m: number, j: number, h: number, c: number) {
+function solve(m: number, j: number, h: number, c: number, multiply = 0) {
   const d = c - h;
   // p를 h에서 잰 값 u, q를 h에서 잰 값 v로 두고 v=d-mu, j(u-d)=-v를 함께 푼다.
   const l = d / (m + 1),
@@ -24,7 +18,10 @@ function solve(m: number, j: number, h: number, c: number) {
     q = (j * d * (1 - m)) / (j - m);
   const pair = p < 0 && q > 0,
     root = d < 0 ? l : r;
-  const answer = h + root + (pair ? 2 * h + p + q : 0);
+  const product = !!multiply;
+  const answer = product
+    ? (h + root) * (h + p) * (h + q)
+    : h + root + (pair ? 2 * h + p + q : 0);
   return {
     d,
     l,
@@ -32,17 +29,28 @@ function solve(m: number, j: number, h: number, c: number) {
     p,
     q,
     pair,
+    product,
     root,
     answer,
-    errors: [
-      h + (d < 0 ? r : l),
-      h + l + r,
-      p + q + 2 * h,
-      root + (pair ? p + q : 0),
-      ...(pair ? [h + root + p + h, h + root + q + h] : []),
-      3 * h + l + r + p,
-      2 * h + l + r + 2 * h + p + q,
-    ],
+    errors: product
+      ? [
+          h + root,
+          (h + p) * (h + q),
+          (h + root) * (h + p),
+          (h + root) * (h + q),
+          3 * h + root + p + q,
+          (h + l) * (h + r) * (h + p) * (h + q),
+          root * p * q,
+        ]
+      : [
+          h + (d < 0 ? r : l),
+          h + l + r,
+          p + q + 2 * h,
+          root + (pair ? p + q : 0),
+          ...(pair ? [h + root + p + h, h + root + q + h] : []),
+          3 * h + l + r + p,
+          2 * h + l + r + 2 * h + p + q,
+        ],
   };
 }
 export const mutualPoints = spec<A>({
@@ -56,7 +64,7 @@ export const mutualPoints = spec<A>({
   concepts: [1, 3],
   pre: [],
   bundle: "두 번 대응",
-  prompt,
+  prompt: [prompt, prompt.replace("합을", "곱을")],
   args: [],
   more: {
     domain:
@@ -64,9 +72,14 @@ export const mutualPoints = spec<A>({
     when: "기울기가 음수이고 경계점에서 이어진다. 두 식을 잘못 고르거나 제자리 해만 사용하면 다른 답이 나온다.",
     branch: branches.join(" / "),
     load: "두 일차방정식의 해와 연립일차방정식 한 번",
-    each: () =>
-      spread(grid(span(2, 6), span(2, 6), nonzero(5), nonzero(10)), "두 조각"),
+    each: (): A[] => [
+      [2, 4, -3, 7],
+      [2, 3, 1, -5],
+      [2, 5, -1, -4, 1],
+      [3, 5, -3, -7],
+    ],
     test: (...a) => {
+      if (a[4] && !solve(...a).pair) return "서로 바뀌는 점";
       const [m, j, h, c] = a;
       if (m === j || h === c || !(m * h + c) || !(j * c + h))
         return "나누는 점 또는 일차항";
@@ -88,20 +101,22 @@ export const mutualPoints = spec<A>({
     same: (m, j) => ["두기울기:" + [m, j].sort().join("/")],
     count: 4,
     drop: (...a) => {
-      const { pair, root, p, q } = solve(...a);
+      const { pair, product, root, p, q } = solve(...a);
+      if (product) return tex(a[2] + root);
       return tex(a[2] + root + (pair ? 0 : 2 * a[2] + p + q));
     },
   },
   make(...a) {
     const [m, j, h, c] = a,
-      { d, p, q, pair, root, answer } = solve(...a);
+      { d, p, q, pair, root, answer, product } = solve(...a);
     const first = expr(-m, m * h + c),
       second = "\\dfrac{" + expr(-1, h) + "}{" + j + "}" + signed(c);
     const f = (x: number) =>
       "$f(" + x + ")=" + (x <= h ? c - m * (x - h) : c - (x - h) / j) + "$";
     const fixed = h + root;
     return {
-      branch: branches[Number(!pair)]!,
+      form: Number(product),
+      branch: branches[product ? 2 : Number(!pair)]!,
       slots: [first, h, second, h],
       answer: tex(answer),
       steps: [
@@ -160,11 +175,21 @@ export const mutualPoints = spec<A>({
             ">" +
             h +
             "$이므로 이 쌍은 조건에 맞지 않는다. 두 좌표를 바꾼 다른 쌍도 없다.",
-        "따라서 공통점의 $x$좌표의 합은 $" + answer + "$이다.",
+        product
+          ? "따라서 공통점의 $x$좌표의 곱은 $(" +
+            fixed +
+            ")\\times (" +
+            (p + h) +
+            ")\\times " +
+            (q + h) +
+            "=" +
+            answer +
+            "$이다."
+          : "따라서 공통점의 $x$좌표의 합은 $" + answer + "$이다.",
       ],
     };
   },
-  check([L, l, R, r]) {
+  check([L, l, R, r], form) {
     const h = read(l!),
       re = /^\\dfrac\{(-x[+-]\d+)\}\{(\d+)\}([+-]\d+)$/.exec(R!);
     need(h === read(r!) && re !== null, "오른쪽 식");
@@ -193,11 +218,14 @@ export const mutualPoints = spec<A>({
         if (Math.abs(-y0 / diff - x) < 1e-7 && Math.abs(f(f(x)) - x) < 1e-7)
           roots.add(x);
       }
-    return res(n([...roots].reduce((a, b) => a + b, 0)), [
-      eq(
-        "x",
-        [...roots].find((x) => f(x) === x)!,
-      ),
-    ]);
+    return res(
+      n([...roots].reduce((a, b) => (form ? a * b : a + b), form ? 1 : 0)),
+      [
+        eq(
+          "x",
+          [...roots].find((x) => f(x) === x)!,
+        ),
+      ],
+    );
   },
 });
