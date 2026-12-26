@@ -1,9 +1,9 @@
 /**
- * 19-10 대칭이동을 이용한 최단 거리(과정) (심화중 · 서술형 · 그림 없음). 설계 §2 · 묶음 «위치» · 총괄 HC20119 지시 11.
+ * 19-10 대칭이동을 이용한 최단 거리(과정) (심화중 · 서술형 · 그림 없음). 설계 `2 · 묶음 «위치» · 총괄 HC20119 지시 11.
  *
  * 판단: 같은 쪽에 있는 두 점 A, B 와 축(또는 직선 y = x) 위의 점 P — A 를 대칭이동한 점 A′ 에 대하여 대칭축은 선분 AA′ 의 수직이등분선이라
  * AP = A′P 이고, AP + PB = A′P + PB ≥ A′B 이며 등호는 P 가 선분 A′B 위에 있을 때다(A′, B 는 대칭축의 서로 반대쪽이라 선분 A′B 는 대칭축과 만난다).
- * 갈래(설계 §4 의 6 — 한 발문에 둘을 묶지 않는다): 최솟값 / 그때의 점 P 의 좌표 하나. 대칭은 x축 · y축 · 직선 y = x 하나씩.
+ * 갈래(설계 `4 의 6 — 한 발문에 둘을 묶지 않는다): 최솟값 / 그때의 점 P 의 좌표 하나. 대칭은 x축 · y축 · 직선 y = x 하나씩.
  * 두 축을 거치는 꺾인 길(공개 문항 H1-035)은 내지 않는다 — 한 직선 위의 점 하나만 거친다.
  * 최솟값은 근호가 남는 것만 둔다(완전제곱수 — 3 : 4 : 5 꼴로 떨어지는 것 — 은 두지 않는다).
  * 채점: 기준 1 대칭점과 AP = A′P 의 까닭 · 기준 2 A′P + PB ≥ A′B 와 등호 조건 · 기준 3 A′B 의 길이(최솟값) 또는 직선 A′B 와 대칭축의 교점(점 P).
@@ -97,6 +97,8 @@ function bad(...g: Args): string | false {
   if (br === 0) {
     if (isSquare(s.d2)) return "최솟값이 정수(3 : 4 : 5 꼴)";
     if (s.wrong2 === s.d2) return "다른 대칭의 값이 정답과 같다";
+    if ((bx + s.A1[0]) ** 2 + (by - s.A1[1]) ** 2 === s.d2)
+      return "가로의 합을 써도 답이 같다";
   } else {
     if (!Number.isInteger(s.t) || s.t === 0)
       return "점 P 의 좌표가 정수가 아니거나 0";
@@ -239,16 +241,19 @@ export const shortPath = spec<Args>({
     const c1 = [
       `점 $${A_}${pt(ax, ay)}$를 ${about(k)} 대칭이동한 점은 $${A1_}${pt(p, q)}$이다. ${mir}은 선분 $${A_}${A1_}$의 수직이등분선이므로 ${mir} 위의 점 $${P_}$에 대하여 $\\overline{${A_}${P_}}=\\overline{${A1_}${P_}}$이다. 실제로 $${P_}${P_AT[k]}$라 하면 $\\overline{${A_}${P_}}^{2}=${apText(k, ax, ay)}=${apText(k, p, q)}=\\overline{${A1_}${P_}}^{2}$이다.`,
       `대칭점 $${A1_}${pt(p, q)}$는 바르게 구했으나 $\\overline{${A_}${P_}}=\\overline{${A1_}${P_}}$인 까닭(${mir}이 선분 $${A_}${A1_}$의 수직이등분선)을 쓰지 않았다.`,
-      `점 $${B_}$를 대칭이동한 점 $\\mathrm{B'}${pt(B1[0], B1[1])}$을 써서 $\\overline{${A_}${P_}}+\\overline{${P_}${B_}}=\\overline{${A_}${P_}}+\\overline{${P_}\\mathrm{B'}}$임을 이용해도 된다.`,
+      `점 $${B_}$를 대칭이동한 점 $\\mathrm{B'}${pt(B1[0], B1[1])}$을 써서 $\\overline{${A_}${P_}}+\\overline{${P_}${B_}}=\\overline{${A_}${P_}}+\\overline{${P_}\\mathrm{B'}}$임을 보여도 만점이다. 좌표로 거리의 제곱을 비교해도 된다.`,
       `점 $${A_}$를 ${about(WRONG[k]!)} 대칭이동하여 $${pt(w0, w1)}$로 잡았다.`,
       undefined,
       { evidence: "대칭점과 길이가 같은 까닭" },
     ];
     const ab = rootText(s.ab2);
+    const sideExpr = ["y", "x", "", "y-x"][k]!;
+    const aSide = k === 0 ? q : k === 1 ? p : q - p;
+    const bSide = k === 0 ? by : k === 1 ? bx : by - bx;
     const c2 = [
-      `따라서 $\\overline{${A_}${P_}}+\\overline{${P_}${B_}}=\\overline{${A1_}${P_}}+\\overline{${P_}${B_}}\\geq \\overline{${A1_}${B_}}$이고, 등호는 점 $${P_}$가 선분 $${A1_}${B_}$ 위에 있을 때 성립한다. 두 점 $${A1_}$, $${B_}$는 ${mir}의 서로 반대쪽에 있으므로 선분 $${A1_}${B_}$는 ${mir}과 만나고, 그 교점이 $${P_}$일 때 가장 작다. 이때 직선 $${A1_}${B_}$의 방정식은 $${lineOf(...s.line)}$이다.`,
+      `따라서 $\\overline{${A_}${P_}}+\\overline{${P_}${B_}}=\\overline{${A1_}${P_}}+\\overline{${P_}${B_}}\\geq \\overline{${A1_}${B_}}$이고, 등호는 점 $${P_}$가 선분 $${A1_}${B_}$ 위에 있을 때 성립한다. 두 점 $${A1_}$, $${B_}$에서 $${sideExpr}$의 값은 각각 $${aSide}$, $${bSide}$로 부호가 다르다. 따라서 두 점은 ${mir}의 서로 반대쪽에 있으므로 선분 $${A1_}${B_}$는 ${mir}과 만나고, 그 교점이 $${P_}$일 때 가장 작다.`,
       `$\\overline{${A1_}${P_}}+\\overline{${P_}${B_}}\\geq \\overline{${A1_}${B_}}$만 쓰고 등호가 성립하는 조건(점 $${P_}$가 선분 $${A1_}${B_}$ 위)을 쓰지 않았다.`,
-      `세 점 $${A1_}$, $${P_}$, $${B_}$가 한 직선 위에 있을 때 꺾인 선 $${A1_}${P_}${B_}$의 길이가 가장 짧다는 것으로 써도 된다.`,
+      `점 $${B_}$를 대칭이동한 풀이도 선분 $${A_}\\mathrm{B'}$ 및 ${mir}의 교점에서 등호가 성립하는 까닭을 보이면 만점이다. 다른 풀이도 앞의 실수를 다시 깎지 않는다.`,
       `대칭이동하지 않고 선분 $${A_}${B_}$의 길이 $${ab}$를 최솟값으로 보았다. 두 점 $${A_}$, $${B_}$는 ${mir}의 같은 쪽에 있어 선분 $${A_}${B_}$는 ${mir}과 만나지 않으므로 등호가 성립하지 않는다.`,
       undefined,
       { evidence: "부등식과 등호 조건" },
@@ -257,11 +262,13 @@ export const shortPath = spec<Args>({
     let last: string;
     if (br === 0) {
       const root = rootText(s.d2);
+      const error2 = (bx + p) ** 2 + (by - q) ** 2;
+
       c3 = [
         `$${LEN}^{2}=${sq(bx - p)}+${sq(by - q)}=${s.d2}$이므로 최솟값은 $${LEN}=${root}$이다.`,
-        `거리의 식은 바르게 세웠으나 셈을 잘못하였다. 앞 기준의 대칭점이 틀려도 그 점으로 바르게 셈했으면 다시 깎지 않는다.`,
-        `점 $${B_}$를 대칭이동하여 푼 풀이는 $\\overline{${A_}\\mathrm{B'}}$의 길이로 구해도 같은 값이다.`,
-        `점 $${A_}$를 ${about(WRONG[k]!)} 대칭이동한 $${pt(w0, w1)}$로 셈하여 $${rootText(s.wrong2)}$를 얻었다.`,
+        `거리의 식은 바르게 세웠으나 셈을 마치지 못했거나 잘못하였다. 앞 기준의 대칭점이 틀려도 그 점으로 바르게 셈했으면 다시 깎지 않는다.`,
+        `점 $${B_}$를 대칭이동한 풀이에서 $\\overline{${A_}\\mathrm{B'}}$의 길이를 구해도 만점이다.`,
+        `두 점의 $x$좌표의 차 대신 합 $${bx + p}$을 써서 $${LEN}^{2}=${sq(bx + p)}+${sq(by - q)}=${error2}$에서 $${rootText(error2)}$를 얻었다.`,
         undefined,
         { evidence: "곧게 편 선분의 길이" },
       ];
@@ -276,9 +283,9 @@ export const shortPath = spec<Args>({
       const [u0, v0, w0] = through([ax, ay], [bx, by]);
       const t0 = fracText(-w0, k === 0 ? u0 : k === 1 ? v0 : u0 + v0);
       c3 = [
-        `직선 $${A1_}${B_}$의 방정식에 ${mir}의 식 $${AXIS_EQ[k]}$을 넣어 풀면 $${X}=${s.t}$이므로 점 $${P_}$의 좌표는 $${pt(...P_OF[k]!(s.t))}$이다.`,
-        `직선 $${A1_}${B_}$의 방정식은 바르게 세웠으나 ${mir}과의 교점을 잘못 구하였다. 앞 기준의 대칭점이 틀려도 그 점으로 바르게 구했으면 다시 깎지 않는다.`,
-        `점 $${P_}$는 선분 $${A1_}${B_}$를 $${da / gd}:${db / gd}$로 내분하는 점이므로 내분점의 좌표로 구해도 된다.`,
+        `직선 $${A1_}${B_}$의 방정식 $${lineOf(...s.line)}$에 ${mir}의 식 $${AXIS_EQ[k]}$을 넣어 풀면 $${X}=${s.t}$이므로 점 $${P_}$의 좌표는 $${pt(...P_OF[k]!(s.t))}$이다.`,
+        `직선 $${A1_}${B_}$의 방정식이나 내분비는 바르게 구했으나 좌표의 셈을 마치지 못했거나 잘못하였다. 앞 기준의 대칭점이 틀려도 그 점으로 바르게 구했으면 다시 깎지 않는다.`,
+        `점 $${P_}$는 선분 $${A1_}${B_}$를 $${da / gd}:${db / gd}$로 내분하므로 내분점의 좌표로 구해도 된다. 직선 $${A_}\\mathrm{B'}$ 및 ${mir}의 교점으로 구해도 만점이다.`,
         `대칭이동하지 않고 직선 $${A_}${B_}$와 ${mir}의 교점을 점 $${P_}$로 잡아 $${X}=${t0}$을 얻었다.`,
         undefined,
         { evidence: "곧게 편 직선과 대칭축이 만나는 점" },
@@ -304,21 +311,16 @@ export const shortPath = spec<Args>({
       form,
       slots.map((x) => String(x)),
     );
-    // 기준 1: AP² 의 식(P 의 좌표 t) · 기준 2: 직선 A′B 의 식 · 기준 3: 최솟값은 A′B², 점 P 는 그 좌표
+    // 직선의 방정식은 교점이 필요한 좌표 갈래의 마지막 기준에서만 본다.
     const k = KS[form % 3]!;
     return form < 3
-      ? res(
-          got.answer as string,
-          [E(got.ap)],
-          [E(got.lhs)],
-          [eq(`${LEN}^{2}`, got.d2)],
-        )
-      : res(
-          num(got.answer as number),
-          [E(got.ap)],
-          [E(got.lhs)],
-          [eq(SOLVE_FOR[k]!, got.answer as number)],
-        );
+      ? res(got.answer as string, [E(got.ap)], got.sides, [
+          eq(`${LEN}^{2}`, got.d2),
+        ])
+      : res(num(got.answer as number), [E(got.ap)], got.sides, [
+          E(got.lhs),
+          eq(SOLVE_FOR[k]!, got.answer as number),
+        ]);
   },
 });
 
@@ -349,6 +351,10 @@ function byText(form: number, slots: string[]) {
   return {
     answer: br === 0 ? `$${rootText(d2)}$` : meet(k, line),
     d2,
+    sides: [
+      k === 0 ? A1[1] : k === 1 ? A1[0] : A1[1] - A1[0],
+      k === 0 ? by : k === 1 ? bx : by - bx,
+    ],
     lhs,
     ap: apText(k, ax, ay),
   };

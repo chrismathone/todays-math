@@ -1,5 +1,5 @@
 /**
- * 19-1 점의 대칭이동 (기본 · 단답형 · 그림 없음). 설계 §2 · 묶음 «점» · 총괄 HC20119 지시 2.
+ * 19-1 점의 대칭이동 (기본 · 단답형 · 그림 없음). 설계 `2 · 묶음 «점» · 총괄 HC20119 지시 2.
  *
  * 판단: x축 (x, −y) · y축 (−x, y) · 원점 (−x, −y) · 직선 y = x (y, x). 같은 대칭이동을 두 번 하면 처음 점으로 돌아온다.
  * 갈래: 한 번(바로 · 조건) / 두 번 잇달아(바로 · 되돌리기). 두 번은 늘 직선 y = x 와 축 하나 — 두 축이나 원점이 끼면 차례가 답을 바꾸지
@@ -16,15 +16,12 @@ import {
   flip,
   minusText,
   par,
-  pick,
   plusText,
   pointsKey,
   pt,
   scrub,
-  span,
 } from "./kit";
 
-const KEY = "reflect-point";
 /** 꼴(`FORMS` 의 차례) · 주어진 점 (e, f) · 더할 수 (p, q) */
 type Args = [form: number, e: number, f: number, p: number, q: number];
 const BRANCH = ["한 번", "두 번 잇달아"] as const;
@@ -36,7 +33,7 @@ const FORMS: Form[] = [];
 /**
  * 두 번 · 바로는 2a + b 만 묻는다: a + b · ab 는 두 좌표를 맞바꿔도 같아, 마지막의 y = x 대칭이동을 빼먹거나 원점으로 읽어도
  * 값이 같다(그래서 이 무리가 한 문항도 남지 않았다). a − b 는 y = −x 대칭이동에 같아 원점으로 읽은 실수를 못 가른다.
- * 두 번 · 되돌리기도 y = x 를 먼저 한 꼴(차례 1)은 a + b · ab 로는 같은 까닭으로 다 빠져 2a + b 를 더 둔다.
+ * 두 번 · 되돌리기도 순서와 관계없이 원점으로 잘못 읽는 값을 시험한다.
  * 한 번 · 바로의 ab 는 x축 · y축 대칭이 같은 곱을 내고(원점 · y = x 는 처음 점과 같은 곱) 늘 빠져 2a + b 로 바꾼다.
  */
 const ASK_OF = [[0, 2], [0, 1], [2], [0, 1, 2]];
@@ -79,15 +76,15 @@ function solve(...g: Args) {
     slips.addBack = v([X + p, Y + q]);
   } else {
     const [k1, k2] = steps2(k, order);
+    const asOrigin = (axis: number) => (axis === 3 ? 2 : axis);
     if (fam === 2) {
       ab = go(k2, go(k1, [e, f]));
       slips.order = v(go(k1, go(k2, [e, f])));
-      // y = x 를 원점으로 읽음
-      const o = (kk: number) => (kk === 3 ? 2 : kk);
-      slips.origin = v(go(o(k2), go(o(k1), [e, f])));
+      slips.origin = v(go(asOrigin(k2), go(asOrigin(k1), [e, f])));
     } else {
       // 먼저 k1, 이어서 k2 를 한 점이 Q(e, f) → P 는 Q 를 k2, 이어서 k1 로 되돌린 점
       ab = go(k1, go(k2, [e, f]));
+      slips.origin = v(go(asOrigin(k1), go(asOrigin(k2), [e, f])));
       slips.order = v(go(k2, go(k1, [e, f])));
     }
     slips.first = v(go(k1, [e, f]));
@@ -117,47 +114,18 @@ function bad(...g: Args): string | false {
   return false;
 }
 
-let pool: Args[] | undefined;
-export const all = () =>
-  (pool ??= (() => {
-    const list: Args[] = [];
-    for (const e of span(-7, 7))
-      for (const f of span(-7, 7))
-        for (const [form, F] of FORMS.entries()) {
-          const push = (g: Args) => {
-            if (!bad(...g)) list.push(g);
-          };
-          if (F.fam === 1)
-            for (const p of span(-5, 5))
-              for (const q of span(-5, 5)) push([form, e, f, p, q]);
-          else push([form, e, f, 0, 0]);
-        }
-    const lane = (fam: number, ask: number, tag: string) =>
-      pick(
-        list.filter((g) => {
-          const F = FORMS[g[0]]!;
-          // 두 번은 물음 대신 차례로 가른다(두 번 · 바로는 물음이 하나)
-          return F.fam === fam && (fam < 2 ? F.ask : F.order) === ask;
-        }),
-        `${KEY}:${tag}`,
-        30,
-      );
-    // 네 무리를 고르게 — 갈래(한 번 · 두 번 잇달아)마다 바로 · 조건(되돌리기)이 번갈아 온다
-    const lanes = [
-      lane(1, 0, "c0"),
-      lane(3, 1, "d1"),
-      lane(0, 2, "o1"),
-      lane(2, 0, "t0"),
-      lane(1, 1, "c1"),
-      lane(3, 0, "d0"),
-      lane(0, 0, "o0"),
-      lane(2, 1, "t1"),
-    ];
-    const out: Args[] = [];
-    for (let i = 0; lanes.some((l) => i < l.length); i++)
-      for (const l of lanes) if (i < l.length) out.push(l[i]!);
-    return out;
-  })());
+// 검토를 마친 좌표와 순서를 고정한다. 26번은 두 번째 대칭에서 원점으로 잘못 읽어도 합이 같아 2a+b로 구별한다.
+const reviewed: Args[] = [
+  [8, 3, -5, 4, -2],
+  [25, 4, -7, 0, 0],
+  [5, 2, 6, 0, 0],
+  [18, 5, 7, 0, 0],
+  [11, -6, -2, -3, -5],
+  [22, 7, 3, 0, 0],
+  [0, -7, -5, 0, 0],
+  [17, 5, 3, 0, 0],
+];
+export const all = () => reviewed;
 
 function slotsOf(...g: Args): string[] {
   const [form, e, f, p, q] = g;
@@ -183,7 +151,7 @@ const PROMPTS = FORMS.map(({ fam, k, order, ask }) => {
 });
 
 export const pointFlip = spec<Args>({
-  key: KEY,
+  key: "reflect-point",
   format: "단답형",
   difficulty: "기본",
   title: "점의 대칭이동",
