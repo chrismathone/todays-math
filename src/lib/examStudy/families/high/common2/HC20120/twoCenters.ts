@@ -14,10 +14,10 @@ type Args = [
   c?: number,
 ];
 const CASES: Args[] = [
-  [0, -2, 1, -1, 6],
+  [3, -2, 1, -1, 6],
   [2, -5, -3, -2, 1, -3, 2, 8],
   [1, 3, -5, -5, -1],
-  [2, 5, 1, 3, 6, 1, -1, 3],
+  [2, 5, 1, 3, 6, 2, 3, 3],
   [1, 1, 2, 4, -3],
   [2, 3, 4, 1, -2, 2, 2, -8],
 ];
@@ -39,7 +39,7 @@ function solve(
   const dx = u - x,
     dy = v - y;
   const ask = (s: number, t: number) =>
-    f === 2 ? -(c + t) / s : f ? s - t : s + t;
+    f === 2 ? -(c + t) / s : f === 3 || f === 1 ? s - t : s + t;
   const answer = f === 2 ? ask(u, v) : ask(p, q);
   const slips =
     f === 2
@@ -68,7 +68,8 @@ function solve(
           [-h + dx / 2, -k + dy / 2],
         ];
   const wrong = slips.map(([s, t]) => ask(s!, t!));
-  if (f === 2) wrong.push((c - v) / u, -answer);
+  if (f === 2) wrong.push((c - v) / u, -answer, ask(-x, -y), ask(y, x));
+  else wrong.push(ask(h + dy / 2, k + dx / 2), ask(q, p));
   return { u, v, dx, dy, answer, wrong };
 }
 function bad(...g: Args) {
@@ -112,6 +113,7 @@ export const twoCenters = spec<Args>({
     start + "$a+b$의 값을 구하시오.",
     start + "$a-b$의 값을 구하시오.",
     "점 $\\mathrm{P}@$를 먼저 점 $@$에 대하여 대칭이동한 다음, 이어서 점 $@$에 대하여 대칭이동한 점이 직선 $@$ 위에 있을 때, 상수 $a$의 값을 구하시오.",
+    start + "$a-b$의 값을 구하시오.",
   ],
   args: [],
   more: {
