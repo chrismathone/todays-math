@@ -5,6 +5,7 @@
  * | M3-151 | 원에 외접하는 등변사다리꼴(대변의 합 → 높이 = 지름) · 내접원에 접하는 선분이 잘라 낸 삼각형의 둘레 |
  * | M3-152 | 지름 위에 맞닿은 두 원 — 한 끝점에서 다른 원에 그은 접선이 자르는 현(닮음) |
  * | M3-153 | 직사각형의 세 변에 접하는 원 — 꼭짓점 D 에서 그은 접선과 직각삼각형 DEC · 반원의 세 접선과 호로 둘러싸인 넓이 |
+ * | M3-154 | 직각인 부채꼴의 현을 연장해 만든 직각삼각형과 세 접선 |
  *
  * 🔴 중3 도구만 — 원주각은 이 단원 뒤에 배운다. 접선의 길이 · 접선 ⊥ 반지름 · 피타고라스 · 닮음만 쓴다.
  * 🔴 오답은 이름 붙은 실수를 끝까지 계산한 값만 쓴다(bw — midW 와 같은 규칙).
@@ -50,8 +51,8 @@ const TRAP_ROWS: readonly TrapRow[] = [
   { kind: "trap", ask: "circle", a: 4, b: 9 },
   { kind: "trap", ask: "circle", a: 9, b: 16 },
   { kind: "trap", ask: "area", a: 1, b: 4 },
-  { kind: "trap", ask: "area", a: 3, b: 12 },
-  { kind: "trap", ask: "area", a: 4, b: 16 },
+  { kind: "trap", ask: "area", a: 16, b: 49 },
+  { kind: "trap", ask: "area", a: 4, b: 25 },
   { kind: "cut", a: 5, b: 6, c: 7 },
   { kind: "cut", a: 6, b: 8, c: 10 },
   { kind: "cut", a: 7, b: 5, c: 8 },
@@ -165,7 +166,7 @@ function cutFig(a: number, b: number, c: number) {
     names: "ABCDE",
     size: 200,
   });
-  return fit(withCircles(spec, [["I", "T"]]));
+  return dot(fit(withCircles(spec, [["I", "T"]])), "I");
 }
 
 function cutItem(row: Extract<TrapRow, { kind: "cut" }>): Built {
@@ -184,7 +185,7 @@ function cutItem(row: Extract<TrapRow, { kind: "cut" }>): Built {
       { name: "꼭짓점 B 쪽 접선의 길이로 셈", x: R(a + c - b) },
     ],
     "접선의 길이 AP 하나만 답함",
-    `삼각형 $ABC$에서 $${ol("AB")}=${c}$, $${ol("BC")}=${a}$, $${ol("CA")}=${b}$이다. 삼각형 $ABC$의 내접원에 접하는 선분 $DE$를 그었더니 점 $D$는 변 $AB$ 위, 점 $E$는 변 $AC$ 위에 있었다. 삼각형 $ADE$의 둘레의 길이를 구하시오.`,
+    `삼각형 $ABC$에서 $${ol("AB")}=${c}$, $${ol("BC")}=${a}$, $${ol("CA")}=${b}$이다. 삼각형 $ABC$의 내접원에 접하는 선분 $DE$를 그었더니 점 $D$는 변 $AB$ 위에, 점 $E$는 변 $AC$ 위에 있고 내접원은 선분 $DE$와 변 $BC$ 사이에 있었다. 삼각형 $ADE$의 둘레의 길이를 구하시오.`,
     [
       `내접원이 변 $AB$, $BC$, $CA$, 선분 $DE$와 접하는 점을 각각 $P$, $Q$, $R$, $T$라 하자.`,
       `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("DT")}=${ol("DP")}$, $${ol("ET")}=${ol("ER")}$이다.`,
@@ -215,7 +216,7 @@ type TwoRow =
       v: Rad;
       ask: "AP" | "PT" | "AB";
     }
-  // 다른 두 원 — 반지름의 비가 모두 다르다(a : b 와 b : a 는 그림이 다르다)
+  // 반지름의 비를 뒤집어도 이전 문항과 겹치지 않게 한다.
   | { kind: "uneq"; a: number; b: number; ask: "AP" | "PT" };
 
 const TWO_ROWS: readonly TwoRow[] = [
@@ -227,8 +228,7 @@ const TWO_ROWS: readonly TwoRow[] = [
   { kind: "uneq", a: 5, b: 15, ask: "PT" },
   { kind: "uneq", a: 2, b: 1, ask: "AP" },
   { kind: "uneq", a: 3, b: 2, ask: "AP" },
-  // 3 : 1 은 P 와 T 가 붙어 이름표가 제 점을 떠난다 — 1 : 2 로
-  { kind: "uneq", a: 2, b: 4, ask: "AP" },
+  { kind: "uneq", a: 4, b: 3, ask: "AP" },
 ];
 
 /** 반지름 a, b 에서 길이들 — 중심 사이를 an 으로 잘못 본 실수도 같은 식으로 */
@@ -886,266 +886,180 @@ export const RECT_CATALOG = fixedCatalog(
 
 // ═════════════════ M3-154 부채꼴의 현 · 반지름의 연장선에 접하는 원 ═════════════════
 //
-// 중심각 θ(60° · 90° · 120°), 반지름 a 인 부채꼴 OAB. 세 직선 OA, OB, AB 에 접하는 원 둘(처분표 081).
-//   out  — 선분 AB 와 두 반지름의 연장선에 접한다. 접선의 길이로 OP = OQ = (OA + OB + AB)/2,
-//          OI 는 ∠POQ = θ 를 이등분 → 반지름 = OP·tan(θ/2)
-//   side — 선분 OA 와 직선 OB(O 쪽 연장) · 직선 AB(A 쪽 연장)에 접하고 부채꼴 밖. BQ = BT 에서
-//          a + OP = AB + (a − OP) → OP = AB/2, ∠POQ = 180° − θ → 반지름 = OP·tan(90° − θ/2)
-// 🔴 side 의 OI 는 늘 OA 와 같다(발문의 수만으로 맞는다) — 묻지 않는다.
-// 🔴 side 90° 는 θ/2 와 90° − θ/2 가 같아 핵심 실수가 정답과 겹친다 — 원의 넓이로 묻고 핵심 실수를 바꾼다.
-
-type Th = 60 | 90 | 120;
-type Hf = 30 | 45 | 60;
-type ExAsk = "r" | "OI" | "S" | "area";
-type ExRow = { kind: "out" | "side"; th: Th; a: number; ask: ExAsk };
+// 부채꼴의 두 끝을 잇는 현 대신 호 위의 C를 거쳐 직선 OB와 만나는 현 AC를 쓴다.
+// OA = 2k. D = (0, 2k√3), 원의 중심 (±r, r)을 직선 AD에 수직으로 내리면
+// 바깥쪽은 A-C-T-D, 왼쪽은 A-C-D-T 순서다.
+type ExRow = {
+  kind: "out" | "side";
+  ask: "r" | "OI" | "area" | "AT";
+  a: number;
+};
 const EX_ROWS: readonly ExRow[] = [
-  { kind: "out", th: 90, a: 4, ask: "r" },
-  { kind: "out", th: 60, a: 6, ask: "r" },
-  { kind: "out", th: 120, a: 2, ask: "r" },
-  { kind: "out", th: 60, a: 4, ask: "OI" },
-  { kind: "out", th: 90, a: 2, ask: "S" },
-  { kind: "side", th: 60, a: 4, ask: "r" },
-  { kind: "side", th: 120, a: 6, ask: "r" },
-  { kind: "side", th: 90, a: 6, ask: "area" },
-  { kind: "side", th: 120, a: 4, ask: "S" },
-  { kind: "side", th: 60, a: 2, ask: "area" },
+  { kind: "out", ask: "r", a: 4 },
+  { kind: "out", ask: "OI", a: 6 },
+  { kind: "out", ask: "area", a: 2 },
+  { kind: "out", ask: "AT", a: 8 },
+  { kind: "side", ask: "r", a: 6 },
+  { kind: "side", ask: "OI", a: 8 },
+  { kind: "side", ask: "area", a: 4 },
+  { kind: "side", ask: "AT", a: 2 },
 ];
 
-const SIN: Record<Hf, Rad> = { 30: R(1, 2), 45: R(1, 2, 2), 60: R(1, 2, 3) };
-const sinH = (d: Hf) => SIN[d];
-const cosH = (d: Hf) => SIN[(90 - d) as Hf];
-const tanH = (d: Hf) => div(sinH(d), cosH(d));
-const dg = (d: number) => `${d}^\\circ`;
-
-function exFig(row: ExRow) {
-  const { th, a } = row;
-  const t = (th * Math.PI) / 180;
-  const ab = 2 * a * Math.sin(t / 2);
-  const pol = (d: number, k: number): XY => [
-    k * Math.cos((d * Math.PI) / 180),
-    k * Math.sin((d * Math.PI) / 180),
-  ];
-  const pts: Record<string, XY> = { O: [0, 0] };
-  let segs: string[];
-  let I: XY;
-  let rr: number;
-  const ask = row.ask;
-  const named = ask === "S" ? "PQI" : ask === "OI" ? "I" : "";
-  if (row.kind === "out") {
-    // 부채꼴을 위로 — OA 는 왼쪽 위, OB 는 오른쪽 위
-    const op = (2 * a + ab) / 2;
-    rr = op * Math.tan(t / 4);
-    const da = 90 + th / 2;
-    const db = 90 - th / 2;
-    pts.A = pol(da, a);
-    pts.B = pol(db, a);
-    pts.P = pol(da, op);
-    pts.Q = pol(db, op);
-    I = pol(90, op / Math.cos(t / 4));
-    // 접점 너머로 조금 더 — 연장선이 접점에서 끊기지 않게
-    pts.p = pol(da, op + 0.35 * rr);
-    pts.q = pol(db, op + 0.35 * rr);
-    segs = ["Op", "Oq", "AB"];
-  } else {
-    // OA 는 오른쪽 수평, B 는 위 — 원은 OA 아래
-    const op = ab / 2;
-    const x = 90 - th / 4;
-    rr = op * Math.tan((x * Math.PI) / 180);
-    pts.A = [a, 0];
-    pts.B = pol(th, a);
-    pts.P = [op, 0];
-    pts.Q = pol(th + 180, op);
-    I = [op, -rr];
-    const B = pts.B;
-    const A = pts.A;
-    const u = [A[0] - B[0], A[1] - B[1]];
-    const ul = Math.hypot(u[0]!, u[1]!);
-    // T: 직선 BA 의 A 너머 접점(BT = a + OP)
-    const bt = a + op;
-    pts.T = [B[0] + (u[0]! / ul) * bt, B[1] + (u[1]! / ul) * bt];
-    pts.q = pol(th + 180, op + 0.35 * rr);
-    pts.t = [
-      B[0] + (u[0]! / ul) * (bt + 0.35 * rr),
-      B[1] + (u[1]! / ul) * (bt + 0.35 * rr),
-    ];
-    segs = ["OA", "Bq", "Bt"];
+function exFig({ kind }: ExRow) {
+  const out = kind === "out";
+  const h = Math.sqrt(3);
+  const r = ((out ? 3 : 1) + h) / 2;
+  const x = out ? r : -r;
+  const at = out ? r - 1 : r + 1;
+  const pts: Record<string, XY> = {
+    O: [0, 0],
+    A: [1, 0],
+    B: [0, 1],
+    C: [0.5, h / 2],
+    D: [0, h],
+    I: [x, r],
+    P: [x, 0],
+    Q: [0, r],
+    T: [1 - at / 2, (at * h) / 2],
+    U: [x + (out ? 0.22 : -0.22), 0],
+    V: [0, out ? r + 0.2 : h],
+    ...(!out && { W: [-0.235, 1.235 * h] as XY }),
+  };
+  // 왼쪽에 접할 때는 시계 방향으로 90° 돌려 호의 끝 B와 접점 Q를 잇는 선분 아래에 이름을 놓는다.
+  if (!out) {
+    for (const [key, [u, v]] of Object.entries(pts)) pts[key] = [v, -u];
   }
-  pts.I = I;
-  if (named.includes("P") || named.includes("Q")) segs.push("IP", "IQ");
-  const sides: Record<string, number> =
-    row.kind === "out"
-      ? { O: -90, A: 180, B: 0, P: 180, Q: 0, I: 90 }
-      : { O: 180, A: 45, B: 90, P: 90, Q: 180, I: 0 };
   const spec = fig({
     pts,
-    segs,
-    names: `OAB${named}`,
-    sides,
-    ...(th === 90
-      ? { rights: [["A", "O", "B"] as const] }
-      : { angles: [{ v: "O", a: "A", b: "B", label: dg(th) }] }),
-    dims: [{ a: "O", b: "A", label: dl(a) }],
-    size: 200,
+    segs: out ? ["OU", "OV", "AD"] : ["UA", "OV", "AW"],
+    names: "OABCDIPQT",
+    sides: out
+      ? { O: 225, A: 315, B: 180, C: 45, D: 180, I: 90, P: 270, Q: 180, T: 30 }
+      : {
+          O: 225,
+          A: 270,
+          B: 315,
+          C: 270,
+          D: 315,
+          I: 90,
+          P: 180,
+          Q: 270,
+          T: 315,
+        },
+    rights: [["A", "O", "B"]],
+    arc: { r: 1, from: "A", to: "B" },
+    size: 365,
   });
-  // 원이 지나는 접점 — out 은 P, side 도 P
-  const s = fit(withCircles(spec, [["I", "P"]])) as Spec & {
-    circles: Record<string, unknown>;
+  // fit이 원의 크기와 좌표를 같이 줄인 뒤 호를 얹어 끝점 오차를 막는다.
+  const circle = withCircles(spec, [["I", "P"]]);
+  const fitted = fit(circle, 300, out ? 34 : 24) as Spec;
+
+  if (out)
+    fitted.labels = {
+      ...(spec.labels as object),
+      C: { text: "C", dx: 12, dy: -7 },
+      T: { text: "T", dx: 10, dy: -12 },
+    };
+  else
+    fitted.labels = {
+      ...(spec.labels as object),
+      B: { text: "B", dx: 7, dy: 11, font_size: 12 },
+      Q: { text: "Q", dx: -7, dy: 11, font_size: 12 },
+      D: { text: "D", dx: 15, dy: 9 },
+      T: { text: "T", dx: 11, dy: 13 },
+    };
+  const o = fitted.points.O!;
+  const p = fitted.points.A!;
+  fitted.circles = {
+    ...(fitted.circles as object),
+    c: { center: "O", radius: Math.hypot(p.x - o.x, p.y - o.y), draw: false },
   };
-  const o = s.points.O!;
-  const A = s.points.A!;
-  const withArc = {
-    ...s,
-    circles: {
-      ...s.circles,
-      c: {
-        center: "O",
-        radius: Math.round(Math.hypot(o.x - A.x, o.y - A.y) * 1e4) / 1e4,
-        draw: false,
-      },
-    },
-    arcs: {
-      q:
-        row.kind === "out"
-          ? { circle: "c", from: "B", to: "A", dir: "ccw" }
-          : { circle: "c", from: "A", to: "B", dir: "ccw" },
-    },
-  };
-  void rr;
-  return named.includes("I") ? dot(withArc, "I") : withArc;
+  return ["I", "P", "Q", "T", "B", "D", "C"].reduce<Record<string, unknown>>(
+    dot,
+    fitted,
+  );
 }
 
 function exItem(row: ExRow): Built {
-  const { th, a, kind, ask } = row;
-  const h = (th / 2) as Hf;
-  const X = (kind === "out" ? h : 90 - h) as Hf;
-  const ab = th === 60 ? R(a) : th === 90 ? R(a, 1, 2) : R(a, 1, 3);
-  const op =
-    kind === "out" ? mul(add(R(2 * a), ab), R(1, 2)) : mul(ab, R(1, 2));
-  // 묻는 값 — OP 와 ∠POI 로
-  const value = (p: Rad, x: Hf) => {
-    const r = mul(p, tanH(x));
-    if (ask === "r") return r;
-    if (ask === "OI") return div(p, cosH(x));
-    if (ask === "S") return mul(p, r);
-    return mul(r, r); // 원의 넓이의 π 계수
+  const { kind, a, ask } = row;
+  const out = kind === "out";
+  const od = R(a, 1, 3);
+  const halfOD = mul(od, R(1, 2));
+  const r = add(R((out ? 3 : 1) * a, 2), halfOD);
+  const value = (v: Rad) => {
+    if (ask === "area") return mul(v, v);
+    if (ask === "OI") return mul(v, R(1, 1, 2));
+    if (ask === "AT") return out ? sub(v, R(a)) : add(v, R(a));
+    return v;
   };
-  const ans = value(op, X);
-  // 실수 — OP 를 잘못 구하거나 ∠POI 를 잘못 본 것
-  const base: Mis[] =
-    kind === "out"
-      ? [
-          { name: "OP를 OA로 봄", x: value(R(a), X) },
-          { name: "둘레를 반으로 나누지 않음", x: value(mul(op, R(2)), X) },
-          ...(th === 60
-            ? [{ name: "∠POI를 ∠AOB로 봄", x: value(op, 60) }]
-            : []),
-          ...(th !== 60
-            ? [{ name: "AB를 OA로 봄", x: value(R(3 * a, 2), X) }]
-            : []),
-        ]
-      : [
-          ...(th !== 90
-            ? [{ name: "∠POI를 ∠AOB의 절반으로 봄", x: value(op, h) }]
-            : []),
-          { name: "OP를 AB로 봄", x: value(ab, X) },
-          { name: "OP를 OA로 봄", x: value(R(a), X) },
-        ];
-  const r = mul(op, tanH(X));
-  const oi = div(op, cosH(X));
-  const extra: Mis[] =
-    ask === "r"
-      ? [
-          { name: "tan 대신 sin을 씀", x: mul(op, sinH(X)) },
-          { name: "OI를 반지름으로 봄", x: oi },
-        ]
-      : ask === "OI"
-        ? [
-            { name: "cos 대신 sin을 씀", x: div(op, sinH(X)) },
-            { name: "OI 대신 반지름을 답함", x: r },
-          ]
-        : ask === "S"
-          ? [
-              { name: "삼각형 OPI 하나만 셈", x: mul(op, r) },
-              { name: "OP×OI로 셈", x: mul(op, oi) },
-            ]
-          : [
-              { name: "넓이 대신 원의 둘레를 구함", x: mul(r, R(2)) },
-              { name: "OI를 반지름으로 봄", x: mul(oi, oi) },
-            ];
-  if (ask === "S")
-    extra[0] = { name: "삼각형 OPI 하나만 셈", x: mul(mul(op, r), R(1, 2)) };
-  const core =
-    kind === "out"
-      ? "OP를 OA로 봄"
-      : th === 90
-        ? "OP를 AB로 봄"
-        : "∠POI를 ∠AOB의 절반으로 봄";
-  const mis = [...base, ...extra];
-  const isPi = ask === "area";
-  const data = `중심각의 크기가 $${dg(th)}$이고 반지름의 길이가 $${a}$인 부채꼴 $OAB$가 있다.`;
+  const ans = value(r);
+  const core = out ? "AT를 OP로 봄" : "OD를 AD로 봄";
+  const mis: Mis[] = out
+    ? [
+        {
+          name: core,
+          x: ask === "AT" ? add(R(a), halfOD) : value(add(R(a), halfOD)),
+        },
+        { name: "OD를 OA로 봄", x: value(R(2 * a)) },
+        { name: "OD를 AD로 봄", x: value(R(5 * a, 2)) },
+        { name: "BD를 AC의 절반으로 봄", x: value(R(9 * a, 4)) },
+      ]
+    : [
+        { name: core, x: value(R(3 * a, 2)) },
+        {
+          name: "OD를 BD로 보고 OB를 또 더함",
+          x: value(add(R(a), halfOD)),
+        },
+        {
+          name: "AT를 OP+OA 대신 OP-OA로 봄",
+          x:
+            ask === "AT"
+              ? add(R(a, 2), halfOD)
+              : value(add(R(3 * a, 2), halfOD)),
+        },
+        { name: "BD를 AC의 절반으로 봄", x: value(R(5 * a, 4)) },
+      ];
+  const position = out
+    ? "점 $P$는 선분 $OA$를 $A$ 쪽으로, 점 $Q$는 선분 $OD$를 $D$ 쪽으로 연장한 부분에 있다. 점 $T$는 선분 $CD$ 위에 있다."
+    : "점 $P$는 선분 $AO$를 $O$ 쪽으로 연장한 부분에 있고, 점 $Q$는 선분 $BD$ 위에 있다. 점 $T$는 선분 $AD$를 $D$ 쪽으로 연장한 부분에 있다.";
+  const question = {
+    r: "원 $I$의 반지름의 길이",
+    OI: "선분 $OI$의 길이",
+    area: "원 $I$의 넓이",
+    AT: "선분 $AT$의 길이",
+  }[ask];
+  const data = `반지름의 길이가 $${a}$이고 중심각이 직각인 부채꼴 $OAB$의 호 $AB$ 위에 $\\angle AOC=60^\\circ$인 점 $C$가 있다. 두 반직선 $AC$, $OB$의 교점을 $D$라 하자.`;
   const circle =
-    kind === "out"
-      ? `현 $AB$와 두 반지름 $OA$, $OB$의 연장선에 모두 접하는 원이 있다.`
-      : `선분 $OA$와 두 직선 $OB$, $AB$에 모두 접하고 부채꼴의 바깥에 있는 원이 있다.`;
-  const q =
-    ask === "r"
-      ? `이 원의 반지름의 길이를 구하시오.`
-      : ask === "OI"
-        ? `이 원의 중심을 $I$라 할 때, 선분 $OI$의 길이를 구하시오.`
-        : ask === "area"
-          ? `이 원의 넓이를 구하시오.`
-          : kind === "out"
-            ? `이 원의 중심을 $I$, 이 원이 반지름 $OA$, $OB$의 연장선과 접하는 점을 각각 $P$, $Q$라 할 때, 사각형 $OPIQ$의 넓이를 구하시오.`
-            : `이 원의 중심을 $I$, 이 원이 선분 $OA$, 반지름 $OB$의 연장선과 접하는 점을 각각 $P$, $Q$라 할 때, 사각형 $OPIQ$의 넓이를 구하시오.`;
-  const abLine =
-    th === 60
-      ? `$\\triangle OAB$는 정삼각형이므로 $${ol("AB")}=${a}$이다.`
-      : th === 90
-        ? `$${ol("AB")}=\\sqrt{${a}^{2}+${a}^{2}}=${T(ab)}$이다.`
-        : `점 $O$에서 현 $AB$에 내린 수선의 발을 $M$이라 하면 $\\angle AOM=60^\\circ$이므로 $${ol("AM")}=${a}\\times\\dfrac{\\sqrt{3}}{2}=${T(mul(ab, R(1, 2)))}$, $${ol("AB")}=${T(ab)}$이다.`;
-  const names =
-    kind === "out"
-      ? `원의 중심을 $I$, 원이 두 반지름 $OA$, $OB$의 연장선, 현 $AB$와 접하는 점을 각각 $P$, $Q$, $T$라 하자.`
-      : `원의 중심을 $I$, 원이 선분 $OA$, 반지름 $OB$의 연장선, 현 $AB$의 연장선과 접하는 점을 각각 $P$, $Q$, $T$라 하자.`;
-  const opLines =
-    kind === "out"
-      ? [
-          `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("AP")}=${ol("AT")}$, $${ol("BQ")}=${ol("BT")}$, $${ol("OP")}=${ol("OQ")}$이다.`,
-          `$${ol("OP")}+${ol("OQ")}=${ol("OA")}+${ol("OB")}+${ol("AB")}$이므로 $${ol("OP")}=\\dfrac{1}{2}\\times(${a}+${a}+${T(ab)})=${T(op)}$이다.`,
-        ]
-      : [
-          `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("AP")}=${ol("AT")}$, $${ol("BQ")}=${ol("BT")}$, $${ol("OP")}=${ol("OQ")}$이다.`,
-          `$${ol("OP")}=x$라 하면 $${ol("BQ")}=${a}+x$, $${ol("BT")}=${T(ab)}+(${a}-x)$이므로 $x=${T(op)}$이다.`,
-        ];
-  const angLine =
-    kind === "out"
-      ? `$\\angle OPI=\\angle OQI=90^\\circ$이고 $\\triangle OPI\\equiv\\triangle OQI$(RHS 합동)이므로 $\\angle POI=\\dfrac{1}{2}\\angle AOB=${dg(X)}$이다.`
-      : `$\\angle POQ=180^\\circ-${dg(th)}=${dg(180 - th)}$이고 $\\triangle OPI\\equiv\\triangle OQI$(RHS 합동)이므로 $\\angle POI=${dg(X)}$이다.`;
-  const rLine = `직각삼각형 $OPI$에서 반지름의 길이는 $${ol("IP")}=${T(op)}\\times\\tan ${dg(X)}=${T(r)}$이다.`;
-  const last =
-    ask === "r"
-      ? [rLine]
-      : ask === "OI"
-        ? [
-            `직각삼각형 $OPI$에서 $${ol("OI")}=\\dfrac{${ol("OP")}}{\\cos ${dg(X)}}=${T(ans)}$이다.`,
-          ]
-        : ask === "S"
-          ? [
-              rLine,
-              `따라서 사각형 $OPIQ$의 넓이는 $2\\times\\dfrac{1}{2}\\times${T(op)}\\times${T(r)}=${T(ans)}$이다.`,
-            ]
-          : [
-              rLine,
-              `따라서 원의 넓이는 $\\pi\\times${pw(T(r))}=${piT(ans)}$이다.`,
-            ];
+    "원 $I$가 세 직선 $OA$, $OB$, $AD$에 각각 점 $P$, $Q$, $T$에서 접한다.";
+  const last = {
+    r: [],
+    OI: [
+      `정사각형 $OPIQ$의 대각선의 길이는 $${ol("OI")}=(${T(r)})\\times\\sqrt{2}=${T(ans)}$이다.`,
+    ],
+    area: [`따라서 원 $I$의 넓이는 $\\pi\\times${pw(T(r))}=${piT(ans)}$이다.`],
+    AT: [
+      `따라서 $${ol("AT")}=${ol("AP")}=(${T(r)})${out ? "-" : "+"}${a}=${T(ans)}$이다.`,
+    ],
+  }[ask];
+  const isPi = ask === "area";
   const b = bw(
-    `${kind}|${ask}|${th}|${a}`,
+    `${kind}|${ask}|${a}`,
     kind,
     ans,
     isPi ? mis.map((m) => piMis(m.name, m.x)) : mis,
     core,
-    `${data} ${circle} ${q}`,
-    [names, abLine, ...opLines, angLine, ...last],
+    `${data} ${circle} ${position} ${question}를 구하시오.`,
+    [
+      `$${ol("OA")}=${ol("OC")}$이고 $\\angle AOC=60^\\circ$이므로 $\\triangle OAC$는 정삼각형이다. 따라서 $\\angle OAD=60^\\circ$이다.`,
+      `직각삼각형 $OAD$에서 $${ol("AD")}=\\dfrac{${a}}{\\cos 60^\\circ}=${2 * a}$, $${ol("OD")}=${2 * a}\\times\\sin 60^\\circ=${T(od)}$이다.`,
+      `접점 $P$, $Q$에서 반지름은 접선에 수직이므로 사각형 $OPIQ$는 세 각이 직각이고 $${ol("IP")}=${ol("IQ")}$인 정사각형이다. 원 $I$의 반지름의 길이를 $x$라 하면 $${ol("OP")}=${ol("OQ")}=x$이다.`,
+      `원 밖의 한 점에서 그은 두 접선의 길이가 같으므로 $${ol("AT")}=${ol("AP")}=x${out ? "-" : "+"}${a}$, $${ol("DT")}=${ol("DQ")}=${out ? `x-${T(od)}` : `${T(od)}-x`}$이다.`,
+      out
+        ? `$${ol("AD")}=${ol("AT")}+${ol("DT")}$이므로 $2x=${ol("AD")}+${ol("OA")}+${ol("OD")}$이다.`
+        : `$${ol("AD")}=${ol("AT")}-${ol("DT")}$이므로 $2x=${ol("AD")}-${ol("OA")}+${ol("OD")}$이다.`,
+      `따라서 $x=\\dfrac{${2 * a}${out ? "+" : "-"}${a}+${T(od)}}{2}=${T(r)}$이다.`,
+      ...last,
+    ],
     { fig: exFig(row), ...(isPi && { ansTex: piT(ans) }) },
   );
   return isPi ? withPi(b) : b;
@@ -1176,5 +1090,12 @@ export const GAP2_MID_Y: TypeEntry[] = [
     "M3-153",
     "직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
     RECT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "원의 접선",
+    "M3-154",
+    "직각인 부채꼴의 현과 두 반지름의 연장선에 접하는 원",
+    EX_CATALOG.pick,
   ),
 ];
