@@ -11,6 +11,7 @@ import { inverseInterval } from "./inverseInterval";
 import { quadraticSide } from "./quadraticSide";
 import { tableOrder } from "./tableOrder";
 import { cancelMiddle } from "./cancelMiddle";
+import { joinImage } from "./joinImage";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     quadraticSide,
     tableOrder,
     cancelMiddle,
+    joinImage,
   ],
 };
