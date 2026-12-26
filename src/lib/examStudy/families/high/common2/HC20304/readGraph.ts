@@ -2,26 +2,24 @@ import { E, at, eq, res, poly, need } from "../../check";
 import { spec } from "../../spec";
 import { plot, type Pt } from "../../plot";
 import { withGraph } from "../../graph";
-import { expr, grid, tex, read, signed, bounded } from "./kit";
+import { expr, tex, read, signed, bounded } from "./kit";
 type A = [side: number, a: number, b: number, x: number, ys: number[]];
 const xs = [1, 2, 3, 4, 5, 6];
-const rows = [
-  [4, 6, 2, 5, 1, 3],
-  [3, 1, 6, 2, 4, 5],
-  [5, 3, 6, 1, 4, 2],
-  [2, 6, 3, 1, 5, 4],
-  [6, 3, 5, 2, 1, 4],
-  [4, 2, 5, 1, 6, 3],
-  [3, 5, 1, 4, 6, 2],
-  [2, 5, 3, 6, 4, 1],
-  [6, 1, 4, 2, 5, 3],
+const pinned: A[] = [
+  [0, -1, 8, 5, [4, 6, 2, 5, 1, 3]],
+  [1, -2, 9, 2, [3, 1, 6, 2, 4, 5]],
+  [0, -1, 8, 3, [5, 3, 6, 1, 4, 2]],
+  [1, -2, 11, 4, [4, 2, 5, 1, 6, 3]],
+  [0, -1, 7, 2, [6, 3, 5, 2, 1, 4]],
+  [1, -2, 8, 3, [3, 5, 1, 4, 6, 2]],
 ];
 const branches = ["그림을 먼저 읽기", "식에 먼저 넣기"];
 const forms = ["g\\circ f", "f\\circ g"].map(
   (pair) =>
-    "정의역이 $\\{x\\mid 1\\le x\\le 6\\}$인 함수 $y=f(x)$의 그래프가 그림과 같이 주어져 있다. 함수 $g(x)=@$에 대하여 $(" +
-    pair +
-    ")(@)$의 값은?",
+    "정의역이 $\\{x\\mid 1\\le x\\le 6\\}$인 함수 $y=f(x)$의 그래프가 그림과 같이 주어져 있다. 함수 $g(x)=@$에 대하여 " +
+    (pair.startsWith("f")
+      ? "$f(g(@))$의 값은?"
+      : "$(" + pair + ")(@)$의 값은?"),
 );
 function graph(y: number[]) {
   return plot({
@@ -68,33 +66,22 @@ function solve(i: number, a: number, b: number, x: number, y: number[]) {
         "$을 구하였다.",
     ],
   ];
+  if (!i && x === 5)
+    errors[0] = [
+      y[v - 1]!,
+      "두 함수의 차례를 바꾸어 $f(g(5))=f(3)=2$를 구하였다.",
+    ];
+  if (!i && x === 3)
+    errors[3] = [a * y[x]! + b, "오른쪽 눈금을 읽어 $g(f(4))=7$을 구했다."];
+  if (i && x === 4)
+    errors[0] = [y[v - 2]!, "안쪽 값에서 한 칸 왼쪽을 읽어 $f(2)=2$를 구했다."];
+  if (!i && x === 2)
+    errors[3] = [
+      a * y[v - 1]! + b,
+      "합성 순서를 바꾼 뒤 함수를 한 번 더 적용해 $g(f(g(2)))=6$을 구했다.",
+    ];
   return { u, v, p, q, answer, errors };
 }
-const candidates: A[] = [];
-for (const y of rows)
-  for (const [i, a, x, v] of grid(
-    [0, 1],
-    [-2, -1, 1, 2],
-    [2, 3, 4, 5],
-    [2, 3, 4, 5],
-  )) {
-    const b = v - a * x;
-    const g: A = [i, a, b, x, y];
-    const { u, p, q, answer, errors } = solve(...g);
-    const choices = [answer, ...errors.map((e) => e[0])];
-    if (
-      !b ||
-      u === x ||
-      x === v ||
-      new Set(choices).size < 5 ||
-      choices.some((c) => c < 1 || c > 12) ||
-      [x, Math.abs(a), Math.abs(b), 1, 6].includes(answer) ||
-      p === x ||
-      q === x
-    )
-      continue;
-    candidates.push(g);
-  }
 export const readGraph = spec<A>({
   key: "read-two-function-values",
   title: "그래프와 식에서 순서에 맞게 구하는 합성값",
@@ -112,10 +99,10 @@ export const readGraph = spec<A>({
   more: {
     domain:
       "입력과 안쪽 함숫값은 2부터 5 사이, 그래프의 모든 꼭짓점은 정수 눈금에 둔다.",
-    when: "차례를 바꿔도 그래프의 범위에 들고 값은 다르며 한 단계만 계산하거나 두 값을 더한 값도 서로 다르다.",
+    when: "차례를 바꿔도 그래프의 범위에 들고 값은 다르며 한 단계만 계산하거나 눈금을 잘못 읽은 값도 서로 다르다.",
     branch: branches.join(" / "),
     load: "눈금 하나와 일차식 대입 한 번",
-    each: () => candidates,
+    each: () => pinned,
     test: (...g) => {
       const { answer, errors } = solve(...g);
       return bounded(
@@ -143,7 +130,12 @@ export const readGraph = spec<A>({
       const F = (v: number) => y[v - 1]!,
         G = (v: number) => a * v + b;
       const { answer, errors } = solve(...g);
-      const other = [i ? G(F(t)) : F(G(t)), F(t), G(t), G(t) + F(t)];
+      const other = [
+        i ? (t === 4 ? F(G(t) - 1) : G(F(t))) : F(G(t)),
+        F(t),
+        G(t),
+        !i && t === 2 ? G(F(G(t))) : !i && t === 3 ? G(F(t + 1)) : G(t) + F(t),
+      ];
       return (
         errors.some(([v], j) => v !== other[j] || v === answer) && "보기 재계산"
       );
@@ -180,9 +172,9 @@ export const readGraph = spec<A>({
       wrong: errors.map(([v, why]) => [tex(v), why] as const),
       steps: i
         ? [
-            "$(f\\circ g)(" + x + ")=f(g(" + x + "))$이므로 " + put(x),
+            "$f(g(" + x + "))$에서 먼저 " + put(x),
             readAt(v),
-            "따라서 $(f\\circ g)(" + x + ")=" + q + "$이다.",
+            "따라서 $f(g(" + x + "))=" + q + "$이다.",
           ]
         : [
             "$(g\\circ f)(" + x + ")=g(f(" + x + "))$이다. " + readAt(x),
