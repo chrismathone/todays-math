@@ -232,7 +232,74 @@ const pentagon = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi, pentagon];
+const relay = fixedCatalog(
+  [
+    { a: 3, b: 2, f: 18, e: 42, tag: "바깥에서 안으로" },
+    { a: 5, b: 2, f: 50, e: 75, tag: "안쪽에서 복원" },
+    { a: 2, b: 1, f: 32, e: 64, tag: "끝 조각 두 개" },
+    { a: 3, b: 1, f: 45, e: 55, tag: "비와 안쪽 길이" },
+  ],
+  ({ a, b, f, e, tag }) => {
+    const n = a + b,
+      k = a / n,
+      total = (f + e) / k,
+      h = (f * n * n) / (a * a);
+    const A: XY = [4, 10],
+      B: XY = [0, 0],
+      C: XY = [13, 0];
+    const image = marked({
+      pts: {
+        A,
+        B,
+        C,
+        D: mix(A, B, k),
+        E: mix(A, C, k),
+        F: mix(A, C, f / total),
+        G: mix(A, B, f / (f + e)),
+        H: mix(A, C, h / total),
+      },
+      names: "ABCDEFGH",
+      segs: ["AB", "BC", "CA", "DE", "EB", "FG", "DC", "GH"],
+      sides: { A: 90, B: 225, C: 315, D: 180, G: 180, E: 0, F: 0, H: 0 },
+      size: 256,
+    });
+    const inverse = tag.includes("안쪽"),
+      ends = tag === "끝 조각 두 개";
+    const given = ends
+      ? `${ol("EC")}=${total - f - e}, ${ol("FE")}=${e}`
+      : inverse
+        ? `${ol("AH")}=${h}`
+        : `${ol("AF")}=${f}`;
+    const content = `삼각형 $ABC$의 변 $AB$ 위에 $A,G,D,B$가 이 순서로, 변 $AC$ 위에 $A,F,H,E,C$가 이 순서로 놓여 있다. $DE\\parallel BC$, $FG\\parallel EB$, $GH\\parallel DC$이고 $${ratio("ADDB")}=${a}:${b}$, $${given}$일 때 선분 $HF$의 길이를 구하시오.`;
+    const work = [
+      `삼각형 $ABC$에서 $DE\\parallel BC$이므로 $AD:AB=AE:AC=${a}:${n}$이다.`,
+      ...(ends
+        ? [
+            `$AE:EC=${a}:${b}$이므로 $AE=${total - f - e}\\times${a}\\div${b}=${f + e}$이고 $AF=${f + e}-${e}=${f}$이다.`,
+          ]
+        : []),
+      "삼각형 $ABE$에서 $FG\\parallel EB$이므로 $AF:AE=AG:AB$이다.",
+      "삼각형 $ADC$에서 $GH\\parallel DC$이므로 $AH:AC=AG:AD$이다.",
+      `$AG=AF\\times\\dfrac{AB}{AE}$이므로 $AH=AF\\times\\dfrac{AB}{AD}\\times\\dfrac{AC}{AE}$이다.`,
+      `따라서 $AH=AF\\times\\dfrac{${n}}{${a}}\\times\\dfrac{${n}}{${a}}$이다.`,
+      inverse
+        ? `$AF=${h}\\times\\dfrac{${a}}{${n}}\\times\\dfrac{${a}}{${n}}=${f}$이다.`
+        : `$AH=${f}\\times\\dfrac{${n}}{${a}}\\times\\dfrac{${n}}{${a}}=${h}$이다.`,
+      `그러므로 $HF=${h}-${f}=${h - f}$이다.`,
+    ];
+    return numeric(
+      tag,
+      "세 방향",
+      h - f,
+      content,
+      work,
+      [["비를 한 번만 적용함", inverse ? (h * b) / n : (f * b) / a]],
+      image,
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon, relay];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -247,5 +314,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-152",
     "평행사변형의 절반에서 공통 부분을 지워 남긴 오각형",
     pentagon.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형에서 평행선 사이의 선분의 길이의 비",
+    "M2-153",
+    "세 방향의 평행선으로 옮긴 비와 가운데 선분",
+    relay.pick,
   ),
 ];

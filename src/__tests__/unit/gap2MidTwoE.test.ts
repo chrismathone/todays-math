@@ -163,3 +163,15 @@ it("네 변의 점과 주어진 넓이를 대조하고 오각형을 직접 잰�
     }
     return area(p, "HEFGD") * scale;
   }));
+
+it("세 평행 조건과 두 변의 순서를 확인하고 중간 거리를 잰다", () =>
+  verify(2, (c, p) => {
+    line(p, "AGD", "ADB", "AFH", "AHE", "AEC");
+    parallel(p, "DEBC", "FGEB", "GHDC");
+    const [a, b, x, y] = nums(c);
+    expect(len(p, "AD") / len(p, "DB")).toBeCloseTo(a / b, 5);
+    const k = c.includes("EC}") ? "EC" : c.includes("AH}") ? "AH" : "AF";
+    const scale = x / len(p, k);
+    if (y) expect(scale * len(p, "FE")).toBeCloseTo(y, 4);
+    return scale * len(p, "HF");
+  }));
