@@ -1847,6 +1847,15 @@
       "rpmMinor": "원의 접선",
       "rpmType": "M3-154",
       "rpmTitle": "직각인 부채꼴의 현과 두 반지름의 연장선에 접하는 원"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-155",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-155",
+      "rpmTitle": "지름의 두 쪽에 놓인 두 현과 수선의 길이"
     }
   ]
 }
