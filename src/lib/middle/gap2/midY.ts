@@ -216,28 +216,19 @@ export const TRAP_CATALOG = fixedCatalog(TRAP_ROWS, (r) =>
 // 🔴 원주각을 쓰지 않는다 — 접선 ⊥ 반지름 · 현의 수직이등분 · 닮음 · 피타고라스
 
 type TwoRow =
-  // 같은 두 원 — 주는 것과 묻는 것의 짝으로 가른다(배수는 같은 문항)
-  | {
-      kind: "eq2";
-      given: "r" | "AB" | "AP" | "AT";
-      v: Rad;
-      ask: "AP" | "PT" | "AB";
-    }
-  // 반지름의 비를 뒤집어도 이전 문항과 겹치지 않게 한다.
-  | { kind: "uneq"; a: number; b: number; ask: "AP" | "PT" };
-
+  | { kind: "length"; a: number; b: number; ask: "AP" | "PT" }
+  | { kind: "ratio"; given: "AP" | "AT"; a: number; b: number; v: Rad };
 const TWO_ROWS: readonly TwoRow[] = [
-  { kind: "eq2", given: "r", v: R(3), ask: "AP" },
-  { kind: "eq2", given: "AB", v: R(8), ask: "PT" },
-  { kind: "eq2", given: "AP", v: R(8, 1, 2), ask: "AB" },
-  { kind: "eq2", given: "AT", v: R(10, 1, 2), ask: "AP" },
-  { kind: "uneq", a: 5, b: 4, ask: "AP" },
-  { kind: "uneq", a: 5, b: 15, ask: "PT" },
-  { kind: "uneq", a: 2, b: 1, ask: "AP" },
-  { kind: "uneq", a: 3, b: 2, ask: "AP" },
-  { kind: "uneq", a: 4, b: 3, ask: "AP" },
+  { kind: "length", a: 3, b: 3, ask: "AP" },
+  { kind: "length", a: 9, b: 7, ask: "PT" },
+  { kind: "ratio", a: 9, b: 16, given: "AP", v: R(270, 17) },
+  { kind: "ratio", a: 5, b: 7, given: "AT", v: R(4, 1, 15) },
+  { kind: "length", a: 5, b: 4, ask: "AP" },
+  { kind: "length", a: 5, b: 15, ask: "PT" },
+  { kind: "length", a: 2, b: 1, ask: "AP" },
+  { kind: "length", a: 3, b: 2, ask: "AP" },
+  { kind: "length", a: 4, b: 3, ask: "AP" },
 ];
-
 /** 반지름 a, b 에서 길이들 — 중심 사이를 an 으로 잘못 본 실수도 같은 식으로 */
 function twoLens(a: Rad, b: Rad, an: Rad = add(mul(a, R(2)), b)) {
   const at = root(sub(mul(an, an), mul(b, b)));
@@ -299,21 +290,10 @@ function twoFig(a: number, b: number) {
 }
 
 function twoItem(row: TwoRow): Built {
-  const head = `선분 $AB$ 위의 점 $C$에 대하여 두 선분 $AC$, $CB$를 각각 지름으로 하는 두 원의 중심을 각각 $M$, $N$이라 하자. 점 $A$에서 원 $N$에 그은 접선의 접점을 $T$라 하고, 이 접선이 원 $M$과 만나는 점 중 $A$가 아닌 점을 $P$라 하자.`;
-  // 같은 두 원은 반지름 r 을 먼저 정한다
-  const r =
-    row.kind === "uneq"
-      ? null
-      : row.given === "r"
-        ? row.v
-        : row.given === "AB"
-          ? mul(row.v, R(1, 4))
-          : row.given === "AP"
-            ? // AP = (4√2/3) r → r = (3√2/8) AP
-              mul(row.v, R(3, 8, 2))
-            : mul(row.v, R(1, 4, 2));
-  const a = row.kind === "uneq" ? R(row.a) : r!;
-  const b = row.kind === "uneq" ? R(row.b) : r!;
+  const head = `선분 $AB$ 위의 점 $C$에 대하여 두 선분 $AC$, $CB$를 각각 지름으로 하는 두 원의 중심을 각각 $M$, $N$이라 하자. 점 $A$에서 원 $N$에 그은 한 접선의 접점을 $T$라 하고, 이 접선이 원 $M$과 만나는 점 중 $A$가 아닌 점을 $P$라 하자.`;
+  if (row.kind === "ratio") return twoRatio(head, row);
+  const a = R(row.a),
+    b = R(row.b);
   const L = twoLens(a, b);
   const steps = [
     `$${ol("AM")}=${T(a)}$, $${ol("AN")}=${ol("AC")}+${ol("CN")}=${T(L.an)}$이고 $${ol("NT")}=${T(b)}$이다.`,
@@ -332,22 +312,28 @@ function twoItem(row: TwoRow): Built {
     { name: "AN을 두 반지름의 합으로 봄", x: W1.ap },
     { name: "AN을 AB로 봄", x: W2.ap },
   ];
+  // PT = AT·NT/AN. 바꾼 AN으로 AT도 다시 구하는 실수와 비례식만 바꾸는 실수는 다르다.
+  const corePT = "PT의 비례식에서 AN을 AB로 봄";
   const ptMis: Mis[] = [
-    { name: "AP를 답함", x: L.ap },
-    { name: "AT를 답함", x: L.at },
+    { name: corePT, x: div(mul(L.at, b), R(2 * (row.a + row.b))) },
+    { name: "AN을 두 반지름의 합으로 보고 AT부터 다시 구함", x: W1.pt },
+    { name: "AT에서 지름 AC를 뺌", x: sub(L.at, mul(a, R(2))) },
     { name: "AT에서 AH만 뺌", x: sub(L.at, L.ah) },
-    { name: "AN을 두 반지름의 합으로 봄", x: W1.pt },
-    { name: "AN을 AB로 봄", x: W2.pt },
-    { name: "닮음에서 MH를 AH로 봄", x: sub(L.at, mul(L.mh, R(2))) },
-    // 길이가 0 이하로 나오는 실수는 보기가 되지 않는다
-  ].filter((m) => num(m.x) > 0);
-  if (row.kind === "uneq") {
-    const given = `$${ol("AC")}=${2 * row.a}$, $${ol("CB")}=${2 * row.b}$`;
+    { name: "닮음비의 분자에 NT 대신 AM을 넣음", x: div(mul(L.at, a), L.an) },
+    { name: "PT와 AP를 바꿈", x: L.ap },
+  ]
+    .filter((m) => num(m.x) > 0)
+    .sort((m, n) => Number(num(m.x) >= row.b) - Number(num(n.x) >= row.b));
+  {
+    const given =
+      row.a === row.b
+        ? `두 원의 반지름의 길이가 모두 $${row.a}$`
+        : `$${ol("AC")}=${2 * row.a}$, $${ol("CB")}=${2 * row.b}$`;
     const key = `uneq|${row.a}|${row.b}|${row.ask}`;
     if (row.ask === "AP")
       return bw(
         key,
-        "uneq",
+        "chord",
         L.ap,
         apMis,
         "현의 절반 AH만 구함",
@@ -357,10 +343,10 @@ function twoItem(row: TwoRow): Built {
       );
     return bw(
       key,
-      "uneq",
+      "part",
       L.pt,
       ptMis,
-      "AT에서 AH만 뺌",
+      corePT,
       `${head} ${given}일 때, 선분 $PT$의 길이를 구하시오.`,
       [
         ...steps,
@@ -369,80 +355,84 @@ function twoItem(row: TwoRow): Built {
       { fig: twoFig(row.a, row.b) },
     );
   }
-  const same = `두 원의 반지름의 길이가 같고`;
-  const key = `eq2|${row.given}|${T(row.v)}|${row.ask}`;
-  const f = { fig: twoFig(1, 1) };
-  if (row.given === "r")
-    return bw(
-      key,
-      "eq2",
-      L.ap,
-      apMis,
-      "현의 절반 AH만 구함",
-      `${head} 두 원의 반지름의 길이가 모두 $${T(row.v)}$일 때, 선분 $AP$의 길이를 구하시오.`,
-      steps,
-      f,
-    );
-  if (row.given === "AB")
-    return bw(
-      key,
-      "eq2",
-      L.pt,
-      ptMis,
-      "AT에서 AH만 뺌",
-      `${head} ${same} $${ol("AB")}=${T(row.v)}$일 때, 선분 $PT$의 길이를 구하시오.`,
-      [
-        `두 원의 반지름의 길이를 $r$이라 하면 $${ol("AB")}=4r=${T(row.v)}$이므로 $r=${T(r!)}$이다.`,
-        ...steps,
-        `따라서 $${ol("PT")}=${ol("AT")}-${ol("AP")}=${T(L.at)}-${T(L.ap)}=${T(L.pt)}$이다.`,
-      ],
-      f,
-    );
-  // 길이 하나에서 반지름을 거꾸로 — 반지름 r 로 두고 같은 줄을 세운다
-  const rLines = [
-    `두 원의 반지름의 길이를 $r$이라 하면 $${ol("AM")}=r$, $${ol("AN")}=3r$, $${ol("NT")}=r$이다.`,
-    `접선은 접점을 지나는 반지름에 수직이므로 $\\angle ATN=90^\\circ$이고 $${ol("AT")}=\\sqrt{(3r)^{2}-r^{2}}=2\\sqrt{2}r$이다.`,
-    `점 $M$에서 현 $AP$에 내린 수선의 발을 $H$라 하면 원의 중심에서 현에 내린 수선은 현을 이등분하므로 $${ol("AP")}=2${ol("AH")}$이다.`,
-    `$\\triangle AHM\\sim\\triangle ATN$(AA 닮음)이므로 $${ol("AH")}=2\\sqrt{2}r\\times\\dfrac{r}{3r}=\\dfrac{2\\sqrt{2}}{3}r$, $${ol("AP")}=\\dfrac{4\\sqrt{2}}{3}r$이다.`,
-  ];
-  if (row.given === "AP") {
-    const ab = mul(r!, R(4));
-    return bw(
-      key,
-      "eq2",
-      ab,
-      [
-        // AP 를 AH = (2√2/3) r 로 본 실수 → r = (3√2/4) AP
-        { name: "AH를 AP로 봄", x: mul(row.v, R(3, 4, 2), R(4)) },
-        { name: "원 하나의 지름만 답함", x: mul(r!, R(2)) },
-        { name: "반지름을 답함", x: r! },
-        { name: "AP를 AT로 봄", x: mul(row.v, R(1, 4, 2), R(4)) },
-      ],
-      "AH를 AP로 봄",
-      `${head} ${same} $${ol("AP")}=${T(row.v)}$일 때, 선분 $AB$의 길이를 구하시오.`,
-      [
-        ...rLines,
-        `$\\dfrac{4\\sqrt{2}}{3}r=${T(row.v)}$에서 $r=${T(r!)}$이다.`,
-        `따라서 $${ol("AB")}=4r=${T(ab)}$이다.`,
-      ],
-      f,
-    );
-  }
-  return bw(
-    key,
-    "eq2",
-    L.ap,
-    apMis,
-    "현의 절반 AH만 구함",
-    `${head} ${same} $${ol("AT")}=${T(row.v)}$일 때, 선분 $AP$의 길이를 구하시오.`,
-    [
-      ...rLines,
-      `$2\\sqrt{2}r=${T(row.v)}$에서 $r=${T(r!)}$이므로 $${ol("AP")}=\\dfrac{4\\sqrt{2}}{3}\\times${T(r!)}=${T(L.ap)}$이다.`,
-    ],
-    f,
-  );
 }
 
+function twoRatio(
+  head: string,
+  row: Extract<TwoRow, { kind: "ratio" }>,
+): Built {
+  const a = R(row.a),
+    b = R(row.b);
+  const key = `${row.kind}|${row.a}|${row.b}`;
+  const fig = twoFig(row.a, row.b);
+  const base = `${head} $${ol("AC")}:${ol("CB")}=${row.a}:${row.b}$이고 $${ol(row.given)}=${T(row.v)}$일 때,`;
+  const proof = [
+    `점 $M$에서 현 $AP$에 내린 수선의 발을 $H$라 하면 원의 중심에서 현에 내린 수선은 현을 이등분하므로 $${ol("AP")}=2${ol("AH")}$이다.`,
+    `$\\triangle AHM$과 $\\triangle ATN$에서 $\\angle A$는 공통, $\\angle AHM=\\angle ATN=90^\\circ$이므로 $\\triangle AHM\\sim\\triangle ATN$(AA 닮음)이다.`,
+  ];
+  if (row.given === "AT") {
+    const n = 2 * row.a + row.b;
+    const answer = mul(row.v, R(2 * row.a, n));
+    const core = "현의 절반 AH만 구함";
+    return bw(
+      key,
+      "part",
+      answer,
+      [
+        { name: core, x: mul(row.v, R(row.a, n)) },
+        { name: "AN을 AB로 봄", x: mul(row.v, R(row.a, row.a + row.b)) },
+        { name: "AT에서 AP를 뺀 PT를 답함", x: sub(row.v, answer) },
+        { name: "AM과 AN 대신 CN과 AN을 견줌", x: mul(row.v, R(2 * row.b, n)) },
+        { name: "닮음비를 뒤집음", x: mul(row.v, R(1, 2 * row.a, n * n)) },
+      ],
+      core,
+      `${base} 선분 $AP$의 길이를 구하시오.`,
+      [
+        ...proof,
+        `$${ol("AM")}:${ol("AN")}=${ol("AM")}:(${ol("AC")}+${ol("CN")})=${row.a}:${n}$이다.`,
+        `$${ol("AH")}:${ol("AT")}=${ol("AM")}:${ol("AN")}$이므로 $${ol("AP")}=2\\times${T(row.v)}\\times\\dfrac{${row.a}}{${n}}=${T(answer)}$이다.`,
+      ],
+      { fig },
+    );
+  }
+  // 비의 한 단위에서 접선을 구한 다음 길이를 거꾸로 맞춘다.
+  const standard = twoLens(a, b),
+    span = 2 * (row.a + row.b);
+  const reverse = (chord: Rad) => mul(R(span), div(row.v, chord));
+  const core = "AH와 AP를 구분하지 않고 거꾸로 셈";
+  return bw(
+    key,
+    "part",
+    reverse(standard.ap),
+    [
+      { name: core, x: reverse(standard.ah) },
+      {
+        name: "지름과 반지름을 더할 때 AN을 AB로 봄",
+        x: reverse(twoLens(a, b, R(span)).ap),
+      },
+      { name: "AN을 MN으로 봄", x: reverse(twoLens(a, b, R(span / 2)).ap) },
+      {
+        name: "피타고라스 식에서 반지름의 제곱을 더함",
+        x: reverse(
+          mul(
+            root(add(mul(standard.an, standard.an), mul(b, b))),
+            R(2 * row.a, 2 * row.a + row.b),
+          ),
+        ),
+      },
+    ],
+    core,
+    `${base} 선분 $AB$의 길이를 구하시오.`,
+    [
+      `$${ol("AM")}=9x$, $${ol("NT")}=16x$라 하면 $${ol("AN")}=${ol("AC")}+${ol("CN")}=18x+16x=34x$이다.`,
+      `접선은 접점에서 반지름과 수직이므로 $${ol("AT")}=\\sqrt{(34x)^2-(16x)^2}=30x$이다.`,
+      ...proof,
+      `$${ol("AH")}:${ol("AT")}=9:34$이므로 $${ol("AP")}=2\\times30x\\times\\dfrac{9}{34}=\\dfrac{270}{17}x$이다.`,
+      `주어진 $AP$의 길이와 비교하면 $x=1$이므로 $${ol("AB")}=2\\times(9+16)=50$이다.`,
+    ],
+    { fig },
+  );
+}
 export const TWO_CATALOG = fixedCatalog(TWO_ROWS, twoItem);
 
 // ═════════════════ M3-153 직사각형의 세 변에 접하는 원 · 꼭짓점에서 그은 접선 ═════════════════
