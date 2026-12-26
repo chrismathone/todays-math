@@ -212,9 +212,12 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
 
     const [ang, a, b, t] = nums(c);
     expect(ang).toBe(90);
-    const k = c.includes(":") ? t / len(p, "AB") : a / len(p, "AC");
+    const k = c.includes(":")
+      ? t / len(p, "AB")
+      : a / len(p, c.includes("AD}=") ? "AD" : "AC");
     if (c.includes(":"))
       expect(len(p, "AC") / len(p, "BC")).toBeCloseTo(a / b, 5);
+    else if (c.includes("BD}=")) expect(len(p, "BD") * k).toBeCloseTo(b, 4);
     else if (c.includes("BC}=")) expect(len(p, "BC") * k).toBeCloseTo(b, 4);
     else expect(len(p, "AB") * k).toBeCloseTo(b, 4);
     if (t) expect(len(p, "AB") * k).toBeCloseTo(t, 4);
@@ -229,6 +232,14 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
     const half1 = (len(p, "AC") + len(p, "DC") - len(p, "AD")) / 2;
     const half2 = (len(p, "BC") + len(p, "DC") - len(p, "DB")) / 2;
     expect(len(p, "MN")).toBeCloseTo(Math.abs(half1 - half2), 4);
+    if (c.includes("선분 $KL$")) {
+      line(p, "AKD", "DLB");
+      for (const key of ["IKD", "JLD"])
+        expect(angle(p, key)).toBeCloseTo(90, 4);
+      expect(len(p, "IK")).toBeCloseTo(len(p, "IM"), 4);
+      expect(len(p, "JL")).toBeCloseTo(len(p, "JN"), 4);
+      return len(p, "KL") * k;
+    }
     return len(p, "MN") * k;
   }));
 

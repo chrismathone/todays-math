@@ -357,36 +357,42 @@ const contacts = fixedCatalog(
   [
     [3, 4, 5],
     [5, 12, 13],
-    [8, 15, 17],
-    [7, 24, 25],
+    [9, 12, 15],
+
+    [6, 8, 10],
   ] as const,
   ([u, v, w]) => {
-    const a = u * w,
-      b = v * w,
-      c = w * w,
-      d = u * u,
-      e = v * v,
-      h = u * v,
-      r = (u + v - w) / 2,
-      small = u * r,
-      big = v * r,
-      ans = big - small;
+    const t = u === 9 ? 5 : u === 6 ? 10 : w;
+    const a = u * t,
+      b = v * t,
+      c = w * t,
+      d = (u * u * t) / w,
+      e = (v * v * t) / w,
+      h = (u * v * t) / w,
+      r = (u + v - w) / 2;
+    const small = (u * r * t) / w,
+      big = (v * r * t) / w,
+      onBase = u === 6,
+      ans = onBase ? small + big : big - small;
     const image = marked({
       pts: {
         A: [0, 0],
         B: [w, 0],
-        C: [d / w, h / w],
-        D: [d / w, 0],
-        I: [(d - small) / w, small / w],
-        J: [(d + big) / w, big / w],
-        M: [d / w, small / w],
-        N: [d / w, big / w],
+        C: [d / t, h / t],
+        D: [d / t, 0],
+        I: [(d - small) / t, small / t],
+        J: [(d + big) / t, big / t],
+
+        M: [d / t, small / t],
+        N: [d / t, big / t],
+        K: [(d - small) / t, 0],
+        L: [(d + big) / t, 0],
       },
-      names: "ABCDMN",
+      names: onBase ? "ABCDKL" : "ABCDMN",
       segs: ["AB", "BC", "CA", "CD"],
-      sides: { A: 225, B: 315, C: 90, D: 270, M: 180, N: 0 },
+      sides: { A: 225, B: 315, C: 90, D: 270, M: 180, N: 0, K: 270, L: 270 },
       rights: [["A", "C", "B"]],
-      size: u === 7 ? 425 : 336,
+      size: 336,
     });
     const points = image.points as Record<string, { x: number; y: number }>;
     const scale = (points.B!.x - points.A!.x) / c;
@@ -396,49 +402,59 @@ const contacts = fixedCatalog(
         second: { center: "J", radius: big * scale },
       },
     });
+
     const data =
       u === 5
-        ? "$" + ratio("ACBC") + "=5:12$, $" + ol("AB") + "=169$"
-        : u === 8
-          ? "$" + ol("AC") + "=136$, $" + ol("BC") + "=255$"
+        ? `$${ratio("ACBC")}=5:12$, $${ol("AB")}=169$`
+        : u === 9
+          ? `$${ol("AD")}=27$, $${ol("BD")}=48$`
           : u === 3
-            ? "$" + ol("AC") + "=15$, $" + ol("AB") + "=25$"
-            : "$" +
-              ol("AC") +
-              "=175$, $" +
-              ol("BC") +
-              "=600$, $" +
-              ol("AB") +
-              "=625$";
+            ? `$${ol("AC")}=15$, $${ol("AB")}=25$`
+            : `$${ol("AC")}=60$, $${ol("BC")}=80$, $${ol("AB")}=100$`;
+    const where = onBase ? "빗변 $AB$" : "선분 $CD$",
+      pair = onBase ? "KL" : "MN";
     return numeric(
       u + ":" + v,
       "공통 수선 위의 접점",
       ans,
-      `$\\angle ACB=90^\\circ$인 삼각형 $ABC$에서 ${data}이다. $C$에서 빗변 $AB$에 내린 수선의 발을 $D$라 하자. 두 삼각형 $ACD, BCD$의 내접원이 선분 $CD$에 닿는 점을 각각 $M,N$이라 할 때 선분 $MN$의 길이를 구하시오.`,
+      `$\\angle ACB=90^\\circ$인 삼각형 $ABC$의 꼭짓점 $C$에서 빗변 $AB$에 내린 수선의 발을 $D$라 하자. ${data}이다. 두 삼각형 $ACD, BCD$의 내접원이 ${where}에 닿는 점을 각각 $${pair[0]}, ${pair[1]}$이라 할 때 선분 $${pair}$의 길이를 구하시오.`,
       [
         ...(u === 5
           ? [
               "$AC=5x, BC=12x$로 놓으면 $25x^2+144x^2=169^2$이다.",
               "$x^2=169$이고 길이는 양수이므로 $x=13$이다. 따라서 $AC=65, BC=156$이다.",
             ]
-          : u === 8
-            ? ["피타고라스 정리로 $AB^2=136^2+255^2=83521$이므로 $AB=289$이다."]
+          : u === 9
+            ? []
             : u === 3
               ? ["피타고라스 정리로 $BC^2=25^2-15^2=400$이므로 $BC=20$이다."]
               : []),
-        `직각을 하나씩 갖고 $\\angle A$가 같은 두 삼각형 $ACD, ABC$는 닮았다. $AD:AC=AC:AB$이므로 $AD=${a}^2\\div${c}=${d}$이다.`,
-        `$BD=${c}-${d}=${e}$이고 $CD:BC=AC:AB$이므로 $CD=${b}\\times${a}\\div${c}=${h}$이다.`,
+        ...(u === 9
+          ? [
+              "두 직각삼각형 $ACD, CBD$는 $\\angle ACD=\\angle CBD$이므로 닮았다. 따라서 $AD:CD=CD:BD$이다.",
+              "$CD^2=27\\times48=1296$이므로 $CD=36$이다.",
+              "피타고라스 정리에 따라 $AC^2=27^2+36^2=2025$, $BC^2=48^2+36^2=3600$이므로 $AC=45, BC=60$이다.",
+            ]
+          : [
+              `직각을 하나씩 갖고 $\\angle A$가 같은 두 삼각형 $ACD, ABC$는 닮았다. $AD:AC=AC:AB$이므로 $AD=${a}^2\\div${c}=${d}$이다.`,
+              `$BD=${c}-${d}=${e}$이고 $CD:BC=AC:AB$이므로 $CD=${b}\\times${a}\\div${c}=${h}$이다.`,
+            ]),
         "내심에서 두 직각변에 반지름을 내리면 접점 둘과 내심, 직각 꼭짓점이 정사각형을 이룬다. 따라서 직각 꼭짓점에서 각 접점까지의 길이는 반지름과 같다.",
         "내심은 각의 이등분선 위에 있으므로 한 꼭짓점에서 두 접점까지 생기는 두 직각삼각형이 합동이다. 접선 길이가 같아 두 직각변의 길이의 합에서 빗변의 길이를 빼면 반지름의 두 배가 남는다.",
-        `따라서 $DM=(${d}+${h}-${a})\\div2=${small}$이다.`,
-        `마찬가지로 $DN=(${e}+${h}-${b})\\div2=${big}$이다.`,
-        `두 점은 $D$에서 같은 쪽에 있으므로 $MN=${big}-${small}=${ans}$이다.`,
+        `따라서 $D${pair[0]}=(${d}+${h}-${a})\\div2=${small}$이다.`,
+        `마찬가지로 $D${pair[1]}=(${e}+${h}-${b})\\div2=${big}$이다.`,
+        onBase
+          ? "두 점은 $D$의 양쪽에 있으므로 $KL=12+16=28$이다."
+          : `두 점은 $D$에서 같은 쪽에 있으므로 $MN=${big}-${small}=${ans}$이다.`,
       ],
       [
-        ["두 접점이 D의 양쪽이라고 봄", small + big],
+        [
+          onBase ? "D에서 같은 쪽이라 보고 뺌" : "D의 양쪽이라 보고 더함",
+          onBase ? big - small : small + big,
+        ],
         ["지름을 반지름으로 착각함", 2 * ans],
-        ["DM을 답함", small],
-        ["DN을 답함", big],
+        [onBase ? "DK만 답함" : "DM만 답함", small],
+        [onBase ? "DL만 답함" : "DN만 답함", big],
       ],
       image,
     );
