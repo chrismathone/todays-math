@@ -11,7 +11,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import { refusedRead, useReturnRefresh } from "../useReturnRefresh";
+import { readFailure } from "../../readFailure";
+import { useReturnRefresh } from "../useReturnRefresh";
 
 import {
   dayLabel,
@@ -66,7 +67,7 @@ function useRead<T>(
   const [result, setResult] = useState<Read<T> & { source: typeof read }>();
   // 거절된 주소만 멈춘다. 다른 과목의 과제는 계속 제때 갱신한다.
   const blocked = useEffectEvent(
-    () => result?.source === read && refusedRead(result.error),
+    () => result?.source === read && readFailure(result.error) === "refused",
   );
   useEffect(() => {
     if (!turn.manual && blocked()) return;
@@ -80,7 +81,7 @@ function useRead<T>(
           source: read,
           state: "failed",
           data:
-            previous?.source === read && !refusedRead(error)
+            previous?.source === read && readFailure(error) === "temporary"
               ? previous.data
               : null,
           error,

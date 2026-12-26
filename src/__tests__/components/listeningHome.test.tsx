@@ -85,6 +85,60 @@ describe("calendarView — 달력 칸 · 낱말", () => {
 });
 
 describe("ListeningHome", () => {
+  it.each([401, 403])(
+    "달력만 %i로 거절된 뒤 복귀하면 과제는 계속 읽고 달력은 로그인만 확인한다",
+    async (status) => {
+      const l = loaders();
+      l.calendar.mockRejectedValueOnce(
+        Object.assign(new Error("거절"), { status }),
+      );
+      render(
+        <ListeningHome
+          loaders={l}
+          portionHref={href}
+          assignmentHref={() => "#"}
+        />,
+      );
+      await screen.findByRole("region", { name: "오늘 과제" });
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      expect(l.today).toHaveBeenCalledTimes(2);
+      expect(l.calendar).toHaveBeenCalledTimes(status === 401 ? 2 : 1);
+    },
+  );
+
+  it.each([0, 401, 408, 429, 503, 403])(
+    "첫 조회 실패 %i 뒤 복귀와 직접 다시 읽기",
+    async (status) => {
+      const l = loaders();
+      const cause = status
+        ? Object.assign(new Error("조회 실패"), { status })
+        : new TypeError("연결 실패");
+      l.today.mockRejectedValueOnce(new Error("불러오기 실패", { cause }));
+      render(
+        <ListeningHome
+          loaders={l}
+          portionHref={href}
+          assignmentHref={() => "#"}
+        />,
+      );
+      await screen.findByRole("alert");
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      if (status === 403) {
+        expect(l.today).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+      }
+      expect(l.today).toHaveBeenCalledTimes(2);
+      expect(
+        await screen.findByRole("region", { name: "오늘 과제" }),
+      ).toBeVisible();
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
   it("창에 돌아온 뒤 일시 장애가 나도 같은 학생의 과제 줄을 남긴다", async () => {
     const l = loaders();
     render(

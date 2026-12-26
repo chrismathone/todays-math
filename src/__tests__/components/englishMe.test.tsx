@@ -147,6 +147,57 @@ const tab = (name: RegExp) =>
   });
 
 describe("내 학습 — 화면", () => {
+  it("401을 받으면 보던 기록을 내리고, 다음 연결 실패 뒤에도 다시 읽는다", async () => {
+    const source = vi.fn(heard);
+    render(<EnglishMe listening={source} reading={null} hrefs={HREFS} />);
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    source.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인 확인");
+    expect(screen.queryByRole("region", { name: "잘하는 영역" })).toBeNull();
+    source.mockRejectedValueOnce(new Error("연결 실패"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("연결 실패");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+    });
+    expect(source).toHaveBeenCalledTimes(4);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("region", { name: "잘하는 영역" })).toBeVisible();
+  });
+
+  it.each([0, 401, 408, 429, 503, 409])(
+    "첫 기록 실패 %i 뒤 복귀와 직접 다시 읽기",
+    async (status) => {
+      const cause = status
+        ? Object.assign(new Error("실패"), { status })
+        : new TypeError("연결 실패");
+      const source = vi
+        .fn(heard)
+        .mockRejectedValueOnce(new Error("기록 조회 실패", { cause }));
+      render(<EnglishMe listening={source} reading={null} hrefs={HREFS} />);
+      await screen.findByRole("alert");
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      if (status === 409) {
+        expect(source).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+      }
+      expect(source).toHaveBeenCalledTimes(2);
+      expect(
+        await screen.findByRole("region", { name: "잘하는 영역" }),
+      ).toBeVisible();
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
   it("늦은 첫 기록이 창에 돌아온 뒤의 기록을 덮지 않는다", async () => {
     const old = Promise.withResolvers<ListeningMeData>();
     const source = vi.fn(heard).mockReturnValueOnce(old.promise);

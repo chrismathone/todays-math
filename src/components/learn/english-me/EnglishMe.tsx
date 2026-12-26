@@ -7,7 +7,8 @@
  * 읽어도 다른 하나는 선다. 한쪽 기능이 꺼져 있으면 칸 없이 남은 쪽만이다.
  */
 import { useEffect, useState } from "react";
-import { refusedRead, useReturnRefresh } from "../useReturnRefresh";
+import { readFailure } from "../../readFailure";
+import { useListRefresh } from "../useReturnRefresh";
 
 import { TabIcon } from "../StudentMobileNav";
 import { ListeningMe, type ListeningMeData } from "./ListeningMe";
@@ -34,10 +35,7 @@ type Loaded<T> = { data: T | null; error: string; again: () => void };
 /** 창에 돌아오면 다시 읽는다. 다시 읽다 실패하면 보던 기록을 그대로 둔다 */
 function useRecord<T>(read: (() => Promise<T>) | null): Loaded<T> {
   const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const { turn, again } = useReturnRefresh(
-    Boolean(read) && (!error || data !== null),
-  );
+  const { turn, again, error, setFailure } = useListRefresh(Boolean(read));
   useEffect(() => {
     if (!read) return;
     let live = true;
@@ -45,22 +43,24 @@ function useRecord<T>(read: (() => Promise<T>) | null): Loaded<T> {
       (next) => {
         if (!live) return;
         setData(next);
-        setError("");
+        setFailure(null);
       },
       (reason: unknown) => {
-        if (live && refusedRead(reason)) setData(null);
-        if (live)
-          setError(
+        if (!live) return;
+        if (readFailure(reason) !== "temporary") setData(null);
+        setFailure({
+          reason,
+          message:
             reason instanceof Error
               ? reason.message
               : "기록을 불러오지 못했습니다.",
-          );
+        });
       },
     );
     return () => {
       live = false;
     };
-  }, [read, turn]);
+  }, [read, turn, setFailure]);
   return { data, error: data ? "" : error, again };
 }
 

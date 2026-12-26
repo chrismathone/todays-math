@@ -31,20 +31,33 @@ export function useWorkspaceAccess(
   useEffect(() => {
     if (!authenticated) return;
     let disposed = false;
-    let denied = false;
+    let denied: "login" | "permanent" | null = null;
     let inFlight: AbortController | undefined;
     let lastStarted = -Infinity;
+    let lastLoginCheck = -Infinity;
 
-    async function refresh() {
-      if (disposed || denied || inFlight || Date.now() - lastStarted < 1000)
-        return;
+    async function refresh(returned = false) {
+      if (disposed || inFlight) return;
+      if (denied) {
+        if (
+          denied !== "login" ||
+          !returned ||
+          Date.now() - lastLoginCheck < 1000
+        )
+          return;
+        lastLoginCheck = Date.now();
+        denied = null;
+      } else if (Date.now() - lastStarted < 1000) return;
       lastStarted = Date.now();
       const controller = new AbortController();
       inFlight = controller;
       // Bound a stalled request so later focus/interval checks can recover.
       const timeout = window.setTimeout(() => controller.abort(), 10_000);
-      const deny = (path: string) => {
-        denied = true;
+      const deny = (
+        path: string,
+        kind: "login" | "permanent" = "permanent",
+      ) => {
+        denied = kind;
         const user = JSON.parse(source)[0] as WorkspaceIdentity;
         setSnapshot({
           source,
@@ -64,7 +77,7 @@ export function useWorkspaceAccess(
           signal: controller.signal,
         });
         if (disposed || controller.signal.aborted) return;
-        if (response.status === 401) return deny("/login");
+        if (response.status === 401) return deny("/login", "login");
         if (response.status === 403) return deny("/approval-pending");
         if (!response.ok) return;
         const body = (await response.json()) as { data?: AccountAccess };
@@ -109,19 +122,23 @@ export function useWorkspaceAccess(
         if (inFlight === controller) inFlight = undefined;
       }
     }
-    const onFocus = () => void refresh();
+    // 로그인 이동 중 작업실이 남아 있으면 복귀 때 임대 갱신 여부를 다시 확인한다.
+    const onFocus = () => void refresh(true);
     const onAccessChange = () => {
-      denied = false;
+      denied = null;
       inFlight?.abort();
       inFlight = undefined;
       lastStarted = -Infinity;
       void refresh();
     };
     const onVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") onFocus();
     };
     void refresh();
-    const interval = window.setInterval(onFocus, ACCESS_REFRESH_MS);
+    const interval = window.setInterval(
+      () => void refresh(),
+      ACCESS_REFRESH_MS,
+    );
     window.addEventListener("focus", onFocus);
     window.addEventListener("workspace-access-change", onAccessChange);
     document.addEventListener("visibilitychange", onVisible);

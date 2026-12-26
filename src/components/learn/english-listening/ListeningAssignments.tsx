@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useState } from "react";
-import { refusedRead, useReturnRefresh } from "../useReturnRefresh";
+import { readFailure } from "../../readFailure";
+import { useListRefresh } from "../useReturnRefresh";
 import { z } from "zod";
 import {
   listeningStudentListItemSchema,
@@ -58,17 +59,20 @@ export function ListeningAssignments({
   const { math } = useStudentChrome();
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
   const [portions, setPortions] = useState<HomeworkPortion[]>([]);
-  const [error, setError] = useState("");
-  const { turn: reload, again } = useReturnRefresh(!error);
+  const { error, setFailure, turn: reload, again } = useListRefresh();
   const failed = useEffectEvent((reason: unknown) => {
-    if (items && !refusedRead(reason)) return;
-    setError(
-      reason instanceof PracticeSourceError
-        ? practiceErrorLine(reason)
-        : reason instanceof Error
-          ? reason.message
-          : "목록을 불러오지 못했습니다.",
-    );
+    if (items && readFailure(reason) === "temporary") return;
+    setItems(null);
+    setPortions([]);
+    setFailure({
+      reason,
+      message:
+        reason instanceof PracticeSourceError
+          ? practiceErrorLine(reason)
+          : reason instanceof Error
+            ? reason.message
+            : "목록을 불러오지 못했습니다.",
+    });
   });
   const [practiceSource] = useState(() =>
     practice ? createHttpPracticeSource() : null,
@@ -86,14 +90,14 @@ export function ListeningAssignments({
       .then(([data, today]) => {
         if (controller.signal.aborted) return;
         setItems(data);
-        setError("");
+        setFailure(null);
         setPortions(homeworkPortions(today));
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) failed(reason);
       });
     return () => controller.abort();
-  }, [reload, practiceSource]);
+  }, [reload, practiceSource, setFailure]);
   // 끝난 «실전처럼» 과제는 결과를 다시 볼 수 있게 그날 동안 남긴다
   const open = portions.filter(
     (p) => portionLeft(p).length > 0 || p.exam?.finished,
@@ -120,7 +124,7 @@ export function ListeningAssignments({
           <button
             type="button"
             onClick={() => {
-              setError("");
+              setFailure(null);
               again();
             }}
           >

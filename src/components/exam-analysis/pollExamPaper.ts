@@ -1,5 +1,7 @@
 import type { ExamPaperDetail } from "@/contracts/examAnalysis.contract";
-import { ExamRequestError, readExamPaper } from "./examAnalysisClient";
+import { readExamPaper } from "./examAnalysisClient";
+import { readFailure } from "../readFailure";
+import { pollRead } from "../pollRead";
 
 /** 조회가 끝난 뒤에만 다음 차례를 잡는다. 화면을 떠나거나 분석이 끝나면 늦은 응답은 버린다. */
 export function pollExamPaper(
@@ -10,33 +12,22 @@ export function pollExamPaper(
   fastForMs = 0,
 ) {
   const began = Date.now();
-  let timer: ReturnType<typeof setTimeout>;
   let live = true;
-  async function poll() {
-    try {
+  const stop = pollRead(
+    async () => {
       const fresh = await readExamPaper(id, api);
-      if (!live) return;
+      if (!live) return false;
       receive(fresh);
-    } catch (error) {
-      if (
-        error instanceof ExamRequestError &&
-        error.status >= 400 &&
-        error.status < 500 &&
-        error.status !== 408 &&
-        error.status !== 429
-      ) {
-        if (live) denied(error.message);
-        return;
-      }
-    }
-    if (live) next();
-  }
-  function next() {
-    timer = setTimeout(poll, Date.now() - began < fastForMs ? 1000 : 4000);
-  }
-  next();
+      return true;
+    },
+    () => (Date.now() - began < fastForMs ? 1000 : 4000),
+    (error) => {
+      if (error instanceof Error && readFailure(error) === "refused")
+        denied(error.message);
+    },
+  );
   return () => {
     live = false;
-    clearTimeout(timer);
+    stop();
   };
 }

@@ -10,7 +10,8 @@
  */
 import Link from "next/link";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import { refusedRead, useReturnRefresh } from "../../useReturnRefresh";
+import { readFailure } from "../../../readFailure";
+import { useListRefresh } from "../../useReturnRefresh";
 import type { ListeningStudentListItem } from "@/contracts/englishListeningStudentHttp.contract";
 import type {
   PracticeCalendarDay,
@@ -80,13 +81,21 @@ export function ListeningHome({
     null,
   );
   const [month, setMonth] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const { turn: reload, again } = useReturnRefresh(!error);
+  const [deniedMonth, setDeniedMonth] = useState<string | null>(null);
+  const calendarBlocked = useEffectEvent(() => deniedMonth === month);
+  const { error, setFailure, turn: reload, again } = useListRefresh();
   const failure = useEffectEvent((reason: unknown) => {
-    if (items && !refusedRead(reason)) return;
-    setError(
-      reason instanceof Error ? reason.message : "목록을 불러오지 못했습니다.",
-    );
+    if (items && readFailure(reason) === "temporary") return;
+    setItems(null);
+    setToday(null);
+    setCalendar(null);
+    setFailure({
+      reason,
+      message:
+        reason instanceof Error
+          ? reason.message
+          : "목록을 불러오지 못했습니다.",
+    });
   });
 
   useEffect(() => {
@@ -106,7 +115,7 @@ export function ListeningHome({
         if (!live) return;
         setToday(t);
         setItems(a);
-        setError("");
+        setFailure(null);
       })
       .catch((reason: unknown) => {
         if (live) failure(reason);
@@ -114,21 +123,25 @@ export function ListeningHome({
     return () => {
       live = false;
     };
-  }, [loaders, reload, withCalendar]);
+  }, [loaders, reload, withCalendar, setFailure]);
 
   useEffect(() => {
-    if (!month || error) return;
+    if (!month || error || (!reload.manual && calendarBlocked())) return;
     let live = true;
     void loaders
       .calendar(month)
       .then((c) => {
-        if (live) setCalendar(c);
+        if (!live) return;
+        setDeniedMonth(null);
+        setCalendar(c);
       })
       .catch((reason: unknown) => {
-        if (live)
-          setCalendar((current) =>
-            !refusedRead(reason) && current?.month === month ? current : null,
-          );
+        if (!live) return;
+        const kind = readFailure(reason);
+        setDeniedMonth(kind === "refused" ? month : null);
+        setCalendar((current) =>
+          kind === "temporary" && current?.month === month ? current : null,
+        );
       });
     return () => {
       live = false;
@@ -154,7 +167,7 @@ export function ListeningHome({
             type="button"
             className={s.button}
             onClick={() => {
-              setError("");
+              setFailure(null);
               again();
             }}
           >

@@ -89,6 +89,23 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     expect(screen.getByText(ASSIGNMENT.title)).toBeVisible();
   });
 
+  it.each([0, 401, 408, 429, 503])(
+    "첫 조회 %i 뒤 복귀하면 배정 목록을 되살린다",
+    async (status) => {
+      const list = stub([ASSIGNMENT], null);
+      if (status) list.mockResolvedValueOnce(Response.json({}, { status }));
+      else list.mockRejectedValueOnce(new TypeError("연결 실패"));
+      render(<ListeningAssignments />);
+      await screen.findByRole("alert");
+      await act(async () => {
+        fireEvent.focus(window);
+      });
+      expect(list).toHaveBeenCalledTimes(2);
+      expect(screen.getByText(ASSIGNMENT.title)).toBeVisible();
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
   it("처음부터 403이면 창을 오갈 때 거절을 반복하지 않는다", async () => {
     const list = stub([], null);
     list.mockResolvedValue(Response.json({}, { status: 403 }));
@@ -96,6 +113,9 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     await screen.findByRole("alert");
     fireEvent(window, new Event("focus"));
     expect(list).toHaveBeenCalledTimes(1);
+    list.mockResolvedValue(Response.json({ data: [ASSIGNMENT] }));
+    fireEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
+    expect(await screen.findByText(ASSIGNMENT.title)).toBeVisible();
   });
 
   it("숙제 몫과 듣기 과제가 한 목록 · 입구 카드는 없다 · 숙제 줄은 그 몫을 바로 연다", async () => {

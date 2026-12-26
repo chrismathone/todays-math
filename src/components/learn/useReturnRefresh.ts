@@ -1,19 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readFailure } from "../readFailure";
 
-/** 권한을 잃거나 요청 자체가 거절된 경우에는 이전 자료도 내린다. */
-export function refusedRead(reason: unknown) {
-  const error = reason instanceof Error && reason.cause ? reason.cause : reason;
-  if (!error || typeof error !== "object" || !("status" in error)) return false;
-  const status = error.status;
-  return (
-    typeof status === "number" &&
-    status >= 400 &&
-    status < 500 &&
-    status !== 408 &&
-    status !== 429
+/** 처음부터 자료가 없어도 같은 거절이 확실할 때만 복귀 조회를 멈춘다. 직접 다시 읽기는 항상 허용한다. */
+export function useListRefresh(enabled = true) {
+  const [failure, setFailure] = useState<{
+    message: string;
+    reason: unknown;
+  } | null>(null);
+  const refresh = useReturnRefresh(
+    enabled && readFailure(failure?.reason) !== "refused",
   );
+  return { ...refresh, error: failure?.message ?? "", setFailure };
 }
 
 /** 한 번 돌아올 때 연달아 오는 visibilitychange와 focus를 한 번으로 센다. */

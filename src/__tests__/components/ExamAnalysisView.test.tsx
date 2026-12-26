@@ -1078,6 +1078,35 @@ describe("AI 시험 총평(ea-commentary)", () => {
     ).toMatchObject({ forceRegenerate: true });
   });
 
+  it("분석 중 한 번의 401 뒤 다음 상태를 받아 시험지로 돌아온다", async () => {
+    const row = detail({ status: "ANALYZING" });
+    let count = 0;
+    routes = (c) => {
+      if (c.url === "/api/exam-analysis/p1") {
+        count++;
+        if (count === 2) return new Response(null, { status: 401 });
+        return ok({ data: count === 1 ? row : detail() });
+      }
+      return papersRoute()(c) ?? templateRoute(c);
+    };
+    render(<ExamAnalysisView />);
+    const open = await screen.findByRole("button", {
+      name: `${row.title} 열기`,
+    });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(open);
+      });
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      expect(count).toBe(3);
+      expect(screen.getByRole("heading", { name: row.title })).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each([400, 403, 409, 503])(
     "분석 중 상태 조회 %i 뒤에는 일시 장애만 다시 읽는다",
     async (status) => {

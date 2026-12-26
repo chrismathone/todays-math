@@ -495,6 +495,59 @@ it("여분에서만 1쪽 이름 촬영을 안내한다", async () => {
   expect(app.start).not.toHaveBeenCalled();
 });
 describe("scan confirmation and evidence UI", () => {
+  it.each([1, 2])(
+    "채점 중 401이 %i번이면 상태만 다시 확인하고 성공 뒤 오류를 걷는다",
+    async (failures) => {
+      const app = assignedSource();
+      const done = {
+        ...view,
+        state: "graded" as const,
+        assignmentId: OTHER,
+        photos: [],
+        readings: [],
+      };
+      app.get.mockResolvedValueOnce({
+        ...done,
+        state: "checking",
+        job: { kind: "grade", startedAt: new Date().toISOString() },
+      });
+      for (let i = 0; i < failures; i++)
+        app.get.mockRejectedValueOnce(
+          new ScanRequestError("로그인 재확인", 401),
+        );
+      app.get.mockResolvedValue(done);
+      vi.useFakeTimers();
+      try {
+        render(
+          <ScanApp
+            destination={{
+              a: OTHER,
+              submission: view.id,
+              page: 1,
+              part: "student",
+            }}
+            source={app}
+          />,
+        );
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        await act(() => vi.advanceTimersByTimeAsync(1200));
+        await act(() => vi.advanceTimersByTimeAsync(2500));
+        expect(app.get).toHaveBeenCalledTimes(3);
+        if (failures === 2) {
+          await act(() => vi.advanceTimersByTimeAsync(10000));
+          expect(app.get).toHaveBeenCalledTimes(3);
+          await act(async () => {
+            fireEvent.focus(window);
+          });
+          expect(app.get).toHaveBeenCalledTimes(4);
+        }
+        expect(screen.queryByText("로그인 재확인")).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it.each([400, 403, 409, 503])(
     "상태 읽기 %i — 같은 거절은 멈추고 일시 장애만 다시 읽는다",
     async (status) => {

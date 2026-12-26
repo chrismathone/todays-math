@@ -5,6 +5,7 @@
  * jsdom 은 폭을 모른다 — 넓은 화면의 달력(이름 «2026년 12월»)과 좁은 화면의 달력(이름 «과제 달력»)이 둘 다 서 있다.
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -517,6 +518,22 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
 });
 
 describe("영어 홈 — 따로 읽는다", () => {
+  it("401로 못 읽은 과제는 복귀 때 한 번 다시 확인한다", async () => {
+    const made = open({ scene: "clear", tasks: [task("다시 받은 과제")] });
+    made.reading.tasks.mockRejectedValueOnce(
+      new ReadingSourceError("로그인 확인 실패", 401, "UNAUTHORIZED"),
+    );
+    made.show();
+    const box = await todo();
+    await within(box).findByRole("alert");
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(made.reading.tasks).toHaveBeenCalledTimes(2);
+    expect(within(box).getByText("다시 받은 과제")).toBeVisible();
+    expect(within(box).queryByRole("alert")).toBeNull();
+  });
+
   it("거절된 과제만 자동 갱신을 멈추고 다시 불러오기는 직접 할 수 있다", async () => {
     const made = open({ scene: "clear" });
     made.reading.tasks.mockRejectedValueOnce(
