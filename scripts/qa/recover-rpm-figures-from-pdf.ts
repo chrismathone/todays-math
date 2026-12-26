@@ -28,7 +28,6 @@
  * - 붙인 뒤에는 `apply-missing-figure-lock.ts --revert --recovered` 로 잠금을 푼다.
  *   회수와 해제는 한 세트다(문서 16 §3.1).
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, writeFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -381,7 +380,7 @@ async function attach() {
   }
   let done = 0;
   for (const r of alive) {
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: r.problemId },
       data: { figureUrls: [r.publicPath], figureSource: "source" },
     });

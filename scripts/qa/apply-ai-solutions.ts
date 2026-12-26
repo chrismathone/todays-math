@@ -16,7 +16,6 @@
  *  · 원장은 **누적**한다(append) — 두 번째 회차가 첫 회차를 덮으면 되돌리기가
  *    죽는다(2026-08-20). 행이 줄면 멈춘다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -354,7 +353,7 @@ async function main() {
 
   let applied = 0;
   for (const f of filled) {
-    await updateProblemWithFormat(p, {
+    await p.problem.update({
       where: { id: f.id },
       data: { solution: f.after },
     });

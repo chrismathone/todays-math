@@ -188,25 +188,16 @@ describe("applyBackfill", () => {
           throw new Error("externalId 는 트랙 C 소유 컬럼 — 절대 쓰면 안 된다");
         }
         calls.push({ ids: where.id.in, data });
-        return where.id.in.map((id) => ({ id }));
+        return { count: where.id.in.length };
       },
     );
     return {
       calls,
       updateMany,
-      prisma: {
-        $transaction: (work: (tx: unknown) => unknown) =>
-          work({
-            problem: { updateManyAndReturn: updateMany },
-            $queryRawUnsafe: async (query: string, value: string) =>
-              JSON.parse(value).map((item: object) => ({
-                ...item,
-                content: "문항",
-                answer: "1",
-                familyKey: null,
-              })),
-          }),
-      } as unknown as Pick<PrismaClient, "$transaction">,
+      prisma: { problem: { updateMany } } as unknown as Pick<
+        PrismaClient,
+        "problem"
+      >,
     };
   }
 

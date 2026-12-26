@@ -290,6 +290,9 @@ describe("DB — 실제 트리거 위에서(PGlite · Prisma 경로) · 갱신 �
       ]),
     );
     expect(kept.result).toBe(1);
+    const { fillMissingActualFormats }=await import("@/lib/problem/writeActualFormat");
+    expect((await pg.query("SELECT actual_format FROM problem WHERE id=$1",[id(1)])).rows).toEqual([{actual_format:null}]);
+    await fillMissingActualFormats(client,[id(1)]);
     const proof = await pg.query(
       "SELECT actual_format, actual_format_version, actual_format_digest FROM problem WHERE id=$1",
       [id(1)],

@@ -30,10 +30,6 @@
  * 난이도 분포도 그대로다(심화 4행·응용 12행). 정답·해설은 **한 글자도 안 바꾼다** —
  * 해설은 이미 이 배치를 전제하고 있었고, 발문이 그것을 안 적었던 것이 결함이었다.
  */
-import {
-  updateProblemWithFormat,
-  updateProblemsWithFormat,
-} from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -123,7 +119,7 @@ async function main() {
         skipped += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { problemCode: r.code },
         data: { content: r.before },
       });
@@ -236,7 +232,7 @@ async function main() {
 
   let done = 0;
   for (const r of plan) {
-    const res = await updateProblemsWithFormat(prisma, {
+    const res = await prisma.problem.updateMany({
       // 지금 값이 내가 본 그 값일 때만 쓴다 — 그 사이 남이 고쳤으면 건드리지 않는다.
       where: { problemCode: r.code, content: r.before },
       data: { content: r.after },

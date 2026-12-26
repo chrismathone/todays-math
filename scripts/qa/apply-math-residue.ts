@@ -16,7 +16,6 @@
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-math-residue.ts --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-math-residue.ts --revert
  */
-import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { gunzipSync } from "node:zlib";
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -125,17 +124,7 @@ async function applyChunk(
      SET ${col} = v.after, updated_at = now()
      FROM (VALUES ${values}) AS v(id, before, after)
      WHERE p.id = v.id AND p.${col} = v.before`;
-  return prisma.$transaction(async (tx) => {
-    const changed = await tx.$queryRawUnsafe<{ id: string }[]>(
-      sql + " RETURNING p.id",
-      ...params,
-    );
-    await refreshActualFormats(
-      tx,
-      changed.map((r) => r.id),
-    );
-    return changed.length;
-  });
+  return prisma.$executeRawUnsafe(sql, ...params);
 }
 
 /** 바뀐 자리만 좁혀 보여 준다 — 긴 본문에서 무엇이 달라졌는지 눈으로 보려면 필요하다. */

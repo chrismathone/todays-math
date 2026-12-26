@@ -27,7 +27,6 @@
  *
  * 공유 Supabase 쓰기라 기본 차단이다 — `ALLOW_UNIT_FIX=1` 일 때만 쓴다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -142,7 +141,7 @@ async function main() {
     출제제외유지: [NO_FIGURE],
   };
 
-  await updateProblemWithFormat(prisma, {
+  await prisma.problem.update({
     where: { id: trig.id },
     // 단원이 맞고 그림도 있으니 출제 풀로 되돌린다.
     data: { unitId: dest.id, directUseAllowed: true },
@@ -160,7 +159,7 @@ async function revert() {
     return;
   }
   for (const m of ledger.이동) {
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: m.id },
       data: { unitId: m.fromUnitId, directUseAllowed: m.directUseAllowed },
     });

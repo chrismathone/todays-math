@@ -16,7 +16,6 @@
  *   npx tsx scripts/figure/strip-figure-text.ts            드라이런(집계만)
  *   npx tsx scripts/figure/strip-figure-text.ts --apply    실제 갱신
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 
 import { PrismaClient } from "@prisma/client";
@@ -109,7 +108,7 @@ async function main(): Promise<void> {
       continue;
     }
     if (APPLY) {
-      await updateProblemWithFormat(db, {
+      await db.problem.update({
         where: { id: r.id },
         data: { content: rebuilt },
       });

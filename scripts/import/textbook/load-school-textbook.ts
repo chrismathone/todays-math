@@ -65,7 +65,7 @@
  * 전부를 한꺼번에 잠그거나 목록으로 푸는 일은 `hold-school-textbook.ts`, 실린 것을 세는 일은 `census.ts`.
  */
 import {
-  refreshActualFormats,
+  fillMissingActualFormats,
   withActualFormat,
 } from "../../../src/lib/problem/writeActualFormat";
 import {
@@ -1071,24 +1071,22 @@ async function refresh(
     const batchLocks = batch.flatMap(
       (change) => locksByOrigin.get(change.id) ?? [],
     );
-    slotsLocked += await prisma.$transaction(
-      async (tx) => {
-        for (const change of batch) {
-          await tx.problem.update({
-            where: { id: change.id },
-            data: change.after,
-          });
-        }
-        await refreshActualFormats(
-          tx,
-          batch.map((change) => change.id),
-        );
-        return batchLocks.length
-          ? (await tx.problem.updateMany(lockDesignatedSlotsArgs(batchLocks)))
-              .count
-          : 0;
-      },
-      { timeout: 60_000 },
+    const results = await prisma.$transaction([
+      ...batch.map((change) =>
+        prisma.problem.update({
+          where: { id: change.id },
+          data: change.after,
+        }),
+      ),
+      ...(batchLocks.length
+        ? [prisma.problem.updateMany(lockDesignatedSlotsArgs(batchLocks))]
+        : []),
+    ]);
+    if (batchLocks.length)
+      slotsLocked += (results.at(-1) as { count: number }).count;
+    await fillMissingActualFormats(
+      prisma,
+      batch.map((change) => change.id),
     );
     done = Math.min(start + 200, changes.length);
     console.log(`  ${done}/${changes.length}`);

@@ -23,8 +23,6 @@
  *   「y축과 빗금 하나」였다. 막은 것은 리포트의 `장수과다_조각의심` 에 남는다.
  * - 쓰는 컬럼은 `figure_urls`, `figure_source` 뿐이다(트랙 A 소관).
  */
-import { require as tsRequire } from "tsx/cjs/api";
-const { refreshActualFormats } = tsRequire("../../src/lib/problem/writeActualFormat.ts",import.meta.url);
 import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -140,16 +138,13 @@ try {
   if (APPLY) {
     let done = 0;
     for (const t of todo) {
-      await db.$transaction(async tx => {
-        const changed = await tx.$executeRawUnsafe(
-          `update "problem"
-              set "figure_urls" = $1::text[], "figure_source" = 'source'
-            where id = $2::uuid and source = 'past_exam'`,
-          t.paths,
-          t.id,
-        );
-        if (changed) await refreshActualFormats(tx,[t.id]);
-      });
+      await db.$executeRawUnsafe(
+        `update "problem"
+            set "figure_urls" = $1::text[], "figure_source" = 'source'
+          where id = $2::uuid and source = 'past_exam'`,
+        t.paths,
+        t.id,
+      );
       done += 1;
       if (done % 200 === 0) console.log(`  … ${done}/${todo.length}`);
     }

@@ -22,7 +22,6 @@
  * ⑸ 되돌리기는 **지금 값이 우리가 쓴 값일 때만** 한다 — 그 사이 남이 고쳤으면
  *    손대지 않고 보고한다(2026-08-18 「같은 컬럼을 두 스크립트가 잠근다」).
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -309,7 +308,7 @@ async function runApply() {
 
   let wrote = 0;
   for (const r of p.rows) {
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: r.problemId },
       data: { [r.field]: r.after },
     });
@@ -357,7 +356,7 @@ async function runRevert() {
       continue;
     }
     if (APPLY) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: r.problemId },
         data: { [r.field]: r.before },
       });

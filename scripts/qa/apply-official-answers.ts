@@ -18,7 +18,6 @@
  *   npx tsx scripts/qa/apply-official-answers.ts --three-way           3자 확정분까지
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-official-answers.ts --apply
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -106,15 +105,11 @@ async function main(): Promise<void> {
   }
 
   console.log("── 공식 정답으로 교정 ──");
-  console.log(
-    `고른 것 ${picked.size} (구조 근거 ${picked.size - threeWayCount} · 3자 확정 ${threeWayCount})`,
-  );
+  console.log(`고른 것 ${picked.size} (구조 근거 ${picked.size - threeWayCount} · 3자 확정 ${threeWayCount})`);
   console.log(`  적용 가능 ${ready.length} · 보류 ${held.length}`);
   const byReason = new Map<string, number>();
-  for (const h of held)
-    byReason.set(h.reason, (byReason.get(h.reason) ?? 0) + 1);
-  for (const [reason, n] of byReason)
-    console.log(`     보류 사유 — ${reason} ${n}`);
+  for (const h of held) byReason.set(h.reason, (byReason.get(h.reason) ?? 0) + 1);
+  for (const [reason, n] of byReason) console.log(`     보류 사유 — ${reason} ${n}`);
   for (const item of ready.slice(0, 5)) {
     console.log(
       `   ${item.row.externalId.padEnd(9)} [${item.why}] ${JSON.stringify(item.row.ours).slice(0, 28)} → ${JSON.stringify(item.next).slice(0, 34)}`,
@@ -179,7 +174,7 @@ async function main(): Promise<void> {
         skipped += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: item.row.id },
         data: { answer: item.next },
       });

@@ -12,8 +12,6 @@
  * - `source='past_exam'` · `figure_urls`/`figure_source` 만 쓴다.
  * - 공유 DB 쓰기는 `--apply` + `ALLOW_SHARED_IMPORT=1` 둘 다 있을 때만. 게이트는 접속 앞.
  */
-import { require as tsRequire } from "tsx/cjs/api";
-const { refreshActualFormats } = tsRequire("../../src/lib/problem/writeActualFormat.ts",import.meta.url);
 import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -53,13 +51,10 @@ if (REVERT) {
       `select figure_urls from problem where id = $1::uuid`, r.id,
     );
     if (!now || JSON.stringify(now.figure_urls ?? []) !== JSON.stringify(r.after)) { skip += 1; continue; }
-    await db.$transaction(async tx => {
-      const changed = await tx.$executeRawUnsafe(
-        `update "problem" set "figure_urls" = $1::text[] where id = $2::uuid`,
-        r.before, r.id,
-      );
-      if (changed) await refreshActualFormats(tx,[r.id]);
-    });
+    await db.$executeRawUnsafe(
+      `update "problem" set "figure_urls" = $1::text[] where id = $2::uuid`,
+      r.before, r.id,
+    );
     back += 1;
   }
   console.log(`되돌림 ${back}행 · 값이 달라 건드리지 않음 ${skip}행`);
@@ -110,14 +105,11 @@ try {
 
     let done = 0;
     for (const t of todo) {
-      await db.$transaction(async tx => {
-        const changed = await tx.$executeRawUnsafe(
-          `update "problem" set "figure_urls" = $1::text[], "figure_source" = 'source'
-            where id = $2::uuid and source = 'past_exam' and coalesce(array_length("figure_urls",1),0) = 0`,
-          t.urls, t.id,
-        );
-        if (changed) await refreshActualFormats(tx,[t.id]);
-      });
+      await db.$executeRawUnsafe(
+        `update "problem" set "figure_urls" = $1::text[], "figure_source" = 'source'
+          where id = $2::uuid and source = 'past_exam' and coalesce(array_length("figure_urls",1),0) = 0`,
+        t.urls, t.id,
+      );
       done += 1;
       if (done % 100 === 0) console.log(`  … ${done}/${todo.length}`);
     }

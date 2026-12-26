@@ -10,10 +10,10 @@
  * · 토막은 그 칸에 **딱 한 번** 있어야 한다. 잠금 · 차시 · 난이도는 손대지 않는다.
  * · 정답 칸은 **같은 값의 다른 표기**로만 고친다 — 값이 같은지는 목록을 만드는 쪽이 검산한다.
  * · 고친 글이 제품 렌더러로 그려지고 죽은 역슬래시가 없어야 한다. 형식 판정(객관식 · 단답형)이 달라지면 멈춘다.
- * · 글이 바뀌면 방아쇠가 형식 칸과 부가 정보를 비운다 — 같은 거래에서 되넣는다(`fix-bank-josa.ts` 와 같은 방법).
+ * · 부가 정보는 본 쓰기에서 복원한다. 형식은 확정된 글로 다음 거래에서 채운다.
  * · 원장은 DB 보다 먼저 쓴다(덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
-import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { deadBackslashHits } from "../../src/lib/problem/latexIntegrity";
@@ -126,12 +126,12 @@ async function write(changes: Change[]): Promise<void> {
         if (metadata)
           await restoreProblemMetadata(tx, id, metadata, externalId);
       }
-      await refreshActualFormats(
-        tx,
-        changes.map((change) => change.id),
-      );
     },
     { timeout: 60_000, maxWait: 10_000 },
+  );
+  await fillMissingActualFormats(
+    db,
+    changes.map((change) => change.id),
   );
   const now = await db.problem.findMany({
     where: { id: { in: changes.map((change) => change.id) } },
@@ -143,8 +143,8 @@ async function write(changes: Change[]): Promise<void> {
       row.content === change.after.content &&
       row.solution === change.after.solution &&
       row.answer === change.after.answer &&
-      row.actualFormat !== null &&
-      row.actualFormatDigest === actualFormatDigest(row);
+      (row.actualFormat === null ||
+        row.actualFormatDigest === actualFormatDigest(row));
     console.log(
       same ? "되읽기 같음" : "되읽기 다름",
       change.problemCode,

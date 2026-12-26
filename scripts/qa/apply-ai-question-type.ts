@@ -41,7 +41,6 @@
  *    지금까지 AI 문항은 값이 널이라 **아무 표시도 안 나갔다** — 그게 정상이 아니라
  *    같은 결함의 다른 얼굴이다. 그래도 종이가 달라지는 일이니 보고에 적었다.
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -168,7 +167,7 @@ async function main() {
 
   let done = 0;
   for (const p of plan) {
-    const res = await updateProblemsWithFormat(prisma, {
+    const res = await prisma.problem.updateMany({
       // 지금도 널일 때만 쓴다 — 그 사이 다른 세션이 채웠으면 덮지 않는다.
       where: { id: p.id, questionType: null },
       data: { questionType: p.after },
@@ -187,7 +186,7 @@ async function revert() {
   let done = 0;
   const refused: string[] = [];
   for (const row of ledger.rows) {
-    const res = await updateProblemsWithFormat(prisma, {
+    const res = await prisma.problem.updateMany({
       // **우리가 쓴 값일 때만** 되돌린다 — 남의 변경을 덮지 않는다.
       where: { id: row.id, questionType: row.after },
       data: { questionType: row.before },

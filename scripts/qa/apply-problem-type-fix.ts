@@ -28,7 +28,6 @@
  *
  * 즉 **자격과 채점은 안 바뀌고, 구성과 순서와 화면 필터가 바뀐다.**
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
@@ -71,8 +70,9 @@ type BackupRow = {
 };
 
 async function gateOrExit(): Promise<boolean> {
-  const { allowSharedImport } =
-    await import("../../src/lib/import/classifyDatabaseUrl");
+  const { allowSharedImport } = await import(
+    "../../src/lib/import/classifyDatabaseUrl"
+  );
   const { inspectDatabaseTargets } = await import("../import/resolveDbTarget");
   const target = (await inspectDatabaseTargets()).selected;
   if (!target.canMigrateOrLoad && !allowSharedImport(target)) {
@@ -141,9 +141,9 @@ async function buildCandidates(): Promise<Cand[]> {
   for (const v of verdicts) {
     if (cur.get(v.id) !== "서술형") continue;
     if (!hwpCache.has(v.examId)) {
-      const qs: HwpQ[] =
-        JSON.parse(await readFile(`${HWP_DIR}/${v.examId}.json`, "utf-8"))
-          .questions ?? [];
+      const qs: HwpQ[] = JSON.parse(
+        await readFile(`${HWP_DIR}/${v.examId}.json`, "utf-8"),
+      ).questions ?? [];
       hwpCache.set(v.examId, new Map(qs.map((q) => [q.number, q])));
     }
     const q = hwpCache.get(v.examId)!.get(v.hwpNumber);
@@ -183,25 +183,14 @@ async function main(): Promise<void> {
     const { PrismaClient } = await import("@prisma/client");
     const prisma = new PrismaClient();
     try {
-      const now = await fetchRows(
-        prisma as never,
-        backup.rows.map((r) => r.id),
-      );
+      const now = await fetchRows(prisma as never, backup.rows.map((r) => r.id));
       let ok = 0;
       let same = 0;
       let other = 0;
       const changed: Record<string, number> = {};
       const OTHER: Array<keyof BackupRow> = [
-        "content",
-        "answer",
-        "solution",
-        "figureUrls",
-        "figureSource",
-        "externalId",
-        "unitId",
-        "score",
-        "difficulty",
-        "reviewStatus",
+        "content", "answer", "solution", "figureUrls", "figureSource",
+        "externalId", "unitId", "score", "difficulty", "reviewStatus",
       ];
       for (const b of backup.rows) {
         const cur = now.get(b.id);
@@ -219,9 +208,7 @@ async function main(): Promise<void> {
       }
       console.log("── problemType 정정 검증 ──");
       console.log(`백업 시각 ${backup.takenAt} · ${backup.rows.length}행`);
-      console.log(
-        `problemType — 의도대로 바뀜 ${ok} · 그대로 ${same} · 제3의 값 ${other}`,
-      );
+      console.log(`problemType — 의도대로 바뀜 ${ok} · 그대로 ${same} · 제3의 값 ${other}`);
       console.log(
         Object.keys(changed).length === 0
           ? "의도 밖 컬럼 — content 포함 10개 전부 **0건 변경**"
@@ -242,9 +229,7 @@ async function main(): Promise<void> {
     byMove.set(k, (byMove.get(k) ?? 0) + 1);
   }
   console.log("── problemType 정정 계획 ──");
-  console.log(
-    `대상 ${plan.length}행 · ${[...byMove].map(([k, n]) => `${k} ${n}`).join(" · ")}`,
-  );
+  console.log(`대상 ${plan.length}행 · ${[...byMove].map(([k, n]) => `${k} ${n}`).join(" · ")}`);
 
   // 수가 흔들리는 구간이다(26 → 39 로 정정한 적이 있다). 예상과 다르면 **멈춘다.**
   if (plan.length !== expect) {
@@ -259,10 +244,7 @@ async function main(): Promise<void> {
     const { PrismaClient } = await import("@prisma/client");
     const prisma = new PrismaClient();
     try {
-      const current = await fetchRows(
-        prisma as never,
-        plan.map((p) => p.id),
-      );
+      const current = await fetchRows(prisma as never, plan.map((p) => p.id));
       await mkdir("scripts/qa/reports", { recursive: true });
       await writeFile(
         BACKUP,
@@ -276,9 +258,7 @@ async function main(): Promise<void> {
         }),
         "utf-8",
       );
-      console.log(
-        `백업 완료 — ${BACKUP} · ${current.size}행 (계획 ${plan.length}행)`,
-      );
+      console.log(`백업 완료 — ${BACKUP} · ${current.size}행 (계획 ${plan.length}행)`);
     } finally {
       await prisma.$disconnect();
     }
@@ -291,9 +271,7 @@ async function main(): Promise<void> {
   }
 
   if (!existsSync(BACKUP)) {
-    console.log(
-      `\n중단 — 백업이 없습니다(${BACKUP}). 먼저 --backup-only 를 도세요.`,
-    );
+    console.log(`\n중단 — 백업이 없습니다(${BACKUP}). 먼저 --backup-only 를 도세요.`);
     return;
   }
   const backup = JSON.parse(await readFile(BACKUP, "utf-8")) as {
@@ -308,9 +286,7 @@ async function main(): Promise<void> {
     );
     return;
   }
-  console.log(
-    `백업 확인 — ${BACKUP} · ${backup.rows.length}행 · ${backup.takenAt}`,
-  );
+  console.log(`백업 확인 — ${BACKUP} · ${backup.rows.length}행 · ${backup.takenAt}`);
 
   const { PrismaClient } = await import("@prisma/client");
   const prisma = new PrismaClient();
@@ -319,7 +295,7 @@ async function main(): Promise<void> {
     let skipped = 0;
     for (const p of plan) {
       // 지금도 여전히 `서술형` 인 행만 바꾼다 — 남이 그 사이 고쳤으면 덮지 않는다.
-      const r = await updateProblemsWithFormat(prisma, {
+      const r = await prisma.problem.updateMany({
         where: { id: p.id, problemType: "서술형" },
         data: { problemType: p.to },
       });

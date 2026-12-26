@@ -1,5 +1,4 @@
 /** New existing-family operator. Old R2/R5 frozen138/no-existing-family protections are unchanged. */
-import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -955,8 +954,6 @@ export async function executeBounded(
             proof.key,
           );
         }
-        // 짝의 증명이 끝나고 최종 키를 쓴 뒤에만 형식을 확정한다.
-        await refreshActualFormats(tx, changed);
         const back = await readBoundedScope(tx, before.unitIds, ids, externals);
         validateFrozenScope(baseline, back, rows, uuids);
         if (!ids.every((id) => back.some((row) => row.id === id)))

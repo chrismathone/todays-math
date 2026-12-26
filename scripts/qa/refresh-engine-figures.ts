@@ -51,10 +51,7 @@
  * ⚠️ **셰이드마다 원장 파일이 다르다**(`--shard 1/3` → `…-1of3.json.gz`).
  *    병렬 세션이 같은 파일을 쓰면 서로 덮는다.
  */
-import {
-  refreshActualFormats,
-  updateProblemWithFormat,
-} from "../../src/lib/problem/writeActualFormat";
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -389,20 +386,18 @@ async function run(planFile: string, doApply: boolean): Promise<void> {
   for (let i = 0; i < changes.length; i += 100) {
     const part = changes.slice(i, i + 100);
     await prisma.$transaction(
-      async (tx) => {
-        for (const c of part)
-          await tx.problem.update({
-            where: { id: c.problemId },
-            data: { figureSvg: c.after, figureSource: "engine" },
-          });
-        await refreshActualFormats(
-          tx,
-          part.map((c) => c.problemId),
-        );
-      },
-      { timeout: 60000 },
+      part.map((c) =>
+        prisma.problem.update({
+          where: { id: c.problemId },
+          data: { figureSvg: c.after, figureSource: "engine" },
+        }),
+      ),
     );
   }
+  await fillMissingActualFormats(
+    prisma,
+    changes.map((c) => c.problemId),
+  );
   console.log(`덮음 ${changes.length}건`);
 
   // ── ⑺ 🔴 믿지 않고 다시 읽는다 ─────────────────────────────────────────
@@ -437,6 +432,7 @@ async function revert(ledgerFile: string): Promise<void> {
   for (const r of led.rows) last.set(r.problemId, r.after);
 
   const ids = [...first.keys()];
+  const changed: string[] = [];
   let restored = 0;
   let skipped = 0;
   for (let i = 0; i < ids.length; i += 200) {
@@ -451,13 +447,15 @@ async function revert(ledgerFile: string): Promise<void> {
         skipped += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: p.id },
         data: { figureSvg: first.get(p.id)!.before },
       });
       restored += 1;
+      changed.push(p.id);
     }
   }
+  await fillMissingActualFormats(prisma, changed);
   console.log(`되돌림 ${restored} · 남이 고쳐서 건너뜀 ${skipped}`);
 }
 

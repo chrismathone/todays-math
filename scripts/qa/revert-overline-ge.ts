@@ -19,7 +19,6 @@
  *   npx tsx scripts/qa/revert-overline-ge.ts              드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/revert-overline-ge.ts --apply
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -71,7 +70,7 @@ async function main() {
     if (!apply) continue;
 
     // 현재 값이 읽은 것과 같을 때만 쓴다 — 그 사이 누가 바꿨으면 건드리지 않는다.
-    const updated = await updateProblemsWithFormat(prisma, {
+    const updated = await prisma.problem.updateMany({
       where: { id: row.id, content: row.content },
       data: { content: after },
     });

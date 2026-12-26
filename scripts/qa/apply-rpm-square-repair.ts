@@ -20,7 +20,6 @@
  * **건드리지 않고 보고만** 한다. 되돌릴 때도 같다 — 지금 값이 «내가 쓴 값»일
  * 때만 되돌린다. 그래야 남의 수정을 밟지 않는다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFile, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -103,7 +102,7 @@ async function main(): Promise<void> {
           continue;
         }
         if (apply)
-          await updateProblemWithFormat(prisma, {
+          await prisma.problem.update({
             where: { id: r.id },
             data: { [r.field]: r.before },
           });
@@ -186,7 +185,7 @@ async function main(): Promise<void> {
 
     let done = 0;
     for (const r of ready) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: r.id },
         data: { [r.field]: r.after },
       });

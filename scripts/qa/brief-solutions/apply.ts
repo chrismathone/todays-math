@@ -13,7 +13,7 @@
  *   같은 거래에서 바꾸기 전 행을 되넣고, 되읽어 같은지 본다.
  * · 원장은 DB 보다 먼저 쓴다(회차마다 새 파일 · 덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
-import { refreshActualFormats } from "../../../src/lib/problem/writeActualFormat";
+import { fillMissingActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import {
@@ -119,7 +119,6 @@ async function write(changes: Change[]): Promise<void> {
           const snapshot = kept.get(change.id);
           if (snapshot) await restoreProblemMetadata(tx, change.id, snapshot);
         }
-        await refreshActualFormats(tx, ids);
         const now = await readProblemMetadata(tx, ids);
         for (const [id, snapshot] of kept)
           if (now.get(id) !== snapshot)
@@ -127,6 +126,7 @@ async function write(changes: Change[]): Promise<void> {
       },
       { timeout: 60_000, maxWait: 10_000 },
     );
+    await fillMissingActualFormats(db, ids);
     console.log(`${Math.min(i + CHUNK, changes.length)}/${changes.length}`);
   }
 }

@@ -11,12 +11,11 @@
  * — 이 스크립트가 직접 원본 JSON 파일을 읽지 않는다.
  *
  * ⚠️ `externalId` 는 트랙 C 소유 컬럼이다 — 이 스크립트는 **읽기만** 하고 절대
- *    쓰지 않는다. `applyBackfill` 은 유형을 바꾼 뒤 형식 세 칸을 다시 계산한다.
+ *    쓰지 않는다. `applyBackfill` 은 `questionType` 한 필드만 UPDATE 한다.
  *
  *   npx tsx scripts/qa/backfill-question-type.ts                드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/backfill-question-type.ts --apply
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { PrismaClient } from "@prisma/client";
 
 import type {
@@ -124,17 +123,18 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 /**
- * 유형을 고친 행만 되받고 같은 거래에서 DB 방아쇠가 지운 형식을 복구한다.
- * 외부 ID는 쓰지 않는다.
+ * 계획된 UPDATE 를 실행한다. `questionType` 한 필드만 쓴다 — 절대 `externalId` 를
+ * 건드리지 않는다(트랙 C 소유, 위 파일 헤더 참조).
  *
  * **유형별로 묶어 `updateMany` 로 쓴다.** 한 건씩 쓰면 실데이터 29,622건에 공유 DB
  * 풀러 왕복이 29,622회라 수십 분이 걸리고, 중간에 끊기면 어디까지 갔는지 알 수 없다.
  * 유형은 3가지뿐이라 배치로 자르면 왕복이 60회 남짓으로 줄어든다.
  *
- * 큰 작업을 끊어 재개할 수 있도록 한 묶음씩만 거래로 묶는다.
+ * 트랜잭션으로 묶지는 않는다 — 이 백필은 멱등이라(이미 같은 값이면 계획에서 빠진다)
+ * 끊긴 자리에서 다시 돌리면 된다. 3만 행을 한 트랜잭션에 묶는 쪽이 더 위험하다.
  */
 export async function applyBackfill(
-  prisma: Pick<PrismaClient, "$transaction">,
+  prisma: Pick<PrismaClient, "problem">,
   updates: BackfillPlan["updates"],
   onProgress?: (done: number, total: number) => void,
 ): Promise<number> {
@@ -148,7 +148,7 @@ export async function applyBackfill(
   let done = 0;
   for (const [questionType, ids] of byType) {
     for (const batch of chunk(ids, BACKFILL_BATCH_SIZE)) {
-      const result = await updateProblemsWithFormat(prisma, {
+      const result = await prisma.problem.updateMany({
         where: { id: { in: batch } },
         data: { questionType },
       });

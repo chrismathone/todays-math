@@ -20,7 +20,6 @@
  *   npx tsx scripts/qa/restore-sub-questions.ts --json out.json        대상 목록까지 파일로
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/restore-sub-questions.ts --apply
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -251,7 +250,7 @@ async function main(): Promise<void> {
 
     let updated = 0;
     for (const target of targets) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: target.id },
         data: { content: target.content },
       });

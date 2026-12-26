@@ -13,7 +13,6 @@
  *
  * 되돌릴 수 있게 바꾸기 전 값을 `scripts/qa/reports/answer-glyph-backup.json` 에 남긴다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -52,13 +51,8 @@ async function main(): Promise<void> {
     for (const row of unknown.slice(0, 5)) {
       const codes = [...row.answer]
         .filter((ch) => UNMAPPED.test(ch))
-        .map(
-          (ch) =>
-            `U+${(ch.codePointAt(0) as number).toString(16).toUpperCase()}`,
-        );
-      console.log(
-        `   ${row.externalId ?? row.id} ${row.source} ${codes.join(",")}`,
-      );
+        .map((ch) => `U+${(ch.codePointAt(0) as number).toString(16).toUpperCase()}`);
+      console.log(`   ${row.externalId ?? row.id} ${row.source} ${codes.join(",")}`);
     }
     for (const row of fixable.slice(0, 3)) {
       console.log(
@@ -85,9 +79,7 @@ async function main(): Promise<void> {
     console.log(`백업 → ${BACKUP}`);
 
     if (!apply) {
-      console.log(
-        "\n드라이런이다. 반영하려면 --apply (+ ALLOW_SHARED_IMPORT=1)",
-      );
+      console.log("\n드라이런이다. 반영하려면 --apply (+ ALLOW_SHARED_IMPORT=1)");
       return;
     }
     const inspection = await inspectDatabaseTargets();
@@ -109,14 +101,12 @@ async function main(): Promise<void> {
         select: { answer: true },
       });
       if (current?.answer !== row.answer) {
-        console.log(
-          `   건너뜀 ${row.externalId ?? row.id} — 그 사이 값이 바뀌었다`,
-        );
+        console.log(`   건너뜀 ${row.externalId ?? row.id} — 그 사이 값이 바뀌었다`);
         skipped += 1;
         continue;
       }
       const after = repairGlyphs(row.answer);
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: row.id },
         data: { answer: after },
       });

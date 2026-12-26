@@ -22,7 +22,6 @@
  *
  * ⚠️ 공유 DB(D-31). 기본은 드라이런. 되돌리기 원장을 **DB 보다 먼저** 쓴다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -292,7 +291,7 @@ async function main(): Promise<void> {
 
     let n = 0;
     for (const l of ledger) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: l.id },
         data: { solution: l.after },
       });
@@ -322,7 +321,7 @@ async function revert(prisma: PrismaClient, apply: boolean): Promise<void> {
       continue;
     }
     if (apply)
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: r.id },
         data: { solution: r.before },
       });

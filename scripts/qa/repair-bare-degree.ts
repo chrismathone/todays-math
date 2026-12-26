@@ -16,7 +16,6 @@
  *
  * 되돌리기 목록은 이 단계 것만 `scripts/qa/applied/phase5-bare-latex.json` 에 남긴다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -71,7 +70,9 @@ async function main(): Promise<void> {
     console.log(
       `  출처별 ${[...bySource].map(([s, n]) => `${s} ${n}`).join(" · ")}`,
     );
-    console.log(`  수식 구간 안에만 있어 건드리지 않는 문항 ${untouched}건`);
+    console.log(
+      `  수식 구간 안에만 있어 건드리지 않는 문항 ${untouched}건`,
+    );
     console.log("\n치환 전후 표본:");
     for (const x of ready.slice(0, 5)) {
       console.log(
@@ -120,13 +121,11 @@ async function main(): Promise<void> {
         select: { answer: true },
       });
       if (current?.answer !== x.row.answer) {
-        console.log(
-          `   건너뜀 ${x.row.externalId ?? x.row.id} — 그 사이 값이 바뀌었다`,
-        );
+        console.log(`   건너뜀 ${x.row.externalId ?? x.row.id} — 그 사이 값이 바뀌었다`);
         skipped += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: x.row.id },
         data: { answer: x.next },
       });

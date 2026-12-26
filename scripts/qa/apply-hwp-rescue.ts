@@ -29,7 +29,6 @@
  * 이 자는 **본문·정답만** 바꾸고 그 컬럼은 손대지 않는다 — 같은 컬럼을 두 원장이
  * 잠그면 한쪽을 되돌릴 때 다른 쪽이 풀린다(CLAUDE.md 2026-08-18).
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import {
   existsSync,
   mkdirSync,
@@ -335,11 +334,12 @@ async function main(): Promise<void> {
   for (const r of merged.rows) {
     // **지금 값이 우리가 아는 값일 때만** 쓴다 — 그 사이 누가 고쳤으면 그대로 둔다.
     const [from, to] = REVERT ? [r.after, r.before] : [r.before, r.after];
-    const result = await updateProblemsWithFormat(prisma, {
-      where: { id: r.id, content: from },
-      data: { content: to },
-    });
-    n += result.count;
+    n += await prisma.$executeRawUnsafe(
+      `UPDATE problem SET content = $1 WHERE id = $2::uuid AND content = $3`,
+      to,
+      r.id,
+      from,
+    );
   }
   console.log(
     `${REVERT ? "되돌린" : "교체한"} 행 ${n} / ${merged.rows.length}`,

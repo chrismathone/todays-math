@@ -21,7 +21,6 @@
  *    아니라 매 행 확인이다. ⑵ 보기 수가 달라지면 안 바꾼다. ⑶ 원장을 **DB 보다 먼저**
  *    쓰고, 되돌리기는 **지금 값이 우리가 쓴 값일 때만** 한다(D-31 · 되돌리기 원장 규약).
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -107,7 +106,7 @@ async function main(): Promise<void> {
         skip += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: r.id },
         data: { content: r.before },
       });
@@ -166,7 +165,7 @@ async function main(): Promise<void> {
     "utf8",
   );
   for (const r of todo)
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: r.id },
       data: { content: r.after },
     });

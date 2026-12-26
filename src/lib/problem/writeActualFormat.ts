@@ -37,14 +37,18 @@ type Transaction =
   | Pick<Prisma.TransactionClient, "$queryRawUnsafe">
   | Pick<Prisma.TransactionClient, "$queryRaw">
   | { query<T extends object>(sql: string, params: string[]): Promise<T[]> };
-type Saved = Input & { id: string };
+type Saved = Input & {
+  id: string;
+  format: string | null;
+  version: string | null;
+  digest: string | null;
+};
 
-/** 같은 거래 안에서 마지막 글·묶음 키 UPDATE가 끝난 뒤 부른다.
- * BEFORE 트리거가 묶음 키와 형식 칸을 함께 지울 수 있으므로 저장된 입력으로 다시 판정한다.
- * updated_at 등 업무 값은 건드리지 않는다. 누락되면 전체 거래를 되돌린다. */
+/** 잠근 행의 최종 묶음 키로 판정한다. 등록과 묶음 검증은 기존 거래에서 호출할 수 있다. */
 export async function refreshActualFormats(
   tx: Transaction,
   ids: readonly string[],
+  mode: "verify" | "missing" = "verify",
 ) {
   const query = <T extends object>(sql: Prisma.Sql) => {
     if ("query" in tx) return tx.query<T>(sql.text, sql.values.map(String));
@@ -52,17 +56,26 @@ export async function refreshActualFormats(
     return tx.$queryRawUnsafe<T[]>(sql.text, ...sql.values);
   };
   const unique = [...new Set(ids)];
-  for (let i = 0; i < unique.length; i += 500) {
-    const batch = unique.slice(i, i + 500);
+  for (let i = 0; i < unique.length; i += 200) {
+    const batch = unique.slice(i, i + 200);
     const rows =
       await query<Saved>(Prisma.sql`SELECT p.id::text AS id, p.content, p.answer,
       p.question_type AS "questionType", p.problem_type AS "problemType",
-      p.family_key AS "familyKey", p.question_group_key AS "questionGroupKey"
+      p.family_key AS "familyKey", p.question_group_key AS "questionGroupKey",
+      p.actual_format AS format, p.actual_format_version AS version, p.actual_format_digest AS digest
       FROM public.problem p WHERE p.id IN (SELECT id FROM jsonb_populate_recordset(NULL::public.problem,${JSON.stringify(batch.map((id) => ({ id })))}::jsonb))
+      ${mode === "missing" ? Prisma.sql`AND p.actual_format IS NULL` : Prisma.empty}
       ORDER BY p.id FOR UPDATE`);
-    if (rows.length !== batch.length) throw new Error("FORMAT_ROW_MISSING");
-    const facts = rows.map((row) => {
+    if (mode === "verify" && rows.length !== batch.length)
+      throw new Error("FORMAT_ROW_MISSING");
+    const facts = rows.flatMap((row) => {
       const fact = classifyFact(row);
+      if (
+        row.format === fact.actualFormat &&
+        row.version === fact.actualFormatVersion &&
+        row.digest === fact.actualFormatDigest
+      )
+        return [];
       return {
         id: row.id,
         actual_format: fact.actualFormat,
@@ -70,44 +83,49 @@ export async function refreshActualFormats(
         actual_format_digest: fact.actualFormatDigest,
       };
     });
+    if (!facts.length) continue;
     const saved = await query<{
       id: string;
     }>(Prisma.sql`UPDATE public.problem p SET actual_format=f.actual_format,
         actual_format_version=f.actual_format_version, actual_format_digest=f.actual_format_digest
       FROM jsonb_populate_recordset(NULL::public.problem,${JSON.stringify(facts)}::jsonb) f
       WHERE p.id=f.id RETURNING p.id::text AS id`);
-    if (saved.length !== batch.length) throw new Error("FORMAT_WRITE_MISMATCH");
+    if (saved.length !== facts.length) throw new Error("FORMAT_WRITE_MISMATCH");
   }
 }
 
-/** 별도 거래가 없는 단건 보정 도구의 적용·되돌림. */
-export function updateProblemWithFormat(
-  db: PrismaClient,
-  args: Pick<Prisma.ProblemUpdateArgs, "where" | "data">,
-) {
-  return db.$transaction(async (tx) => {
-    const row = await tx.problem.update({
-      where: args.where,
-      data: args.data,
-      select: { id: true },
-    });
-    await refreshActualFormats(tx, [row.id]);
-  });
-}
+type Host =
+  | {
+      $transaction<T>(
+        work: (tx: Pick<Prisma.TransactionClient, "$queryRaw">) => Promise<T>,
+        options: { timeout: number; maxWait: number },
+      ): Promise<T>;
+    }
+  | {
+      transaction<T>(
+        work: (tx: Extract<Transaction, { query: unknown }>) => Promise<T>,
+        options: { timeout: number; maxWait: number },
+      ): Promise<T>;
+    };
 
-export function updateProblemsWithFormat(
-  db: Pick<PrismaClient, "$transaction">,
-  args: Prisma.ProblemUpdateManyArgs,
+/** 본 쓰기와 원장이 끝난 뒤 빈 행만 채운다. 실패한 묶음은 빈 칸 명령이 다시 맡는다. */
+export async function fillMissingActualFormats(
+  db: Host,
+  ids: readonly string[],
 ) {
-  return db.$transaction(async (tx) => {
-    const rows = await tx.problem.updateManyAndReturn({
-      ...args,
-      select: { id: true },
-    });
-    await refreshActualFormats(
-      tx,
-      rows.map((row) => row.id),
-    );
-    return { count: rows.length };
-  });
+  const unique = [...new Set(ids)];
+  for (let start = 0; start < unique.length; start += 200) {
+    const batch = unique.slice(start, start + 200);
+    const fill = (tx: Transaction) =>
+      refreshActualFormats(tx, batch, "missing");
+    const limits = { timeout: 20_000, maxWait: 5_000 };
+    try {
+      if ("transaction" in db) await db.transaction(fill, limits);
+      else await db.$transaction(fill, limits);
+    } catch {
+      console.warn(
+        `문항 저장 완료 · 형식 재확인 대상 ${batch.length}행 · scripts/db/backfill-problem-actual-format.ts --missing-only`,
+      );
+    }
+  }
 }

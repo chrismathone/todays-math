@@ -39,7 +39,6 @@
  * **규율은 똑같다**: DB 보다 먼저 쓰고 · 누적만 하고 · 커밋되는지 스스로 확인하고
  * · 지금 값이 자기가 쓴 값일 때만 되돌린다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -359,7 +358,7 @@ async function main() {
     });
     // 🔴 **원장이 DB 보다 먼저다.**
     saveLedger({ ...led, rows: [...byId.values()] }, prevCount);
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: m.row.id },
       data: { content: m.r.content, solution: m.r.solution },
     });
@@ -469,7 +468,7 @@ async function revert() {
       skipped += 1;
       continue;
     }
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: r.problemId },
       data: { content: r.beforeContent, solution: r.beforeSolution },
     });

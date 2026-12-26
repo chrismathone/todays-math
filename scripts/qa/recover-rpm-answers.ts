@@ -30,7 +30,6 @@
  *   npx tsx scripts/qa/recover-rpm-answers.ts --fix-existing      교정 대상까지 집계
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/recover-rpm-answers.ts --apply
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { pathToFileURL } from "node:url";
 
 import { PrismaClient } from "@prisma/client";
@@ -467,7 +466,7 @@ async function main(): Promise<void> {
     }
     let updated = 0;
     for (const target of targets) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: target.id },
         data: { answer: target.answer },
       });

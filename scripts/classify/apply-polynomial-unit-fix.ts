@@ -43,7 +43,6 @@
  *
  * 공유 Supabase 쓰기라 기본 차단이다 — `ALLOW_UNIT_FIX=1` + `--apply` 둘 다 있어야 쓴다(D-31).
  */
-import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -172,7 +171,7 @@ async function main() {
     let skipped = 0;
     for (const r of ledger.rows) {
       // 지금 값이 **자기가 쓴 값일 때만** 되돌린다 — 남이 그 사이 옮겼으면 안 건드린다.
-      const res = await updateProblemsWithFormat(prisma, {
+      const res = await prisma.problem.updateMany({
         where: { id: r.id, unitId: r.toUnitId },
         data: { unitId: r.fromUnitId },
       });
@@ -263,7 +262,7 @@ async function main() {
 
   let moved = 0;
   for (const r of next) {
-    const res = await updateProblemsWithFormat(prisma, {
+    const res = await prisma.problem.updateMany({
       where: { id: r.id, unitId: r.fromUnitId },
       data: { unitId: r.toUnitId },
     });

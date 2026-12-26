@@ -7,7 +7,6 @@
  * 재배정 뒤에도 `pending` + `directUseAllowed=false`으로 남긴다. 단원은 바로잡되
  * 사람이 내용을 다시 승인하기 전에는 어떤 학년 시험에도 자동 출제하지 않는다.
  */
-import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { PrismaClient } from "@prisma/client";
 
 // Administrative repairs should prefer the direct endpoint; the pooled URL can
@@ -152,23 +151,16 @@ async function main() {
   }
 
   await prisma.$transaction(
-    async (tx) => {
-      for (const target of changes) {
-        await tx.problem.update({
-          where: { id: target.id },
-          data: {
-            unitId: target.unitId,
-            reviewStatus: "pending",
-            directUseAllowed: false,
-          },
-        });
-      }
-      await refreshActualFormats(
-        tx,
-        changes.map((c) => c.id),
-      );
-    },
-    { timeout: 60000 },
+    changes.map((target) =>
+      prisma.problem.update({
+        where: { id: target.id },
+        data: {
+          unitId: target.unitId,
+          reviewStatus: "pending",
+          directUseAllowed: false,
+        },
+      }),
+    ),
   );
   const remainingEligible = await prisma.problem.count({
     where: {

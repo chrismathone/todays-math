@@ -28,7 +28,7 @@ export async function scanBackfill(tx: SqlClient, batchSize = 500, observe?: (ro
   const counts = Object.fromEntries(FORMAT_VALUES.map((f) => [f, 0])) as Record<string, number>;
   const targets = { ...counts };
   const sampleRows: FormatRow[] = [];
-  let rows = 0, alreadyCurrent = 0, evidenceMismatches = 0, shortcutRows = 0;
+  let missingRows = 0, rows = 0, alreadyCurrent = 0, evidenceMismatches = 0, shortcutRows = 0;
   let cursor: string | null = null, corpusDigest = sha256("problem-format-corpus-v1");
   while (true) {
     const page = await readPage(tx, cursor, batchSize, columnsPresent);
@@ -43,6 +43,7 @@ export async function scanBackfill(tx: SqlClient, batchSize = 500, observe?: (ro
       if (counts[actualFormat] < 3) sampleRows.push(row);
       counts[actualFormat]++;
       rows++;
+      if (row.actualFormat === null) missingRows++;
       if (matchesFact(row, fact)) alreadyCurrent++;
       else targets[actualFormat]++;
       corpusDigest = sha256(`${corpusDigest}:${row.id}:${fact.actualFormatDigest}:${actualFormat}`);
@@ -61,7 +62,7 @@ export async function scanBackfill(tx: SqlClient, batchSize = 500, observe?: (ro
   const elapsedMs = Math.round(performance.now() - started);
   return {
     mode: "dry-run" as const, capturedAt, serverVersion: server.version, transactionReadOnly: true, scope: { pool: visiblePool },
-    version, columnsPresent, rows, counts, targets, alreadyCurrent,
+    missingRows, version, columnsPresent, rows, counts, targets, alreadyCurrent,
     unknown: counts.unknown, shortcutRows, evidenceMismatches, samples,
     sampleMismatches: samples.filter((s) => !s.rereadMatch).length, corpusDigest, elapsedMs,
     estimate: {
@@ -154,11 +155,13 @@ export async function retryChunk(
 }
 
 export async function updateLockedRows(tx: SqlClient, rows: readonly FormatRow[], version: string,
-  journal: (entries: unknown) => void): Promise<number> {
+  journal: (entries: unknown) => void, missingOnly = false): Promise<number> {
+  if (rows.length > 200) throw new Error("INVALID_BATCH_SIZE");
   if (!rows.length) return 0;
   const current = await tx.$queryRaw<FormatRow[]>(Prisma.sql`SELECT ${inputSelect}, ${cachedSelect}
     FROM public.problem p WHERE p.id IN (${Prisma.join(rows.map((r) => Prisma.sql`${r.id}::uuid`))})
-      AND p.pool=${visiblePool}::problem_pool ORDER BY p.id FOR UPDATE`);
+      AND p.pool=${visiblePool}::problem_pool
+      ${missingOnly ? Prisma.sql`AND p.actual_format IS NULL` : Prisma.empty} ORDER BY p.id FOR UPDATE`);
   const patches = current.flatMap((row) => {
     // Rule hashes have no ordering. Never let an older checkout replace another
     // rule version merely because it reread and locked that newer result.
@@ -203,10 +206,11 @@ export async function updateLockedRows(tx: SqlClient, rows: readonly FormatRow[]
 }
 
 export function parseBackfillArgs(args: string[], env: { ALLOW_SHARED_IMPORT?: string } = { ALLOW_SHARED_IMPORT: process.env.ALLOW_SHARED_IMPORT }) {
-  let apply = false, batchSize = 500, stateFile: string | undefined, reportFile: string | undefined;
+  let apply = false, missingOnly = false, batchSize = 500, stateFile: string | undefined, reportFile: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--apply") apply = true;
+    else if (arg === "--missing-only") missingOnly = true;
     else if (["--batch-size", "--state", "--report"].includes(arg)) {
       const value = args[++i];
       if (!value || value.startsWith("--")) throw new Error("MISSING_ARGUMENT_VALUE");
@@ -223,7 +227,8 @@ export function parseBackfillArgs(args: string[], env: { ALLOW_SHARED_IMPORT?: s
     if (new Set(reserved).size !== reserved.length || (reportFile && reserved.includes(canonicalFile(reportFile))))
       throw new Error("REPORT_STATE_PATH_COLLISION");
   }
-  return { apply, batchSize, stateFile, reportFile };
+  if (apply || missingOnly) batchSize = Math.min(batchSize, 200);
+  return { apply, missingOnly, batchSize, stateFile, reportFile };
 }
 
 async function main() {
@@ -232,6 +237,7 @@ async function main() {
   try {
     const preflight = await readOnly(db, (tx) => scanBackfill(tx, args.batchSize));
     if (args.reportFile) durableJson(args.reportFile, preflight);
+    if (args.missingOnly) console.log(`형식 빈 행 ${preflight.missingRows}개 · 묶음 한도 ${args.batchSize}행`);
     console.log(JSON.stringify(preflight, null, 2));
     if (preflight.evidenceMismatches || preflight.sampleMismatches) throw new Error("BACKFILL_PREFLIGHT_MISMATCH");
     if (!args.apply) return;
@@ -260,20 +266,21 @@ async function main() {
       while (true) {
         const page = await readPage(db, cursor, args.batchSize, true);
         if (!page.length) break;
-        written += await retryChunk(page, state, (chunk) => db.$transaction(async (tx) => {
+        const targets = args.missingOnly ? page.filter((row) => row.actualFormat === null) : page;
+        written += await retryChunk(targets, state, (chunk) => db.$transaction(async (tx) => {
           await tx.$executeRaw`SET LOCAL lock_timeout='3s'`;
-          return updateLockedRows(tx, chunk, preflight.version, (entries) => appendJournal(`${stateFile}.before.jsonl`, entries));
+          return updateLockedRows(tx, chunk, preflight.version, (entries) => appendJournal(`${stateFile}.before.jsonl`, entries), args.missingOnly);
         }, { timeout: 30_000, maxWait: 20_000 }), persist);
         scanned += page.length;
         cursor = page[page.length - 1].id;
       }
       const failureObservations = new Map<string, { digest: string; current: boolean }>();
       const final = await readOnly(db, (tx) => scanBackfill(tx, args.batchSize, (row, fact) => {
-        if (state.failures[row.id]) failureObservations.set(row.id, { digest: fact.actualFormatDigest, current: matchesFact(row, fact) });
+        if (state.failures[row.id] && (!args.missingOnly || row.actualFormat === null)) failureObservations.set(row.id, { digest: fact.actualFormatDigest, current: matchesFact(row, fact) });
       }));
       const reconciledFailures = reconcileFailures(state, failureObservations);
       const abandonedAfter3 = Object.values(state.failures).filter((f) => f.attempts >= 3).length;
-      state.completed = abandonedAfter3 === 0 && final.rows === final.alreadyCurrent && final.evidenceMismatches === 0 && final.sampleMismatches === 0;
+      state.completed = abandonedAfter3 === 0 && (args.missingOnly ? final.missingRows === 0 : final.rows === final.alreadyCurrent) && final.evidenceMismatches === 0 && final.sampleMismatches === 0;
       persist();
       const result = { mode: "apply", scanned, writtenThisRun: written, abandonedAfter3, reconciledFailures, completed: state.completed, final };
       if (args.reportFile) durableJson(args.reportFile, result);

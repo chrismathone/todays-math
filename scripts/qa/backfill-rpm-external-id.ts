@@ -33,7 +33,6 @@
  *   npx tsx scripts/qa/backfill-rpm-external-id.ts --json out.json    매칭표까지 파일로
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/backfill-rpm-external-id.ts --apply
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { PrismaClient } from "@prisma/client";
 
 import { allowSharedImport } from "../../src/lib/import/classifyDatabaseUrl";
@@ -79,17 +78,9 @@ export type UnresolvedReason =
 
 export interface MatchResult {
   /** 채울 수 있는 것 — `problemId → sourceId`. */
-  fills: Array<{
-    problemId: string;
-    sourceId: string;
-    basis: "content" | "solution";
-  }>;
+  fills: Array<{ problemId: string; sourceId: string; basis: "content" | "solution" }>;
   /** 못 채운 것과 사유. */
-  unresolved: Array<{
-    problemId: string;
-    reason: UnresolvedReason;
-    candidates: string[];
-  }>;
+  unresolved: Array<{ problemId: string; reason: UnresolvedReason; candidates: string[] }>;
   /** 이미 `externalId` 가 있어 건드리지 않은 행. */
   alreadySet: number;
 }
@@ -168,10 +159,7 @@ export function matchProblems(
   const solved = new Map<string, string>(); // problemId → sourceId
   if (options.resolveBySolution && options.explanationById) {
     const explanations = options.explanationById;
-    const groups = new Map<
-      string,
-      Array<{ problem: DbRow; candidates: SourceRow[] }>
-    >();
+    const groups = new Map<string, Array<{ problem: DbRow; candidates: SourceRow[] }>>();
     for (const entry of ambiguous) {
       const key = entry.candidates
         .map((row) => row.id)
@@ -184,9 +172,7 @@ export function matchProblems(
     for (const [key, members] of groups) {
       const sourceIds = key.split("|");
       // 원본 해설이 서로 갈리지 않으면 애초에 가를 수 없다.
-      const distinct = new Set(
-        sourceIds.map((id) => explanations.get(id) ?? ""),
-      );
+      const distinct = new Set(sourceIds.map((id) => explanations.get(id) ?? ""));
       if (distinct.size !== sourceIds.length) continue;
       const pairing = new Map<string, string>(); // sourceId → problemId
       let ok = true;
@@ -205,8 +191,7 @@ export function matchProblems(
         pairing.set(hits[0], member.problem.id);
       }
       if (!ok) continue;
-      for (const [sourceId, problemId] of pairing)
-        solved.set(problemId, sourceId);
+      for (const [sourceId, problemId] of pairing) solved.set(problemId, sourceId);
     }
   }
 
@@ -299,10 +284,7 @@ async function main(): Promise<void> {
   for (const row of rawRows) {
     const id = typeof row.id === "string" ? row.id : "";
     if (!id) continue;
-    explanationById.set(
-      id,
-      squeeze(flattenStructured(row.explanation).content),
-    );
+    explanationById.set(id, squeeze(flattenStructured(row.explanation).content));
   }
 
   const prisma = new PrismaClient();
@@ -337,9 +319,7 @@ async function main(): Promise<void> {
     for (const row of result.unresolved) {
       byReason.set(row.reason, (byReason.get(row.reason) ?? 0) + 1);
     }
-    const bySolution = result.fills.filter(
-      (f) => f.basis === "solution",
-    ).length;
+    const bySolution = result.fills.filter((f) => f.basis === "solution").length;
 
     console.log("── RPM externalId 되짚기 (AI 0 · 토큰 0) ──");
     console.log(
@@ -348,9 +328,7 @@ async function main(): Promise<void> {
     );
     console.log(
       `채울 수 있음 ${result.fills.length}` +
-        (resolveBySolution
-          ? ` (본문 ${result.fills.length - bySolution} · 해설 ${bySolution})`
-          : ""),
+        (resolveBySolution ? ` (본문 ${result.fills.length - bySolution} · 해설 ${bySolution})` : ""),
     );
     console.log(`미상 ${result.unresolved.length}`);
     for (const reason of [
@@ -391,7 +369,7 @@ async function main(): Promise<void> {
     let updated = 0;
     for (const fill of result.fills) {
       // `externalId` 외의 컬럼은 건드리지 않는다. 이미 값이 있으면 위에서 걸러졌다.
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: fill.problemId },
         data: { externalId: fill.sourceId },
       });

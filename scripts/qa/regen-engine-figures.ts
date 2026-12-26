@@ -28,7 +28,6 @@
  * DB 보다 **먼저** 쓰고 **누적**만 한다(2026-08-20 「덮어쓰면 앞 회차는 못 되돌린다」).
  * 되돌릴 때는 **지금 값이 자기가 쓴 값일 때만** 되돌린다(2026-08-18).
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import {
   existsSync,
   mkdirSync,
@@ -211,7 +210,7 @@ async function main() {
         skipped += 1;
         continue;
       }
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: row.id },
         data: {
           figureSvg: row.before,
@@ -339,7 +338,7 @@ async function main() {
 
   let wrote = 0;
   for (const row of ledgerRows) {
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: row.id },
       data: { figureSvg: row.after, figureSource: "engine" },
     });

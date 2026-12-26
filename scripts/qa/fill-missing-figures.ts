@@ -34,7 +34,6 @@
  * ⚠️ **멱등하다** — 이미 그림이 붙은 행은 건드리지 않는다.
  * ⚠️ **원장을 DB 보다 먼저 쓴다**(50행마다 흘려 쓴다). 도중에 죽어도 되돌릴 수 있다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import {
   existsSync,
   mkdirSync,
@@ -439,7 +438,7 @@ async function main(): Promise<void> {
     });
     // 원장을 **먼저** 흘려 쓴다 — 도중에 죽어도 되돌릴 수 있게.
     if (done.length % 50 === 0) flush();
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: item.row.id },
       data: { figureSvg: item.svg, figureSource: "engine" },
     });
@@ -476,7 +475,7 @@ async function revert(file: string): Promise<void> {
     // 🔴 **지금 값이 내가 쓴 값일 때만 되돌린다** — 다른 회차가 그 뒤에 고쳤으면 두고 본다.
     if (!cur || cur.figureSvg === null) continue;
     if (cur.figureSvg.length !== r.afterLength) continue;
-    await updateProblemWithFormat(prisma, {
+    await prisma.problem.update({
       where: { id: r.problemId },
       data: { figureSvg: r.before, figureSource: null },
     });

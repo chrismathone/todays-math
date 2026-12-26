@@ -8,7 +8,7 @@
  */
 import {
   withActualFormat,
-  refreshActualFormats,
+  fillMissingActualFormats,
 } from "../../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -342,7 +342,6 @@ async function main() {
               where: { id: now.id },
               data: patch.after,
             });
-            await refreshActualFormats(tx, [corrected.id]);
             // 원문을 고치면 그 원문의 열린 지정 두 슬롯(복습 변형)도 같은 트랜잭션에서 잠근다 — 변형은 고치기 전 원문으로
             // 검산됐다. 다시 여는 것은 대응을 다시 검증한 뒤다(`designatedSlotLocks.ts` · 문제은행 P0 2026-10-14).
             const reason = slotBreakingReason(now, corrected);
@@ -409,6 +408,8 @@ async function main() {
       );
       ledger.outcomes.push(outcome);
       save("receipt.json", ledger);
+      if (outcome.result === "corrected-held" && "id" in outcome && outcome.id)
+        await fillMissingActualFormats(prisma, [outcome.id]);
     }
     const rows = await prisma.problem.findMany({
       where: {

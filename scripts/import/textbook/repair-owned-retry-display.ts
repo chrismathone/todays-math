@@ -1,5 +1,4 @@
 /** Repair only unreviewed inserts we own, with exact before/after math and render evidence. */
-import { refreshActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -180,7 +179,6 @@ async function main() {
           where: { id: String(row.id) },
           data: { answer: candidate.answer, solution: candidate.solution },
         });
-        await refreshActualFormats(tx, [String(row.id)]);
         const result = await tx.problem.findUniqueOrThrow({
           where: { id: String(row.id) },
         });

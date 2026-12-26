@@ -23,7 +23,6 @@
  *  · 원장(before/after 전량)을 먼저 쓰고 DB 를 바꾼다. 원장이 이미 있으면 멈춘다.
  *  · 되돌리기는 지금 값이 내가 쓴 after 일 때만 before 로 되돌린다(2026-08-18).
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -116,7 +115,7 @@ async function main() {
       });
       if (cur?.solution === r.after) {
         if (APPLY)
-          await updateProblemWithFormat(p, {
+          await p.problem.update({
             where: { id: r.id },
             data: { solution: r.before },
           });
@@ -216,7 +215,7 @@ async function main() {
 
   let applied = 0;
   for (const c of changed) {
-    await updateProblemWithFormat(p, {
+    await p.problem.update({
       where: { id: c.id },
       data: { solution: c.after },
     });

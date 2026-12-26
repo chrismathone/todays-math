@@ -17,7 +17,6 @@
  * `reviewStatus=pending` 으로 내려 출제 풀에서만 뺀다 — D-22 대로 pending 은
  * 출제에 안 잡히고, 나중에 재분류하면 되돌릴 수 있다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -123,7 +122,7 @@ async function main(): Promise<void> {
 
     let moved = 0;
     for (const move of moves) {
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: move.id },
         data: { unitId: move.unitId },
       });

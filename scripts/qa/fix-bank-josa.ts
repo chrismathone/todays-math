@@ -16,10 +16,7 @@
  *   되맞춘다: 키는 **전에 있던 행에만**(옛 지문으로 되짚는다), 지금 글로도 짝이 증명될 때만 같은 값으로 넣는다.
  * · 원장은 DB 보다 먼저 쓴다(덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
-import {
-  refreshActualFormats,
-  classifyFact,
-} from "../../src/lib/problem/writeActualFormat";
+import { fillMissingActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { fixJosaFaults } from "../../src/lib/elementary/rules";
@@ -212,7 +209,7 @@ const canonical = (snapshot: string | null | undefined) => {
   return snapshot ? JSON.stringify(sort(JSON.parse(snapshot))) : null;
 };
 
-async function write(changes: Change[], revert = false): Promise<void> {
+async function write(changes: Change[]): Promise<void> {
   for (let i = 0; i < changes.length; i += CHUNK) {
     const part = changes.slice(i, i + CHUNK);
     const ids = part.map((c) => c.id);
@@ -222,52 +219,23 @@ async function write(changes: Change[], revert = false): Promise<void> {
         for (const { id, externalId, before, after } of part) {
           if (canonical(kept.get(id)) !== canonical(before.metadata))
             throw new Error(`부가 정보가 그사이 바뀌었다: ${externalId}`);
-          // 옛 원장의 지문은 키 복원 뒤 값이다. 정착 전에 끊긴 거래의 되돌림도
-          // 현재 글과 트리거가 지운 키로 계산한 지문이 맞을 때만 허용한다.
-          let digest = before.actualFormatDigest;
-          if (revert) {
-            const live = await tx.problem.findUniqueOrThrow({
-              where: { id },
-              select: { ...QUESTION_PAIR_SELECT, actualFormatDigest: true },
-            });
-            if (live.actualFormatDigest !== digest) {
-              if (live.actualFormatDigest !== actualFormatDigest(live))
-                throw new Error(`되돌릴 지문이 다르다: ${externalId}`);
-              if (digest !== null) {
-                // 묶음이 풀린 직후라면 원장의 지문을 같은 짝의 키로 재현해야 한다.
-                const partner = await tx.problem.findUnique({
-                  where: { externalId: partnerOf(externalId) },
-                  select: QUESTION_PAIR_SELECT,
-                });
-                const proof = partner && proveQuestionPair([live, partner]);
-                if (
-                  live.questionGroupKey !== null ||
-                  !proof?.ok ||
-                  digest !==
-                    actualFormatDigest({ ...live, questionGroupKey: proof.key })
-                )
-                  throw new Error(`되돌릴 짝의 지문이 다르다: ${externalId}`);
-              }
-              digest = live.actualFormatDigest;
-            }
-          }
           const { count } = await tx.problem.updateMany({
             where: {
               id,
               content: before.content,
               solution: before.solution,
-              actualFormatDigest: digest,
+              actualFormatDigest: before.actualFormatDigest,
             },
             data: {
               content: after.content,
               solution: after.solution,
+              actualFormatDigest: after.actualFormatDigest,
             },
           });
           if (count !== 1) throw new Error(`지금 값이 다르다: ${externalId}`);
           if (after.metadata)
             await restoreProblemMetadata(tx, id, after.metadata, externalId);
         }
-        await refreshActualFormats(tx, ids);
         const now = await readProblemMetadata(tx, ids);
         for (const { id, externalId, after } of part)
           if (canonical(now.get(id)) !== canonical(after.metadata))
@@ -284,7 +252,7 @@ const partnerOf = (externalId: string) =>
     ? externalId.replace("|단답형", "|객관식")
     : externalId.replace("|객관식", "|단답형");
 
-/** 글을 쓴 뒤 트리거가 비운 묶음 키와 형식 칸을 되맞춘다. 여러 번 돌려도 같다. */
+/** 묶음 키를 맞춘 거래가 끝난 뒤 비어 있는 형식 칸을 채운다. 여러 번 돌려도 같다. */
 async function settle(changes: Change[], apply: boolean): Promise<void> {
   const count = { 키되돌림: 0, 키있음: 0, 형식채움: 0 };
   const unproved: string[] = [];
@@ -353,16 +321,15 @@ async function settle(changes: Change[], apply: boolean): Promise<void> {
             if (done.count !== 1)
               throw new Error(`그사이 바뀌었다: ${externalId}`);
           }
-          const done = await tx.problem.updateMany({
-            where: { ...where, questionGroupKey: key },
-            data: classifyFact({ ...row, questionGroupKey: key }),
-          });
-          if (done.count !== 1)
-            throw new Error(`그사이 바뀌었다: ${externalId}`);
         }
       },
       { timeout: 60_000, maxWait: 10_000 },
     );
+    if (apply)
+      await fillMissingActualFormats(
+        db,
+        part.map((c) => c.id),
+      );
   }
   console.log(apply ? "되맞춤" : "되맞출 것(세기만)", count);
   if (unproved.length)
@@ -376,7 +343,6 @@ async function main() {
     const ledger = JSON.parse(readFileSync(args[1]!, "utf8")) as Change[];
     await write(
       ledger.map((c) => ({ ...c, before: c.after, after: c.before })),
-      true,
     );
     await settle(ledger, true);
     return;

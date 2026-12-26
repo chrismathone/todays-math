@@ -25,7 +25,6 @@
  * ⚠️ **문항 코드는 안 바뀐다**(D-53 스냅샷). `HC20101-…` 인 채로 중1 단원에 앉는다 —
  *    코드는 「발급 시점의 단원」이지 「지금 단원」이 아니다. 이건 설계대로다.
  */
-import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -144,7 +143,7 @@ async function main(): Promise<void> {
     );
 
     for (const l of ledgerRows)
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: l.id },
         data: { unitId: l.afterUnitId },
       });
@@ -173,7 +172,7 @@ async function revert(prisma: PrismaClient, apply: boolean): Promise<void> {
       continue;
     }
     if (apply)
-      await updateProblemWithFormat(prisma, {
+      await prisma.problem.update({
         where: { id: r.id },
         data: { unitId: r.beforeUnitId },
       });

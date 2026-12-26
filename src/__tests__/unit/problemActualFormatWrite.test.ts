@@ -58,6 +58,9 @@ it("생성, 해설만 변경, 본문 수정과 묶음 키 변경을 한 거래�
         ),
     );
     await pg.exec(readFileSync(MIGRATION_PATH, "utf8"));
+    await pg.exec(
+      "ALTER TABLE problem ADD COLUMN updated_at timestamp DEFAULT '2001-01-01'",
+    );
     await pg.transaction(async (tx) => {
       const client = bindPrismaPglite(tx);
       const row = withActualFormat({
@@ -92,6 +95,26 @@ it("생성, 해설만 변경, 본문 수정과 묶음 키 변경을 한 거래�
         expect(stored).toMatchObject(classifyFact(stored, version));
       };
       await check();
+      for (const field of [
+        "choice_figure_index",
+        "figure_dims",
+        "figure_source_mm",
+        "figure_urls",
+      ]) {
+        await tx.query("UPDATE problem SET question_group_key='old'");
+        await refreshActualFormats(client, [id]);
+        await tx.query("UPDATE problem SET " + field + "='{1}'");
+        expect(await read()).toMatchObject({
+          questionGroupKey: null,
+          actualFormat: null,
+          actualFormatVersion: null,
+          actualFormatDigest: null,
+        });
+        await refreshActualFormats(client, [id]);
+        await check();
+      }
+      await tx.query("UPDATE problem SET question_group_key='old'");
+      await refreshActualFormats(client, [id]);
       await tx.query("UPDATE problem SET solution='풀이'");
       expect(await read()).toMatchObject({
         questionGroupKey: null,
@@ -107,6 +130,126 @@ it("생성, 해설만 변경, 본문 수정과 묶음 키 변경을 한 거래�
       await refreshActualFormats(client, [id]);
       await check();
     });
+    const { fillMissingActualFormats } =
+      await import("@/lib/problem/writeActualFormat");
+    const { parseBackfillArgs } =
+      await import("../../../scripts/db/backfill-problem-actual-format");
+    expect(parseBackfillArgs(["--missing-only"], {})).toMatchObject({
+      apply: false,
+      batchSize: 200,
+      missingOnly: true,
+    });
+    expect(
+      parseBackfillArgs(["--missing-only", "--batch-size", "500"], {})
+        .batchSize,
+    ).toBe(200);
+    const host = {
+      transaction: <T>(
+        work: (
+          tx: Pick<ReturnType<typeof bindPrismaPglite>, "query">,
+        ) => Promise<T>,
+      ) => pg.transaction((tx) => work(bindPrismaPglite(tx))),
+    };
+    const ids = (
+      await pg.query<{ id: string }>(
+        "INSERT INTO problem(content,answer,question_type) SELECT 'x','1','단답형' FROM generate_series(1,405) RETURNING id",
+      )
+    ).rows.map((r) => r.id);
+    let runs = 0;
+    const broken = {
+      ...host,
+      transaction: async <T>(
+        work: (
+          tx: Pick<ReturnType<typeof bindPrismaPglite>, "query">,
+        ) => Promise<T>,
+      ) => {
+        if (++runs === 2) throw new Error("잠금 시간 초과");
+        return host.transaction(work);
+      },
+    };
+    const count = async () =>
+      Number(
+        (
+          await pg.query<{ n: number }>(
+            "SELECT count(*)::int AS n FROM problem WHERE actual_format IS NULL",
+          )
+        ).rows[0].n,
+      );
+    await fillMissingActualFormats(broken, ids);
+    expect(runs).toBe(3);
+    expect(await count()).toBe(200);
+    await pg.exec("UPDATE problem SET answer='2' WHERE actual_format IS NULL");
+    await fillMissingActualFormats(host, ids);
+    expect(await count()).toBe(0);
+    expect(
+      (
+        await pg.query(
+          "select count(*)::int as n from problem where answer='2' AND actual_format_digest=$1",
+          [
+            formatInputDigest({
+              ...sample,
+              content: "x",
+              answer: "2",
+              problemType: null,
+              familyKey: null,
+              questionType: "단답형",
+            }),
+          ],
+        )
+      ).rows,
+    ).toEqual([{ n: 200 }]);
+    await pg.query(
+      "UPDATE problem SET actual_format_digest=repeat('a',64) WHERE id=$1",
+      [ids[0]],
+    );
+    await fillMissingActualFormats(host, ids);
+    expect(
+      (
+        await pg.query("SELECT actual_format_digest FROM problem WHERE id=$1", [
+          ids[0],
+        ])
+      ).rows[0],
+    ).toEqual({ actual_format_digest: "a".repeat(64) });
+    await pg.query("TRUNCATE TABLE problem");
+    await pg.query(
+      "INSERT INTO problem(content,answer,question_type) VALUES('다른 글','1','단답형')",
+    );
+    for (const [file, field] of [
+      ["scripts/qa/apply-ambiguous-answers.ts", "answer"],
+      ["scripts/qa/apply-hwp-rescue.ts", "content"],
+    ] as const) {
+      const sql = readFileSync(file, "utf8").match(
+        /\x60(UPDATE problem SET [^\x60]+)\x60/,
+      )?.[1];
+      expect(sql).toContain(
+        "UPDATE problem SET " +
+          field +
+          " = $1 WHERE id = $2::uuid AND " +
+          field +
+          " = $3",
+      );
+      const [base] = (
+        await pg.query<{ id: string; original: string }>(
+          `select id,${field} as original from problem`,
+        )
+      ).rows;
+      for (const [to, from] of [
+        ["수정", base!.original],
+        [base!.original, "수정"],
+      ]) {
+        expect((await pg.query(sql!, [to, base!.id, from])).affectedRows).toBe(
+          1,
+        );
+        await fillMissingActualFormats(host, [base!.id]);
+        expect(
+          (
+            await pg.query(
+              "SELECT updated_at='2001-01-01' AS same FROM problem",
+            )
+          ).rows,
+        ).toEqual([{ same: true }]);
+      }
+    }
     await expect(
       pg.transaction(async (tx) => {
         await tx.query(

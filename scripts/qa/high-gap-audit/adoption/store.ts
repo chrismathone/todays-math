@@ -10,7 +10,7 @@
  */
 import {
   classifyFact,
-  refreshActualFormats,
+  fillMissingActualFormats,
 } from "../../../../src/lib/problem/writeActualFormat";
 import { Prisma } from "@prisma/client";
 import type { ProblemMetadata } from "../../../../src/contracts/problemMetadata.contract";
@@ -225,7 +225,7 @@ async function look(
 const begin = (tx: Tx) => tx.$executeRaw`SET LOCAL lock_timeout = '5s'`;
 const OPTIONS = { timeout: 60_000, maxWait: 15_000 };
 
-/** 난도 변경으로 비워지는 묶음 열쇠를 먼저 복원하고 마지막 입력으로 형식을 채운다. */
+/** 난도를 바꾸면 트리거가 묶음 열쇠 · 형식 · 메타데이터를 지운다. 묶음 열쇠를 복원한다. */
 async function setDifficulty(
   tx: Tx,
   id: string,
@@ -241,7 +241,7 @@ async function setDifficulty(
   await tx.$executeRaw(Prisma.sql`
     UPDATE public.problem SET question_group_key = ${keep.groupKey}::text
     WHERE id = ${id}::uuid`);
-  await refreshActualFormats(tx, [id]);
+  // 옛 형식은 도로 쓰지 않는다. 명부 검증은 빈 칸을 허용하며, 커밋 뒤 최종 입력으로 채운다.
 }
 async function setMetadata(tx: Tx, id: string, metadata: ProblemMetadata) {
   // 이 거래가 잠그고 지문을 확인한 메타데이터만 새 값으로 바꾼다.
@@ -345,7 +345,7 @@ export async function writeType(
   type: string,
   ledger: Ledger,
 ) {
-  return host.$transaction(async (tx) => {
+  const result = await host.$transaction(async (tx) => {
     await begin(tx);
     const { rows, before, missing } = await look(tx, m, type);
     const tier = before.filter((r) => r.action === "difficulty");
@@ -376,6 +376,13 @@ export async function writeType(
       stop(`되읽은 행이 명부와 다르다: ${type}`);
     return { recovered: before.length, inserted: missing.length };
   }, OPTIONS);
+  await fillMissingActualFormats(
+    host,
+    m.rows
+      .filter((r) => r.type === type && r.action === "difficulty")
+      .map((r) => r.id),
+  );
+  return result;
 }
 
 /** 거래 2. 한 유형의 옛 행과 새 행이 함께 열린다. 하나라도 어긋나면 아무것도 열리지 않는다. */
@@ -449,7 +456,7 @@ export async function revertType(
   type: string,
   ledger: readonly Before[],
 ) {
-  return host.$transaction(async (tx) => {
+  const result = await host.$transaction(async (tx) => {
     await begin(tx);
     const { rows, before } = await look(tx, m, type);
     const done = new Set(before.map((r) => r.id));
@@ -486,6 +493,13 @@ export async function revertType(
         stop(`되돌린 값이 처음과 다르다: ${r.externalId}`);
     return targets.length;
   }, OPTIONS);
+  await fillMissingActualFormats(
+    host,
+    m.rows
+      .filter((r) => r.type === type && r.action === "difficulty")
+      .map((r) => r.id),
+  );
+  return result;
 }
 
 /** 읽기만. 유형마다 남은 일을 센다. */
