@@ -28,10 +28,19 @@ const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
 
 /** c0 + c1·a ≥ 0 → a 의 아래 끝 또는 위 끝 */
 function linear(c0: number, c1: number) {
-  return c1 > 0 ? { side: "lo" as const, at: { n: -c0, d: c1 } } : { side: "hi" as const, at: { n: c0, d: -c1 } };
+  return c1 > 0
+    ? { side: "lo" as const, at: { n: -c0, d: c1 } }
+    : { side: "hi" as const, at: { n: c0, d: -c1 } };
 }
 /** 정수 a 마다 A⊂B 를 직접 본다(판별식 · 근을 정수로만 다룬다) */
-function fits(u: number, w: number, p: number, q: number, a: number, drop: Set<string> = new Set()) {
+function fits(
+  u: number,
+  w: number,
+  p: number,
+  q: number,
+  a: number,
+  drop: Set<string> = new Set(),
+) {
   const d = a * a - u * a - w;
   if (d < 0) return !drop.has("empty");
   const axis = drop.has("axis") || (a >= p && a <= q);
@@ -43,10 +52,18 @@ function fits(u: number, w: number, p: number, q: number, a: number, drop: Set<s
   return axis && fp && fq;
 }
 /** 세는 범위 ±R. 오류의 답은 R 을 두 배로 넓혀도 같아야 쓴다(끝없이 많은 것을 끊어 센 수가 아니다) */
-function countFits(u: number, w: number, p: number, q: number, drop: Set<string> = new Set(), R = 60) {
+function countFits(
+  u: number,
+  w: number,
+  p: number,
+  q: number,
+  drop: Set<string> = new Set(),
+  R = 60,
+) {
   return span(-R, R).filter((a) => fits(u, w, p, q, a, drop));
 }
-const finite = (f: (R: number) => number) => (f(60) === f(120) ? f(60) : undefined);
+const finite = (f: (R: number) => number) =>
+  f(60) === f(120) ? f(60) : undefined;
 /**
  * 판별식 ≥ 0 을 빼고 셈: 축 · 두 끝만 맞으면 넣는다. 판별식이 음수인 a 가 앞의 경우에 이미 들어 있으므로
  * 공집합이 아닌 쪽의 범위가 (α, β) 쪽으로 넓어진다.
@@ -54,7 +71,11 @@ const finite = (f: (R: number) => number) => (f(60) === f(120) ? f(60) : undefin
 function countNoDisc(u: number, w: number, p: number, q: number, R = 60) {
   return span(-R, R).filter((a) => {
     const d = a * a - u * a - w;
-    const rest = a >= p && a <= q && p * p - 2 * a * p + u * a + w >= 0 && q * q - 2 * a * q + u * a + w >= 0;
+    const rest =
+      a >= p &&
+      a <= q &&
+      p * p - 2 * a * p + u * a + w >= 0 &&
+      q * q - 2 * a * q + u * a + w >= 0;
     return d < 0 || rest;
   }).length;
 }
@@ -63,8 +84,14 @@ export function partsT6(al: number, be: number, p: number, q: number) {
   const w = -al * be;
   const fp = linear(p * p + w, u - 2 * p);
   const fq = linear(q * q + w, u - 2 * q);
-  const los = [{ n: p, d: 1 }, ...[fp, fq].filter((x) => x.side === "lo").map((x) => x.at)];
-  const his = [{ n: q, d: 1 }, ...[fp, fq].filter((x) => x.side === "hi").map((x) => x.at)];
+  const los = [
+    { n: p, d: 1 },
+    ...[fp, fq].filter((x) => x.side === "lo").map((x) => x.at),
+  ];
+  const his = [
+    { n: q, d: 1 },
+    ...[fp, fq].filter((x) => x.side === "hi").map((x) => x.at),
+  ];
   const L = los.reduce((m, b) => (val(b) > val(m) ? b : m));
   const U = his.reduce((m, b) => (val(b) < val(m) ? b : m));
   const ok = countFits(u, w, p, q);
@@ -72,7 +99,8 @@ export function partsT6(al: number, be: number, p: number, q: number) {
 }
 export function errorsT6(al: number, be: number, p: number, q: number) {
   const { u, w } = partsT6(al, be, p, q);
-  const by = (k: string) => finite((R) => countFits(u, w, p, q, new Set([k]), R).length);
+  const by = (k: string) =>
+    finite((R) => countFits(u, w, p, q, new Set([k]), R).length);
   // 끝없이 많아지는 오류는 undefined — 흔한 오류로 쓰지 않는다
   return {
     // 기준 1: 공집합인 경우를 빠뜨림
@@ -98,17 +126,27 @@ function pickSlips(al: number, be: number, p: number, q: number) {
     [e.axis, `축의 조건을 보지 않았다(답 $${e.axis}$).`],
   ];
   const three: [number | undefined, string][] = [
-    [e.strict, `끝의 함숫값이 $0$인 경우를 빼고 $f(${p})>0$, $f(${q})>0$으로 세웠다(답 $${e.strict}$).`],
+    [
+      e.strict,
+      `끝의 함숫값이 $0$인 경우를 빼고 $f(${p})>0$, $f(${q})>0$으로 세웠다(답 $${e.strict}$).`,
+    ],
     [e.fp, `$x=${p}$에서의 함숫값을 보지 않았다(답 $${e.fp}$).`],
     [e.fq, `$x=${q}$에서의 함숫값을 보지 않았다(답 $${e.fq}$).`],
   ];
-  const t2 = two.find(([v]) => v !== undefined && v !== n) as [number, string] | undefined;
-  const t3 = three.find(([v]) => v !== undefined && v !== n) as [number, string] | undefined;
+  const t2 = two.find(([v]) => v !== undefined && v !== n) as
+    [number, string] | undefined;
+  const t3 = three.find(([v]) => v !== undefined && v !== n) as
+    [number, string] | undefined;
   const none: [number, string] = [n, ""];
   return { two: t2 ?? none, three: t3 ?? none, ok: Boolean(t2 && t3) };
 }
 /** 흔한 오류로 적는 것 셋(기준 1 · 2 · 3) */
-const slipsT6 = (al: number, be: number, p: number, q: number): [string, number][] => {
+const slipsT6 = (
+  al: number,
+  be: number,
+  p: number,
+  q: number,
+): [string, number][] => {
   const s = pickSlips(al, be, p, q);
   const n = partsT6(al, be, p, q).ok.length;
   return [
@@ -122,18 +160,29 @@ const slipsT6 = (al: number, be: number, p: number, q: number): [string, number]
  * 범위가 α 쪽으로 붙는 것은 뒤집어 β 쪽으로 맞춘 뒤, β−α 와 «범위의 끝을 정한 B 의 끝»이 β 에서 얼마나 떨어졌는지만 본다 —
  * 답에 쓰이지 않는 다른 끝은 열쇠에 넣지 않는다.
  */
-export function shapeT6(al: number, be: number, p: number, q: number, flipped = false): string {
+export function shapeT6(
+  al: number,
+  be: number,
+  p: number,
+  q: number,
+  flipped = false,
+): string {
   const t = partsT6(al, be, p, q);
   const right = val(t.L) <= be && be < val(t.U);
-  if (!right) return flipped ? `raw:${al}:${be}:${p}:${q}` : shapeT6(-be, -al, -q, -p, true);
+  if (!right)
+    return flipped
+      ? `raw:${al}:${be}:${p}:${q}`
+      : shapeT6(-be, -al, -q, -p, true);
   const fromP = t.fp.side === "hi" && val(t.fp.at) === val(t.U);
   return `${be - al}:${fromP ? "p" : "q"}${(fromP ? p : q) - be}`;
 }
-const linText =(c0: number, c1: number) => `${c1 === 1 ? "" : c1 === -1 ? "-" : c1}a${c0 === 0 ? "" : signed(c0)}`;
+const linText = (c0: number, c1: number) =>
+  `${c1 === 1 ? "" : c1 === -1 ? "-" : c1}a${c0 === 0 ? "" : signed(c0)}`;
 
 export const rootsInIntervalSubset = spec<A>({
   key: "roots-in-interval-subset",
   format: "서술형",
+  keepSolutionFractions: true,
   difficulty: "심화상",
   title: "이차방정식의 해집합이 구간에 포함될 조건",
   ability: "reasoning",
@@ -155,13 +204,15 @@ export const rootsInIntervalSubset = spec<A>({
       const out: A[] = [];
       for (let al = -6; al <= 7; al += 1)
         for (let be = al + 2; be <= 8; be += 1)
-          for (let p = -5; p <= 9; p += 1) for (let q = p + 2; q <= 10; q += 1) out.push([al, be, p, q]);
+          for (let p = -5; p <= 9; p += 1)
+            for (let q = p + 2; q <= 10; q += 1) out.push([al, be, p, q]);
       return out;
     },
     test: (al, be, p, q) => {
       const t = partsT6(al, be, p, q);
       if (Math.abs(t.u) < 2 || t.w === 0) return "계수가 작음";
-      if (t.u - 2 * p === 0 || t.u - 2 * q === 0) return "끝의 함숫값이 a 에 닿지 않음";
+      if (t.u - 2 * p === 0 || t.u - 2 * q === 0)
+        return "끝의 함숫값이 a 에 닿지 않음";
       const L = val(t.L);
       const U = val(t.U);
       const right = L <= be && be < U && L > al;
@@ -171,7 +222,8 @@ export const rootsInIntervalSubset = spec<A>({
       const edge = right ? t.U : t.L;
       if (val(edge) === (right ? q : p)) return "끝이 B 의 끝";
       const n = t.ok.length;
-      if (slipsT6(al, be, p, q).some(([, v]) => v === n)) return "오류가 같은 개수";
+      if (slipsT6(al, be, p, q).some(([, v]) => v === n))
+        return "오류가 같은 개수";
       // 근이 구간의 끝에 놓이는 정수 a 가 있어야 끝의 등호가 답에 드러난다
       if (errorsT6(al, be, p, q).strict === n) return "근이 끝에 놓이지 않음";
       if (n < 3 || n > 12) return "개수";
@@ -184,7 +236,8 @@ export const rootsInIntervalSubset = spec<A>({
     drop: (al, be, p, q) => errorsT6(al, be, p, q).empty ?? "끝없음",
     audit: (al, be, p, q) => {
       const n = partsT6(al, be, p, q).ok.length;
-      for (const [name, v] of slipsT6(al, be, p, q)) if (v === n) return `오류 «${name}»의 수가 정답과 같다`;
+      for (const [name, v] of slipsT6(al, be, p, q))
+        if (v === n) return `오류 «${name}»의 수가 정답과 같다`;
       return false;
     },
   },
@@ -197,9 +250,14 @@ export const rootsInIntervalSubset = spec<A>({
     const f = (x: number) => `f(${x})=${linText(x * x + t.w, t.u - 2 * x)}`;
     const fpText = `${f(p)}\\ge 0`;
     const fqText = `${f(q)}\\ge 0`;
-    const sol = (lin: ReturnType<typeof linear>) => `a${lin.side === "lo" ? "\\ge" : "\\le"} ${frac(lin.at)}`;
-    const partText = right ? `${be}\\le a\\le ${frac(t.U)}` : `${frac(t.L)}\\le a\\le ${al}`;
-    const allText = right ? `${al}<a\\le ${frac(t.U)}` : `${frac(t.L)}\\le a<${be}`;
+    const sol = (lin: ReturnType<typeof linear>) =>
+      `a${lin.side === "lo" ? "\\ge" : "\\le"} ${frac(lin.at)}`;
+    const partText = right
+      ? `${be}\\le a\\le ${frac(t.U)}`
+      : `${frac(t.L)}\\le a\\le ${al}`;
+    const allText = right
+      ? `${al}<a\\le ${frac(t.U)}`
+      : `${frac(t.L)}\\le a<${be}`;
     const n = t.ok.length;
     return {
       branch: right ? "범위가 β 쪽으로 이어짐" : "범위가 α 쪽으로 이어짐",
@@ -213,7 +271,10 @@ export const rootsInIntervalSubset = spec<A>({
           "그래프가 $x$축과 만나지 않을 조건으로 세워도 된다.",
           `공집합인 경우를 빠뜨렸다(답 $${e.empty}$).`,
           undefined,
-          { points: 2, evidence: `$\\frac{D}{4}=(a${signed(-al)})(a${signed(-be)})$ · $${al}<a<${be}$ · 공집합도 $B$의 부분집합` },
+          {
+            points: 2,
+            evidence: `$\\frac{D}{4}=(a${signed(-al)})(a${signed(-be)})$ · $${al}<a<${be}$ · 공집합도 $B$의 부분집합`,
+          },
         ],
         [
           `$A\\ne\\varnothing$이면 두 근이 $${p}\\le x\\le ${q}$에 있어야 하므로 판별식, 축, 두 끝의 함숫값을 본다. $\\frac{D}{4}\\ge 0$에서 $a\\le ${al}$ 또는 $a\\ge ${be}$이고, 축에서 $${p}\\le a\\le ${q}$이다.`,
@@ -221,7 +282,10 @@ export const rootsInIntervalSubset = spec<A>({
           "정수 $a$마다 근을 구해 두 근이 $B$에 드는 $a$를 가려내도 된다.",
           s.two[1],
           undefined,
-          { points: 2, evidence: `세 조건을 보는 까닭 · $a\\le ${al}$ 또는 $a\\ge ${be}$ · $${p}\\le a\\le ${q}$` },
+          {
+            points: 2,
+            evidence: `세 조건을 보는 까닭 · $a\\le ${al}$ 또는 $a\\ge ${be}$ · $${p}\\le a\\le ${q}$`,
+          },
         ],
         [
           `$${fpText}$, $${fqText}$에서 $${sol(t.fp)}$, $${sol(t.fq)}$이다.`,
@@ -229,7 +293,10 @@ export const rootsInIntervalSubset = spec<A>({
           "정수 $a$를 하나씩 넣어 두 근이 $B$에 드는지 확인해도 된다.",
           s.three[1],
           undefined,
-          { points: 2, evidence: `$${fpText}$ · $${fqText}$ · $${sol(t.fp)}$ · $${sol(t.fq)}$` },
+          {
+            points: 2,
+            evidence: `$${fpText}$ · $${fqText}$ · $${sol(t.fp)}$ · $${sol(t.fq)}$`,
+          },
         ],
         [
           `네 조건을 모두 만족시키는 범위는 $${partText}$이다.`,
@@ -259,7 +326,13 @@ export const rootsInIntervalSubset = spec<A>({
     for (let a = -60; a <= 60; a += 1) {
       const d = a * a - u * a - w;
       if (d < 0) ok.push(a);
-      else if (a - p >= 0 && q - a >= 0 && (a - p) ** 2 >= d && (q - a) ** 2 >= d) ok.push(a);
+      else if (
+        a - p >= 0 &&
+        q - a >= 0 &&
+        (a - p) ** 2 >= d &&
+        (q - a) ** 2 >= d
+      )
+        ok.push(a);
     }
     // 판별식의 두 근(공집합이 되는 범위의 끝)
     const disc = u * u + 4 * w;
@@ -274,6 +347,13 @@ export const rootsInIntervalSubset = spec<A>({
       need(d !== 0);
       return d > 0 ? E(`\\frac{${n}}{${d}}`) : E(`\\frac{${-n}}{${-d}}`);
     };
-    return res(ok.length, [al, be], [p, q], [edge(p), edge(q)], [ok.includes(be) ? be : al], [...ok, ok.length]);
+    return res(
+      ok.length,
+      [al, be],
+      [p, q],
+      [edge(p), edge(q)],
+      [ok.includes(be) ? be : al],
+      [...ok, ok.length],
+    );
   },
 });

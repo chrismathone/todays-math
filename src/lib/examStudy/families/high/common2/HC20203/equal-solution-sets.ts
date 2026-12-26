@@ -20,12 +20,18 @@ const big = (k: number, c: number) => (4 * k) / (c * c);
 export function partsT1(N: number, k: number, c: number) {
   const K = big(k, c);
   const rows = span(1, N)
-    .map((a) => ({ a, bs: span(1, N).filter((b) => a * a < K * b && b * b < K * a) }))
+    .map((a) => ({
+      a,
+      bs: span(1, N).filter((b) => a * a < K * b && b * b < K * a),
+    }))
     .filter((r) => r.bs.length);
   const empty = rows.reduce((s, r) => s + r.bs.length, 0);
   const diag = span(1, N).filter((a) => a * a >= K * a);
   // b² < Ka 를 보지 않은 풀이
-  const half = span(1, N).reduce((s, a) => s + span(1, N).filter((b) => a * a < K * b).length, 0);
+  const half = span(1, N).reduce(
+    (s, a) => s + span(1, N).filter((b) => a * a < K * b).length,
+    0,
+  );
   return { K, rows, empty, diag, half, total: empty + diag.length };
 }
 export function errorsT1(N: number, k: number, c: number) {
@@ -46,6 +52,7 @@ const ax = (c: number, v: string) => `${c === 1 ? "" : c}${v}x`;
 export const equalSolutionSets = spec<A>({
   key: "equal-solution-sets",
   format: "서술형",
+  keepSolutionFractions: true,
   difficulty: "심화상",
   title: "두 이차방정식의 해집합이 같을 조건",
   ability: "reasoning",
@@ -60,7 +67,8 @@ export const equalSolutionSets = spec<A>({
   ),
   args: [],
   more: {
-    domain: "c=1 이면 k 는 2 · 3, N 은 4k ~ 4k+4 · c=2 이면 k 는 2 ~ 10, N 은 k ~ k+4",
+    domain:
+      "c=1 이면 k 는 2 · 3, N 은 4k ~ 4k+4 · c=2 이면 k 는 2 ~ 10, N 은 k ~ k+4",
     when: "두 경우가 다 있다. 공집합인 쌍이 50 개 이하. 흔한 오류마다 개수가 정답과 다르다.",
     branch: "x 의 계수가 a / 2a",
     load: "순서쌍 N² 개",
@@ -72,7 +80,8 @@ export const equalSolutionSets = spec<A>({
       const p = partsT1(N, k, c);
       if (!p.diag.length || !p.empty) return "한 경우가 없음";
       if (p.empty > 50) return "공집합인 쌍이 많음";
-      for (const [name, v] of Object.entries(errorsT1(N, k, c))) if (v === p.total) return name;
+      for (const [name, v] of Object.entries(errorsT1(N, k, c)))
+        if (v === p.total) return name;
       if (partsT1(N + 1, k, c).total === p.total) return "N 을 바꾸어도 같음";
       return false;
     },
@@ -82,7 +91,8 @@ export const equalSolutionSets = spec<A>({
     drop: (N, k, c) => errorsT1(N, k, c).empty,
     audit: (N, k, c) => {
       const n = partsT1(N, k, c).total;
-      for (const [name, v] of Object.entries(errorsT1(N, k, c))) if (v === n) return `오류 «${name}»의 수가 정답과 같다`;
+      for (const [name, v] of Object.entries(errorsT1(N, k, c)))
+        if (v === n) return `오류 «${name}»의 수가 정답과 같다`;
       return false;
     },
   },
@@ -92,15 +102,21 @@ export const equalSolutionSets = spec<A>({
     const K = p.K;
     // a 와 b 가 다르면서 둘 다 공집합인 쌍 — a=b 를 먼저 나누는 풀이의 수
     const off = p.empty - (N - p.diag.length);
-    const rowText = p.rows.map((r) => `$a=${r.a}$일 때 $b=${r.bs.join(", ")}$`).join(", ");
+    const rowText = p.rows
+      .map((r) => `$a=${r.a}$일 때 $b=${r.bs.join(", ")}$`)
+      .join(", ");
     const d0 = p.diag[0];
     const dl = p.diag[p.diag.length - 1];
-    const diagText = p.diag.length === 1 ? `$${d0}$` : `$${d0}$부터 $${dl}$까지`;
+    const diagText =
+      p.diag.length === 1 ? `$${d0}$` : `$${d0}$부터 $${dl}$까지`;
     const disc =
       c === 1
         ? `두 이차방정식의 판별식이 모두 음수이므로 $a^2-${K}b<0$이고 $b^2-${K}a<0$이다.`
         : `두 이차방정식의 판별식을 각각 $D_1$, $D_2$라 하면 $\\frac{D_1}{4}=a^2-${K}b<0$이고 $\\frac{D_2}{4}=b^2-${K}a<0$이다.`;
-    const discDiag = c === 1 ? `판별식 $a^2-${K}a\\ge 0$에서` : `$\\frac{D_1}{4}=a^2-${K}a\\ge 0$에서`;
+    const discDiag =
+      c === 1
+        ? `판별식 $a^2-${K}a\\ge 0$에서`
+        : `$\\frac{D_1}{4}=a^2-${K}a\\ge 0$에서`;
     const minus = c === 1 ? `$(a-b)(x-${k})=0$` : `$(a-b)(2x-${k})=0$`;
     return {
       branch: c === 1 ? "x 의 계수가 a" : "x 의 계수가 2a",
@@ -130,7 +146,10 @@ export const equalSolutionSets = spec<A>({
           `두 식을 빼어 ${minus}으로 공통근을 따져도 된다. $a=b$를 먼저 나누었으면 $a=b$일 때 두 식이 같아 늘 $A=B$이므로 $${N}$개라고 세어도 만족한다.`,
           `판별식을 보지 않고 $a=b$인 $${N}$개를 모두 더해 겹친 쌍을 두 번 세었다(답 $${e.twice}$).`,
           undefined,
-          { points: 1, evidence: `$a=b$ · $a\\ge ${K}$ · $${p.diag.length}$개` },
+          {
+            points: 1,
+            evidence: `$a=b$ · $a\\ge ${K}$ · $${p.diag.length}$개`,
+          },
         ],
         [
           `두 경우는 겹치지 않으므로 구하는 개수는 $${p.empty}+${p.diag.length}=${p.total}$이다.`,
@@ -155,7 +174,8 @@ export const equalSolutionSets = spec<A>({
       if (d === 0) return [-b / 2];
       return [(-b - Math.sqrt(d)) / 2, (-b + Math.sqrt(d)) / 2];
     };
-    const same = (x: number[], y: number[]) => x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 1e-9);
+    const same = (x: number[], y: number[]) =>
+      x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 1e-9);
     let total = 0;
     let empty = 0;
     let diag = 0;

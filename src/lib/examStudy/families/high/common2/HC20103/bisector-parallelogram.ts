@@ -134,6 +134,7 @@ function bad(...a: Args): string | false {
 export const bisectorParallelogram = spec<Args>({
   key: KEY,
   format: "서술형",
+  keepSolutionFractions: true,
   difficulty: "심화상",
   title: "각의 이등분선과 평행사변형",
   ability: "reasoning",

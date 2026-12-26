@@ -80,16 +80,22 @@ export function buildLessonFamilies(
 }
 
 /** 별책 높이를 위해 풀이까지만 키운다. 채점 기준은 저장할 때 해설 뒤에 저작본 그대로 붙는다. */
-function printedText({ content, answer, solution }: ExamStudyDraft) {
+function printedText(
+  { content, answer, solution }: ExamStudyDraft,
+  keepSolutionFractions: boolean,
+) {
   return {
     content: formatFractions(content),
     answer: formatFractions(answer),
-    solution: formatFractions(solution),
+    solution: keepSolutionFractions ? solution : formatFractions(solution),
   };
 }
 
 /** 공통수학2부터 고르기를 마친 유형에만 적용한다. 공개 판과 확장 판은 이 등록부를 거치지 않는다. */
 function withPrintedFractions(family: HighItemFamily): HighItemFamily {
+  const keepSolutionFractions =
+    family.course === "공통수학2" &&
+    family.high.spec.keepSolutionFractions === true;
   const domain = family.paramDomain;
   if (domain.kind !== "finite")
     throw Error(`${family.id}의 조건을 나열할 수 없습니다.`);
@@ -111,7 +117,7 @@ function withPrintedFractions(family: HighItemFamily): HighItemFamily {
     high: { ...family.high, notes },
     generate(seed, variant) {
       const raw = family.generate(seed, variant);
-      return { ...raw, ...printedText(raw) };
+      return { ...raw, ...printedText(raw, keepSolutionFractions) };
     },
     verify(item) {
       // 원문과 인쇄본을 일대일로 대조한 뒤에만 검산기가 읽는 표기를 복원한다.
@@ -119,7 +125,7 @@ function withPrintedFractions(family: HighItemFamily): HighItemFamily {
       const variant = variants.get(stableStringify(item.parameters));
       if (variant === undefined) return family.verify(item);
       const raw = family.generate(0, variant);
-      const printed = printedText(raw);
+      const printed = printedText(raw, keepSolutionFractions);
       if (
         item.content !== printed.content ||
         item.answer !== printed.answer ||

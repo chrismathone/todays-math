@@ -164,6 +164,45 @@ describe("과목의 틀", () => {
       }),
     ).toThrow("겹칩니다");
   });
+  it("공통수학2에서 별책 한 쪽을 채워 해설의 저작 표기를 유지하는 유형은 셋이다", () => {
+    const kept = courseLessonSpecs("공통수학2").flatMap(({ lesson, specs }) =>
+      specs
+        .filter((s) => s.keepSolutionFractions)
+        .map((s) => [lesson, s.key, s.title]),
+    );
+    expect(kept).toEqual([
+      ["HC20103", "bisector-parallelogram", "각의 이등분선과 평행사변형"],
+      [
+        "HC20203",
+        "roots-in-interval-subset",
+        "이차방정식의 해집합이 구간에 포함될 조건",
+      ],
+      ["HC20203", "equal-solution-sets", "두 이차방정식의 해집합이 같을 조건"],
+    ]);
+  });
+  it("변조 검사는 중점을 내림해 버리는 느슨한 검산기를 저작본에서 잡는다", () => {
+    const s = fixture(10, pairs);
+    const loose = {
+      ...s,
+      check: ([a, b]: readonly string[]) => {
+        // 한 끝점에 1을 더해도 내림하면 원래 정수인 중점이 나온다.
+        const midpoint = Math.floor((Number(a) + Number(b)) / 2);
+        return { answer: midpoint, facts: [[midpoint]] };
+      },
+    };
+    const lesson = "HC20103";
+    const ds = made(
+      buildLessonFamilies("공통수학2", { lesson, specs: [loose] }),
+    );
+    const printed = vi.spyOn(ds[0]!.f, "verify");
+    const { faults } = lessonFaults("공통수학2", lesson, ds);
+    expect(faults.검산).toEqual([]);
+    expect(faults.변조).toContainEqual(
+      expect.stringContaining("변조를 통과시킴"),
+    );
+    // 정본의 검산만 인쇄본으로 한다. 오답도 인쇄본 대조에서 먼저 거절하지 않고 저작본으로 검산한다.
+    expect(printed).toHaveBeenCalledTimes(ds[0]!.items.length);
+  });
   it("공용 검사는 같은 발문 · 꼴 · 겹부등식을 잡는다(시험용 유형)", () => {
     const course = COURSES[0]!;
     const lesson = HIGH_LESSONS.find(
@@ -205,20 +244,24 @@ for (const course of COURSES)
         // 별책의 높이를 지키기 위해 해설 뒤에 붙는 채점 기준은 원문 그대로 두고 따로 대조한다.
         for (const { f, items } of drafts()) {
           for (const { content, answer, solution } of items) {
-            for (const field of [content, answer, solution])
-              checkText(f.id, field);
+            checkText(f.id, content);
+            checkText(f.id, answer);
+            if (!f.high.spec.keepSolutionFractions) checkText(f.id, solution);
           }
           for (const { distractors } of f.high.notes.values())
             for (const text of distractors) checkText(f.id, text);
         }
         expect(remaining).toEqual([]);
       });
-      it("서술형 채점 기준은 고른 조건으로 만든 저작본과 글자까지 같다", () => {
+      it("서술형 채점 기준과 별책 한 쪽을 채우는 유형의 해설은 저작본과 글자까지 같다", () => {
         for (const { f, items } of drafts()) {
           if (f.formats[0] !== "서술형") continue;
           const original = createHighItemFamily(lesson, f.high.spec);
           for (const [i, item] of items.entries()) {
-            expect(item.rubric, f.id).toEqual(original.generate(0, i).rubric);
+            const raw = original.generate(0, i);
+            expect(item.rubric, f.id).toEqual(raw.rubric);
+            if (f.high.spec.keepSolutionFractions)
+              expect(item.solution, f.id).toBe(raw.solution);
           }
         }
       });

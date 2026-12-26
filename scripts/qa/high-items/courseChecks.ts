@@ -15,7 +15,10 @@ import {
   courseLessonSpecs,
   highLessonFamilies,
 } from "@/lib/examStudy/families/high/course";
-import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
+import {
+  createHighItemFamily,
+  type HighItemFamily,
+} from "@/lib/examStudy/families/high/family";
 import { stemWithFigure } from "@/lib/examStudy/families/high/figureKey";
 import {
   echoes,
@@ -33,11 +36,10 @@ import { mutations } from "./mutations";
 export type Made = { f: HighItemFamily; items: ExamStudyDraft[] };
 const sizeOf = (f: HighItemFamily) =>
   f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+const draftsOf = (f: HighItemFamily) =>
+  Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v));
 export const made = (fs: readonly HighItemFamily[]): Made[] =>
-  fs.map((f) => ({
-    f,
-    items: Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v)),
-  }));
+  fs.map((f) => ({ f, items: draftsOf(f) }));
 
 type Crit = {
   expected: string;
@@ -165,7 +167,9 @@ export function lessonFaults(
           faults.채점기준!.push(`${id} 대안이 만점 줄과 같다: ${c.expected}`);
       }
     }
-    faults.변조!.push(...mutations(f, items));
+    // 인쇄본은 글이 다르면 계산 전에 거절한다. 변조는 저작본에서 수와 그림을 다시 읽어 판정한다.
+    const original = createHighItemFamily(lesson, s);
+    faults.변조!.push(...mutations(original, draftsOf(original)));
     // 발문의 꼴 열쇠(배수 · 부호 · 평행이동 · 좌우 뒤집기 · 이름)와 «같은 수» 열쇠가 차시 안에서 겹치지 않는다.
     const branches = new Map<string, number>();
     const answers = new Map<string, number>();
