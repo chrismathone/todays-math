@@ -123,6 +123,7 @@ const ENGINE: Row[] = [
 
 /** Wire · Hi-fi — 고르신 것도 다시 볼 수 있게 남겨 둔다. */
 const MOCKUP: Row[] = [
+  ["daily-sets-wire", "일일테스트 메뉴 Wire"],
   ["lecture-watch-teacher-wire", "강의 시청 증빙 · 교사 화면 Wire"],
   ["lecture-watch-teacher-hifi", "강의 시청 증빙 · 교사 화면 Hi-fi"],
   ["exam-analysis-hifi", "기출분석 Hi-fi", PROD],
