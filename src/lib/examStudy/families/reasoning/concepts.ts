@@ -153,23 +153,28 @@ export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-copied-systems": ["m2-03-04-c5", "m2-03-04-c1"],
 };
 
+/** 하위 난도의 제곱근 네 갈래 — 심화상 표(`m3DepthAnchors`)와 섞지 않는다. */
+export const m3LowerRootsAnchors: Readonly<Record<string, readonly string[]>> =
+  {
+    "reasoning-m3-lower-radical-product-principal-root-sign": [
+      "m3-01-03-c3",
+      "m3-01-03-c6",
+    ],
+    "reasoning-m3-lower-radical-common-rationalizing-factor": [
+      "m3-01-03-c2",
+      "m3-01-03-c4",
+    ],
+    "reasoning-m3-lower-roots-compare-squared-card-counts": [
+      "m3-01-01-c1",
+      "m3-01-01-c5",
+    ],
+    "reasoning-m3-lower-roots-middle-distance-reading": [
+      "m3-01-01-c9",
+      "m3-01-01-c10",
+    ],
+  };
+
 export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-m3-lower-radical-product-principal-root-sign": [
-    "m3-01-03-c3",
-    "m3-01-03-c6",
-  ],
-  "reasoning-m3-lower-radical-common-rationalizing-factor": [
-    "m3-01-03-c2",
-    "m3-01-03-c4",
-  ],
-  "reasoning-m3-lower-roots-compare-squared-card-counts": [
-    "m3-01-01-c1",
-    "m3-01-01-c5",
-  ],
-  "reasoning-m3-lower-roots-middle-distance-reading": [
-    "m3-01-01-c9",
-    "m3-01-01-c10",
-  ],
   "reasoning-m3-root-census": ["m3-01-01-c5", "m3-01-01-c8"],
   "reasoning-m3-sign-audit": ["m3-01-01-c10"],
   "reasoning-m3-largest-pair": ["m3-01-01-c9", "m3-01-01-c10"],
@@ -1272,7 +1277,6 @@ export const m2LowerDecimalAnchors: Readonly<
 
 /** Only skills used in both branches of a new written method. */
 export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
-  ...g4Reinforce20261221Chapter22Targets,
   "reasoning-g3-foundation-rows": ["e3-1-3-2-c1", "e3-1-3-2-c2"],
   "reasoning-g3-foundation-legend": ["e3-2-6-2-c2", "e3-2-6-2-c3"],
   "reasoning-g3-foundation-digits": ["e3-1-1-1-c1", "e3-1-1-1-c2"],
@@ -1344,6 +1348,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4Reinforce20261221Chapter16Targets,
     ...g4Reinforce20261221Chapter15Targets,
     ...g4Reinforce20261221Chapter21Targets,
+    ...g4Reinforce20261221Chapter22Targets,
     ...g4Reinforce20261221Chapter25Targets,
     ...g4Reinforce20261221Chapter24Targets,
     ...g4Reinforce20261221Chapter23Targets,
@@ -1649,6 +1654,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1DepthAnchors,
     ...g3DepthAnchors,
     ...m3DepthAnchors,
+    ...m3LowerRootsAnchors,
     ...m2DepthAnchors,
     ...g5DepthAnchors,
     "reasoning-m2-stock-panel-common-height": ["m2-08-02-c1", "m2-08-02-c7"],

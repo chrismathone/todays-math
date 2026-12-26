@@ -264,7 +264,15 @@ describe("등록된 추론형을 손실 없이 보관", () => {
             ),
           );
         } else {
-          broken.push(original.replace(/data-label="[^"]+"/, 'data-label="?"'));
+          // 한글만 있는 글자(«가» · «10개»)는 조판하지 않아 `data-label` 이 없고 `<text data-mj>` 로
+          // 나간다. 그림에 있는 꼴을 모두 바꾼다 — 하나도 못 바꾸면 헛도는 시험이다.
+          const relabeled = ["data-label", "data-mj"]
+            .map((name) =>
+              original.replace(new RegExp(`${name}="[^"]+"`), `${name}="?"`),
+            )
+            .filter((svg) => svg !== original);
+          expect(relabeled.length).toBeGreaterThan(0);
+          broken.push(...relabeled);
         }
         for (const marker of original.match(
           /<circle\b[^>]*>|<path\b[^>]*\bd="M [^"]+ L [^"]+ L [^"]+"[^>]*fill="none"[^>]*>/g,

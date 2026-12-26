@@ -326,14 +326,15 @@ describe("J30502 advanced-low written trigonometric values", () => {
       )
       .map(({ id }) => id);
     const all = [existing, rhombus.id, area.id];
-    expect(new Set(familyIds)).toEqual(new Set(all));
+    // 같은 차시에 유형이 더 들어와도(2026-12-26 gap4) 여기서 보는 유형은 모두 목록에 있어야 한다.
+    expect(familyIds).toEqual(expect.arrayContaining(all));
 
     for (const seed of [1, 18, 79, 3, 37, 102]) {
       const request = {
         course,
         difficulty,
         format,
-        familyIds,
+        familyIds: all,
         seed,
         count: 10,
         maxPerFamily: 4,

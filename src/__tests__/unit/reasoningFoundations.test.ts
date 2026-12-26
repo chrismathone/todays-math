@@ -45,7 +45,8 @@ describe("기본부터 심화하까지 처음부터 서술형인 추론 과제",
         methodEvidence: undefined,
       }),
     ).toThrow("중간값 검산");
-  }, 15000);
+    // 이 파일의 첫 시험이라 추론 유형 전부를 읽어 들이는 시간까지 든다(2026-12-26 실측 13 ~ 19초).
+  }, 60_000);
 
   it("숫자를 지운 발문이 같은 차시의 다른 유형과 겹치지 않고 변형은 한 문항류에 속한다", async () => {
     const { reasoningAuthors } = await loadReasoningCollections();
