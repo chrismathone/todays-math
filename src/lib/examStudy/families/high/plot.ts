@@ -4,13 +4,25 @@
  * 그리는 일은 `renderFigureSpec`만 한다. 검산(`graph.ts`)은 이 파일을 가져오지 않는다.
  */
 export type Pt = readonly [x: number, y: number];
-export type Curve = {
-  /** 높은 차수부터의 계수. 둘이면 직선이다. */
-  c: readonly number[];
-  /** 그리는 범위. 없으면 지면 끝까지 그린다. */
-  on?: readonly [number, number];
+type Analytic = {
+  on: Pt;
   name?: string;
-};
+  xShift?: number;
+  yShift?: number;
+} & (
+  | { type: "radical"; amplitude?: number; xScale?: number }
+  | { type: "inverse"; k: number }
+);
+export type Curve =
+  | Analytic
+  | {
+      type?: never;
+      /** 높은 차수부터의 계수. 둘이면 직선이다. */
+      c: readonly number[];
+      /** 그리는 범위. 없으면 지면 끝까지 그린다. */
+      on?: readonly [number, number];
+      name?: string;
+    };
 export type Dot = {
   at: Pt;
   open?: boolean;
@@ -84,6 +96,49 @@ const AROUND: readonly Spot[] = [
 ];
 const value = (c: readonly number[], x: number) =>
   c.reduce((s, k) => s * x + k, 0);
+/** 무리함수는 근호 안이 0인 끝점을 포함한다. 쌍곡선은 한 가지씩 그린다. */
+function ordinate(curve: Curve, x: number): number {
+  if (!curve.type) return value(curve.c, x);
+  const dx = x - (curve.xShift ?? 0);
+  const y =
+    curve.type === "inverse"
+      ? curve.k / dx
+      : (curve.amplitude ?? 1) * Math.sqrt((curve.xScale ?? 1) * dx);
+  return y + (curve.yShift ?? 0);
+}
+function checkInterval(curve: Analytic) {
+  const [a, b] = curve.on,
+    h = curve.xShift ?? 0;
+  const params =
+    curve.type === "inverse"
+      ? [curve.k]
+      : [curve.amplitude ?? 1, curve.xScale ?? 1];
+  if (
+    ![a, b, h, curve.yShift ?? 0, ...params].every(
+      (v) => Number.isFinite(v) && Math.abs(v) <= 10000,
+    ) ||
+    a >= b ||
+    params.includes(0)
+  )
+    throw Error("곡선의 계수나 구간이 올바르지 않습니다.");
+  if (
+    curve.type === "inverse" &&
+    ((a <= h && h <= b) || Math.min(Math.abs(a - h), Math.abs(b - h)) <= 1e-8)
+  )
+    throw Error("반비례 곡선은 점근선의 한쪽씩 그립니다.");
+  if (curve.type === "radical" && ((curve.xScale ?? 1) > 0 ? a < h : b > h))
+    throw Error("곡선의 범위에서 근호 안이 음수입니다.");
+  if (![a, b].every((x) => Number.isFinite(ordinate(curve, x))))
+    throw Error("곡선의 끝값을 읽을 수 없습니다.");
+}
+function xIntercepts(curve: Curve): number[] {
+  if (!curve.type) return solveFor(curve.c, 0);
+  const h = curve.xShift ?? 0,
+    k = curve.yShift ?? 0;
+  if (curve.type === "inverse") return k ? [h - curve.k / k] : [];
+  const r = -k / (curve.amplitude ?? 1);
+  return r < 0 ? [] : [h + (r * r) / (curve.xScale ?? 1)];
+}
 /** 글자마다의 폭(em). 조판기가 그린 이름표의 폭을 재어 그보다 조금 넓게 잡았다. */
 const EM: readonly (readonly [RegExp, number])[] = [
   [/=/, 1.34],
@@ -151,7 +206,12 @@ export function plot(p: Plot): GraphSpec {
 function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   const axes = p.axes !== false;
   const curves = p.curves ?? [];
-  const vertices = curves.flatMap(({ c, on }): Pt[] => {
+  const vertices = curves.flatMap((curve): Pt[] => {
+    if (curve.type) {
+      checkInterval(curve);
+      return [];
+    }
+    const { c, on } = curve;
     const at = c.length === 3 ? -c[1] / (2 * c[0]) : NaN;
     return on && !(at >= on[0] && at <= on[1]) ? [] : [[at, value(c, at)]];
   });
@@ -172,8 +232,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     ...(p.angles ?? []).map((m) => m.at),
     ...(p.ticks ?? []).flatMap((t) => t.on),
     ...vertices.filter((v) => !Number.isNaN(v[0])),
-    ...curves.flatMap(({ c, on }) =>
-      on ? on.map((x) => [x, value(c, x)] as const) : [],
+    ...curves.flatMap(
+      (curve) => curve.on?.map((x) => [x, ordinate(curve, x)] as const) ?? [],
     ),
   ];
   const span = (vs: readonly number[]): [number, number] => {
@@ -201,8 +261,10 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     H - PAD - ((y - yr[0]) / (yr[1] - yr[0])) * (H - 2 * PAD),
   ];
 
-  const drawn = curves.map(({ c, on }) => {
-    if (on) return on;
+  const drawn = curves.map((curve) => {
+    if (curve.type) return curve.on;
+    if (curve.on) return curve.on;
+    const { c } = curve;
     // y축의 이름과 붙지 않도록 그래프는 y축의 끝보다 조금 아래에서 멈춘다.
     const [bottom, ceiling] = [yr[0], yr[1] - 0.08 * (yr[1] - yr[0])];
     const cuts = [
@@ -248,12 +310,12 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         s[1] + ((t[1] - s[1]) * i) / n,
       ]);
   };
-  const traces = curves.map(({ c }, i) => {
+  const traces = curves.map((curve, i) => {
     const [a, b] = drawn[i];
     const own: Pt[] = [];
     for (let k = 0; k < 160; k++) {
       const [u, v] = [k, k + 1].map((j) => a + ((b - a) * j) / 160);
-      stroke([u, value(c, u)], [v, value(c, v)], own);
+      stroke([u, ordinate(curve, u)], [v, ordinate(curve, v)], own);
     }
     return own;
   });
@@ -383,8 +445,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   const near = (at: Pt, spots: readonly Spot[]) =>
     spots.map((s) => [at, s] as const);
   // 다른 곳에서 x축과 만나는 그래프가 있으면 그 점보다 제 점에 가까워야 한다.
-  const cuts = curves.flatMap(({ c }, i) =>
-    solveFor(c, 0).filter((r) => r >= drawn[i][0] && r <= drawn[i][1]),
+  const cuts = curves.flatMap((curve, i) =>
+    xIntercepts(curve).filter((r) => r >= drawn[i][0] && r <= drawn[i][1]),
   );
   for (const x of p.x ?? []) {
     const foot = px([x, 0])[0];
@@ -415,7 +477,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       ),
     );
   for (const d of p.dots ?? []) if (d.name) put(d.name, near(d.at, AROUND));
-  curves.forEach(({ c, name }, i) => {
+  curves.forEach((curve, i) => {
+    const { name } = curve;
     if (!name) return;
     const [a, b] = drawn[i];
     const own = traces[i];
@@ -431,7 +494,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       !(axes && box[1] < 46 && box[0] < top + 26 && box[2] > top - 48);
     /** 포물선이 볼록한 쪽의 바깥 */
     const outside = (box: Box) => {
-      if (c.length !== 3) return true;
+      if (curve.type || curve.c.length !== 3) return true;
+      const c = curve.c;
       const [u, v] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
       const up = c[0] > 0;
       const tips = [own[0], own[own.length - 1]];
@@ -463,7 +527,7 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       .flatMap((t) => {
         const x = a + (b - a) * t;
         return near(
-          [x, value(c, x)],
+          [x, ordinate(curve, x)],
           [...AROUND, [-24, -10, "middle"], [24, -10, "middle"]],
         );
       });
@@ -494,10 +558,21 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     yRange: yr,
     ...(!axes && { axes: false }),
     ...(curves.length && {
-      curves: curves.map(({ c }, i) => ({
-        coefficients: [...c],
-        domain: [...drawn[i]],
-      })),
+      curves: curves.map((curve, i) => {
+        const domain = [...drawn[i]];
+        if (!curve.type) return { coefficients: [...curve.c], domain };
+        const { type, xShift = 0, yShift = 0 } = curve;
+        if (type === "inverse")
+          return { type, k: curve.k, xShift, yShift, domain };
+        return {
+          type,
+          amplitude: curve.amplitude ?? 1,
+          xScale: curve.xScale ?? 1,
+          xShift,
+          yShift,
+          domain,
+        };
+      }),
     }),
     ...((dashes.length ||
       p.lines?.length ||

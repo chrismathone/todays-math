@@ -23,6 +23,19 @@ import { isVenn, readVenn, vennFaults, type ReadVenn, type Venn } from "./venn";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
+
+type Equation =
+  | {
+      type: "radical";
+      amplitude?: number;
+      xScale?: number;
+      xShift?: number;
+      yShift?: number;
+    }
+  | { type: "inverse"; k: number; xShift?: number; yShift?: number };
+type PrintedCurve = (
+  { coefficients: number[]; type?: "polynomial" } | Equation
+) & { domain: Pt };
 type Raw = {
   version: string;
   axes?: boolean;
@@ -30,7 +43,7 @@ type Raw = {
   height: number;
   xRange: Pt;
   yRange: Pt;
-  curves?: { coefficients: number[]; domain: Pt }[];
+  curves?: PrintedCurve[];
   segments?: { from: Pt; to: Pt; dashed?: boolean; strokeWidth?: number }[];
   polygons?: { points: Pt[] }[];
   points?: { at: Pt; open?: boolean }[];
@@ -69,11 +82,10 @@ export type Graph = {
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
 export type Drawn = {
-  curves?: readonly {
-    f: Sum;
-    on?: readonly [Value, Value];
-    name?: string;
-  }[];
+  curves?: readonly ((
+    | { f: Sum; type?: never; on?: readonly [Value, Value] }
+    | (Equation & { on: readonly [Value, Value] })
+  ) & { name?: string })[];
   dots?: readonly {
     at: readonly [Value, Value];
     open?: boolean;
@@ -137,6 +149,53 @@ const numeric = (text: string) => {
 };
 const height = (c: readonly number[], x: number) =>
   c.reduce((s, k) => s * x + k, 0);
+
+function graphY(g: PrintedCurve, x: number) {
+  if (g.type === "radical")
+    return (
+      (g.yShift ?? 0) +
+      (g.amplitude ?? 1) * Math.sqrt((g.xScale ?? 1) * (x - (g.xShift ?? 0)))
+    );
+  if (g.type === "inverse")
+    return (g.yShift ?? 0) + g.k / (x - (g.xShift ?? 0));
+  return height(g.coefficients, x);
+}
+function matchesCurve(c: PrintedCurve, e: Equation) {
+  if (
+    c.type !== e.type ||
+    "coefficients" in c ||
+    !near(c.xShift ?? 0, e.xShift ?? 0) ||
+    !near(c.yShift ?? 0, e.yShift ?? 0)
+  )
+    return false;
+  if (c.type === "inverse" && e.type === "inverse")
+    return near(c.k, e.k) && c.k !== 0;
+  return (
+    c.type === "radical" &&
+    e.type === "radical" &&
+    near(c.amplitude ?? 1, e.amplitude ?? 1) &&
+    near(c.xScale ?? 1, e.xScale ?? 1) &&
+    (c.amplitude ?? 1) !== 0 &&
+    (c.xScale ?? 1) !== 0
+  );
+}
+function visible(c: Equation & { domain: Pt }, sheet: Raw) {
+  if (!Array.isArray(c.domain) || c.domain.length !== 2) return false;
+  const [a, b] = c.domain,
+    h = c.xShift ?? 0;
+  if (!(a < b && a >= sheet.xRange[0] && b <= sheet.xRange[1])) return false;
+  if (
+    c.type === "inverse" &&
+    (c.k === 0 ||
+      (a <= h && b >= h) ||
+      Math.min(Math.abs(a - h), Math.abs(b - h)) <= 1e-8)
+  )
+    return false;
+  return [a, b].every((x) => {
+    const y = graphY(c, x);
+    return y >= sheet.yRange[0] && y <= sheet.yRange[1];
+  });
+}
 const sorted = (list: readonly number[]) => [...list].sort((a, b) => a - b);
 
 export function readGraph(spec: unknown): Graph {
@@ -232,9 +291,31 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
   const curves = s.curves ?? [];
   const wanted = want.curves ?? [];
   if (curves.length !== wanted.length) out.push("곡선의 수가 다릅니다.");
-  wanted.forEach(({ f, on }, i) => {
+  wanted.forEach((wantedCurve, i) => {
     const c = curves[i];
     if (!c) return;
+    if (wantedCurve.type) {
+      if (!matchesCurve(c, wantedCurve))
+        out.push(i + 1 + "번째 그래프의 식이 다릅니다.");
+      if (c.type !== "inverse" && c.type !== "radical") return;
+      if (
+        !Array.isArray(c.domain) ||
+        c.domain.length !== 2 ||
+        !c.domain.every((x, k) => near(x, size(wantedCurve.on[k]!))) ||
+        !visible(c, s)
+      )
+        out.push(i + 1 + "번째 그래프의 범위가 다릅니다.");
+      return;
+    }
+    if (
+      c.type === "inverse" ||
+      c.type === "radical" ||
+      !Array.isArray(c.coefficients)
+    ) {
+      out.push(i + 1 + "번째 그래프의 식이 다릅니다.");
+      return;
+    }
+    const { f, on } = wantedCurve;
     const d = Math.max(1, degree(f));
     const k = Array.from({ length: d + 1 }, (_, e) =>
       size(coef(f, "x", d - e)),
@@ -321,10 +402,7 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
     if (numeric(l.text) !== null || allowed.has(l.text)) continue;
     const i = wanted.findIndex((c) => c.name && `$${c.name}$` === l.text);
     if (i < 0) out.push(`까닭 없는 이름표 ${l.text}`);
-    else if (
-      curves[i] &&
-      !near(height(curves[i].coefficients, l.at[0]), l.at[1])
-    )
+    else if (curves[i] && !near(graphY(curves[i], l.at[0]), l.at[1]))
       out.push(`그래프의 이름이 다른 곳에 있습니다. ${l.text}`);
   }
   const texts = s.labels.map((l) => l.text);
@@ -517,8 +595,51 @@ export function svgFaults(spec: unknown, svg: string): string[] {
       ].map((m): Pt => [Number(m[1]), Number(m[2])]),
     );
   if (paths.length !== (s.curves ?? []).length) out.push("곡선이 빠졌습니다.");
-  (s.curves ?? []).forEach(({ coefficients, domain }, i) => {
+  (s.curves ?? []).forEach((curve, i) => {
     const path = paths[i];
+    if (curve.type === "radical" || curve.type === "inverse") {
+      if (!path || path.length < 2 || !visible(curve, s))
+        return out.push("곡선이 끊겼습니다.");
+      const [start, end] = curve.domain;
+      const first = px([start, graphY(curve, start)]),
+        last = px([end, graphY(curve, end)]);
+      if (!close(first, path[0]) || !close(last, path[path.length - 1]))
+        out.push("곡선의 끝이 다릅니다.");
+      // 표본을 지면에서 다시 읽는다. 수직에 가까운 곳은 가로 오차로도 확인한다.
+      const high = curve.yShift ?? 0,
+        shift = curve.xShift ?? 0;
+      // 표본이 빠져 두 끝만 잇는 현상도 확인한다.
+      const probes: Pt[] = [path[0]];
+      for (let j = 1; j < path.length; j++) {
+        const [u, v] = path[j - 1],
+          [s, t] = path[j];
+        probes.push([(u + s) / 2, (v + t) / 2], path[j]);
+      }
+      let prev = first[0];
+      for (const [u, v] of probes) {
+        const x =
+          s.xRange[0] + ((u - x0) / (x1 - x0)) * (s.xRange[1] - s.xRange[0]);
+        const y =
+          s.yRange[0] + ((v - y0) / (y1 - y0)) * (s.yRange[1] - s.yRange[0]);
+        const root =
+          curve.type === "radical" ? (y - high) / (curve.amplitude ?? 1) : 0;
+        const back =
+          curve.type === "radical"
+            ? shift + (root * root) / (curve.xScale ?? 1)
+            : shift + curve.k / (y - high);
+        const vertical = Math.abs(px([x, graphY(curve, x)])[1] - v);
+        const horizontal = Math.abs(px([back, y])[0] - u);
+        if (
+          u < prev - TOL ||
+          u > last[0] + TOL ||
+          !(vertical <= TOL || (root >= 0 && horizontal <= TOL))
+        )
+          return out.push("곡선이 식과 다릅니다.");
+        prev = u;
+      }
+      return;
+    }
+    const { coefficients, domain } = curve;
     if (!path || path.length < 100) return out.push("곡선이 끊겼습니다.");
     for (const [u, v] of path) {
       const x =
@@ -757,8 +878,12 @@ function reading(
     const { box } = label;
     const mid = (box[0] + box[2]) / 2;
     if (plain(l.text).includes("=")) {
-      const own = (s.curves ?? []).findIndex((c) =>
-        near(height(c.coefficients, l.at[0]), l.at[1]),
+      const own = (s.curves ?? []).findIndex(
+        (c) =>
+          (!c.type ||
+            c.type === "polynomial" ||
+            (l.at[0] >= c.domain[0] && l.at[0] <= c.domain[1])) &&
+          near(graphY(c, l.at[0]), l.at[1]),
       );
       const list = paths.map((p) => away(p, box));
       if (own < 0 || list.some((d, i) => i !== own && d < list[own] + 3))
