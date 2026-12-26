@@ -11,6 +11,7 @@ import { axisShift } from "./axisShift";
 import { undoMove } from "./undoMove";
 import { readTwoPoints } from "./readTwoPoints";
 import { threeQuadrants } from "./threeQuadrants";
+import { cutRange } from "./cutRange";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20313",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     undoMove,
     readTwoPoints,
     threeQuadrants,
+    cutRange,
   ],
 };
