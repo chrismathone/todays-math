@@ -13,6 +13,7 @@ import { mixedValues } from "./mixedValues";
 import { reassociate } from "./reassociate";
 import { fitDomain } from "./fitDomain";
 import { fillTable } from "./fillTable";
+import { commutingCount } from "./commutingCount";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20304",
   specs: [
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     reassociate,
     fitDomain,
     fillTable,
+    commutingCount,
   ],
 };
