@@ -60,8 +60,8 @@ export const identityPair = spec<A>({
     branch: branches.join(" / "),
     load: "이차방정식의 근과 상수항 조건",
     each: (): A[] => [
-      [-5, 3, -2, 1],
-      [2, 4, 5, 2],
+      [-6, 3, 2, -3],
+
       [-4, 2, -5, 1],
       [3, 2, 4, 7],
       [8, 12, -2, 5],
@@ -72,14 +72,15 @@ export const identityPair = spec<A>({
       const [a, d] = g;
       if (a === 8) return bounded(42, [14, 30, 12, 2, 6, 18, 10, -42]);
       if (a === 4) return bounded(18, [6, 12, 2, -6, 9, 15]);
-      if (a === -6) return bounded(-30, [14 / 3, -24, -6, -54, 6, 18, 30, 26]);
+      if (a === -6 && d === 4)
+        return bounded(-30, [14 / 3, -24, -6, -54, 6, 18, 30, 26]);
       const { r, answer, errors } = solve(...g);
       if (Math.abs(a) < 2 || r < 4 || r > 24 || Math.abs(a + d) < 2)
         return "기울기";
       return bounded(answer, errors);
     },
     same: (a, d, c, t) =>
-      a === 8 || a === 4 || a === -6
+      a === 8 || a === 4 || (a === -6 && d === 4)
         ? ["항등조건:" + a]
         : [
             "항등:" + [Math.abs(a), Math.abs(a + d)].sort().join("/"),
@@ -93,14 +94,14 @@ export const identityPair = spec<A>({
           ? 14
           : a === 4
             ? 12
-            : a === -6
+            : a === -6 && d === 4
               ? -24
               : solve(a, d, c, t).errors[1]!,
       ),
   },
   make(...g) {
     const [a, d, c, t] = g;
-    if (a === 8 || a === 4 || a === -6) {
+    if (a === 8 || a === 4 || (a === -6 && d === 4)) {
       const form = a === 8 ? 2 : a === 4 ? 3 : 4;
       const items = [
         {
