@@ -3,6 +3,11 @@ import { sum } from "../HC20210/witness";
 import { differs } from "../HC20211/numbers";
 import { spec } from "../../spec";
 
+function edge(n: number) {
+  return n % 2 === 0 ? String(n / 2) : "\\frac{" + n + "}{2}";
+}
+const total = (k: number, a: number, b: number, v: number) =>
+  k ? `$x\\ge ${b}$, $${v}$` : `$${edge(a)}\\le x\\le ${edge(b)}$, $${v}$`;
 function cases(a: number, b: number, u: number, k: number) {
   const h = b - a;
   const xs = k ? range(b, u) : range(Math.ceil(a / 2), Math.floor(b / 2));
@@ -47,7 +52,7 @@ export const absoluteEqual = spec<Row>({
         xs.length,
         ans - xs.at(-1)!,
         ans - xs[0],
-        k ? sum(range(a, b)) : sum(range(a, b)),
+        sum(range(a, b)),
       ]);
     },
     audit(a, b, u, k) {
@@ -65,7 +70,7 @@ export const absoluteEqual = spec<Row>({
     return {
       form: k,
       slots: k ? [u, a, b, h] : [a, b, h],
-      answer: `$${ans}$`,
+      answer: total(k, a, b, ans),
       branch: k ? "차의 상한" : "합의 하한",
       answerError:
         "정수의 개수를 합으로 썼다. 앞에서 감점한 수치 오류는 다시 감점하지 않는다. 답만 적으면 정답일 때 한 점이다.",
@@ -93,10 +98,10 @@ export const absoluteEqual = spec<Row>({
         [
           k
             ? `등호는 $|t|=t$, 즉 $x\\ge ${b}$일 때만 성립한다.`
-            : `등호가 성립할 조건은 $AB\\ge 0$이다. 두 식의 합이 $${h}>0$이므로 둘 다 $0$ 이상이어야 한다. 따라서 $\\frac{${a}}{2}\\le x\\le \\frac{${b}}{2}$이다.`,
+            : `등호가 성립할 조건은 $AB\\ge 0$이다. 두 식의 합이 $${h}>0$이므로 둘 다 $0$ 이상이어야 한다. 따라서 $${edge(a)}\\le x\\le ${edge(b)}$이다.`,
           "경계 중 하나를 빠뜨렸지만 나머지 범위를 맞혔다.",
           "부호별로 등호 여부를 조사한 답도 만점이다.",
-          "두 절댓값이 모두 영이 되어야 등호가 성립한다고 보았다.",
+          "두 절댓값이 모두 $0$이 되어야 등호가 성립한다고 보았다.",
           undefined,
           { points: 2, evidence: "등호가 성립할 필요충분조건과 끝점" },
         ],
@@ -120,6 +125,11 @@ export const absoluteEqual = spec<Row>({
         ? Math.abs(x - b) - Math.abs(x - c) === d
         : Math.abs(2 * x - a) + Math.abs(b - 2 * x) === c,
     );
-    return res(sum(equal), [0], [c], [sum(equal)]);
+    return res(
+      total(form, form ? b : a, form ? c : b, sum(equal)),
+      [0],
+      [c],
+      [sum(equal)],
+    );
   },
 });

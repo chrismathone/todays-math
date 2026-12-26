@@ -32,9 +32,9 @@ export const findFalse = spec<Row>({
     "ㄱ. $\\sqrt{(@-x)^2}\\le @-x$\nㄴ. $x^2-@x+@\\ge 0$",
   ].map(
     (pair, i) =>
-      "다음 두 부등식 중 모든 실수 $x$에서 성립하는 것을 모두 골라 기호를 쓰고, 고른 부등식에서 등호가 성립하는 $x$의 범위를 구하시오. 또 나머지 부등식에 대하여 다음 범위에서 반례가 되는 정수 $x$의 합을 구하시오.\n범위: " +
-      (i ? "$1\\le x\\le @$" : "$1\\le x$") +
-      "\n" +
+      "다음 두 부등식 중 모든 실수 $x$에서 성립하는 것을 모두 골라 기호를 쓰고, 고른 부등식에서 등호가 성립하는 $x$의 값 또는 범위를 구하시오. 또 나머지 부등식의 반례가 되는 " +
+      (i ? "$@$ 이하의 " : "") +
+      "자연수 $x$의 합을 구하시오.\n" +
       pair,
   ),
   args: [],
@@ -76,7 +76,7 @@ export const findFalse = spec<Row>({
           ]
         : [
             `ㄱ의 좌변은 $|x-${c}|$이고 이는 항상 $x-${c}$ 이상이다. 등호는 $x-${c}\\ge 0$, 즉 $x\\ge ${c}$일 때 성립한다.`,
-            `ㄴ의 좌변은 $(x-${a})(x-${b})$이므로 $${a}<x<${b}$일 때에만 음수이다.`,
+            `ㄴ의 좌변은 $(x-${a})(x-${b})$이다. 따라서 $${a}<x<${b}$일 때에만 음수이다.`,
             `따라서 답은 ㄱ이고 ㄴ의 반례인 자연수는 $${xs.join(", ")}$이다.`,
             `합은 $${xs.join("+")}=${ans}$이다.`,
           ],
@@ -89,9 +89,9 @@ export const findFalse = spec<Row>({
       const bad = range(1, a).filter((x) => Math.sqrt((b - x) ** 2) > c - x);
       return res(result(form, d / 2, sum(bad)));
     }
-    need(a === b && Number.isInteger(Math.sqrt(c * c - 4 * d)));
+    need(a === b);
     const bad = range(1, d).filter((x) => x * x + d < c * x);
-    need(bad.length > 0);
+    need(bad.length > 0 && (bad[0] - 1) * (bad.at(-1)! + 1) === d);
     return res(result(0, b, sum(bad)));
   },
 });
