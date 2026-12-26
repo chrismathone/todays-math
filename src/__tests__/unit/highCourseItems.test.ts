@@ -252,7 +252,8 @@ for (const course of COURSES)
             for (const text of distractors) checkText(f.id, text);
         }
         expect(remaining).toEqual([]);
-      });
+        // 차시의 첫 시험이라 그 차시의 문항을 고르고 만드는 시간까지 든다(HC20305 는 혼자서도 20초를 넘는다).
+      }, 180_000);
       it("서술형 채점 기준과 별책 한 쪽을 채우는 유형의 해설은 저작본과 글자까지 같다", () => {
         for (const { f, items } of drafts()) {
           if (f.formats[0] !== "서술형") continue;
