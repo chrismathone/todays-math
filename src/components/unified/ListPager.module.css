@@ -1,0 +1,23 @@
+/* 목록 쪽 넘김 — 기출분석 목록(ExamAnalysisView.module.css .pager)과 같은 값 */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pager > span:last-child {
+  display: flex;
+  gap: 6px;
+}
+.pageButton {
+  width: 44px;
+  padding: 0;
+}
+.backIcon {
+  display: inline-flex;
+  transform: rotate(180deg);
+}

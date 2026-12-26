@@ -416,7 +416,11 @@ export const ProblemCard = memo(function ProblemCard({
                 <MathText
                   as="div"
                   className={paper.problemText}
-                  text={solutionForDisplay(shown(problem.solution)) ?? ""}
+                  text={
+                    solutionForDisplay(shown(problem.solution), {
+                      keepRubric: true,
+                    }) ?? ""
+                  }
                 />
               </div>
             ) : null}

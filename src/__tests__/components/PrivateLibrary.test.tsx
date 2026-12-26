@@ -407,6 +407,49 @@ describe("private library board", () => {
     ).toBe(true);
   });
 
+  it("한 쪽에 20줄 — 쪽 넘김 · 번호는 이어지고 · 거르기를 바꾸면 1쪽으로(원장님 2026-12-26)", async () => {
+    const many: PrivateDocumentSummary[] = Array.from(
+      { length: 45 },
+      (_, i) => ({
+        id: `doc-${i}`,
+        kind: i === 44 ? "extraction" : "draft",
+        title: `시험지 ${String(i + 1).padStart(2, "0")}`,
+        problemCount: 10,
+        revision: 1,
+        createdAt: "2026-09-01T00:00:00Z",
+        updatedAt: `2026-09-01T00:${String(59 - i).padStart(2, "0")}:00Z`,
+      }),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () => listResponse(many)),
+    );
+    render(<PrivateLibrary {...boardProps()} />);
+    await screen.findByRole("table");
+    expect(titles()).toHaveLength(20);
+    expect(titles()[0]).toBe("시험지 01");
+    expect(screen.getByText("45개 중 1–20 · 1 / 3쪽")).toBeVisible();
+    expect(screen.getByRole("button", { name: "앞 쪽" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "다음 쪽" }));
+    fireEvent.click(screen.getByRole("button", { name: "다음 쪽" }));
+    expect(titles()).toEqual([
+      "시험지 41",
+      "시험지 42",
+      "시험지 43",
+      "시험지 44",
+      "시험지 45",
+    ]);
+    expect(screen.getByText("45개 중 41–45 · 3 / 3쪽")).toBeVisible();
+    expect(screen.getByRole("button", { name: "다음 쪽" })).toBeDisabled();
+    // 번호 칸은 쪽을 넘어 이어진다
+    expect(boardRow("시험지 41").getAllByRole("cell")[0]).toHaveTextContent(
+      "41",
+    );
+    choose("자료 종류", "draft");
+    expect(titles()).toHaveLength(20);
+    expect(screen.getByText("44개 중 1–20 · 1 / 3쪽")).toBeVisible();
+  });
+
   it("opens titles by keyboard, reports failures in the row and permits retry", async () => {
     vi.stubGlobal(
       "fetch",
