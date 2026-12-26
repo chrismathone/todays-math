@@ -264,7 +264,12 @@ function eqdFig(A: number) {
     segs: ["AM", "MB", "BC", "CN", "NA", "OM", "ON"],
     names: "ABCOMN",
     // ∠A 가 둔각이면 M · N 이 원에 붙어 바깥 이름표가 호 너머로 간다 — 바로 아래(변 BC 위)로
-    ...(A > 90 && { sides: { M: -100, N: -80 } }),
+    // B · C 는 반지름을 따라 바깥으로(엔진이 고르면 C 만 아래로 처진다)
+    sides: {
+      B: 270 - A,
+      C: 270 + A,
+      ...(A > 90 && { M: -100, N: -80 }),
+    },
     rights: [
       ["O", "M", "A"],
       ["O", "N", "A"],
@@ -444,7 +449,7 @@ function eqdItem(row: Extract<EqRow, { kind: "eqd" }>): Built {
     mis,
     // ∠MON = 90° 이면 ∠A 도 90° — 그 실수는 정답과 같아 실수가 아니다
     row.mon === 90 ? "AB를 AM으로 봄" : "∠A를 ∠MON으로 봄",
-    `원 $O$에 내접하는 삼각형 $ABC$의 점 $O$에서 두 변 $AB$, $AC$에 내린 수선의 발을 각각 $M$, $N$이라 하자. $${ol("OM")}=${ol("ON")}$, $\\angle MON=${deg(row.mon)}$이고 ${given}일 때, 삼각형 $ABC$의 넓이를 구하시오.`,
+    `삼각형 $ABC$가 원 $O$에 내접한다. 점 $O$에서 두 변 $AB$, $AC$에 내린 수선의 발을 각각 $M$, $N$이라 하자. $${ol("OM")}=${ol("ON")}$, $\\angle MON=${deg(row.mon)}$이고 ${given}일 때, 삼각형 $ABC$의 넓이를 구하시오.`,
     [
       `원의 중심에서 같은 거리에 있는 두 현의 길이는 같으므로 $${ol("AB")}=${ol("AC")}$이다.`,
       `사각형 $AMON$에서 $\\angle A=${deg(360)}-${deg(90)}-${deg(90)}-${deg(row.mon)}=${deg(A)}$이다.`,
@@ -605,8 +610,12 @@ function ringFig(row: Extract<ArcRow, { kind: "ring" }>) {
     segs: ["AC", "CD", "DB"],
     names: "OACDB",
     // 선분 AC 는 두 원 사이에 끼어 치수가 들 자리가 없다 — 길이는 글로만 준다.
-    // A · B 는 큰 원 바깥으로
-    sides: { O: 90, A: 180, B: 0 },
+    // A · B 는 반지름을 따라 큰 원 바깥으로 — 현의 끝점에 붙게
+    sides: {
+      O: 90,
+      A: (Math.atan2(-h, -am) * 180) / Math.PI,
+      B: (Math.atan2(-h, am) * 180) / Math.PI,
+    },
     size: 200,
   });
   const s = fit(
@@ -617,8 +626,10 @@ function ringFig(row: Extract<ArcRow, { kind: "ring" }>) {
   ) as Spec & { labels: Record<string, Record<string, unknown>> };
   // C · D 는 네 선이 모이는 점이라 엔진이 스스로는 자리를 못 찾는다 — 현 위, 작은 원 안쪽
   // (C 는 오른쪽 위 · D 는 왼쪽 위)이 늘 넓다
+  // 중심 O 는 어느 선에도 닿지 않는다 — 점을 찍는다
   return {
     ...s,
+    points: { ...s.points, O: { ...s.points.O!, dot: true } },
     labels: {
       ...s.labels,
       C: { text: "C", position: "NE" },
