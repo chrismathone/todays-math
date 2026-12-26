@@ -675,24 +675,17 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
     };
   }
 
-  async function wrongAt(value: "manual" | "auto", rejectHeard = false) {
+  async function wrongAt(
+    value: "manual" | "auto",
+    rejection?: PracticeSourceError | "network",
+  ) {
     const clock = testClock();
     const audio = fakePlayer(clock);
-    const source = withAdvance(practiceSource(clock), value);
-    const event = source.runEvent;
-    if (rejectHeard)
-      source.runEvent = async (...args) => {
-        if (args[2].type === "heard")
-          throw new PracticeSourceError(
-            409,
-            "LATE_CLOSED",
-            "기한이 지났습니다.",
-          );
-        return event(...args);
-      };
+    const net = flaky(withAdvance(practiceSource(clock), value));
+    if (rejection) net.fail("heard", 4, rejection);
     render(
       <ListeningPracticeApp
-        source={source}
+        source={net.source}
         player={audio.player}
         clock={clock.clock}
       />,
@@ -708,8 +701,64 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
     );
     await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
-    return { clock, audio };
+    return { clock, audio, net };
   }
+
+  async function failedFirstSentence(mode: "manual" | "auto") {
+    const view = await wrongAt(mode, "network");
+    await act(async () => view.audio.last().finish());
+    for (const ms of [1000, 2000, 4000]) await later(view.clock, ms);
+    const alert = await screen.findByRole("alert");
+    expect(view.net.count("heard")).toBe(4);
+    expect(await view.net.heard()).toEqual([]);
+    expect(view.audio.plays).toHaveLength(2);
+    const retry = within(alert).getByRole("button", { name: "다시 보내기" });
+    return { ...view, retry };
+  }
+
+  it("auto — 망 복구 뒤 [다시 보내기]로 들음이 저장되면 다음 문장부터 한 번만 이어 간다", async () => {
+    const { audio, clock, net, retry } = await failedFirstSentence("auto");
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(await net.heard()).toEqual([0]);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await later(clock, 800);
+    expect(audio.plays).toHaveLength(3);
+    expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 4000 });
+    await act(async () => audio.last().finish());
+    await later(clock, 800);
+    expect(audio.last()).toMatchObject({ startMs: 4000, endMs: 6000 });
+    await act(async () => audio.last().finish());
+    await later(clock, 32_000);
+    expect(await net.heard()).toEqual([0, 1, 2]);
+    expect(net.count("heard")).toBe(7);
+    expect(audio.plays).toHaveLength(4);
+  });
+
+  it("다른 문장을 튼 뒤 이전 들음을 다시 보내면 기록만 복구한다", async () => {
+    const { audio, clock, net, retry } = await failedFirstSentence("auto");
+    fireEvent.click(screen.getByRole("button", { name: "다음" }));
+    const second = audio.last();
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    await later(clock, 2000);
+    expect(await net.heard()).toEqual([0]);
+    expect(audio.plays).toHaveLength(3);
+    expect(audio.last()).toBe(second);
+    expect(second.settled).toBe(false);
+  });
+
+  it("manual — [다시 보내기]가 성공해도 스스로 넘기지 않는다", async () => {
+    const { audio, clock, net, retry } = await failedFirstSentence("manual");
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    await later(clock, 2000);
+    expect(await net.heard()).toEqual([0]);
+    expect(audio.plays).toHaveLength(2);
+  });
 
   it("auto — 한 문장이 끝나면 0.8초 쉬고 다음 문장 · 끝까지 · 마지막 뒤에는 멈춘다", async () => {
     const { clock, audio } = await wrongAt("auto");
@@ -737,10 +786,14 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
   });
 
   it("들음이 409로 거절되면 알림을 남기고 자동 재생과 전송을 멈춘다", async () => {
-    const { clock, audio } = await wrongAt("auto", true);
+    const { clock, audio, net } = await wrongAt(
+      "auto",
+      new PracticeSourceError(409, "LATE_CLOSED", "기한이 지났습니다."),
+    );
     await act(async () => audio.last().finish());
     expect(await screen.findByRole("alert")).toBeTruthy();
     await later(clock, 32_000);
+    expect(net.count("heard")).toBe(1);
     expect(audio.plays).toHaveLength(2);
     expect(heardDots()).toBe(0);
   });

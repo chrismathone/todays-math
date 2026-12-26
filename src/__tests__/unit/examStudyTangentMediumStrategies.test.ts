@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isLaterStudyBook } from "../helpers/laterStudyBooks";
+import { checkFullSelection } from "../helpers/fullStudySelection";
 import katex from "katex";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -96,6 +97,10 @@ describe("J30602 circle tangent applications", () => {
     });
     expect(current.questions).toHaveLength(4);
     expect(current).toEqual(previous);
+  });
+
+  it("지금 목록에서 추가 묶음까지 모두 직접 골라 열 문항을 고르게 내고 인쇄한다", async () => {
+    await checkFullSelection(course, section, practiceRequest);
   });
 
   it("balances ten directly selected items and pins the print recipe", async () => {

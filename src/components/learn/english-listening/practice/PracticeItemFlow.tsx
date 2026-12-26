@@ -124,6 +124,27 @@ export type SendRun = (
 /** 끝내 못 보낸 사건의 알림 — 다시 보내 볼 만하면 [다시 보내기] */
 type Failed = { line: string; again?: () => void };
 
+/** 같은 문장의 «들음»도 다음 다시 듣기 칸이나 새 라운드로 옮겨 적으면 안 된다. */
+function samePractice(from: PracticeRunView, now: PracticeRunView | null) {
+  return (
+    now?.runId === from.runId &&
+    now.phase === "practice" &&
+    !!now.practice &&
+    now.practice.round === from.practice?.round &&
+    now.steps?.turn === from.steps?.turn
+  );
+}
+
+/** «저절로» — 다 들으면 멈추고, 마지막 문장에서는 처음 놓친 문장으로 돌아간다. */
+function nextSentence(view: PracticeRunView, at: number) {
+  if (view.relistenAdvance !== "auto" || !view.practice) return;
+  const count = view.sentenceTimes.length;
+  const heard = view.practice.heard;
+  const first = view.sentenceTimes.findIndex((_, i) => !heard.includes(i));
+  if (first < 0) return;
+  return at + 1 < count ? at + 1 : first;
+}
+
 /** 그 자리(회차 음원 안의 ms)가 든 문장의 처음 — 첫 문장 앞이면 문항 구간의 처음 */
 function sentenceStart(view: PracticeRunView, at: number): number {
   return Math.max(
@@ -436,25 +457,40 @@ export function PracticeItemFlow({
   // ── 다시 듣기: 문장 하나를 튼다. 끝까지 들으면 «들음» ──
   // 들음을 못 보내면 점이 빈 채 남는다 — 망 · 5xx 는 1 · 2 · 4초 뒤, 이르면 · 엇갈리면 1초 뒤 다시, 끝내 안 되면 알림 + [다시 보내기]
   const markHeard = useCallback(
-    async function deliver(at: number): Promise<boolean> {
+    async function deliver(
+      at: number,
+      from: PracticeRunView,
+      onHeard: (saved: PracticeRunView) => void,
+    ): Promise<void> {
+      if (!alive.current || !samePractice(from, runRef.current)) return;
       setFailed(null);
+      let saved: PracticeRunView | null;
       try {
-        const saved = await send(
+        saved = await send(
           { type: "heard", sentence: at },
           {
             quiet: true,
             retryEarly: true,
             retryConflict: true,
-            landed: (view) => view.practice?.heard.includes(at) ?? true,
-            turn: runRef.current?.steps?.turn,
+            landed: (view) =>
+              !samePractice(from, view) || !!view.practice?.heard.includes(at),
+            turn: from.steps?.turn,
           },
         );
-        return !!saved?.practice?.heard.includes(at);
       } catch (reason) {
-        if (alive.current)
-          setFailed(sendFailure(reason, HEARD_FAILED, () => void deliver(at)));
-        return false;
+        if (alive.current && samePractice(from, runRef.current))
+          setFailed(
+            sendFailure(
+              reason,
+              HEARD_FAILED,
+              () => void deliver(at, from, onHeard),
+            ),
+          );
+        return;
       }
+      // 원전송 · 엇갈림으로 재확인 · [다시 보내기] 모두 저장됐을 때만 한 길로 잇는다.
+      if (saved?.practice?.heard.includes(at) && samePractice(from, saved))
+        onHeard(saved);
     },
     [send],
   );
@@ -480,42 +516,28 @@ export function PracticeItemFlow({
         // 통째로 듣는 문항(문장 시각 없음)은 문장 번호 없이 — 음원 전체
         { s: view.whole ? undefined : at, auto },
       ).done.then(
-        async (ended) => {
+        (ended) => {
           settle();
           if (!ended || !alive.current) return;
           // 거절된 문장을 미청취로 보고 끝없이 순환하지 않도록 저장을 확인하고 잇는다.
           const endedAt = clock.now();
-          if (
-            !(await markHeard(at)) ||
-            !alive.current ||
-            playToken.current !== token
-          )
-            return;
-          const now = runRef.current;
-          if (now?.steps?.turn !== view.steps?.turn) return;
-          const count = now?.sentenceTimes.length ?? 0;
-          // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
-          // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
-          const heard = now?.practice?.heard ?? [];
-          const unheard = Array.from({ length: count }, (_, i) => i).filter(
-            (i) => i !== at && !heard.includes(i),
-          );
-          const next = !unheard.length
-            ? undefined
-            : at + 1 < count
-              ? at + 1
-              : unheard[0];
-          if (now?.relistenAdvance === "auto" && next !== undefined)
-            chain.current = clock.after(
-              Math.max(0, endedAt + RELISTEN_GAP_MS - clock.now()),
-              () => {
-                chain.current = null;
-                if (!alive.current || runRef.current?.phase !== "practice")
-                  return;
-                setCursor(next);
-                play(next, true);
-              },
-            );
+          const current = () =>
+            alive.current &&
+            playToken.current === token &&
+            samePractice(view, runRef.current);
+          void markHeard(at, view, (now) => {
+            const next = nextSentence(now, at);
+            if (current() && next !== undefined)
+              chain.current = clock.after(
+                Math.max(0, endedAt + RELISTEN_GAP_MS - clock.now()),
+                () => {
+                  chain.current = null;
+                  if (!current()) return;
+                  setCursor(next);
+                  play(next, true);
+                },
+              );
+          });
         },
         (reason: unknown) => {
           settle();

@@ -68,6 +68,19 @@ const mediaWindowEnd = (deadline: string) =>
 /** 저절로 넘기기가 «이르다» 말고 다른 까닭(망)으로 거절되면 이만큼 뒤에 다시 보낸다 */
 const EXAM_GRACE_MS = 2_500;
 const AUTO_NEXT_TRIES = 6;
+// 세션·접근 관문, 요청 검증, 판 조회에서 같은 «다음»으로 달라질 수 없는 거절만 멈춘다.
+// MOVED_ON · FINISHED는 send가 서버에서 받은 새 상태를 먼저 적용한다.
+// CONFLICT는 다른 창의 저장일 수도, 이 창의 응답만 사라진 것일 수도 있다.
+const TERMINAL_NEXT_CODES = new Set([
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "VALIDATION_ERROR",
+  "INVALID",
+  "LATE_CLOSED",
+  "MOVED_ON",
+  "FINISHED",
+]);
 const ANSWER_FAILED = "답을 보내지 못했습니다. 다시 골라 주세요.";
 const PLAYED_FAILED = "대화를 시작하지 못했습니다.";
 /** 저절로 넘기기를 끝내 못 보냈다(2차 S2-3 — 그 전에는 말 없이 멈췄다) */
@@ -558,7 +571,10 @@ export function ExamRun({
         if (!alive.current) return;
         const early =
           reason instanceof PracticeSourceError && reason.code === "NOT_YET";
-        if (tries >= AUTO_NEXT_TRIES || (!transientFailure(reason) && !early)) {
+        const terminal =
+          reason instanceof PracticeSourceError &&
+          TERMINAL_NEXT_CODES.has(reason.code);
+        if (tries >= AUTO_NEXT_TRIES || terminal) {
           // 걸음이 이미 넘어갔으면(거절에 실린 새 상태) 이 줄은 그 걸음의 것이라 보이지 않고 `online` 손도 붙지 않는다 —
           // 줄 · 손 둘 다 «지금 걸음»으로 거른다(3차 3S2 S1 — 따로 두던 가드는 같은 뜻이라 걷음)
           setStuck({
