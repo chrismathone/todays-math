@@ -56,9 +56,17 @@ describe("중2 2학기 보강 서술형", () => {
         expect(row.rubric?.criteria[1]).toMatchObject({
           carryForward: { rule: "preserve-method-points" },
         });
-        expect(c.methods[1].full).toContain("처음 한 곳에서만 감점");
+        const proof = [1, 3, 5, 6, 9].includes(rows.indexOf(c) + 1);
+        const method = c.methods[1].full;
+        if (proof) {
+          expect(method).toContain("뒤의 추론은 앞에서 쓴 내용을 전제로");
+          expect(method).toContain("한 번만 감점");
+          expect(method).not.toContain("이후 식과 계산");
+        } else {
+          expect(method).toContain("처음 한 곳에서만 감점");
+        }
         for (const rule of c.methods) {
-          expect(rule.alternative).toContain("만점");
+          expect(rule.alternative).toContain("이 항목 $2$점");
           expect(rule.partial).not.toContain(rule.full);
         }
         expect(c.steps.length).toBeGreaterThanOrEqual(5);
@@ -141,7 +149,27 @@ describe("중2 2학기 보강 서술형", () => {
         const abo =
           (Math.atan2(distance(A, O), distance(B, O)) * 180) / Math.PI;
         expect(abo * 2).toBeCloseTo(b, 3);
-        expect(ints(rows[3]!.answer)).toEqual([Math.round(abo)]);
+        // 두 반쪽이 정말 같은 경우를 따로 작도하여 가정 속의 각과 실제 각을 구분한다.
+        const radius = distance(A, O);
+        const example = { x: O.x, y: O.y - radius };
+        expect(distance(A, O)).toBeCloseTo(distance(example, O), 3);
+        const expected =
+          (Math.acos(
+            dot(A, example, C) / distance(A, example) / distance(C, example),
+          ) *
+            180) /
+          Math.PI;
+        expect(expected).toBeCloseTo(90, 3);
+        expect(ints(rows[3]!.answer)).toEqual([
+          Math.round(expected),
+          Math.round(abo),
+        ]);
+        expect(rows[3]!.answer).toContain(
+          String.raw`\overline{\mathrm{AO}}=\overline{\mathrm{CO}}`,
+        );
+        expect(rows[3]!.answer).toContain(
+          String.raw`\overline{\mathrm{BO}}=\overline{\mathrm{DO}}`,
+        );
       }
     }
     expect(dot({ x: -3, y: 1 }, { x: 0, y: 0 }, { x: 3, y: 1 })).not.toBe(0);
@@ -157,6 +185,7 @@ describe("중2 2학기 보강 서술형", () => {
       distance(C, D),
       distance(D, A),
     ]).toEqual([5, 5, 5, 11]);
+    expect(rows[5]!.content).toMatch(/\n㉠ [^\n]+\n㉡ [^\n]+\n/);
     expect(rows[5]!.answer).toBe("㉡만 충분하다.");
     expect(families[2]!.solve(rows[4]!.content)).toContain("마름모이다");
     expect(() =>
