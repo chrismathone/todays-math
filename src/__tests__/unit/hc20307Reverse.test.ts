@@ -10,8 +10,15 @@ describe("HC20307 역함수의 대칭 검산", () => {
         .make(...(g as Parameters<typeof pairCount.make>))
         .slots.map(Number) as [number, number, number, number, number, number];
       const ways = [0, 0, 0, 0];
+      let all = 0;
       const visit = (f: number[]) => {
         if (f.length === n) {
+          if (
+            f[a - 1] === b &&
+            f[c - 1] !== e &&
+            f.filter((x, j) => j + 1 === x).length === d
+          )
+            all++;
           if (!f.every((y, j) => f[y - 1] === j + 1)) return;
           const ok = [
             f[a - 1] === b,
@@ -25,6 +32,7 @@ describe("HC20307 역함수의 대칭 검산", () => {
         for (let i = 1; i <= n; i++) if (!f.includes(i)) visit([...f, i]);
       };
       visit([]);
+      expect(all).toBeGreaterThan(ways[3]!);
       expect(ways[3]).toBe(
         +pairCount
           .make(...(g as Parameters<typeof pairCount.make>))
@@ -56,7 +64,15 @@ describe("HC20307 역함수의 대칭 검산", () => {
           if (x <= h === (p === m) && y <= h === (q === m)) points.add(x);
         }
       expect([1, 3]).toContain(points.size);
-      expect([...points].reduce((s, v) => s + v, 0)).toBeCloseTo(
+      const product =
+        mutualPoints.make(...(g as Parameters<typeof mutualPoints.make>))
+          .form === 1;
+      expect(
+        [...points].reduce(
+          (s, v) => (product ? s * v : s + v),
+          product ? 1 : 0,
+        ),
+      ).toBeCloseTo(
         +mutualPoints
           .make(...(g as Parameters<typeof mutualPoints.make>))
           .answer.slice(1, -1),

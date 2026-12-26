@@ -84,7 +84,7 @@ export const triangleRead = spec<A>({
   prompt: prompts,
   args: [],
   more: {
-    domain: "세 좌표는 절댓값 6 이하의 정수",
+    domain: "세 좌표는 절댓값 7 이하의 정수",
     when: "대칭인 두 점을 겹치게 놓거나 셋째 꼭짓점을 원점으로 보거나 높이를 잘못 구해도 같은 답이 되지 않는다.",
     branch: branches.join(" / "),
     load: "대칭점과 두 거리 및 넓이",
