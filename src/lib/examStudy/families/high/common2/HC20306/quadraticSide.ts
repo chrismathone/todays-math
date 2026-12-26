@@ -209,7 +209,10 @@ export const quadraticSide = spec<A>({
     const roots = Array.from({ length: 61 }, (_, i) => i - 30).filter(
       (x) => inX(x) && at(F, "x", x) === y,
     );
-    need(roots.length === 1, "정의역의 근");
+    need(
+      roots.length === 1 && at(F, "x", h - 1) === at(F, "x", h + 1),
+      "정의역의 근",
+    );
     if (form === 2) {
       const moves = Array.from({ length: 61 }, (_, i) => i + 1).filter(
         (a) =>
@@ -221,11 +224,11 @@ export const quadraticSide = spec<A>({
         n(moves[0]!),
         [eq("k", roots[0]!)],
         [eq("k-a", roots[0]! - moves[0]!)],
-        [eq(ks!, at(k, "k", roots[0]!))],
+        [eq("f(k-a)", at(k, "k", roots[0]!))],
       );
     }
     const input = at(k, "k", roots[0]!);
-    need(inX(input) && at(F, "x", h - 1) === at(F, "x", h + 1), "입력과 축");
+    need(inX(input), "입력과 축");
     return res(n(at(F, "x", input)), [eq("k", roots[0]!)], [eq(ks!, input)]);
   },
 });
