@@ -5,6 +5,7 @@ import {
   TRAPEZOID_CATALOG,
   BIG_CATALOG,
   PARALLEL_CATALOG,
+  RHOMBUS_CATALOG,
 } from "@/lib/middle/gap2/midTwoD";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -19,6 +20,7 @@ const catalogs = {
   "M2-147": TRAPEZOID_CATALOG,
   "M2-148": BIG_CATALOG,
   "M2-149": PARALLEL_CATALOG,
+  "M2-150": RHOMBUS_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -59,6 +61,34 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function diamond(c: string, g: Drawing) {
+  const p = g.points;
+  for (const k of ["BC", "CD", "DA", "AE", "BE"])
+    expect(lengthOf(p[k[0]], p[k[1]])).toBeCloseTo(lengthOf(p.A, p.B), 4);
+  for (const [u, v] of ["AB", "BC", "CD", "DA"])
+    expect(
+      (p[v].x - p[u].x) * (p.E.y - p[u].y) -
+        (p[v].y - p[u].y) * (p.E.x - p[u].x),
+    ).toBeLessThan(0);
+  const a = measured(p, "DAB"),
+    d = measured(p, "ADE") - measured(p, "BCE");
+  const [n, m] = shown(c);
+  if (c.includes("만큼")) {
+    expect(d).toBeCloseTo(n, 4);
+    return a;
+  }
+  if (c.includes(":")) expect(a / measured(p, "ABC")).toBeCloseTo(n / m, 4);
+  else expect(a).toBeCloseTo(n, 4);
+  return Math.abs(d);
+}
+it("정삼각형의 내부 위치와 마름모의 네 변, 두 밑각의 차를 다시 재고 각이나 비를 바꾼다", () => {
+  for (const { body } of RHOMBUS_CATALOG.built()) {
+    const g = body.figureSpec as Drawing;
+    expect(diamond(body.content, g)).toBeCloseTo(shown(body.answer)[0], 4);
+    expect(() => diamond(body.content.replace(/\d+/, "6"), g)).toThrow();
   }
 });
 

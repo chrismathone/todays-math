@@ -342,6 +342,88 @@ export const PARALLEL_CATALOG = fixedCatalog<Extension>(
   },
 );
 
+type Diamond = { wide: number; form: "한 각" | "비" | "역" };
+export const RHOMBUS_CATALOG = fixedCatalog<Diamond>(
+  [
+    { wide: 74, form: "한 각" },
+    { wide: 105, form: "비" },
+    { wide: 78, form: "역" },
+  ],
+  ({ wide: a, form }) => {
+    const b = 180 - a,
+      x = 120 - a / 2,
+      y = 30 + a / 2,
+      d = Math.abs(x - y);
+    const u = Math.cos(rad(a)),
+      v = Math.sin(rad(a));
+    const image = marked({
+      pts: {
+        A: [0, 0],
+        B: [1, 0],
+        C: [1 + u, v],
+        D: [u, v],
+        E: [0.5, Math.sin(rad(60))],
+      },
+      segs: ["AB", "BC", "CD", "DA", "AE", "BE", "DE", "CE"],
+      names: "ABCDE",
+      sides: { A: 225, B: 315, C: 45, D: 135, E: 270 },
+      size: 248,
+    });
+    const reverse = form === "역";
+    const data =
+      form === "한 각"
+        ? `$\\angle DAB=${degrees(a)}$일 때`
+        : form === "비"
+          ? "$\\angle DAB:\\angle ABC=7:5$일 때"
+          : `$\\angle ADE$의 크기가 $\\angle BCE$의 크기보다 $${degrees(d)}$만큼 클 때`;
+    const lines = [
+      "마름모의 네 변의 길이는 같고, 정삼각형의 세 변의 길이도 같으므로 $\\overline{AD}=\\overline{AE}$, $\\overline{BC}=\\overline{BE}$이다.",
+      "따라서 삼각형 $ADE$와 $BCE$는 각각 이등변삼각형이다.",
+    ];
+    if (form === "비")
+      lines.push(
+        "마름모의 이웃한 두 각의 합은 $180^\\circ$이므로 $\\angle DAB=180^\\circ\\times\\dfrac{7}{12}=105^\\circ$이다.",
+      );
+    if (reverse)
+      lines.push(
+        "$\\angle DAB=x$라 하면 $\\angle ABC=180^\\circ-x$이다.",
+        "$\\angle DAE=x-60^\\circ$, $\\angle CBE=120^\\circ-x$이다.",
+        "두 이등변삼각형의 밑각은 각각 $\\angle ADE=(240^\\circ-x)\\div2$, $\\angle BCE=(60^\\circ+x)\\div2$이다.",
+        `두 각의 차에서 $90^\\circ-x=${degrees(d)}$이므로 $x=${degrees(a)}$이다.`,
+      );
+    else
+      lines.push(
+        `$\\angle ABC=180^\\circ-${degrees(a)}=${degrees(b)}$이다.`,
+        `정삼각형의 한 각이 $60^\\circ$이므로 $\\angle DAE=${degrees(a - 60)}$, $\\angle CBE=${degrees(b - 60)}$이다.`,
+        `따라서 $\\angle ADE=(180^\\circ-${degrees(a - 60)})\\div2=${degrees(x)}$이다.`,
+        `같은 방법으로 $\\angle BCE=(180^\\circ-${degrees(b - 60)})\\div2=${degrees(y)}$이다.`,
+        `따라서 두 각의 크기의 차는 $${degrees(Math.max(x, y))}-${degrees(Math.min(x, y))}=${degrees(d)}$이다.`,
+      );
+    const err: [string, number][] = reverse
+      ? [
+          ["두 각을 반대로 뺌", b],
+          ["밑각의 차 대신 꼭지각의 차로 둠", 90 - d / 2],
+          ["한 밑각만 변한다고 봄", 90 - 2 * d],
+          ["정삼각형의 한 각에 차를 더함", 60 + d],
+        ]
+      : [
+          ["두 꼭지각의 차를 그대로 씀", 2 * d],
+          ["밑각에서 한 번 더 반으로 나눔", d / 2],
+          ["두 꼭지각의 합을 구함", 60],
+          ["두 이등변삼각형의 밑각의 합으로 답함", 150],
+        ];
+    return degreeTask(
+      form,
+      "마름모",
+      reverse ? a : d,
+      `마름모 $ABCD$ 안에 변 $AB$를 한 변으로 하는 정삼각형 $ABE$가 있다. ${data} ${reverse ? "$\\angle DAB$의 크기를" : "$\\angle ADE$와 $\\angle BCE$의 크기의 차를"} 구하시오.`,
+      lines,
+      err.map(([name, v]) => ({ name, v })),
+      image,
+    );
+  },
+);
+
 export const GAP2_MID_TWO_D: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -363,5 +445,12 @@ export const GAP2_MID_TWO_D: TypeEntry[] = [
     "M2-149",
     "등변사다리꼴에서 대각선에 평행한 직선으로 만든 삼각형의 각",
     PARALLEL_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "직사각형, 마름모, 정사각형",
+    "M2-150",
+    "마름모 안쪽 정삼각형에서 생기는 두 이등변삼각형의 밑각 차",
+    RHOMBUS_CATALOG.pick,
   ),
 ];
