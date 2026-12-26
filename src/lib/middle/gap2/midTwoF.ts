@@ -248,7 +248,70 @@ const price = fixedCatalog(
   },
 );
 
-export const catalogs = [quarter, solid, price];
+const travel = fixedCatalog(
+  [
+    { n: 50000, d: 9, v: 15, t: 0, tag: "편도" },
+    { n: 25000, d: 14, v: 6, t: 7, tag: "정지" },
+    { n: 80000, d: 6, v: 24, t: 16, tag: "왕복" },
+    { n: 40000, d: 7, v: 12, t: 9, tag: "두 구간" },
+  ],
+  ({ n, d, v, t, tag }) => {
+    const km = (n * d) / 100000,
+      one = (km * 60) / v,
+      both = tag === "왕복",
+      split = tag === "두 구간",
+      wait = tag === "정지";
+    const extra = both
+        ? (km * 60) / t
+        : split
+          ? (t * n * 60) / (100000 * v)
+          : t,
+      ans = Math.round(one + extra);
+    const detail = both
+      ? `돌아올 때는 같은 길을 시속 $${t}\\,\\mathrm{km}$로 달렸다. 왕복하는 데`
+      : wait
+        ? `도중에 $${t}$분간 멈추었다. 멈춘 시간까지 합해`
+        : split
+          ? `이어서 지도에서 길이가 $${t}\\,\\mathrm{cm}$인 둘째 구간도 같은 속력으로 달렸다. 두 구간을 모두 가는 데`
+          : "이 도로를 가는 데";
+    return numeric(
+      tag,
+      "지도와 시간",
+      ans,
+      `축척이 $\\dfrac{1}{${n}}$인 지도에서 ${split ? "첫째 구간을 따라 잰" : "두 지점 사이의 도로를 따라 잰"} 거리는 $${d}\\,\\mathrm{cm}$이다. 자전거로 그 구간을 시속 $${v}\\,\\mathrm{km}$로 달렸다. ${detail} 몇 분이 걸렸는지 구하시오.`,
+      [
+        `지도에서 $1\\,\\mathrm{cm}$는 실제로 $${n}\\,\\mathrm{cm}$이므로 실제 거리는 $${d}\\times${n}=${d * n}\\,(\\mathrm{cm})$이다.`,
+        `$1\\,\\mathrm{km}=100000\\,\\mathrm{cm}$이므로 $${d * n}\\div100000=${km}\\,(\\mathrm{km})$이다.`,
+        `거리를 속력으로 나누면 시간이므로 ${both ? "갈 때" : split ? "첫째 구간에서" : "움직이는 데"} 걸린 시간은 $${km}\\div${v}\\times60=${one}$분이다.`,
+        ...(both
+          ? [`돌아오는 데 $${km}\\div${t}\\times60=${extra}$분이 걸린다.`]
+          : split
+            ? [
+                `둘째 구간은 실제로 $${t}\\times${n}\\div100000=${(t * n) / 100000}\\,(\\mathrm{km})$이므로 $${(t * n) / 100000}\\div${v}\\times60=${extra}$분이 걸린다.`,
+              ]
+            : []),
+        ...(t ? [`따라서 모두 $${one}+${extra}=${ans}$분이 걸렸다.`] : []),
+      ],
+      [
+        [
+          "센티미터를 킬로미터로 고칠 때 한 자리 덜 나눔",
+          10 * one + (wait ? t : 10 * extra),
+        ],
+        [
+          "한 시간은 100분이라고 봄",
+          ((ans - (wait ? t : 0)) * 100) / 60 + (wait ? t : 0),
+        ],
+        ...(t
+          ? ([["첫 구간의 이동 시간만 답함", one]] as [string, number][])
+          : []),
+      ],
+      undefined,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [quarter, solid, price, travel];
 export const GAP2_MID_TWO_F: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -270,5 +333,12 @@ export const GAP2_MID_TWO_F: TypeEntry[] = [
     "M2-160",
     "이익률과 대각선의 비로 닮은 제품의 원가 정하기",
     price.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "닮은 도형",
+    "M2-161",
+    "축척으로 읽은 경로와 속력으로 소요 시간 구하기",
+    travel.pick,
   ),
 ];

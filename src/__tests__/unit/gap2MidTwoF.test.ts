@@ -184,3 +184,17 @@ it("판매액을 원가와 이익으로 나누고 가로와 세로를 따로 늘
     const cost = (s - unit * r) / (w * h);
     return ((w * b) / a) * ((h * b) / a) * cost;
   }));
+
+it("지도에서 1분에 움직이는 거리를 구해 구간을 채운다", () =>
+  verify(3, (c) => {
+    const [a, n, d, v, t] = nums(c);
+    expect(a).toBe(1);
+    const step = (v * 100000) / n / 60;
+    let count = 0;
+    while ((count + 1) * step <= d + 1e-7) count++;
+    const first = count + (d - step * count) / step;
+    if (!t) return first;
+    if (c.includes("돌아")) return first + d / ((t * 100000) / n / 60);
+    if (c.includes("멈추")) return first + t;
+    return first + t / step;
+  }));
