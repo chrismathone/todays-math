@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { movedPoint } from "./movedPoint";
+import { intercept } from "./intercept";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20307",
-  specs: [movedPoint],
+  specs: [movedPoint, intercept],
 };
