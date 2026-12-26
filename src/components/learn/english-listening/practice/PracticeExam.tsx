@@ -575,14 +575,24 @@ export function ExamRun({
           reason instanceof PracticeSourceError &&
           TERMINAL_NEXT_CODES.has(reason.code);
         if (tries >= AUTO_NEXT_TRIES || terminal) {
-          // 걸음이 이미 넘어갔으면(거절에 실린 새 상태) 이 줄은 그 걸음의 것이라 보이지 않고 `online` 손도 붙지 않는다 —
-          // 줄 · 손 둘 다 «지금 걸음»으로 거른다(3차 3S2 S1 — 따로 두던 가드는 같은 뜻이라 걷음)
+          // 같은 로그인 확인도 창에 돌아올 때는 회복될 수 있다. 복귀와 누름이 겹쳐도 한 번만 보낸다.
+          let retried = false;
+          const again = () => {
+            const now = examRef.current;
+            if (retried || !alive.current || now.finished || now.current !== at)
+              return;
+            retried = true;
+            setStuck(null);
+            void go(at);
+          };
+          const failure = sendFailure(reason, NEXT_FAILED, again);
           setStuck({
             index: at,
-            ...sendFailure(reason, NEXT_FAILED, () => {
-              setStuck(null);
-              void go(at);
-            }),
+            ...failure,
+            again:
+              reason instanceof PracticeSourceError && reason.status === 401
+                ? again
+                : failure.again,
           });
           return;
         }
@@ -599,12 +609,21 @@ export function ExamRun({
     },
     [clock, send, signals],
   );
-  // 망이 돌아오면 끝내 못 보낸 저절로 넘기기를 다시
+  // 망이 돌아오거나 학생이 화면에 복귀했을 때만 멈춘 걸음을 다시 보낸다.
   const stuckAgain = stuck?.index === index ? stuck.again : undefined;
   useEffect(() => {
     if (!stuckAgain) return;
+    const returned = () => {
+      if (document.visibilityState !== "hidden") stuckAgain();
+    };
     window.addEventListener("online", stuckAgain);
-    return () => window.removeEventListener("online", stuckAgain);
+    window.addEventListener("focus", returned);
+    document.addEventListener("visibilitychange", returned);
+    return () => {
+      window.removeEventListener("online", stuckAgain);
+      window.removeEventListener("focus", returned);
+      document.removeEventListener("visibilitychange", returned);
+    };
   }, [stuckAgain]);
   useEffect(() => {
     if (exam.finished || remaining === null || remaining > 0) return;

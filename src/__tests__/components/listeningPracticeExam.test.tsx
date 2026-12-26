@@ -463,6 +463,36 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(net.count("next")).toBe(7);
   });
 
+  it.each(["online", "focus", "visibilitychange", "버튼"])(
+    "401이 일곱 번 이어져도 %s 복귀 때 같은 걸음을 한 번만 넘긴다",
+    async (how) => {
+      const { t, audio, net } = await startFlakyExam((n) =>
+        n.fail(
+          "next",
+          7,
+          new PracticeSourceError(401, "UNAUTHORIZED", "로그인이 필요합니다."),
+        ),
+      );
+      await act(async () => audio.last().finish());
+      await later(t, 10_000);
+      for (let i = 0; i < 6; i++) await later(t, 2500);
+      expect(net.count("next")).toBe(7);
+      await later(t, 5000);
+      expect(net.count("next")).toBe(7);
+      const retry = screen.getByRole("button", { name: "다시 보내기" });
+      await act(async () => {
+        if (how === "버튼") fireEvent.click(retry);
+        else if (how === "visibilitychange")
+          document.dispatchEvent(new Event(how));
+        else window.dispatchEvent(new Event(how));
+        window.dispatchEvent(new Event("focus"));
+      });
+      expect(net.count("next")).toBe(8);
+      expect(screen.queryByText(STEP1)).toBeNull();
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
   it("로그인 확인이 잠깐 실패해도(401 한 번) 저절로 넘기기를 이어 간다", async () => {
     const { t, audio, net } = await startFlakyExam((n) =>
       n.fail(
@@ -561,7 +591,13 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     await later(t, 10_000);
     await later(t, 32_000);
     expect(net.count("next")).toBe(1);
-    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "다시 보내기" })).toBeNull();
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      window.dispatchEvent(new Event("focus"));
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(net.count("next")).toBe(1);
   });
 
   it("저절로 넘기기가 끝내 안 가면(망이 1분 넘게 끊김) 한 줄 + [다시 보내기] · 망이 돌아오면(online) 다시 보낸다(2차 S2-3)", async () => {
