@@ -550,11 +550,11 @@ const contacts = fixedCatalog(
       segs: ["AB", "BC", "CA", "CD"],
       sides: { A: 225, B: 315, C: 90, D: 270, M: 180, N: 0, K: 270, L: 270 },
       rights: [["A", "C", "B"]],
-      size: 336,
+      size: u === 5 ? 445 : 336,
     });
     if (u === 5)
       Object.assign((image.labels as Record<string, object>).M!, {
-        dx: -20,
+        dx: -15.5,
         dy: 0.01,
       });
     const points = image.points as Record<string, { x: number; y: number }>;
@@ -701,8 +701,8 @@ const offsets = fixedCatalog(
       ],
     });
     Object.assign((image.labels as Record<string, object>).P!, {
-      dx: diff ? 15 : 19,
-      dy: diff ? -26 : -18,
+      dx: diff ? 15 : diag ? 13 : 19,
+      dy: diff || diag ? -28 : -18,
     });
     const part = (side * (half - 2)) / 2,
       delta = side * 8,
