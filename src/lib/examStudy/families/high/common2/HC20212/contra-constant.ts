@@ -6,7 +6,7 @@ const rows: Row[] = [
   [7, 3, 5, 0],
   [4, 7, 3, 1],
   [9, 2, 4, 0],
-  [6, 5, 4, 1],
+  [6, 5, 4, 2],
 ];
 
 export const contraConstant = spec<Row>({
@@ -21,7 +21,8 @@ export const contraConstant = spec<Row>({
   why: "등식을 이루는 두 경우 또는 경계와 반례를 함께 확인해야 한다.",
   prompt: [
     "실수 $x$에 대한 다음 명제가 참이 되도록 하는 실수 $a$의 값을 모두 구하시오.\n“$|@x-a|\\ne @$이면 $x\\ne @$이다.”",
-    "정수 $x$, $y$에 대한 다음 명제가 참이 되도록 하는 정수 $a$의 최솟값을 구하시오.\n“$@x+y>a$이면 $x>@$ 또는 $y>@$이다.”",
+    "정수 $x$, $y$에 대한 다음 명제가 참이 되도록 하는 정수 $a$의 최솟값을 구하시오.\n“$@x+@y>a$이면 $x>@$ 또는 $y>@$이다.”",
+    "정수 $x$, $y$에 대한 다음 명제가 참이 되도록 하는 정수 $a$의 최솟값을 구하시오.\n“$@x+@y\\ge a$이면 $x>@$ 또는 $y>@$이다.”",
   ],
   args: [],
   more: {
@@ -42,15 +43,18 @@ export const contraConstant = spec<Row>({
           ? false
           : "절댓값의 두 해";
       }
-      const ans = u * v + w;
+      const d = u / 2,
+        cap = u * v + d * w,
+        ans = cap + k - 1;
       return [
         u,
+        d,
         v,
         w,
-        u * v - w,
-        ans + 1,
-        ans - 1,
-        Math.max(u * v, w),
+        u * v - w * d,
+        cap + 2 - k,
+        ...[u, d, u + d].flatMap((loss) => [cap - loss, cap - loss + 1]),
+        Math.max(u * v, d * w),
         v + w,
       ].includes(ans)
         ? "한 갈래 또는 등호"
@@ -63,17 +67,19 @@ export const contraConstant = spec<Row>({
   },
   make(u, v, w, k) {
     const h = u * w,
-      ans = u * v + w;
+      d = u / 2,
+      cap = u * v + d * w,
+      ans = cap + k - 1;
     return {
       branch: k ? "경계를 함께 달성" : "한 점의 대입",
       form: k,
-      slots: [u, v, w],
+      slots: k ? [u, d, v, w] : [u, v, w],
       answer: k ? `$${ans}$` : `$${h - v}, ${h + v}$`,
       steps: k
         ? [
-            `대우는 ‘$x\\le ${v}$이고 $y\\le ${w}$이면 $${u}x+y\\le a$이다.’이다.`,
-            `가정이 참이면 $${u}x+y\\le ${u}\\times ${v}+${w}=${ans}$이고 $x=${v}$, $y=${w}$일 때 이 값이 된다.`,
-            `그러므로 $a$가 $${ans}$ 이상이어야 하고 이때에는 대우와 원래 명제가 모두 참이다. 최솟값은 $${ans}$이다.`,
+            `대우는 ‘$x\\le ${v}$이고 $y\\le ${w}$이면 $${u}x+${d}y${k === 1 ? "\\le" : "<"} a$이다.’이다.`,
+            `가정이 참이면 $${u}x+${d}y\\le ${u}\\times ${v}+${d}\\times ${w}=${cap}$이고 $x=${v}$, $y=${w}$일 때 이 값이 된다.`,
+            `따라서 $${cap}${k === 1 ? "\\le" : "<"} a$일 때에만 대우와 원래 명제가 참이다. 정수 $a$의 최솟값은 $${k === 1 ? ans : cap + "+1=" + ans}$이다.`,
           ]
         : [
             `대우는 ‘$x=${w}$이면 $|${u}x-a|=${v}$이다.’이다.`,
@@ -84,12 +90,12 @@ export const contraConstant = spec<Row>({
     };
   },
   check(slots, form) {
-    const [u, v, w] = slots.map(int);
+    const [u, v, w, z] = slots.map(int);
     if (form) {
       let cap = -Infinity;
-      for (const x of range(-2, v))
-        for (const y of range(-2, w)) cap = Math.max(cap, u * x + y);
-      return res(cap);
+      for (const x of range(-2, w))
+        for (const y of range(-2, z)) cap = Math.max(cap, u * x + v * y);
+      return res(form === 1 ? cap : cap + 1);
     }
     const hits = range(-120, 120).filter((a) => {
       const x1 = (a + v) / u,

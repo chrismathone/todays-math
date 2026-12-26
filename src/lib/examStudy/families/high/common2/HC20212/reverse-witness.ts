@@ -10,14 +10,14 @@ function read(a: number, b: number, c: number, k: number) {
 type Row = [a: number, b: number, c: number, k: number];
 const rows: Row[] = [
   [-9, 7, 4, 0],
-  [12, 4, 5, 1],
+  [24, 3, 4, 1],
   [-11, 8, 2, 0],
-  [30, 3, 9, 1],
+  [60, 4, 10, 1],
 ];
 
 export const reverseWitness = spec<Row>({
   key: "reverse-witness",
-  title: "역의 반례로 원래 결론에서 빠지는 값 찾기",
+  title: "원래 결론은 참이고 가정은 거짓인 역의 반례 찾기",
   format: "단답형",
   difficulty: "기본",
   ability: "reasoning",
@@ -31,10 +31,10 @@ export const reverseWitness = spec<Row>({
   ],
   args: [],
   more: {
-    domain: "음의 근의 절댓값은 9 또는 11, 약수를 찾는 기준은 12 또는 30",
+    domain: "음의 근의 절댓값은 9 또는 11, 약수를 찾는 기준은 24 또는 60",
     when: "원래 명제의 반례나 두 조건을 함께 만족하는 수는 답과 다르다.",
     branch: "결론의 두 근 / 범위 안의 양의 약수",
-    load: "약수 여덟 개 이내",
+    load: "약수 열두 개 이내",
     count: 4,
     each: () => rows,
     test(a, b, c, k) {
@@ -53,12 +53,13 @@ export const reverseWitness = spec<Row>({
           ].includes(total)
           ? false
           : "두 근";
-      if (b % a === 0 || c >= a) return "가정 무시";
+      if (a % c !== 0 || c % b === 0 || c >= a) return "가정 무시";
       return [
         a,
         b,
         c,
         sum(Q),
+        sum(bad.filter((x) => x < c)),
         sum(Q) - total,
         sum(range(1, c).filter((x) => x % b === 0 && a % x !== 0)),
         sum(range(1, a).filter((x) => a % x === 0 && x % b !== 0)),
@@ -79,7 +80,7 @@ export const reverseWitness = spec<Row>({
       steps: [
         "역은 $q\\to p$이므로 $q$가 참이면서 $p$가 거짓인 수를 찾는다.",
         k
-          ? `$${a}$의 양의 약수 중 $${c}$ 이하인 수의 집합은 $${set(Q)}$이다.`
+          ? `$${a}$의 양의 약수 중 $${c + 1}$ 미만인 수의 집합은 $${set(Q)}$이다.`
           : `$x^2+${-a - c}x-${-a * c}=(x+${-a})(x-${c})$이므로 $q$가 참인 수는 $${a}$와 $${c}$이다.`,
         k
           ? `여기서 $${b}$의 배수를 빼면 $${set(bad)}$의 원소가 반례이다. 따라서 합은 $${bad.join("+")}=${total}$이다.`
@@ -95,6 +96,6 @@ export const reverseWitness = spec<Row>({
         ? Number.isInteger(t / x) && !Number.isInteger(x / b)
         : x * (x + t) === r && Math.abs(x) >= b,
     );
-    return res(sum(bad), form ? [] : [-bad[0] - b, -t - bad[0] - b]);
+    return res(sum(bad), form ? [r + 1] : [-bad[0] - b, -t - bad[0] - b]);
   },
 });
