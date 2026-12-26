@@ -11,6 +11,7 @@ import { inputOrder } from "./inputOrder";
 import { preimageChain } from "./preimageChain";
 import { rotatingLine } from "./rotatingLine";
 import { decreasingMirror } from "./decreasingMirror";
+import { segmentCrossing } from "./segmentCrossing";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20314",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     preimageChain,
     rotatingLine,
     decreasingMirror,
+    segmentCrossing,
   ],
 };
