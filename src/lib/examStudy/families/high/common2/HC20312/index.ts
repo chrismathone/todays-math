@@ -7,7 +7,8 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { radicalInputs } from "./radicalInputs";
 import { squareSigns } from "./squareSigns";
+import { nestedDomain } from "./nestedDomain";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20312",
-  specs: [radicalInputs, squareSigns],
+  specs: [radicalInputs, squareSigns, nestedDomain],
 };
