@@ -448,12 +448,12 @@ type RectRow =
   | { kind: "more"; r: number; w: number; ask: "S" | "L" | "trap" | "ABE" };
 
 const RECT_ROWS: readonly RectRow[] = [
-  { kind: "len", r: 2, w: 6, ask: "CE" },
+  { kind: "len", r: 3, w: 12, ask: "CE" },
   { kind: "len", r: 6, w: 15, ask: "DE" },
   { kind: "len", r: 12, w: 28, ask: "BE" },
   { kind: "len", r: 4, w: 20, ask: "DE" },
-  { kind: "more", r: 5, w: 30, ask: "S" },
-  { kind: "more", r: 15, w: 40, ask: "L" },
+  { kind: "more", r: 14, w: 63, ask: "S" },
+  { kind: "more", r: 24, w: 88, ask: "L" },
   // AD 를 거꾸로 구하는 꼴은 실수의 값이 모두 BE 보다 작아 풀지 않고 지워졌다 — 삼각형 ABE 의 넓이로
   { kind: "more", r: 20, w: 45, ask: "ABE" },
   { kind: "more", r: 10, w: 35, ask: "trap" },
@@ -483,26 +483,54 @@ function rectFig(
     D,
     E,
     O: [r, r],
+    P: [r, 2 * r],
+    Q: [r, 0],
+    R: [0, r],
     T: [D[0] + d[0]! * t, D[1] + d[1]! * t],
   };
   const spec = fig({
     pts,
     segs: ["AB", "BE", "EC", "CD", "DA", "DE"],
-    names: "ABCDEO",
+    names: "ABCDEOPQRT",
     // O 는 오른쪽 위 — 왼쪽은 AB 의 치수와 붙는다
-    sides: { A: 135, B: 225, C: -45, D: 45, E: -90, O: 45 },
-    dims: dims.map(([a, b], i) => ({ a, b, label: dl(vals[i]!) })),
-    size: 200,
+    sides: {
+      A: 135,
+      B: 225,
+      C: -45,
+      D: 45,
+      E: 315,
+      O: 45,
+      P: 90,
+      Q: 270,
+      R: 180,
+      T: 315,
+    },
+    dims: dims.map(([a, b], i) => ({ a, b, label: dl(vals[i]!), clear: 36 })),
+    size: 230,
   });
-  return dot(fit(withCircles(spec, [["O", "T"]])), "O");
+  const fitted = fit(withCircles(spec, [["O", "T"]]), 300, 50);
+  const labels = {
+    ...(spec.labels as object),
+    P: { text: "P", dx: 3, dy: -12 },
+    R: { text: "R", dx: -12, dy: -10 },
+    T:
+      w / r >= 3.5
+        ? { text: "T", dx: -8, dy: -12 }
+        : { text: "T", dx: 11, dy: 6 },
+  };
+  return ["P", "Q", "R", "T", "O", "E"].reduce<Record<string, unknown>>(dot, {
+    ...fitted,
+    labels,
+  });
 }
 
 function rectItem(row: RectRow): Built {
   const { r } = row;
-  const head = `직사각형 $ABCD$의 세 변 $AB$, $BC$, $DA$에 접하는 원 $O$가 있다. 꼭짓점 $D$에서 원 $O$에 그은 두 접선 중 변 $DA$가 아닌 접선이 변 $BC$와 만나는 점을 $E$라 하자.`;
+  const head = `직사각형 $ABCD$의 세 변 $AB$, $BC$, $DA$에 접하는 원 $O$가 있다. 꼭짓점 $D$에서 원 $O$에 그은 두 접선 중 직선 $DA$가 아닌 접선이 변 $BC$와 만나는 점을 $E$라 하자. 세 변 $DA$, $BC$, $AB$와 선분 $DE$에 원 $O$가 접하는 점을 각각 $P$, $Q$, $R$, $T$라 하자.`;
   const tan = [
-    `원 $O$와 변 $DA$, $BC$, 선분 $DE$의 접점을 각각 $P$, $Q$, $T$라 하면 원의 반지름의 길이는 $\\dfrac{1}{2}${ol("AB")}=${r}$이고 $${ol("AP")}=${ol("BQ")}=${r}$이다.`,
-    `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("DT")}=${ol("DP")}$, $${ol("ET")}=${ol("EQ")}$이다.`,
+    `원 $O$는 평행한 두 변 $DA$, $BC$에 접하므로 지름의 길이가 $AB$의 길이와 같다. 따라서 반지름의 길이는 $\\dfrac{1}{2}${ol("AB")}=${r}$이다.`,
+    `선분 $OP$, $OQ$, $OR$을 그으면 두 사각형 $APOR$, $BQOR$은 정사각형이므로 $${ol("AP")}=${ol("AR")}=${ol("BR")}=${ol("BQ")}=${r}$이다.`,
+    `점 $T$는 $D$, $E$ 사이에, 점 $Q$는 $B$, $E$ 사이에 있다. 원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("DT")}=${ol("DP")}$, $${ol("ET")}=${ol("EQ")}$이다.`,
   ];
   const { w } = row;
   const k = 2 * w - 2 * r;
@@ -542,23 +570,46 @@ function rectItem(row: RectRow): Built {
       ...(row.ask === "CE"
         ? [
             { name: "BE를 답함", x: R(w - xn) },
-            { name: "DE를 답함", x: R(k - xn) },
+            { name: "DT를 구할 때 지름을 뺌", x: legX(k - r, 2 * r) },
+            { name: "반지름을 DC로 두고 CE를 구함", x: xd },
           ]
         : row.ask === "DE"
           ? [
-              // DE 는 빗변이라 DC 보다 길다 — DC 보다 짧은 실수는 뒤로(풀지 않고 지워진다)
-              { name: "DE를 DC+CE로 셈", x: R(2 * r + xn) },
-              { name: "TE를 CE로 봄", x: R(w - r + xn) },
-              { name: "CE를 답함", x },
-              { name: "BE를 답함", x: R(w - xn) },
-              { name: "TE를 빠뜨리고 DT만 답함", x: R(w - r) },
+              ...(w - r <= 3 * r
+                ? [
+                    {
+                      name: "피타고라스 식에 CE의 절반을 넣음",
+                      x: root(R(16 * r * r + xn * xn, 4)),
+                    },
+                    {
+                      name: "CE 대신 QE를 피타고라스 식에 넣음",
+                      x: root(R(4 * r * r + (w - r - xn) ** 2)),
+                    },
+                    {
+                      name: "CE를 맞게 구한 뒤 DE를 더할 때 TE 대신 CE를 씀",
+                      x: R(w - r + xn),
+                    },
+                  ]
+                : [
+                    {
+                      name: "CE를 구한 뒤 TE의 절반만 더함",
+                      x: R(k - xn + w - r, 2),
+                    },
+                  ]),
+              {
+                name: "DC를 반지름으로 보고 CE를 다시 계산하여 DE를 구함",
+                x: sub(R(k), xd),
+              },
+              {
+                name: "CE를 구할 때만 DC를 반지름으로 보고 피타고라스 식에 DC를 씀",
+                x: root(add(R(4 * r * r), mul(xd, xd))),
+              },
             ]
           : [
-              { name: "CE를 답함", x },
               { name: "QE를 답함", x: R(w - xn - r) },
+              { name: "BE를 DC로 봄", x: R(2 * r) },
+              { name: "DC를 반지름으로 봄", x: pick(xd) },
             ]),
-      { name: "DC를 반지름으로 봄", x: pick(xd) },
-      { name: "DE를 AD로 봄", x: row.ask === "DE" ? R(w) : pick(xc) },
     ];
     const tail =
       row.ask === "CE"
@@ -586,7 +637,7 @@ function rectItem(row: RectRow): Built {
       [
         { name: "TE를 BE로 봄", x: mul(xa, R(r)) },
         { name: "½을 빠뜨림", x: mul(x, R(2 * r)) },
-        { name: "높이를 반지름으로 봄", x: mul(x, R(r, 2)) },
+        { name: "높이 자리에 반지름을 넣음", x: mul(x, R(r, 2)) },
         { name: "DC를 반지름으로 봄", x: mul(xd, R(r)) },
         { name: "DE를 AD로 봄", x: mul(xc, R(r)) },
       ],
@@ -609,7 +660,7 @@ function rectItem(row: RectRow): Built {
       ans,
       [
         { name: "TE를 BE로 봄", x: abe(xa) },
-        { name: "½을 빠뜨림", x: mul(ans, R(2)) },
+        { name: "BE 대신 DE를 밑변으로 씀", x: mul(sub(R(k), x), R(r)) },
         { name: "삼각형 DEC의 넓이를 답함", x: mul(x, R(r)) },
         { name: "DC를 반지름으로 봄", x: abe(xd) },
         { name: "DE를 AD로 봄", x: abe(xc) },
@@ -632,11 +683,14 @@ function rectItem(row: RectRow): Built {
       "more",
       ans,
       [
-        { name: "TE를 BE로 봄", x: per(xa) },
-        { name: "삼각형 DEC의 둘레를 답함", x: R(2 * w) },
-        { name: "둘레에서 AB를 빠뜨림", x: sub(ans, R(2 * r)) },
-        { name: "DC를 반지름으로 봄", x: per(xd) },
-        { name: "DE를 AD로 봄", x: add(R(2 * r + 2 * w), sub(R(w), xc)) },
+        { name: "TE를 BE로 봄", x: add(per(xa), R(r)) },
+        { name: "TE를 빼고 DT만 더함", x: sub(ans, R(w - xn - r)) },
+        { name: "DE 대신 DC를 더함", x: sub(ans, R(k - xn - 2 * r)) },
+        { name: "DE에서 CE 대신 BE를 뺌", x: add(ans, R(2 * xn - w)) },
+        {
+          name: "DE를 AD로 보고 CE부터 다시 구함",
+          x: add(R(2 * r + 3 * w), sub(R(0), xc)),
+        },
       ],
       "TE를 BE로 봄",
       `${head} ${given} 사각형 $ABED$의 둘레의 길이를 구하시오.`,
@@ -656,8 +710,8 @@ function rectItem(row: RectRow): Built {
     ans,
     [
       { name: "TE를 BE로 봄", x: trap(xa) },
-      { name: "½을 빠뜨림", x: mul(ans, R(2)) },
-      { name: "삼각형 DEC의 넓이를 답함", x: mul(x, R(r)) },
+      { name: "BE와 CE가 같다고 봄", x: trap(R(w, 2)) },
+      { name: "DT를 구할 때 AD에서 지름을 뺌", x: trap(legX(k - r, 2 * r)) },
       { name: "DC를 반지름으로 봄", x: trap(xd) },
       { name: "DE를 AD로 봄", x: trap(xc) },
     ],
@@ -824,7 +878,7 @@ function semiItem(row: SemiRow): Built {
       [
         { name: "∠AOP를 ∠AOC로 봄", x: { r: ans.r, p: R(-rr, 6) } },
         {
-          name: "AB를 CD로 봄",
+          name: "중심각은 그대로 두고 넓이 식에서만 AB를 CD로 바꿈",
           x: { r: mul(r2, R(ac)), p: mul(mul(r2, r2), R(-1, 3)) },
         },
         { name: "중심각을 ∠COD로 봄", x: { r: ans.r, p: R(-rr, 4) } },
@@ -876,7 +930,7 @@ function semiItem(row: SemiRow): Built {
       },
     ],
     "AB를 CD로 봄",
-    `${head} ${given} 세 선분 $CA$, $CD$, $DB$와 호 $AB$로 둘러싸인 부분의 넓이를 구하시오.`,
+    `${head} ${given} 사다리꼴 $ABDC$에서 반원을 뺀 부분의 넓이를 구하시오.`,
     [
       ...lines,
       `반지름의 길이는 $${T(r)}$이고, 사각형 $ABDC$는 $${ol("AC")}\\parallel${ol("BD")}$인 사다리꼴이다.`,
