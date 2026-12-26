@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { radicalInputs } from "./radicalInputs";
+import { squareSigns } from "./squareSigns";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20312",
-  specs: [radicalInputs],
+  specs: [radicalInputs, squareSigns],
 };
