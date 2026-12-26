@@ -157,30 +157,31 @@ enum BranchRole {
 }
 
 model Branch {
-  mathlabExamPapers MathlabExamPaper[]
-  mathlabNearbyGroups MathlabTenantNearbyGroup[]
-  mathlabQuestions MathlabQuestion[]
-  conceptBlankSheets ConceptBlankPrintedSheet[]
+  mathlabExamPapers        MathlabExamPaper[]
+  mathlabNearbyGroups      MathlabTenantNearbyGroup[]
+  mathlabQuestions         MathlabQuestion[]
+  conceptBlankSheets       ConceptBlankPrintedSheet[]
   conceptBlankPrintBatches ConceptBlankPrintBatch[]
 
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(100)
-  createdAt DateTime @default(now()) @map("created_at")
-  disabledMenus String[] @default([]) @map("disabled_menus")
-  menuRevision Int @default(1) @map("menu_revision")
+  id                   String              @id @default(uuid()) @db.Uuid
+  name                 String              @db.VarChar(100)
+  createdAt            DateTime            @default(now()) @map("created_at")
+  disabledMenus        String[]            @default([]) @map("disabled_menus")
+  menuRevision         Int                 @default(1) @map("menu_revision")
   /// 지점 원장이 상한(disabledMenus) 안에서 끈 메뉴 — 에이와 원장도 같은 칸을 쓴다(2026-10-19)
-  ownerDisabledMenus String[] @default([]) @map("owner_disabled_menus")
+  ownerDisabledMenus   String[]            @default([]) @map("owner_disabled_menus")
   /// 교재 지면의 학원 이름(지점관리 «교재 표지» — 원장만, 2026-12-21). 비면 지점 이름 · 영문 없음.
   /// 초안을 만들 때 판본 설정 `academy` 로 얼린다 — 이 칸은 «다음에 만드는 교재»만 정한다.
-  textbookAcademyName String? @map("textbook_academy_name") @db.VarChar(20)
+  textbookAcademyName  String?             @map("textbook_academy_name") @db.VarChar(20)
   /// 영문 표지(대문자 · 숫자 · 띄어쓰기 · 16자). 비면 영문 줄을 뺀다
-  textbookAcademyLatin String? @map("textbook_academy_latin") @db.VarChar(16)
-  users     User[]
-  sharedDocuments WorkspaceDocument[]
+  textbookAcademyLatin String?             @map("textbook_academy_latin") @db.VarChar(16)
+  users                User[]
+  sharedDocuments      WorkspaceDocument[]
 
   examPublications ExamPublication[]
 
   examReports ExamReportDraft[]
+
   @@map("branch")
 }
 
@@ -189,45 +190,45 @@ model Branch {
 // ─────────────────────────────────────────────
 
 model User {
-  mathStudyHomeworks MathStudyHomework[]
-  mathlabExamPapersTeacher MathlabExamPaper[] @relation("MathlabExamPaperTeacher")
-  mathlabAnalyses MathlabExamAnalysis[] @relation("MathlabExamAnalysisAnalyzedBy")
-  mathlabExtensions MathlabExamAnalysisExtension[] @relation("MathlabExamAnalysisExtensionLastRunBy")
-  mathlabArticleCopyEvents MathlabArticleCopyEvent[]
-  mathlabQuestionsCreated MathlabQuestion[] @relation("MathlabCreatedQuestions")
-  conceptBlankSheets ConceptBlankPrintedSheet[] @relation("cbSheetOwner")
-  conceptBlankPrintBatches ConceptBlankPrintBatch[]
-  conceptBlankSheetsCreated ConceptBlankPrintedSheet[] @relation("cbSheetCreator")
-  conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureTeacher")
-  conceptBlankNameCaptures ConceptBlankScanNameCapture[]
-  conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionTeacher")
-  conceptBlankGrades ConceptBlankScanGrade[] @relation("cbGradeTeacher")
-  conceptBlankMarkup ConceptBlankScanMarkup[]
+  mathStudyHomeworks        MathStudyHomework[]
+  mathlabExamPapersTeacher  MathlabExamPaper[]             @relation("MathlabExamPaperTeacher")
+  mathlabAnalyses           MathlabExamAnalysis[]          @relation("MathlabExamAnalysisAnalyzedBy")
+  mathlabExtensions         MathlabExamAnalysisExtension[] @relation("MathlabExamAnalysisExtensionLastRunBy")
+  mathlabArticleCopyEvents  MathlabArticleCopyEvent[]
+  mathlabQuestionsCreated   MathlabQuestion[]              @relation("MathlabCreatedQuestions")
+  conceptBlankSheets        ConceptBlankPrintedSheet[]     @relation("cbSheetOwner")
+  conceptBlankPrintBatches  ConceptBlankPrintBatch[]
+  conceptBlankSheetsCreated ConceptBlankPrintedSheet[]     @relation("cbSheetCreator")
+  conceptBlankCaptures      ConceptBlankScanSubmission[]   @relation("cbCaptureTeacher")
+  conceptBlankNameCaptures  ConceptBlankScanNameCapture[]
+  conceptBlankCorrections   ConceptBlankScanCorrection[]   @relation("cbCorrectionTeacher")
+  conceptBlankGrades        ConceptBlankScanGrade[]        @relation("cbGradeTeacher")
+  conceptBlankMarkup        ConceptBlankScanMarkup[]
 
-  commercialWorkbookEditions CommercialWorkbookEdition[]
+  commercialWorkbookEditions    CommercialWorkbookEdition[]
   commercialWorkbookAssignments CommercialWorkbookAssignment[]
-  commercialWorkbookRequests CommercialWorkbookRequest[]
-  id                String    @id @default(uuid()) @db.Uuid
-  email             String    @unique @db.VarChar(255)
+  commercialWorkbookRequests    CommercialWorkbookRequest[]
+  id                            String                         @id @default(uuid()) @db.Uuid
+  email                         String                         @unique @db.VarChar(255)
   /// 이메일 가입 시만 값 존재 (bcrypt 해시). 구글 로그인은 NULL
-  passwordHash      String?   @map("password_hash") @db.VarChar(255)
-  name              String    @db.VarChar(50)
+  passwordHash                  String?                        @map("password_hash") @db.VarChar(255)
+  name                          String                         @db.VarChar(50)
   /// Auth.js(@auth/prisma-adapter) 표준 필드 — OAuth 이메일 인증 시각
-  emailVerified     DateTime? @map("email_verified")
+  emailVerified                 DateTime?                      @map("email_verified")
   /// Auth.js 표준 필드 — OAuth 프로필 이미지 (최소 수집 원칙과 무관, 로그인 부가 정보)
-  image             String?   @db.VarChar(500)
-  createdAt         DateTime  @default(now()) @map("created_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
+  image                         String?                        @db.VarChar(500)
+  createdAt                     DateTime                       @default(now()) @map("created_at")
+  updatedAt                     DateTime                       @updatedAt @map("updated_at")
   /// Soft delete — 탈퇴 후 30일 뒤 배치로 Hard delete (04 §4)
-  deletedAt         DateTime? @map("deleted_at")
-  suspendedAt       DateTime? @map("suspended_at")
-  manualSuspendedAt DateTime? @map("manual_suspended_at")
-  authSource        String    @default("local") @map("auth_source") @db.VarChar(20)
-  sessionVersion    Int       @default(0) @map("session_version")
+  deletedAt                     DateTime?                      @map("deleted_at")
+  suspendedAt                   DateTime?                      @map("suspended_at")
+  manualSuspendedAt             DateTime?                      @map("manual_suspended_at")
+  authSource                    String                         @default("local") @map("auth_source") @db.VarChar(20)
+  sessionVersion                Int                            @default(0) @map("session_version")
   /// eywa 자동 로그인(D-139 ⑹) — eywa `users.id`(표의 `sub`). 계정 주인이 비밀번호로 로그인한 뒤
   /// 확인 화면에서 [연결]을 눌러야만 채워진다. 🔴 이메일로 채우지 않는다(eywa 이메일은 본인 확인 값이 아니다)
-  eywaUserId        String?   @unique @map("eywa_user_id") @db.Uuid
-  eywaLinkedAt      DateTime? @map("eywa_linked_at")
+  eywaUserId                    String?                        @unique @map("eywa_user_id") @db.Uuid
+  eywaLinkedAt                  DateTime?                      @map("eywa_linked_at")
 
   classes             Class[]
   classMemberships    ClassMembership[]
@@ -242,27 +243,27 @@ model User {
   basketItems         BasketItem[]
 
   /// 계정 역할. 기본값은 director — 기본값이 reviewer 면 기존 계정이 조용히 권한을 잃는다.
-  role                   UserRole              @default(director)
-  isAdmin                Boolean               @default(false) @map("is_admin")
+  role                   UserRole                @default(director)
+  isAdmin                Boolean                 @default(false) @map("is_admin")
   /// 전체 계정·서비스 관리는 최고관리자만. isAdmin 은 지점 운영 권한이다.
-  isSuperAdmin           Boolean               @default(false) @map("is_super_admin")
-  branchId               String?               @map("branch_id") @db.Uuid
-  branchRole             BranchRole?           @map("branch_role")
-  branch                 Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  isSuperAdmin           Boolean                 @default(false) @map("is_super_admin")
+  branchId               String?                 @map("branch_id") @db.Uuid
+  branchRole             BranchRole?             @map("branch_role")
+  branch                 Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
   /// Existing accounts retain access; the signup API explicitly creates pending accounts.
-  approvalStatus         AccountApproval       @default(pending) @map("approval_status")
-  disabledMenus          String[]              @default([]) @map("disabled_menus")
+  approvalStatus         AccountApproval         @default(pending) @map("approval_status")
+  disabledMenus          String[]                @default([]) @map("disabled_menus")
   workspaceDocuments     WorkspaceDocument[]
   workspaceAssets        WorkspaceAsset[]
-  auditEvents            AccountAuditLog[]     @relation("auditSubject")
-  auditActions           AccountAuditLog[]     @relation("auditActor")
-  reportsFiled           ProblemReport[]       @relation("reporter")
-  reportsResolved        ProblemReport[]       @relation("resolver")
-  reviewLogs             ProblemReviewLog[]    @relation("reviewer")
+  auditEvents            AccountAuditLog[]       @relation("auditSubject")
+  auditActions           AccountAuditLog[]       @relation("auditActor")
+  reportsFiled           ProblemReport[]         @relation("reporter")
+  reportsResolved        ProblemReport[]         @relation("resolver")
+  reviewLogs             ProblemReviewLog[]      @relation("reviewer")
   /// 오늘의 개념 강의를 만든 사람 (D-123 ⑥′) — 강의는 공용 목록이라 «소유»가 아니라 기록이다
-  conceptLecturesCreated ConceptLecture[]      @relation("conceptLectureCreator")
+  conceptLecturesCreated ConceptLecture[]        @relation("conceptLectureCreator")
   /// 이 원장이 발급한 학생 로그인 계정 (D-124 ⑷) — 계정을 지우면 발급자 칸만 비워진다
-  studentAccountsIssued  StudentAccount[]      @relation("studentAccountIssuer")
+  studentAccountsIssued  StudentAccount[]        @relation("studentAccountIssuer")
   /// 이 계정의 요청이 거절·실패한 기록 (오류 기록 표) — 계정을 지우면 기록은 남고 이 칸만 빈다
   errorLogs              ErrorLog[]
   /// 오늘의 영어 — 학교별 내신 시험(D-148). 학원 운영 데이터 — 계정을 지우면 시험과 딸린 자료·세트가 같이 지워진다
@@ -278,25 +279,26 @@ model User {
 
   examReports         ExamReportDraft[]
   examReportConfirmed ExamReportArtifact[] @relation("ExamReportConfirmer")
+
   @@map("user")
 }
 
 /// Private worksheets and extraction sessions; all reads and writes include userId.
 model WorkspaceDocument {
-  userId    String   @map("user_id") @db.Uuid
-  id        String   @db.VarChar(100)
-  kind      String   @db.VarChar(20)
-  title     String   @db.VarChar(200)
-  payload   Json     @db.JsonB
-  problemCount Int  @default(0) @map("problem_count")
-  revision  Int      @default(1)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  visibility String @default("private") @db.VarChar(20)
-  sharedBranchId String? @map("shared_branch_id") @db.Uuid
-  sharedBranch Branch? @relation(fields: [sharedBranchId], references: [id], onDelete: Restrict)
-  assets WorkspaceDocumentAsset[]
+  userId         String                   @map("user_id") @db.Uuid
+  id             String                   @db.VarChar(100)
+  kind           String                   @db.VarChar(20)
+  title          String                   @db.VarChar(200)
+  payload        Json                     @db.JsonB
+  problemCount   Int                      @default(0) @map("problem_count")
+  revision       Int                      @default(1)
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  user           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  visibility     String                   @default("private") @db.VarChar(20)
+  sharedBranchId String?                  @map("shared_branch_id") @db.Uuid
+  sharedBranch   Branch?                  @relation(fields: [sharedBranchId], references: [id], onDelete: Restrict)
+  assets         WorkspaceDocumentAsset[]
 
   @@id([userId, id])
   @@index([userId, kind, updatedAt])
@@ -306,14 +308,14 @@ model WorkspaceDocument {
 
 /// Files require the owner session or an explicitly shared document's current scope.
 model WorkspaceAsset {
-  userId    String   @map("user_id") @db.Uuid
-  id        String   @db.VarChar(100)
-  name      String   @db.VarChar(255)
-  mimeType  String   @map("mime_type") @db.VarChar(100)
+  userId    String                   @map("user_id") @db.Uuid
+  id        String                   @db.VarChar(100)
+  name      String                   @db.VarChar(255)
+  mimeType  String                   @map("mime_type") @db.VarChar(100)
   bytes     Bytes
-  size      Int      @default(0)
-  createdAt DateTime @default(now()) @map("created_at")
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  size      Int                      @default(0)
+  createdAt DateTime                 @default(now()) @map("created_at")
+  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents WorkspaceDocumentAsset[]
 
   @@id([userId, id])
@@ -322,11 +324,11 @@ model WorkspaceAsset {
 
 /// Only explicitly referenced assets inherit a document's current read scope.
 model WorkspaceDocumentAsset {
-  userId String @map("user_id") @db.Uuid
-  documentId String @map("document_id") @db.VarChar(100)
-  assetId String @map("asset_id") @db.VarChar(100)
-  document WorkspaceDocument @relation(fields: [userId, documentId], references: [userId, id], onDelete: Cascade)
-  asset WorkspaceAsset @relation(fields: [userId, assetId], references: [userId, id], onDelete: Cascade)
+  userId     String            @map("user_id") @db.Uuid
+  documentId String            @map("document_id") @db.VarChar(100)
+  assetId    String            @map("asset_id") @db.VarChar(100)
+  document   WorkspaceDocument @relation(fields: [userId, documentId], references: [userId, id], onDelete: Cascade)
+  asset      WorkspaceAsset    @relation(fields: [userId, assetId], references: [userId, id], onDelete: Cascade)
 
   @@id([userId, documentId, assetId])
   @@index([userId, assetId])
@@ -342,8 +344,8 @@ model AccountAuditLog {
   details   Json     @default("{}") @db.JsonB
   eventId   String?  @unique @map("event_id") @db.VarChar(120)
   createdAt DateTime @default(now()) @map("created_at")
-  user User? @relation("auditSubject", fields: [userId], references: [id], onDelete: SetNull)
-  actor User? @relation("auditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  user      User?    @relation("auditSubject", fields: [userId], references: [id], onDelete: SetNull)
+  actor     User?    @relation("auditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([actorId, createdAt])
@@ -356,17 +358,17 @@ model AccountAuditLog {
 
 model Class {
   commercialWorkbookAssignments CommercialWorkbookAssignment[]
-  id                 String              @id @default(uuid()) @db.Uuid
-  userId             String              @map("user_id") @db.Uuid
-  name               String              @db.VarChar(100)
-  grade              String              @db.VarChar(10)
-  branchId           String?             @map("branch_id") @db.Uuid
-  eywaBindingId      String?             @map("eywa_binding_id") @db.Uuid
-  permissionRevision BigInt              @default(0) @map("permission_revision")
-  active             Boolean             @default(true)
-  closedAt           DateTime?           @map("closed_at")
-  memberships        ClassMembership[]
-  enrollments        StudentEnrollment[]
+  id                            String                         @id @default(uuid()) @db.Uuid
+  userId                        String                         @map("user_id") @db.Uuid
+  name                          String                         @db.VarChar(100)
+  grade                         String                         @db.VarChar(10)
+  branchId                      String?                        @map("branch_id") @db.Uuid
+  eywaBindingId                 String?                        @map("eywa_binding_id") @db.Uuid
+  permissionRevision            BigInt                         @default(0) @map("permission_revision")
+  active                        Boolean                        @default(true)
+  closedAt                      DateTime?                      @map("closed_at")
+  memberships                   ClassMembership[]
+  enrollments                   StudentEnrollment[]
 
   /// eywa `classes.id` — 진도 연계의 매칭 키. NULL 이면 연계 밖의 반(수동·demo).
   /// unique 는 (userId 무관) 전역 — 같은 eywa 반이 두 원장 계정에 복제되는 일은
@@ -390,9 +392,9 @@ model Class {
   progresses           Progress[]
   tests                Test[]
   /// 진도 계획 — 반 계획 한 줄 + 개별 진도 학생의 학생 계획들(D-129 ⑴)
-  progressPlans ProgressPlan[]
+  progressPlans        ProgressPlan[]
   /// 교재 배정 — 이 반에 건 판본(반을 지우면 같이 지워진다)
-  textbookAssignments TextbookAssignment[]
+  textbookAssignments  TextbookAssignment[]
 
   @@index([userId])
   @@map("class")
@@ -436,26 +438,26 @@ model EywaSyncLedger {
 }
 
 model Student {
-  mathlabExamPapers MathlabExamPaper[]
-  conceptBlankSubmissions ConceptBlankScanSubmission[] @relation("cbSubmissionStudent")
+  mathlabExamPapers            MathlabExamPaper[]
+  conceptBlankSubmissions      ConceptBlankScanSubmission[]        @relation("cbSubmissionStudent")
   conceptBlankPrintAssignments ConceptBlankPrintAssignment[]
-  conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureStudent")
-  conceptBlankContexts ConceptBlankScanSubmissionContext[] @relation("cbContextStudent")
-  conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionStudent")
+  conceptBlankCaptures         ConceptBlankScanSubmission[]        @relation("cbCaptureStudent")
+  conceptBlankContexts         ConceptBlankScanSubmissionContext[] @relation("cbContextStudent")
+  conceptBlankCorrections      ConceptBlankScanCorrection[]        @relation("cbCorrectionStudent")
 
   commercialWorkbookGrades CommercialWorkbookGradeEvent[]
-  id                    String              @id @default(uuid()) @db.Uuid
-  classId               String              @map("class_id") @db.Uuid
-  branchId              String?             @map("branch_id") @db.Uuid
-  eywaBindingId         String?             @map("eywa_binding_id") @db.Uuid
-  sourceStatus          String?             @map("source_status") @db.VarChar(40)
-  isTest                Boolean             @default(false) @map("is_test")
-  enrollments           StudentEnrollment[]
-  name                  String              @db.VarChar(50)
+  id                       String                         @id @default(uuid()) @db.Uuid
+  classId                  String                         @map("class_id") @db.Uuid
+  branchId                 String?                        @map("branch_id") @db.Uuid
+  eywaBindingId            String?                        @map("eywa_binding_id") @db.Uuid
+  sourceStatus             String?                        @map("source_status") @db.VarChar(40)
+  isTest                   Boolean                        @default(false) @map("is_test")
+  enrollments              StudentEnrollment[]
+  name                     String                         @db.VarChar(50)
   /// Registered contact's final four digits; used only when a manager explicitly issues an account.
   /// A full phone number is never copied from Eywa.
-  phoneLast4            String?             @map("phone_last4") @db.Char(4)
-  useIndividualProgress Boolean             @default(false) @map("use_individual_progress")
+  phoneLast4               String?                        @map("phone_last4") @db.Char(4)
+  useIndividualProgress    Boolean                        @default(false) @map("use_individual_progress")
 
   /// eywa `students.id` — 진도 연계의 유일한 매칭 키. **이름 매칭 금지**
   /// (eywa 스스로 「이름-only 매칭 금지, 동명이인 fan-out」이라 못 박아 뒀다).
@@ -484,35 +486,35 @@ model Student {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  class               Class                     @relation(fields: [classId], references: [id], onDelete: Cascade)
-  listeningTargets    EnglishListeningTarget[]
-  listeningAttempts   EnglishListeningAttempt[]
-  progresses          Progress[]
-  tests               Test[]
-  testResults         TestResult[]
+  class                   Class                     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  listeningTargets        EnglishListeningTarget[]
+  listeningAttempts       EnglishListeningAttempt[]
+  progresses              Progress[]
+  tests                   Test[]
+  testResults             TestResult[]
   /// '오늘의 시험' 실측 내신 점수 — 보정 루프의 입력(트랙 E)
-  actualExamScores    ActualExamScore[]
+  actualExamScores        ActualExamScore[]
   /// 오늘의 개념 시청 기록 (D-123 ⑥′) — 한 강의에 한 행
-  conceptLectureViews ConceptLectureView[]
+  conceptLectureViews     ConceptLectureView[]
   /// 오늘의 개념 학생 로그인 계정 (D-124 ⑶) — 없으면 아직 발급 전. 학생을 지우면 같이 지워진다
-  studentAccount      StudentAccount?
+  studentAccount          StudentAccount?
   /// 진도 계획 — 개별 진도 학생일 때만 반 계획을 덮는다(D-129 ⑴). 없으면 반 계획을 쓴다
-  progressPlans       ProgressPlan[]
+  progressPlans           ProgressPlan[]
   /// Generated daily practice is independent of scored exams and private teacher worksheets.
-  srsState            StudentSrsState?
+  srsState                StudentSrsState?
   /// «오늘의 기억» 하루 분량 — 행이 없으면 서비스 기본(2026-10-17)
-  fadingPolicy        FadingStudentPolicy?
+  fadingPolicy            FadingStudentPolicy?
   /// «오늘의 기억» 추가 확인이 하루 상한에 닿은 날 — «분량 점검 필요» 신호의 근거
-  fadingCapDays       FadingRelearnCapDay[]
+  fadingCapDays           FadingRelearnCapDay[]
   /// 교재 배정 — 이 학생 하나에게 건 판본
   textbookAssignments     TextbookAssignment[]
   /// 교재 개념의 백지 활동 — 학생을 지우면 그 글도 같이 지워진다
   textbookConceptAttempts TextbookConceptAttempt[]
 
-  examReports ExamReportDraft[]
-  lectureWatchSessions LectureWatchSession[]
-  lectureWatchSummaries LectureWatchSummary[]
-  mathArcadeRounds MathArcadeRound[]
+  examReports              ExamReportDraft[]
+  lectureWatchSessions     LectureWatchSession[]
+  lectureWatchSummaries    LectureWatchSummary[]
+  mathArcadeRounds         MathArcadeRound[]
   mathStudyHomeworkTargets MathStudyHomeworkTarget[]
 
   @@index([classId])
@@ -523,23 +525,23 @@ model Student {
 /// 쓴 답의 글자는 남기지 않는다. 장기 복습 기록(`student_srs_state`)과 따로다. 계약 `mathArcade.contract.ts`.
 model MathArcadeRound {
   /// 화면이 판마다 한 번 짓는다 — 다시 보내도 한 줄
-  id        String   @id @db.Uuid
-  studentId String   @map("student_id") @db.Uuid
-  game      String   @db.VarChar(12)
+  id           String    @id @db.Uuid
+  studentId    String    @map("student_id") @db.Uuid
+  game         String    @db.VarChar(12)
   /// `학년::대단원`, 학년 재료로 논 판은 `학년`
-  scope     String   @db.VarChar(120)
-  level     String?  @db.VarChar(8)
-  score     Int
+  scope        String    @db.VarChar(120)
+  level        String?   @db.VarChar(8)
+  score        Int
   /// 문항 수 — 점수제 게임은 NULL
-  total     Int?
-  elapsedMs Int?     @map("elapsed_ms")
+  total        Int?
+  elapsedMs    Int?      @map("elapsed_ms")
   /// `[{kind, label, right}]`
-  items     Json     @default("[]") @db.JsonB
-  playedAt  DateTime @default(now()) @map("played_at")
+  items        Json      @default("[]") @db.JsonB
+  playedAt     DateTime  @default(now()) @map("played_at")
   /// 과제의 몫으로 논 판 — 둘 다 있거나 둘 다 NULL(자유 연습). 외래 키는 걸지 않는다(과제를 지워도 판은 남는다).
   homeworkId   String?   @map("homework_id") @db.Uuid
   homeworkDate DateTime? @map("homework_date") @db.Date
-  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student      Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId, playedAt])
   @@index([homeworkId, homeworkDate])
@@ -648,16 +650,17 @@ model Unit {
   /// 원천은 `prisma/seed-data/units.ts` 의 `semesterOfUnit` 한 곳이다.
   semester          Int?   @db.SmallInt
 
-  progresses     Progress[]
-  problems       Problem[]
-  examQuestions  ExamQuestion[]
-  testRangeStart Test[]          @relation("TestRangeStartUnit")
-  testRangeEnd   Test[]          @relation("TestRangeEndUnit")
+  progresses         Progress[]
+  problems           Problem[]
+  examQuestions      ExamQuestion[]
+  testRangeStart     Test[]           @relation("TestRangeStartUnit")
+  testRangeEnd       Test[]           @relation("TestRangeEndUnit")
   /// 진도 계획의 시작 차시 (D-129 ⑴)
-  progressPlanStarts ProgressPlan[] @relation("ProgressPlanStartUnit")
-  problemFamily  ProblemFamily[]
+  progressPlanStarts ProgressPlan[]   @relation("ProgressPlanStartUnit")
+  problemFamily      ProblemFamily[]
   /// 오늘의 개념 강의 (D-123 ⑥′) — 강의가 붙는 자리는 차시다(수맥은 개념)
-  conceptLectures ConceptLecture[]
+  conceptLectures    ConceptLecture[]
+  dailyTestSets      DailyTestSet[]
 
   @@index([grade, orderIndex])
   @@map("unit")
@@ -831,15 +834,15 @@ model ProblemFamily {
 // ─────────────────────────────────────────────
 
 model Progress {
-  retiredAt DateTime? @map("retired_at")
-  id         String   @id @default(uuid()) @db.Uuid
-  classId    String   @map("class_id") @db.Uuid
+  retiredAt  DateTime? @map("retired_at")
+  id         String    @id @default(uuid()) @db.Uuid
+  classId    String    @map("class_id") @db.Uuid
   /// NULL이면 반 전체 진도, 값이 있으면 해당 학생 개별 진도
-  studentId  String?  @map("student_id") @db.Uuid
-  unitId     String   @map("unit_id") @db.Uuid
+  studentId  String?   @map("student_id") @db.Uuid
+  unitId     String    @map("unit_id") @db.Uuid
   /// 기록일 (날짜만 — 시각 불필요)
-  recordedAt DateTime @map("recorded_at") @db.Date
-  createdAt  DateTime @default(now()) @map("created_at")
+  recordedAt DateTime  @map("recorded_at") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at")
 
   /// eywa `lesson_reports.id` — 이 행이 어느 수업보고서에서 왔나.
   /// 동기화는 **전량 재동기화**라(85.6% 가 수업일 이틀 뒤 이후 작성 — 증분 기준이
@@ -898,8 +901,8 @@ model ProgressPlan {
   /// 차시는 지우지 못하게 막는다 — 계획이 가리키는 출발점이 사라지면 계획이 말을 잃는다
   startUnit Unit     @relation("ProgressPlanStartUnit", fields: [startUnitId], references: [id], onDelete: Restrict)
 
-  @@index([classId])
   @@unique([classId, studentId])
+  @@index([classId])
   @@map("progress_plan")
 }
 
@@ -928,7 +931,7 @@ model AutoDraftRun {
   /// 🔴 행은 **초안을 세우기 전에** 합계 0 으로 먼저 서고, 끝에서 합계를 고쳐 쓴다(`runAutoDraft`).
   ///    끝난 회차는 `created + skipped = targets` 다. 중간에 끊겼으면 — 이은 시험지가 없으면 행을 지우고,
   ///    있으면 거기까지의 합계를 적어 `created + skipped < targets` 로 남는다(보고서 plan-screen-followup ⑤-B).
-  tests   Test[]
+  tests Test[]
 
   @@index([ranAt])
   @@map("auto_draft_run")
@@ -957,41 +960,41 @@ model Problem {
   /// 변형 문제의 원본 참조 (원본 삭제 시 참조만 해제 — 변형본은 독립 자산으로 유지)
   originProblemId String?       @map("origin_problem_id") @db.Uuid
 
-  difficulty        Difficulty
+  difficulty          Difficulty
   /// 계산 / 개념 / 활용 / 서술형 — 확장 가능성 고려해 자유 문자열로 유지 (열거형 아님)
-  problemType       String     @map("problem_type") @db.VarChar(20)
+  problemType         String     @map("problem_type") @db.VarChar(20)
   /// 출제 형식 — 객관식 | 단답형 | 서술형.
   /// ⚠️ `problemType`(계산/개념/활용/서술형)과 **다른 축**이다. 섞지 말 것.
   /// mapProblemType 이 객관식→"개념" 으로 뭉개 원본 구분이 소실돼 있었다(11 §2.4).
   /// 청사진의 유형 배분(학교 고유성 51.1%)을 채우려면 이 컬럼이 필요하다.
-  questionType      String?    @map("question_type") @db.VarChar(10)
+  questionType        String?    @map("question_type") @db.VarChar(10)
   /// 실제 형식 캐시. NULL=미계산, unknown=계산했으나 확정 불가. DB 먼저 적용하며 기존 reader는 그대로 둔다.
-  actualFormat        String? @map("actual_format") @db.VarChar(20)
+  actualFormat        String?    @map("actual_format") @db.VarChar(20)
   /// 정본 분류기·파서 의존 소스의 버전. 입력 변경 시 DB 트리거가 세 칸을 함께 비운다.
-  actualFormatVersion String? @map("actual_format_version") @db.VarChar(96)
-  actualFormatDigest  String? @map("actual_format_digest") @db.Char(64)
+  actualFormatVersion String?    @map("actual_format_version") @db.VarChar(96)
+  actualFormatDigest  String?    @map("actual_format_digest") @db.Char(64)
   /// 문제 본문 — LaTeX 수식 포함 마크다운
-  content           String     @db.Text
-  answer            String     @db.Text
-  solution          String?    @db.Text
+  content             String     @db.Text
+  answer              String     @db.Text
+  solution            String?    @db.Text
   /// 문항에 딸린 도형 SVG (testchanger figure engine 산출물, inline 렌더).
   /// 원본 시험지의 그림을 대체한다 — 이미지 파일이 아니라 SVG 문자열로 보관해
   /// 인쇄·화면이 같은 벡터를 쓰고 해상도 손실이 없다. 참조: docs/planning/09-figure-engine-guide.md
-  figureSvg         String?    @map("figure_svg") @db.Text
+  figureSvg           String?    @map("figure_svg") @db.Text
   /// 도형 출처: engine(엔진 작도) / image(외부 이미지 보정본) / source(원본 시험지 오려옴)
-  figureSource      String?    @map("figure_source") @db.VarChar(20)
+  figureSource        String?    @map("figure_source") @db.VarChar(20)
   /// 원본 시험지에서 오려 온 그림 파일 경로들 (`/figures/<examId>/qNN.jpg`).
   /// 완료본 PDF 에 그림이 **이미지로 심겨 있어** 다시 그릴 필요가 없다 —
   /// 원본을 그대로 오려 `public/figures/` 에 두고 여기에 경로만 적는다.
   /// 배열인 이유: 선택지마다 그림인 문항이 있다(실측 한 문항 최대 6장).
   /// 순서는 지면에 나온 순서다. 참조: docs/planning/09-figure-engine-guide.md
-  figureUrls        String[]   @default([]) @map("figure_urls")
+  figureUrls          String[]   @default([]) @map("figure_urls")
   /// `figureUrls` 와 **같은 순서**로 짝지은 원본 치수 `[w1,h1,w2,h2,…]` 평탄 배열.
   /// 인쇄 넘침 판정이 그림 높이를 계산하는 유일한 근거다 — 판정은 브라우저에서
   /// 돌아 이미지 파일을 읽을 수 없다(`src/lib/printOverflow.ts`).
   /// 길이가 `figureUrls.length × 2` 가 아니면 판정이 «모른다»로 받는다.
   /// 적재: `scripts/qa/backfill-figure-dimensions.ts`
-  figureDims        Int[]      @default([]) @map("figure_dims")
+  figureDims          Int[]      @default([]) @map("figure_dims")
   /// `figureUrls` 와 **같은 순서·같은 길이**로 짝지은 **원본 지면 물리 폭(mm)**.
   /// 「얼마로 그린다」의 유일한 근거다 — `figureDims` 는 **비율**만 알려 주고
   /// 크기는 안 알려 준다(같은 삼각형이 문항마다 다른 크기로 인쇄됐다).
@@ -1002,7 +1005,7 @@ model Problem {
   /// ⚠️ **빈 배열 = «모른다»** 이고 그게 기본값이다. 모르면 지면은 오늘 그대로
   /// 픽셀로 그린다(회귀 0). 길이가 `figureUrls.length` 와 다르면 **통째로** 모른다.
   /// 규칙 한 곳: `src/lib/figurePrintSize.ts` · 적재: `scripts/qa/backfill-figure-source-mm.ts`
-  figureSourceMm    Float[]    @default([]) @map("figure_source_mm")
+  figureSourceMm      Float[]    @default([]) @map("figure_source_mm")
   /// `figureUrls` 와 **같은 순서·같은 길이**로 짝지은 «이 그림은 몇 번 보기인가».
   ///   `0`      = 보기 그림이 아니다 (발문·자료 그림)
   ///   `1`~`10` = 그 번호의 보기 그림 (오늘 데이터는 1~5 뿐)
@@ -1016,7 +1019,7 @@ model Problem {
   /// 번호가 **겹치면** 판정이 통째로 «모른다»로 받는다 — 반쪽은 안 받는다
   /// (`parseChoiceFigureIndex`, `figureDims` 와 같은 규약).
   /// 적재: `scripts/qa/apply-choice-figure-index.ts` · 근거: docs/planning/tracks/reports/choice-figures.md
-  choiceFigureIndex Int[]      @default([]) @map("choice_figure_index")
+  choiceFigureIndex   Int[]      @default([]) @map("choice_figure_index")
 
   // ── 원본 역추적 메타데이터 (docs/planning/08-import-ledger.md) ──────────────
   // 추출기는 이 값들을 이미 갖고 있었는데 적재 단계가 버려서, 훼손·그림 문항을
@@ -1070,17 +1073,18 @@ model Problem {
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
   /// ⚠️ **SetNull 이다 — Cascade 로 되돌리지 말 것** (D-101). 위 `userId` 주석 참조.
-  user                User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
-  unit                Unit               @relation(fields: [unitId], references: [id], onDelete: Restrict)
-  originProblem       Problem?           @relation("ProblemOrigin", fields: [originProblemId], references: [id], onDelete: SetNull)
-  transformedProblems Problem[]          @relation("ProblemOrigin")
+  user                User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  unit                Unit                   @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  originProblem       Problem?               @relation("ProblemOrigin", fields: [originProblemId], references: [id], onDelete: SetNull)
+  transformedProblems Problem[]              @relation("ProblemOrigin")
   /// ⚠️ Restrict — 자료를 지우려면 그 자료의 문항부터 정리한다(출처를 모르는 문항이 조용히 생기지 않게).
-  sourceMaterial      SourceMaterial?    @relation(fields: [sourceMaterialId], references: [id], onDelete: Restrict)
+  sourceMaterial      SourceMaterial?        @relation(fields: [sourceMaterialId], references: [id], onDelete: Restrict)
   testProblems        TestProblem[]
+  dailyTestSetItems   DailyTestSetItem[]
   problemAnswers      ProblemAnswer[]
   /// 해설 출처. AI 가 만든 해설은 사람이 「이 해설 쓴다」를 누르기 전까지
   /// `solution` 에 넣지 않는다(D-22 와 같은 결).
-  solutionSource      SolutionSource     @default(none) @map("solution_source")
+  solutionSource      SolutionSource         @default(none) @map("solution_source")
   reports             ProblemReport[]
   reviewLogs          ProblemReviewLog[]
   basketItems         BasketItem[]
@@ -1174,19 +1178,19 @@ model SourceBook {
   id String @id @default(uuid()) @db.Uuid
 
   /// 다시 적재해도 같은 줄이 되게 하는 열쇠 — `2022/천재교육/중1/김동재`.
-  externalKey String @unique @map("external_key") @db.VarChar(120)
+  externalKey String  @unique @map("external_key") @db.VarChar(120)
   /// `school_textbook`(교과서) | `workbook`(문제집). DB CHECK 가 지킨다.
-  kind        String @db.VarChar(20)
+  kind        String  @db.VarChar(20)
   /// 출판사 — 「천재교육」. 폴더 이름의 오타(「YMB」)는 적재기가 정본 표기로 고친다.
-  publisher   String @db.VarChar(30)
+  publisher   String  @db.VarChar(30)
   /// 대표 저자 — 「김동재」. 한 출판사가 같은 과목을 두 권 낸다(천재교육 중1 김동재 · 김화경).
   author      String? @db.VarChar(30)
   /// 책 제목 — 「중학 수학1」 · 「공통수학1」
-  title       String @db.VarChar(80)
+  title       String  @db.VarChar(80)
   /// 우리 교육과정 트리의 학년 키 — `Unit.grade` 와 같은 값(「중1」 · 「공통수학1」)
-  grade       String @db.VarChar(10)
+  grade       String  @db.VarChar(10)
   /// 교육과정 — `2022`(22개정) | `2015`
-  curriculum  String @db.VarChar(8)
+  curriculum  String  @db.VarChar(8)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1207,17 +1211,17 @@ model SourceMaterial {
 
   /// 자료 종류 — 우리가 맞춘 이름(「소단원 평가」 · 「형성평가」 · 「시험 대비」 …).
   /// 값의 목록은 계약에 있다(`SOURCE_MATERIAL_KINDS`) — DB 에는 CHECK 를 두지 않는다(새 종류가 생긴다).
-  kind     String @db.VarChar(20)
+  kind    String @db.VarChar(20)
   /// 출판사가 부른 이름 그대로 — 「기초력 UP 문제」. 우리 이름으로 맞춰도 이 값은 **보존한다**.
-  kindRaw  String @map("kind_raw") @db.VarChar(60)
+  kindRaw String @map("kind_raw") @db.VarChar(60)
   /// 자료 제목 — 파일 이름(확장자 없이)
-  title    String @db.VarChar(200)
+  title   String @db.VarChar(200)
 
   /// 교과서의 단원 번호 — 대 · 중 · 소. 파일 이름에 없으면 NULL.
   /// ⚠️ **교과서의** 번호다 — 우리 차시 번호와 다르다(책마다 단원을 나누는 자리가 다르다).
-  chapterNo Int? @map("chapter_no") @db.SmallInt
-  middleNo  Int? @map("middle_no") @db.SmallInt
-  sectionNo Int? @map("section_no") @db.SmallInt
+  chapterNo Int?    @map("chapter_no") @db.SmallInt
+  middleNo  Int?    @map("middle_no") @db.SmallInt
+  sectionNo Int?    @map("section_no") @db.SmallInt
   /// 교과서의 단원 이름 원문 — 「다항식의 덧셈과 뺄셈」. 우리 차시로 붙여도 보존한다.
   unitRaw   String? @map("unit_raw") @db.VarChar(120)
 
@@ -1354,7 +1358,7 @@ model Test {
   ///   2. 계기판 파이프라인의 문제지·채점 단계 — "데이터 원천이 없어 항상 미완"이던
   ///      자리에 실데이터 판정이 생긴다
   ///   3. 반쪽 시험지 차단 — 확정 시 회차 청사진의 문항 수와 대조할 수 있다
-  predictionRunId String?  @map("prediction_run_id") @db.Uuid
+  predictionRunId String? @map("prediction_run_id") @db.Uuid
 
   /// 아침 8시 자동 초안 회차(`AutoDraftRun`)가 세운 시험지면 그 회차 id. 손으로 낸 시험지는 NULL (D-133 ⑴).
   ///
@@ -1362,26 +1366,27 @@ model Test {
   /// 🔴 **서버 안에서만 채운다** — `generateDraftTest` 의 세 번째 인자로 `runAutoDraft` 만 넘긴다.
   ///    요청 계약(`TestGenerateRequest`)에는 칸이 없다(strict — 넣으면 400). 밖에서 채울 수 있으면 표지가 거짓말이 된다.
   ///    시각으로 짐작하지도 않는다 — 8시 무렵 «모두 출제»로 낸 시험지가 섞인다.
-  autoDraftRunId  String?  @map("auto_draft_run_id") @db.Uuid
+  autoDraftRunId String?  @map("auto_draft_run_id") @db.Uuid
   /// 월말평가 M1(2026-10-17) — «내 시험지»에서 반에 낸 시험이면 그 발행본. 🔴 있으면 «일반 시험» 조회(확인테스트 범위 · 자동 초안 ·
   /// 메인 · 지표 · 최근 출제)에서 뺀다 — `docs/planning/monthly-exam-plan-20261017.md` §9.
-  publicationId   String?  @map("publication_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at")
+  publicationId  String?  @map("publication_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
 
-  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  class          Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
-  student        Student?       @relation(fields: [studentId], references: [id], onDelete: SetNull)
-  rangeStartUnit Unit?          @relation("TestRangeStartUnit", fields: [rangeStartUnitId], references: [id], onDelete: Restrict)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class          Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student        Student?         @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  rangeStartUnit Unit?            @relation("TestRangeStartUnit", fields: [rangeStartUnitId], references: [id], onDelete: Restrict)
   /// 회차가 지워져도 시험지는 남긴다 — 인쇄물이 이미 나갔을 수 있다.
-  predictionRun  PredictionRun? @relation(fields: [predictionRunId], references: [id], onDelete: SetNull)
+  predictionRun  PredictionRun?   @relation(fields: [predictionRunId], references: [id], onDelete: SetNull)
   /// 회차 기록이 지워져도 시험지는 남긴다 — 칸만 빈다(표지가 사라질 뿐 시험지·문항은 그대로).
-  autoDraftRun   AutoDraftRun?  @relation(fields: [autoDraftRunId], references: [id], onDelete: SetNull)
+  autoDraftRun   AutoDraftRun?    @relation(fields: [autoDraftRunId], references: [id], onDelete: SetNull)
   publication    ExamPublication? @relation(fields: [publicationId], references: [id], onDelete: Restrict)
-  rangeEndUnit   Unit           @relation("TestRangeEndUnit", fields: [rangeEndUnitId], references: [id], onDelete: Restrict)
+  rangeEndUnit   Unit             @relation("TestRangeEndUnit", fields: [rangeEndUnitId], references: [id], onDelete: Restrict)
   testProblems   TestProblem[]
   testResults    TestResult[]
 
   examReports ExamReportDraft[]
+
   @@index([userId, testDate(sort: Desc)])
   @@index([classId, testDate(sort: Desc)])
   @@index([studentId])
@@ -1407,9 +1412,9 @@ model ExamPublication {
   requestId      String   @map("request_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at")
 
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  tests  Test[]
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch      Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  tests       Test[]
   examReports ExamReportDraft[]
 
   @@unique([userId, requestId])
@@ -1589,6 +1594,7 @@ model TestResult {
   analysisReport AnalysisReport?
 
   examReportArtifacts ExamReportArtifact[]
+
   @@index([testId, studentId, takenAt])
   @@map("test_result")
 }
@@ -1935,9 +1941,9 @@ model ErrorLog {
 
 /// 오류 기록에 딸린 원본 이미지(상한 2MB) — 기록을 지우면 같이 지워진다.
 model ErrorLogImage {
-  errorLogId String   @id @map("error_log_id") @db.Uuid
-  mimeType   String   @map("mime_type") @db.VarChar(40)
-  byteSize   Int      @map("byte_size")
+  errorLogId String @id @map("error_log_id") @db.Uuid
+  mimeType   String @map("mime_type") @db.VarChar(40)
+  byteSize   Int    @map("byte_size")
   data       Bytes
 
   errorLog ErrorLog @relation(fields: [errorLogId], references: [id], onDelete: Cascade)
@@ -1957,7 +1963,7 @@ model ErrorLogImage {
 
 /// 학교별 내신 시험 하나 — 자료(EnglishMaterial)와 대비 문제 세트(EnglishQuestionSet)의 부모
 model EnglishExam {
-  branchId String? @map("branch_id") @db.Uuid
+  branchId  String?   @map("branch_id") @db.Uuid
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
   school    String    @db.VarChar(80)
@@ -2019,7 +2025,7 @@ model EnglishQuestionSet {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  exam EnglishExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+  exam       EnglishExam        @relation(fields: [examId], references: [id], onDelete: Cascade)
   passageUse EnglishPassageUse?
 
   @@index([examId, updatedAt])
@@ -2028,27 +2034,28 @@ model EnglishQuestionSet {
 
 /// Independent bank ownership root; archiving does not delete historical text or uses.
 model EnglishPassage {
-  id String @id @default(uuid()) @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  branchId String? @map("branch_id") @db.Uuid
-  title String @db.VarChar(160)
-  grade String? @db.VarChar(4)
-  source Json @db.JsonB
-  text String @db.Text
-  textLength Int @map("text_length")
-  snapshotHash String @map("snapshot_hash") @db.VarChar(64)
-  duplicateHash String @map("duplicate_hash") @db.VarChar(64)
-  revision Int @default(1)
-  textRevision Int @default(1) @map("text_revision")
-  rights Json @db.JsonB
-  importedFrom Json? @map("imported_from") @db.JsonB
-  importFingerprint String? @map("import_fingerprint") @db.VarChar(64)
-  archivedAt DateTime? @map("archived_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
-  revisions EnglishPassageRevision[]
-  receipts EnglishPassageReceipt[]
+  id                String                   @id @default(uuid()) @db.Uuid
+  userId            String                   @map("user_id") @db.Uuid
+  branchId          String?                  @map("branch_id") @db.Uuid
+  title             String                   @db.VarChar(160)
+  grade             String?                  @db.VarChar(4)
+  source            Json                     @db.JsonB
+  text              String                   @db.Text
+  textLength        Int                      @map("text_length")
+  snapshotHash      String                   @map("snapshot_hash") @db.VarChar(64)
+  duplicateHash     String                   @map("duplicate_hash") @db.VarChar(64)
+  revision          Int                      @default(1)
+  textRevision      Int                      @default(1) @map("text_revision")
+  rights            Json                     @db.JsonB
+  importedFrom      Json?                    @map("imported_from") @db.JsonB
+  importFingerprint String?                  @map("import_fingerprint") @db.VarChar(64)
+  archivedAt        DateTime?                @map("archived_at")
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+  user              User                     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  revisions         EnglishPassageRevision[]
+  receipts          EnglishPassageReceipt[]
+
   @@unique([userId, importFingerprint])
   @@index([userId, archivedAt, createdAt, id])
   @@index([branchId, archivedAt, createdAt, id])
@@ -2058,41 +2065,44 @@ model EnglishPassage {
 
 /// Text-only immutable revision. Metadata edits increment the parent's CAS, not this number.
 model EnglishPassageRevision {
-  passageId String @map("passage_id") @db.Uuid
-  textRevision Int @map("text_revision")
-  text String @db.Text
-  snapshotHash String @map("snapshot_hash") @db.VarChar(64)
-  createdAt DateTime @default(now()) @map("created_at")
-  passage EnglishPassage @relation(fields: [passageId], references: [id], onDelete: Restrict)
-  uses EnglishPassageUse[]
+  passageId    String              @map("passage_id") @db.Uuid
+  textRevision Int                 @map("text_revision")
+  text         String              @db.Text
+  snapshotHash String              @map("snapshot_hash") @db.VarChar(64)
+  createdAt    DateTime            @default(now()) @map("created_at")
+  passage      EnglishPassage      @relation(fields: [passageId], references: [id], onDelete: Restrict)
+  uses         EnglishPassageUse[]
+
   @@id([passageId, textRevision])
   @@map("english_passage_revision")
 }
 
 /// Server-read source and original text at creation; deleted only when its set is deleted.
 model EnglishPassageUse {
-  setId String @id @map("set_id") @db.Uuid
-  passageId String @map("passage_id") @db.Uuid
-  textRevision Int @map("text_revision")
-  snapshotHash String @map("snapshot_hash") @db.VarChar(64)
-  textSnapshot String @map("text_snapshot") @db.Text
-  sourceSnapshot Json @map("source_snapshot") @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
-  set EnglishQuestionSet @relation(fields: [setId], references: [id], onDelete: Cascade)
-  revision EnglishPassageRevision @relation(fields: [passageId, textRevision], references: [passageId, textRevision], onDelete: Restrict)
+  setId          String                 @id @map("set_id") @db.Uuid
+  passageId      String                 @map("passage_id") @db.Uuid
+  textRevision   Int                    @map("text_revision")
+  snapshotHash   String                 @map("snapshot_hash") @db.VarChar(64)
+  textSnapshot   String                 @map("text_snapshot") @db.Text
+  sourceSnapshot Json                   @map("source_snapshot") @db.JsonB
+  createdAt      DateTime               @default(now()) @map("created_at")
+  set            EnglishQuestionSet     @relation(fields: [setId], references: [id], onDelete: Cascade)
+  revision       EnglishPassageRevision @relation(fields: [passageId, textRevision], references: [passageId, textRevision], onDelete: Restrict)
+
   @@index([passageId, createdAt])
   @@map("english_passage_use")
 }
 
 /// Multiple retry keys may resolve to the same explicitly imported original.
 model EnglishPassageReceipt {
-  userId String @map("user_id") @db.Uuid
-  clientKey String @map("client_key") @db.Uuid
-  requestHash String @map("request_hash") @db.VarChar(64)
-  passageId String @map("passage_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
-  passage EnglishPassage @relation(fields: [passageId], references: [id], onDelete: Restrict)
+  userId      String         @map("user_id") @db.Uuid
+  clientKey   String         @map("client_key") @db.Uuid
+  requestHash String         @map("request_hash") @db.VarChar(64)
+  passageId   String         @map("passage_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at")
+  user        User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  passage     EnglishPassage @relation(fields: [passageId], references: [id], onDelete: Restrict)
+
   @@id([userId, clientKey])
   @@index([passageId])
   @@map("english_passage_receipt")
@@ -2190,7 +2200,7 @@ model TextbookEdition {
   createdAt            DateTime  @default(dbgenerated("(now() AT TIME ZONE 'UTC'::text)")) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
-  textbook    Textbook                @relation(fields: [textbookId], references: [id], onDelete: Restrict)
+  textbook    Textbook               @relation(fields: [textbookId], references: [id], onDelete: Restrict)
   sections    TextbookSection[]
   items       TextbookItem[]
   concepts    TextbookConcept[]
@@ -2518,18 +2528,18 @@ model TextbookAssignment {
 
 /// 요청 기록 — 같은 `requestId` 는 한 번만 만든다. 같은 id 에 다른 본문(`bodyHash`)이면 409
 model TextbookRequest {
-  userId       String   @map("user_id") @db.Uuid
-  requestId    String   @map("request_id") @db.Uuid
-  operation    String   @db.VarChar(32)
-  editionId    String?  @map("edition_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  requestId           String   @map("request_id") @db.Uuid
+  operation           String   @db.VarChar(32)
+  editionId           String?  @map("edition_id") @db.Uuid
   /// open · done · abandoned
-  state        String   @db.VarChar(10)
-  baseRevision Int?     @map("base_revision")
-  bodyHash     String   @map("body_hash") @db.Char(64)
-  publicationContract Int @default(1) @map("publication_contract") @db.SmallInt
-  result       Json?    @db.JsonB
-  createdAt    DateTime @default(dbgenerated("(now() AT TIME ZONE 'UTC'::text)")) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  state               String   @db.VarChar(10)
+  baseRevision        Int?     @map("base_revision")
+  bodyHash            String   @map("body_hash") @db.Char(64)
+  publicationContract Int      @default(1) @map("publication_contract") @db.SmallInt
+  result              Json?    @db.JsonB
+  createdAt           DateTime @default(dbgenerated("(now() AT TIME ZONE 'UTC'::text)")) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
 
   edition TextbookEdition?      @relation(fields: [editionId], references: [id], onDelete: Cascade)
   steps   TextbookPublishStep[]
@@ -2642,181 +2652,194 @@ model TextbookArchive {
 
 /// Listening is an independent ownership root. Draft document revision differs from row CAS revision.
 model EnglishListeningSet {
-  id String @id @db.Uuid
-  ownerId String @map("owner_id") @db.Uuid
-  branchId String? @map("branch_id") @db.Uuid
-  revision Int @default(1)
-  document Json @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  id           String                        @id @db.Uuid
+  ownerId      String                        @map("owner_id") @db.Uuid
+  branchId     String?                       @map("branch_id") @db.Uuid
+  revision     Int                           @default(1)
+  document     Json                          @db.JsonB
+  createdAt    DateTime                      @default(now()) @map("created_at")
+  updatedAt    DateTime                      @default(now()) @map("updated_at")
+  deletedAt    DateTime?                     @map("deleted_at")
+  owner        User                          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   publications EnglishListeningPublication[]
-  mediaAssets EnglishListeningMediaAsset[]
+  mediaAssets  EnglishListeningMediaAsset[]
+
   @@index([ownerId, createdAt])
   @@map("english_listening_set")
 }
 
 /// Immutable signed content snapshot; withdrawal is separate from content.
 model EnglishListeningPublication {
-  id String @id @db.Uuid
-  setId String @map("set_id") @db.Uuid
-  sourceRevision Int @map("source_revision")
-  snapshot Json @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
-  withdrawnAt DateTime? @map("withdrawn_at")
-  set EnglishListeningSet @relation(fields: [setId], references: [id], onDelete: Restrict)
-  assignments EnglishListeningAssignment[]
+  id             String                       @id @db.Uuid
+  setId          String                       @map("set_id") @db.Uuid
+  sourceRevision Int                          @map("source_revision")
+  snapshot       Json                         @db.JsonB
+  createdAt      DateTime                     @default(now()) @map("created_at")
+  withdrawnAt    DateTime?                    @map("withdrawn_at")
+  set            EnglishListeningSet          @relation(fields: [setId], references: [id], onDelete: Restrict)
+  assignments    EnglishListeningAssignment[]
+
   @@unique([setId, sourceRevision])
   @@map("english_listening_publication")
 }
 
 model EnglishListeningAssignment {
-  id String @id @db.Uuid
-  publicationId String @map("publication_id") @db.Uuid
-  ownerId String @map("owner_id") @db.Uuid
-  branchId String? @map("branch_id") @db.Uuid
-  classId String @map("class_id") @db.Uuid
-  revision Int @default(1)
-  snapshot Json @db.JsonB
-  manualRelease Json? @map("manual_release") @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
-  cancelledAt DateTime? @map("cancelled_at")
-  publication EnglishListeningPublication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
-  class Class @relation(fields: [classId], references: [id], onDelete: Restrict)
-  versions EnglishListeningAssignmentRevision[]
-  targets EnglishListeningTarget[]
-  attempts EnglishListeningAttempt[]
-  releases EnglishListeningRelease[]
-  broadcast EnglishListeningBroadcast?
+  id            String                               @id @db.Uuid
+  publicationId String                               @map("publication_id") @db.Uuid
+  ownerId       String                               @map("owner_id") @db.Uuid
+  branchId      String?                              @map("branch_id") @db.Uuid
+  classId       String                               @map("class_id") @db.Uuid
+  revision      Int                                  @default(1)
+  snapshot      Json                                 @db.JsonB
+  manualRelease Json?                                @map("manual_release") @db.JsonB
+  createdAt     DateTime                             @default(now()) @map("created_at")
+  cancelledAt   DateTime?                            @map("cancelled_at")
+  publication   EnglishListeningPublication          @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  class         Class                                @relation(fields: [classId], references: [id], onDelete: Restrict)
+  versions      EnglishListeningAssignmentRevision[]
+  targets       EnglishListeningTarget[]
+  attempts      EnglishListeningAttempt[]
+  releases      EnglishListeningRelease[]
+  broadcast     EnglishListeningBroadcast?
+
   @@index([ownerId, createdAt])
   @@map("english_listening_assignment")
 }
 
 model EnglishListeningAssignmentRevision {
-  assignmentId String @map("assignment_id") @db.Uuid
-  revision Int
-  snapshot Json @db.JsonB
-  assignment EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  assignmentId String                     @map("assignment_id") @db.Uuid
+  revision     Int
+  snapshot     Json                       @db.JsonB
+  assignment   EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+
   @@id([assignmentId, revision])
   @@map("english_listening_assignment_revision")
 }
 
 model EnglishListeningTarget {
-  assignmentId String @map("assignment_id") @db.Uuid
-  studentId String @map("student_id") @db.Uuid
-  classId String @map("class_id") @db.Uuid
-  revokedAt DateTime? @map("revoked_at")
-  assignment EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  attempts EnglishListeningAttempt[]
-  releases EnglishListeningRelease[]
+  assignmentId String                     @map("assignment_id") @db.Uuid
+  studentId    String                     @map("student_id") @db.Uuid
+  classId      String                     @map("class_id") @db.Uuid
+  revokedAt    DateTime?                  @map("revoked_at")
+  assignment   EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  student      Student                    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  attempts     EnglishListeningAttempt[]
+  releases     EnglishListeningRelease[]
+
   @@id([assignmentId, studentId])
   @@index([studentId])
   @@map("english_listening_target")
 }
 
 model EnglishListeningAttempt {
-  id String @id @db.Uuid
-  assignmentId String @map("assignment_id") @db.Uuid
-  studentId String @map("student_id") @db.Uuid
-  ordinal Int @default(1)
-  revision Int
-  snapshot Json @db.JsonB
-  assignment EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  target EnglishListeningTarget @relation(fields: [assignmentId, studentId], references: [assignmentId, studentId], onDelete: Restrict)
-  receipts EnglishListeningReceipt[]
+  id           String                     @id @db.Uuid
+  assignmentId String                     @map("assignment_id") @db.Uuid
+  studentId    String                     @map("student_id") @db.Uuid
+  ordinal      Int                        @default(1)
+  revision     Int
+  snapshot     Json                       @db.JsonB
+  assignment   EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  student      Student                    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  target       EnglishListeningTarget     @relation(fields: [assignmentId, studentId], references: [assignmentId, studentId], onDelete: Restrict)
+  receipts     EnglishListeningReceipt[]
+
   @@unique([assignmentId, studentId, ordinal])
   @@map("english_listening_attempt")
 }
 
 model EnglishListeningReceipt {
-  attemptId String @map("attempt_id") @db.Uuid
-  key String @db.VarChar(200)
-  commandHash String @map("command_hash") @db.Char(64)
-  acceptedRevision Int @map("accepted_revision")
-  attempt EnglishListeningAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  attemptId        String                  @map("attempt_id") @db.Uuid
+  key              String                  @db.VarChar(200)
+  commandHash      String                  @map("command_hash") @db.Char(64)
+  acceptedRevision Int                     @map("accepted_revision")
+  attempt          EnglishListeningAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
   @@id([attemptId, key])
   @@map("english_listening_receipt")
 }
 
 model EnglishListeningRelease {
-  assignmentId String @map("assignment_id") @db.Uuid
-  studentId String @map("student_id") @db.Uuid
-  groupId String @map("group_id") @db.Uuid
-  publicationId String @map("publication_id") @db.Uuid
-  releasedAt DateTime @map("released_at")
-  reason String @db.VarChar(30)
-  earlyExposure Boolean @map("early_exposure")
-  assignment EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
-  target EnglishListeningTarget @relation(fields: [assignmentId, studentId], references: [assignmentId, studentId], onDelete: Restrict)
+  assignmentId  String                     @map("assignment_id") @db.Uuid
+  studentId     String                     @map("student_id") @db.Uuid
+  groupId       String                     @map("group_id") @db.Uuid
+  publicationId String                     @map("publication_id") @db.Uuid
+  releasedAt    DateTime                   @map("released_at")
+  reason        String                     @db.VarChar(30)
+  earlyExposure Boolean                    @map("early_exposure")
+  assignment    EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  target        EnglishListeningTarget     @relation(fields: [assignmentId, studentId], references: [assignmentId, studentId], onDelete: Restrict)
+
   @@id([assignmentId, studentId, groupId])
   @@map("english_listening_release")
 }
 
 model EnglishListeningBroadcast {
-  id String @id @db.Uuid
-  assignmentId String @unique @map("assignment_id") @db.Uuid
-  snapshot Json @db.JsonB
-  endedAt DateTime? @map("ended_at")
-  interrupted Boolean @default(false)
-  assignment EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  id           String                     @id @db.Uuid
+  assignmentId String                     @unique @map("assignment_id") @db.Uuid
+  snapshot     Json                       @db.JsonB
+  endedAt      DateTime?                  @map("ended_at")
+  interrupted  Boolean                    @default(false)
+  assignment   EnglishListeningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+
   @@map("english_listening_broadcast")
 }
 
 model EnglishListeningAudit {
-  id String @id @db.Uuid
-  resourceId String @map("resource_id") @db.Uuid
-  actorId String @map("actor_id") @db.Uuid
-  kind String @db.VarChar(50)
-  payload Json @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
+  id         String   @id @db.Uuid
+  resourceId String   @map("resource_id") @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  kind       String   @db.VarChar(50)
+  payload    Json     @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at")
+
   @@index([resourceId, createdAt])
   @@map("english_listening_audit")
 }
 
 model EnglishListeningMediaAsset {
-  assetId String @id @db.Uuid
-  ownerId String @db.Uuid
-  branchId String? @db.Uuid
-  setId String @db.Uuid
-  revision Int
-  state String @db.VarChar(30)
+  assetId         String                             @id @db.Uuid
+  ownerId         String                             @db.Uuid
+  branchId        String?                            @db.Uuid
+  setId           String                             @db.Uuid
+  revision        Int
+  state           String                             @db.VarChar(30)
   uploadExpiresAt DateTime
-  reservedBytes Int
-  record Json @db.JsonB
-  blobs EnglishListeningMediaBlob[]
-  storageBlobs EnglishListeningMediaStorageBlob[]
-  set EnglishListeningSet @relation(fields: [setId], references: [id], onDelete: Restrict)
+  reservedBytes   Int
+  record          Json                               @db.JsonB
+  blobs           EnglishListeningMediaBlob[]
+  storageBlobs    EnglishListeningMediaStorageBlob[]
+  set             EnglishListeningSet                @relation(fields: [setId], references: [id], onDelete: Restrict)
+
   @@index([ownerId])
   @@index([state, uploadExpiresAt])
   @@map("english_listening_media_asset")
 }
 
 model EnglishListeningMediaBlob {
-  key String @id @db.Uuid
-  assetId String @db.Uuid
-  bytes Bytes
+  key        String                     @id @db.Uuid
+  assetId    String                     @db.Uuid
+  bytes      Bytes
   byteLength Int
-  committed Boolean @default(false)
-  createdAt DateTime @default(now())
-  asset EnglishListeningMediaAsset @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+  committed  Boolean                    @default(false)
+  createdAt  DateTime                   @default(now())
+  asset      EnglishListeningMediaAsset @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
   @@index([assetId])
   @@index([committed, createdAt])
   @@map("english_listening_media_blob")
 }
 
 model EnglishListeningMediaStorageBlob {
-  key String @id @db.Uuid
-  assetId String @db.Uuid
+  key        String                     @id @db.Uuid
+  assetId    String                     @db.Uuid
   byteLength Int
-  sha256 String @db.Char(64)
-  ref Json? @db.JsonB
-  committed Boolean @default(false)
-  deleting Boolean @default(false)
-  createdAt DateTime @default(now())
-  asset EnglishListeningMediaAsset @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+  sha256     String                     @db.Char(64)
+  ref        Json?                      @db.JsonB
+  committed  Boolean                    @default(false)
+  deleting   Boolean                    @default(false)
+  createdAt  DateTime                   @default(now())
+  asset      EnglishListeningMediaAsset @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
   @@index([assetId])
   @@index([committed, createdAt], map: "english_listening_media_storage_blob_orphan_idx")
   @@map("english_listening_media_storage_blob")
@@ -3026,21 +3049,21 @@ model BankScopeDirtyUnit {
 }
 
 model StudentEnrollment {
-  id             String    @id @default(uuid()) @db.Uuid
-  bindingId      String    @map("binding_id") @db.Uuid
-  sourceId       String    @map("source_id") @db.Uuid
-  studentId      String    @map("student_id") @db.Uuid
-  classId        String    @map("class_id") @db.Uuid
-  startsOn       DateTime  @map("starts_on") @db.Date
-  endsOn         DateTime? @map("ends_on") @db.Date
-  onHold         Boolean   @default(false) @map("on_hold")
-  isTransferred  Boolean   @default(false) @map("is_transferred")
-  attendanceDays String[]  @default([]) @map("attendance_days")
-  eywaLastReportDate DateTime? @db.Date @map("eywa_last_report_date")
-  eywaLastReportText String? @db.Text @map("eywa_last_report_text")
-  endedAt        DateTime? @map("ended_at")
-  student        Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  class          Class     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  id                 String    @id @default(uuid()) @db.Uuid
+  bindingId          String    @map("binding_id") @db.Uuid
+  sourceId           String    @map("source_id") @db.Uuid
+  studentId          String    @map("student_id") @db.Uuid
+  classId            String    @map("class_id") @db.Uuid
+  startsOn           DateTime  @map("starts_on") @db.Date
+  endsOn             DateTime? @map("ends_on") @db.Date
+  onHold             Boolean   @default(false) @map("on_hold")
+  isTransferred      Boolean   @default(false) @map("is_transferred")
+  attendanceDays     String[]  @default([]) @map("attendance_days")
+  eywaLastReportDate DateTime? @map("eywa_last_report_date") @db.Date
+  eywaLastReportText String?   @map("eywa_last_report_text") @db.Text
+  endedAt            DateTime? @map("ended_at")
+  student            Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  class              Class     @relation(fields: [classId], references: [id], onDelete: Restrict)
 
   @@unique([bindingId, sourceId])
   @@index([studentId, classId])
@@ -3215,17 +3238,18 @@ model OntologyActiveGraph {
 }
 
 model OntologyArtifactChunk {
-  jobId          String   @map("job_id") @db.Uuid
-  chunkIndex     Int      @map("chunk_index")
-  scopeKey       String   @map("scope_key") @db.VarChar(200)
-  inputHash      String   @map("input_hash") @db.VarChar(71)
-  leaseGeneration Int    @map("lease_generation")
-  chunkCount     Int      @map("chunk_count")
-  totalBytes     Int      @map("total_bytes")
-  gzipHash       String   @map("gzip_hash") @db.VarChar(71)
-  chunkHash      String   @map("chunk_hash") @db.VarChar(71)
-  bytes          Bytes    @db.ByteA
-  createdAt      DateTime @default(now()) @map("created_at")
+  jobId           String   @map("job_id") @db.Uuid
+  chunkIndex      Int      @map("chunk_index")
+  scopeKey        String   @map("scope_key") @db.VarChar(200)
+  inputHash       String   @map("input_hash") @db.VarChar(71)
+  leaseGeneration Int      @map("lease_generation")
+  chunkCount      Int      @map("chunk_count")
+  totalBytes      Int      @map("total_bytes")
+  gzipHash        String   @map("gzip_hash") @db.VarChar(71)
+  chunkHash       String   @map("chunk_hash") @db.VarChar(71)
+  bytes           Bytes    @db.ByteA
+  createdAt       DateTime @default(now()) @map("created_at")
+
   @@id([jobId, leaseGeneration, chunkIndex])
   @@index([scopeKey, gzipHash])
   @@map("ontology_artifact_chunk")
@@ -3240,6 +3264,7 @@ model OntologySourceAuthorityDecision {
   approvedBy         String    @map("approved_by") @db.Uuid
   createdAt          DateTime  @map("created_at")
   revokedAt          DateTime? @map("revoked_at")
+
   @@index([scopeKey, sourceManifestHash])
   @@map("ontology_source_authority_decision")
 }
@@ -3253,110 +3278,123 @@ model OntologyReviewEvent {
   detailCanonical String   @map("detail_canonical") @db.Text
   detailHash      String   @map("detail_hash") @db.VarChar(71)
   createdAt       DateTime @map("created_at")
+
   @@index([scopeKey, subjectId, createdAt])
   @@map("ontology_review_event")
 }
 
 model OntologyEvidenceSnapshot {
-  id                    String   @id @db.VarChar(512)
-  actorId               String   @map("actor_id") @db.Uuid
-  studentId             String   @map("student_id") @db.Uuid
-  classId               String   @map("class_id") @db.Uuid
-  branchId              String?  @map("branch_id") @db.Uuid
-  graphVersion          String   @map("graph_version") @db.VarChar(512)
-  studentRevision       Int      @map("student_revision")
-  sourceCanonical       String   @map("source_canonical") @db.Text
-  sourceHash            String   @map("source_hash") @db.VarChar(71)
-  evidenceCanonical     String   @map("evidence_canonical") @db.Text
-  evidenceHash          String   @map("evidence_hash") @db.VarChar(71)
-  queryCanonical        String   @map("query_canonical") @db.Text
-  queryHash             String   @map("query_hash") @db.VarChar(71)
-  expiresAt             DateTime @map("expires_at")
-  createdAt             DateTime @map("created_at")
+  id                String   @id @db.VarChar(512)
+  actorId           String   @map("actor_id") @db.Uuid
+  studentId         String   @map("student_id") @db.Uuid
+  classId           String   @map("class_id") @db.Uuid
+  branchId          String?  @map("branch_id") @db.Uuid
+  graphVersion      String   @map("graph_version") @db.VarChar(512)
+  studentRevision   Int      @map("student_revision")
+  sourceCanonical   String   @map("source_canonical") @db.Text
+  sourceHash        String   @map("source_hash") @db.VarChar(71)
+  evidenceCanonical String   @map("evidence_canonical") @db.Text
+  evidenceHash      String   @map("evidence_hash") @db.VarChar(71)
+  queryCanonical    String   @map("query_canonical") @db.Text
+  queryHash         String   @map("query_hash") @db.VarChar(71)
+  expiresAt         DateTime @map("expires_at")
+  createdAt         DateTime @map("created_at")
+
   @@index([actorId, studentId, createdAt])
   @@map("ontology_evidence_snapshot")
 }
 
 // Teacher-owned commercial-workbook references; separate from authored Textbook, Test and SRS.
 model CommercialWorkbookEdition {
-  id        String @id @db.Uuid
-  ownerId   String @map("owner_id") @db.Uuid
-  metadata  Json @db.JsonB
-  revision  Int
-  createdAt DateTime @map("created_at") @db.Timestamptz(3)
-  owner     User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  revisions CommercialWorkbookRevision[]
+  id          String                         @id @db.Uuid
+  ownerId     String                         @map("owner_id") @db.Uuid
+  metadata    Json                           @db.JsonB
+  revision    Int
+  createdAt   DateTime                       @map("created_at") @db.Timestamptz(3)
+  owner       User                           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  revisions   CommercialWorkbookRevision[]
   assignments CommercialWorkbookAssignment[]
+
   @@unique([id, ownerId])
   @@index([ownerId, createdAt])
   @@map("commercial_workbook_edition")
 }
+
 model CommercialWorkbookRevision {
-  editionId String @map("edition_id") @db.Uuid
-  revision  Int
-  snapshot  Json @db.JsonB
-  edition CommercialWorkbookEdition @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  editionId   String                         @map("edition_id") @db.Uuid
+  revision    Int
+  snapshot    Json                           @db.JsonB
+  edition     CommercialWorkbookEdition      @relation(fields: [editionId], references: [id], onDelete: Restrict)
   assignments CommercialWorkbookAssignment[]
+
   @@id([editionId, revision])
   @@map("commercial_workbook_revision")
 }
+
 model CommercialWorkbookAssignment {
-  id          String @id @db.Uuid
-  ownerId     String @map("owner_id") @db.Uuid
-  classId     String @map("class_id") @db.Uuid
-  editionId   String @map("edition_id") @db.Uuid
-  keyRevision Int @map("key_revision")
-  snapshot    Json @db.JsonB
-  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
-  owner       User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  class       Class @relation(fields: [classId], references: [id], onDelete: Restrict)
-  edition     CommercialWorkbookEdition @relation(fields: [editionId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  key         CommercialWorkbookRevision @relation(fields: [editionId, keyRevision], references: [editionId, revision], onDelete: Restrict)
+  id          String                         @id @db.Uuid
+  ownerId     String                         @map("owner_id") @db.Uuid
+  classId     String                         @map("class_id") @db.Uuid
+  editionId   String                         @map("edition_id") @db.Uuid
+  keyRevision Int                            @map("key_revision")
+  snapshot    Json                           @db.JsonB
+  createdAt   DateTime                       @map("created_at") @db.Timestamptz(3)
+  owner       User                           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  class       Class                          @relation(fields: [classId], references: [id], onDelete: Restrict)
+  edition     CommercialWorkbookEdition      @relation(fields: [editionId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  key         CommercialWorkbookRevision     @relation(fields: [editionId, keyRevision], references: [editionId, revision], onDelete: Restrict)
   grades      CommercialWorkbookGradeEvent[]
   notes       CommercialWorkbookWrongNote[]
+
   @@unique([id, ownerId])
   @@index([ownerId, createdAt])
   @@index([classId])
   @@index([editionId, keyRevision])
   @@map("commercial_workbook_assignment")
 }
+
 model CommercialWorkbookGradeEvent {
-  id           String @id @db.Uuid
-  assignmentId String @map("assignment_id") @db.Uuid
-  studentId    String @map("student_id") @db.Uuid
+  id           String                        @id @db.Uuid
+  assignmentId String                        @map("assignment_id") @db.Uuid
+  studentId    String                        @map("student_id") @db.Uuid
   revision     Int
-  snapshot     Json @db.JsonB
-  assignment CommercialWorkbookAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  notes CommercialWorkbookWrongNote[]
+  snapshot     Json                          @db.JsonB
+  assignment   CommercialWorkbookAssignment  @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  student      Student                       @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  notes        CommercialWorkbookWrongNote[]
+
   @@unique([assignmentId, studentId, revision])
   @@unique([id, assignmentId, studentId])
   @@index([studentId])
   @@map("commercial_workbook_grade_event")
 }
+
 model CommercialWorkbookWrongNote {
-  id           String @id @db.Uuid
-  ownerId      String @map("owner_id") @db.Uuid
-  assignmentId String @map("assignment_id") @db.Uuid
-  studentId    String @map("student_id") @db.Uuid
-  exerciseId   String @map("exercise_id") @db.Uuid
-  eventId      String @map("event_id") @db.Uuid
+  id           String                       @id @db.Uuid
+  ownerId      String                       @map("owner_id") @db.Uuid
+  assignmentId String                       @map("assignment_id") @db.Uuid
+  studentId    String                       @map("student_id") @db.Uuid
+  exerciseId   String                       @map("exercise_id") @db.Uuid
+  eventId      String                       @map("event_id") @db.Uuid
   revision     Int
-  snapshot     Json @db.JsonB
-  assignment CommercialWorkbookAssignment @relation(fields: [assignmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  event CommercialWorkbookGradeEvent @relation(fields: [eventId, assignmentId, studentId], references: [id, assignmentId, studentId], onDelete: Restrict)
+  snapshot     Json                         @db.JsonB
+  assignment   CommercialWorkbookAssignment @relation(fields: [assignmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  event        CommercialWorkbookGradeEvent @relation(fields: [eventId, assignmentId, studentId], references: [id, assignmentId, studentId], onDelete: Restrict)
+
   @@unique([eventId, exerciseId])
   @@index([ownerId, studentId])
   @@index([assignmentId])
   @@map("commercial_workbook_wrong_note")
 }
+
 model CommercialWorkbookRequest {
-  ownerId     String @map("owner_id") @db.Uuid
-  requestId   String @map("request_id") @db.VarChar(100)
+  ownerId     String   @map("owner_id") @db.Uuid
+  requestId   String   @map("request_id") @db.VarChar(100)
   fingerprint String
-  response    Json @db.JsonB
+  response    Json     @db.JsonB
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
   @@id([ownerId, requestId])
   @@map("commercial_workbook_request")
 }
@@ -3365,23 +3403,24 @@ model CommercialWorkbookRequest {
 // Server-only RLS/REVOKE, CHECKs, partial indexes and immutable-evidence triggers are in SQL.
 /// 학생별 인쇄 묶음. classId는 배정 당시의 반으로 보존한다.
 model ConceptBlankPrintBatch {
-  id              String @id @db.Uuid
-  userId          String @map("user_id") @db.Uuid
-  branchId        String? @map("branch_id") @db.Uuid
-  classId         String @map("class_id") @db.Uuid
-  className       String @map("class_name") @db.VarChar(100)
-  requestId       String @map("request_id") @db.Uuid
-  requestSha256   String @map("request_sha256")
-  studentCount    Int @map("student_count")
-  spareCount      Int @map("spare_count")
-  variants        Boolean
-  printName       Boolean @map("print_name")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  user            User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  branch          Branch? @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  sheets          ConceptBlankPrintedSheet[]
-  assignments     ConceptBlankPrintAssignment[]
-  submissions     ConceptBlankScanSubmission[]
+  id            String                        @id @db.Uuid
+  userId        String                        @map("user_id") @db.Uuid
+  branchId      String?                       @map("branch_id") @db.Uuid
+  classId       String                        @map("class_id") @db.Uuid
+  className     String                        @map("class_name") @db.VarChar(100)
+  requestId     String                        @map("request_id") @db.Uuid
+  requestSha256 String                        @map("request_sha256")
+  studentCount  Int                           @map("student_count")
+  spareCount    Int                           @map("spare_count")
+  variants      Boolean
+  printName     Boolean                       @map("print_name")
+  createdAt     DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  user          User                          @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branch        Branch?                       @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sheets        ConceptBlankPrintedSheet[]
+  assignments   ConceptBlankPrintAssignment[]
+  submissions   ConceptBlankScanSubmission[]
+
   @@unique([userId, requestId])
   @@index([classId, createdAt], map: "cb_print_batch_class")
   @@index([userId, createdAt], map: "cb_print_batch_owner")
@@ -3390,23 +3429,24 @@ model ConceptBlankPrintBatch {
 
 /// 학생지 한 부. 여분은 학생과 수강을 비우고 연결된 학생은 제출에 남긴다.
 model ConceptBlankPrintAssignment {
-  id              String @id @db.Uuid
-  batchId         String @map("batch_id") @db.Uuid
-  printedSheetId  String @map("printed_sheet_id") @db.Uuid
-  ordinal         Int
-  kind            String
-  studentId       String? @map("student_id") @db.Uuid
-  studentName     String? @map("student_name") @db.VarChar(50)
-  rosterOrdinal   Int? @map("roster_ordinal")
-  enrollmentId    String? @map("enrollment_id") @db.Uuid
-  studentPages    Json @map("student_pages")
-  pagesSha256     String @map("pages_sha256")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  batch           ConceptBlankPrintBatch @relation(fields: [batchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  sheet           ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  student         Student? @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  submission      ConceptBlankScanSubmission?
-  nameCaptures    ConceptBlankScanNameCapture[]
+  id             String                        @id @db.Uuid
+  batchId        String                        @map("batch_id") @db.Uuid
+  printedSheetId String                        @map("printed_sheet_id") @db.Uuid
+  ordinal        Int
+  kind           String
+  studentId      String?                       @map("student_id") @db.Uuid
+  studentName    String?                       @map("student_name") @db.VarChar(50)
+  rosterOrdinal  Int?                          @map("roster_ordinal")
+  enrollmentId   String?                       @map("enrollment_id") @db.Uuid
+  studentPages   Json                          @map("student_pages")
+  pagesSha256    String                        @map("pages_sha256")
+  createdAt      DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  batch          ConceptBlankPrintBatch        @relation(fields: [batchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sheet          ConceptBlankPrintedSheet      @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student        Student?                      @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  submission     ConceptBlankScanSubmission?
+  nameCaptures   ConceptBlankScanNameCapture[]
+
   @@unique([batchId, ordinal])
   @@unique([batchId, studentId])
   @@index([studentId], map: "cb_assignment_student")
@@ -3415,323 +3455,335 @@ model ConceptBlankPrintAssignment {
 }
 
 model ConceptBlankPrintedSheet {
-  printBatchId    String? @map("print_batch_id") @db.Uuid
-  printVersion    Int? @map("print_version")
-  printBatch      ConceptBlankPrintBatch? @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  assignments     ConceptBlankPrintAssignment[]
-  id String @id @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  createdBy String @map("created_by") @db.Uuid
-  branchId String? @map("branch_id") @db.Uuid
-  requestId String @map("request_id") @db.Uuid
-  sheetCode String? @map("sheet_code")
-  snapshot Json
-  layout Json
-  renderArtifact Json @map("render_artifact")
-  artifactSha256 String @map("artifact_sha256")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  owner User @relation("cbSheetOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  creator User @relation("cbSheetCreator", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  branch Branch? @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  submissions ConceptBlankScanSubmission[]
-  nameCaptures ConceptBlankScanNameCapture[]
-  questionSpot ConceptBlankPrintedSheetSpot?
+  printBatchId   String?                       @map("print_batch_id") @db.Uuid
+  printVersion   Int?                          @map("print_version")
+  printBatch     ConceptBlankPrintBatch?       @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignments    ConceptBlankPrintAssignment[]
+  id             String                        @id @db.Uuid
+  userId         String                        @map("user_id") @db.Uuid
+  createdBy      String                        @map("created_by") @db.Uuid
+  branchId       String?                       @map("branch_id") @db.Uuid
+  requestId      String                        @map("request_id") @db.Uuid
+  sheetCode      String?                       @map("sheet_code")
+  snapshot       Json
+  layout         Json
+  renderArtifact Json                          @map("render_artifact")
+  artifactSha256 String                        @map("artifact_sha256")
+  createdAt      DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner          User                          @relation("cbSheetOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator        User                          @relation("cbSheetCreator", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branch         Branch?                       @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  submissions    ConceptBlankScanSubmission[]
+  nameCaptures   ConceptBlankScanNameCapture[]
+  questionSpot   ConceptBlankPrintedSheetSpot?
+
   @@unique([userId, requestId], map: "concept_blank_printed_sheet_user_id_request_id_key")
+  @@unique([printBatchId, printVersion], map: "cb_sheet_batch_version")
   @@index([userId, createdAt], map: "cb_printed_owner")
   @@index([branchId, createdAt], map: "cb_printed_branch")
   @@index([sheetCode], map: "cb_printed_code")
-  @@unique([printBatchId, printVersion], map: "cb_sheet_batch_version")
   @@map("concept_blank_printed_sheet")
 }
 
 /// 번호 자리를 재기 전에 발행한 지면의 문항 번호 자리(2026-12-04) — 발행 지면은 고칠 수 없어 곁 표에 한 번 적는다.
 model ConceptBlankPrintedSheetSpot {
-  printedSheetId String   @id @map("printed_sheet_id") @db.Uuid
+  printedSheetId String                   @id @map("printed_sheet_id") @db.Uuid
   pages          Json
-  gapMm          Float    @map("gap_mm")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  gapMm          Float                    @map("gap_mm")
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
   printedSheet   ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("concept_blank_printed_sheet_spot")
 }
 
 model ConceptBlankScanStartRequest {
-  requestId    String @id @map("request_id") @db.Uuid
-  submissionId String? @map("submission_id") @db.Uuid
+  requestId    String                      @id @map("request_id") @db.Uuid
+  submissionId String?                     @map("submission_id") @db.Uuid
   submission   ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
   @@index([submissionId], map: "cb_scan_start_submission")
   @@map("concept_blank_scan_start_request")
 }
 
 model ConceptBlankScanPhotoAttempt {
-  id           String @id @db.Uuid
-  submissionId String? @unique @map("submission_id") @db.Uuid
+  id           String                      @id @db.Uuid
+  submissionId String?                     @unique @map("submission_id") @db.Uuid
   state        String
-  changedAt    DateTime @default(dbgenerated("clock_timestamp()")) @map("changed_at") @db.Timestamptz(3)
+  changedAt    DateTime                    @default(dbgenerated("clock_timestamp()")) @map("changed_at") @db.Timestamptz(3)
   bucket       String?
-  objectKey    String? @map("object_key")
+  objectKey    String?                     @map("object_key")
   submission   ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([bucket, objectKey], map: "concept_blank_scan_photo_attempt_bucket_object_key_key")
   @@index([state, changedAt], map: "cb_scan_attempt_age")
   @@map("concept_blank_scan_photo_attempt")
 }
 
 model ConceptBlankScanSubmission {
-  startRequests   ConceptBlankScanStartRequest[]
-  photoAttempt    ConceptBlankScanPhotoAttempt?
-  assignmentId    String? @unique(map: "cb_submission_assignment") @map("assignment_id") @db.Uuid
-  printBatchId    String? @map("print_batch_id") @db.Uuid
-  assignment      ConceptBlankPrintAssignment? @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  printBatch      ConceptBlankPrintBatch? @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  writtenName String? @map("written_name")
-  writtenNameStatus String? @map("written_name_status")
-  nameMatchResult String? @map("name_match_result")
-  nameMatchMethod String? @map("name_match_method")
-  nameCapture ConceptBlankScanNameCapture?
-  id String @id @db.Uuid
-  printedSheetId String @map("printed_sheet_id") @db.Uuid
-  studentId String @map("student_id") @db.Uuid
-  capturedStudentId String? @map("captured_student_id") @db.Uuid
-  capturedTeacherId String? @map("captured_teacher_id") @db.Uuid
-  requestId String @unique @map("request_id") @db.Uuid
-  state String @default("capturing")
-  revision Int @default(0)
-  jobId String? @map("job_id") @db.Uuid
-  jobKind String? @map("job_kind")
-  jobStartedAt DateTime? @map("job_started_at") @db.Timestamptz(3)
-  jobWaiting Boolean @default(false) @map("job_waiting")
-  jobActor Json? @map("job_actor")
-  lastError String? @map("last_error")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
-  gradedAt DateTime? @map("graded_at") @db.Timestamptz(3)
-  printedSheet ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  student Student @relation("cbSubmissionStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  capturedStudent Student? @relation("cbCaptureStudent", fields: [capturedStudentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  capturedTeacher User? @relation("cbCaptureTeacher", fields: [capturedTeacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  photos ConceptBlankScanPhoto[]
-  reads ConceptBlankScanRead[]
-  corrections ConceptBlankScanCorrection[]
-  grades ConceptBlankScanGrade[]
-  context ConceptBlankScanSubmissionContext?
-  usageCalls ConceptBlankScanUsageCall[]
-  @@index([studentId, createdAt], map: "cb_scan_student")
-  @@index([printedSheetId], map: "cb_scan_sheet")
+  startRequests     ConceptBlankScanStartRequest[]
+  photoAttempt      ConceptBlankScanPhotoAttempt?
+  assignmentId      String?                            @unique(map: "cb_submission_assignment") @map("assignment_id") @db.Uuid
+  printBatchId      String?                            @map("print_batch_id") @db.Uuid
+  assignment        ConceptBlankPrintAssignment?       @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  printBatch        ConceptBlankPrintBatch?            @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  writtenName       String?                            @map("written_name")
+  writtenNameStatus String?                            @map("written_name_status")
+  nameMatchResult   String?                            @map("name_match_result")
+  nameMatchMethod   String?                            @map("name_match_method")
+  nameCapture       ConceptBlankScanNameCapture?
+  id                String                             @id @db.Uuid
+  printedSheetId    String                             @map("printed_sheet_id") @db.Uuid
+  studentId         String                             @map("student_id") @db.Uuid
+  capturedStudentId String?                            @map("captured_student_id") @db.Uuid
+  capturedTeacherId String?                            @map("captured_teacher_id") @db.Uuid
+  requestId         String                             @unique @map("request_id") @db.Uuid
+  state             String                             @default("capturing")
+  revision          Int                                @default(0)
+  jobId             String?                            @map("job_id") @db.Uuid
+  jobKind           String?                            @map("job_kind")
+  jobStartedAt      DateTime?                          @map("job_started_at") @db.Timestamptz(3)
+  jobWaiting        Boolean                            @default(false) @map("job_waiting")
+  jobActor          Json?                              @map("job_actor")
+  lastError         String?                            @map("last_error")
+  createdAt         DateTime                           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime                           @default(now()) @map("updated_at") @db.Timestamptz(3)
+  gradedAt          DateTime?                          @map("graded_at") @db.Timestamptz(3)
+  printedSheet      ConceptBlankPrintedSheet           @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student           Student                            @relation("cbSubmissionStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  capturedStudent   Student?                           @relation("cbCaptureStudent", fields: [capturedStudentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  capturedTeacher   User?                              @relation("cbCaptureTeacher", fields: [capturedTeacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  photos            ConceptBlankScanPhoto[]
+  reads             ConceptBlankScanRead[]
+  corrections       ConceptBlankScanCorrection[]
+  grades            ConceptBlankScanGrade[]
+  context           ConceptBlankScanSubmissionContext?
+  usageCalls        ConceptBlankScanUsageCall[]
+
   @@unique([printedSheetId, studentId], map: "cb_scan_sheet_student")
   @@unique([printBatchId, studentId], map: "cb_submission_batch_student")
+  @@index([studentId, createdAt], map: "cb_scan_student")
+  @@index([printedSheetId], map: "cb_scan_sheet")
   @@map("concept_blank_scan_submission")
 }
 
 /// 답안을 처음 공개할 때의 학생 · 반 · 지점 · 에이와 연결(2026-12-07 «채점 기록이 학생에게 남을 수 있게») — 한 번 적고 고치지 않는다.
 model ConceptBlankScanSubmissionContext {
-  submissionId      String   @id @map("submission_id") @db.Uuid
-  studentId         String   @map("student_id") @db.Uuid
-  studentLinkMethod String   @map("student_link_method")
-  contextBasis      String   @map("context_basis")
-  isTest            Boolean? @map("is_test")
-  schoolLevel       String?  @map("school_level") @db.VarChar(2)
-  schoolGrade       Int?     @map("school_grade")
-  studentBranchId   String?  @map("student_branch_id") @db.Uuid
-  eywaBindingId     String?  @map("eywa_binding_id") @db.Uuid
-  eywaSourceEpoch   String?  @map("eywa_source_epoch") @db.Uuid
-  eywaStudentId     String?  @map("eywa_student_id") @db.Uuid
-  classBasis        String   @map("class_basis")
-  classId           String?  @map("class_id") @db.Uuid
-  className         String?  @map("class_name") @db.VarChar(100)
-  classGrade        String?  @map("class_grade") @db.VarChar(10)
-  classBranchId     String?  @map("class_branch_id") @db.Uuid
-  classOwnerId      String?  @map("class_owner_id") @db.Uuid
-  eywaClassId       String?  @map("eywa_class_id") @db.Uuid
-  enrollmentId      String?  @map("enrollment_id") @db.Uuid
-  recordedAt        DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  submissionId      String                     @id @map("submission_id") @db.Uuid
+  studentId         String                     @map("student_id") @db.Uuid
+  studentLinkMethod String                     @map("student_link_method")
+  contextBasis      String                     @map("context_basis")
+  isTest            Boolean?                   @map("is_test")
+  schoolLevel       String?                    @map("school_level") @db.VarChar(2)
+  schoolGrade       Int?                       @map("school_grade")
+  studentBranchId   String?                    @map("student_branch_id") @db.Uuid
+  eywaBindingId     String?                    @map("eywa_binding_id") @db.Uuid
+  eywaSourceEpoch   String?                    @map("eywa_source_epoch") @db.Uuid
+  eywaStudentId     String?                    @map("eywa_student_id") @db.Uuid
+  classBasis        String                     @map("class_basis")
+  classId           String?                    @map("class_id") @db.Uuid
+  className         String?                    @map("class_name") @db.VarChar(100)
+  classGrade        String?                    @map("class_grade") @db.VarChar(10)
+  classBranchId     String?                    @map("class_branch_id") @db.Uuid
+  classOwnerId      String?                    @map("class_owner_id") @db.Uuid
+  eywaClassId       String?                    @map("eywa_class_id") @db.Uuid
+  enrollmentId      String?                    @map("enrollment_id") @db.Uuid
+  recordedAt        DateTime                   @default(now()) @map("recorded_at") @db.Timestamptz(3)
   submission        ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  student           Student  @relation("cbContextStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student           Student                    @relation("cbContextStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([studentId], map: "cb_scan_context_student")
   @@map("concept_blank_scan_submission_context")
 }
 
 model ConceptBlankScanPhoto {
-  id String @id @db.Uuid
-  submissionId String @map("submission_id") @db.Uuid
-  pageNumber Int @map("page_number")
-  version Int
-  isCurrent Boolean @default(true) @map("is_current")
-  bucket String
-  objectKey String @map("object_key")
-  contentSha256 String @map("content_sha256")
-  mimeType String @map("mime_type")
-  width Int
-  height Int
-  registration Json
-  usedAt DateTime? @map("used_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
-  deleteRequestedAt DateTime? @map("delete_requested_at") @db.Timestamptz(3)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
-  deleteAttempts Int @default(0) @map("delete_attempts")
-  deleteError String? @map("delete_error")
-  submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  reads ConceptBlankScanRead[]
+  id                String                     @id @db.Uuid
+  submissionId      String                     @map("submission_id") @db.Uuid
+  pageNumber        Int                        @map("page_number")
+  version           Int
+  isCurrent         Boolean                    @default(true) @map("is_current")
+  bucket            String
+  objectKey         String                     @map("object_key")
+  contentSha256     String                     @map("content_sha256")
+  mimeType          String                     @map("mime_type")
+  width             Int
+  height            Int
+  registration      Json
+  usedAt            DateTime?                  @map("used_at") @db.Timestamptz(3)
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime                   @map("expires_at") @db.Timestamptz(3)
+  deleteRequestedAt DateTime?                  @map("delete_requested_at") @db.Timestamptz(3)
+  deletedAt         DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+  deleteAttempts    Int                        @default(0) @map("delete_attempts")
+  deleteError       String?                    @map("delete_error")
+  submission        ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reads             ConceptBlankScanRead[]
+  markup            ConceptBlankScanMarkup[]
+
   @@unique([submissionId, pageNumber, version], map: "concept_blank_scan_photo_submission_id_page_number_version_key")
   @@unique([bucket, objectKey], map: "concept_blank_scan_photo_bucket_object_key_key")
   @@unique([id, submissionId], map: "concept_blank_scan_photo_id_submission_id_key")
-  markup ConceptBlankScanMarkup[]
   @@map("concept_blank_scan_photo")
 }
 
 model ConceptBlankScanRead {
-  id String @id @db.Uuid
-  submissionId String @map("submission_id") @db.Uuid
-  photoId String @map("photo_id") @db.Uuid
-  slotId String @map("slot_id")
-  status String
-  text String
-  promptVersion String @map("prompt_version")
-  requestedModel String @map("requested_model")
+  id             String                       @id @db.Uuid
+  submissionId   String                       @map("submission_id") @db.Uuid
+  photoId        String                       @map("photo_id") @db.Uuid
+  slotId         String                       @map("slot_id")
+  status         String
+  text           String
+  promptVersion  String                       @map("prompt_version")
+  requestedModel String                       @map("requested_model")
   /// 읽는 모델이 본 표지(흐림 · 지운 자국 …) — NULL 은 2026-12-07 칸이 서기 전의 읽기
-  tags Json?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  photo ConceptBlankScanPhoto @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction)
-  corrections ConceptBlankScanCorrection[]
+  tags           Json?
+  createdAt      DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  submission     ConceptBlankScanSubmission   @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  photo          ConceptBlankScanPhoto        @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction)
+  corrections    ConceptBlankScanCorrection[]
+
   @@unique([photoId, slotId], map: "concept_blank_scan_read_photo_id_slot_id_key")
   @@unique([id, submissionId, slotId], map: "concept_blank_scan_read_id_submission_id_slot_id_key")
   @@map("concept_blank_scan_read")
 }
 
 model ConceptBlankScanCorrection {
-  id String @id @db.Uuid
-  submissionId String @map("submission_id") @db.Uuid
-  readId String @map("read_id") @db.Uuid
-  slotId String @map("slot_id")
-  resolution String
-  text String
-  directlyEntered Boolean @map("directly_entered")
-  studentActorId String? @map("student_actor_id") @db.Uuid
-  teacherActorId String? @map("teacher_actor_id") @db.Uuid
-  sequence Int
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  read ConceptBlankScanRead @relation(fields: [readId, submissionId, slotId], references: [id, submissionId, slotId], onDelete: NoAction, onUpdate: NoAction)
-  studentActor Student? @relation("cbCorrectionStudent", fields: [studentActorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  teacherActor User? @relation("cbCorrectionTeacher", fields: [teacherActorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id              String                     @id @db.Uuid
+  submissionId    String                     @map("submission_id") @db.Uuid
+  readId          String                     @map("read_id") @db.Uuid
+  slotId          String                     @map("slot_id")
+  resolution      String
+  text            String
+  directlyEntered Boolean                    @map("directly_entered")
+  studentActorId  String?                    @map("student_actor_id") @db.Uuid
+  teacherActorId  String?                    @map("teacher_actor_id") @db.Uuid
+  sequence        Int
+  createdAt       DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  submission      ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  read            ConceptBlankScanRead       @relation(fields: [readId, submissionId, slotId], references: [id, submissionId, slotId], onDelete: NoAction, onUpdate: NoAction)
+  studentActor    Student?                   @relation("cbCorrectionStudent", fields: [studentActorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teacherActor    User?                      @relation("cbCorrectionTeacher", fields: [teacherActorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([submissionId, sequence], map: "concept_blank_scan_correction_submission_id_sequence_key")
   @@map("concept_blank_scan_correction")
 }
 
 model ConceptBlankScanGrade {
-  id String @id @db.Uuid
-  submissionId String @map("submission_id") @db.Uuid
-  targetId String @map("target_id")
-  sequence Int
-  label String
-  reason String
-  directlyEntered Boolean @map("directly_entered")
-  evidence Json
-  origin String
-  teacherId String? @map("teacher_id") @db.Uuid
-  promptVersion String? @map("prompt_version")
-  requestedModel String? @map("requested_model")
+  id              String                     @id @db.Uuid
+  submissionId    String                     @map("submission_id") @db.Uuid
+  targetId        String                     @map("target_id")
+  sequence        Int
+  label           String
+  reason          String
+  directlyEntered Boolean                    @map("directly_entered")
+  evidence        Json
+  origin          String
+  teacherId       String?                    @map("teacher_id") @db.Uuid
+  promptVersion   String?                    @map("prompt_version")
+  requestedModel  String?                    @map("requested_model")
   /// 자동 채점이 이 목표의 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정
-  modelRowMissing Boolean? @map("model_row_missing")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  teacher User? @relation("cbGradeTeacher", fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modelRowMissing Boolean?                   @map("model_row_missing")
+  createdAt       DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  submission      ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teacher         User?                      @relation("cbGradeTeacher", fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  markup          ConceptBlankScanMarkup[]
+
   @@unique([submissionId, targetId, sequence], map: "concept_blank_scan_grade_submission_id_target_id_sequence_key")
-  markup ConceptBlankScanMarkup[]
   @@unique([id, submissionId], map: "cb_scan_grade_id_submission")
   @@map("concept_blank_scan_grade")
 }
 
 model ConceptBlankScanMarkup {
-  id String @id @db.Uuid
-  submissionId String @map("submission_id") @db.Uuid
-  gradeId String @map("grade_id") @db.Uuid
-  photoId String @map("photo_id") @db.Uuid
-  sequence Int
-  action String
-  status String?
-  notes Json
-  layout Json?
-  promptVersion String? @map("prompt_version")
-  requestedModel String? @map("requested_model")
-  teacherId String? @map("teacher_id") @db.Uuid
-  removedNoteId String? @map("removed_note_id") @db.Uuid
-  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  grade ConceptBlankScanGrade @relation(fields: [gradeId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction, map: "cb_scan_markup_grade_fk")
-  photo ConceptBlankScanPhoto @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction, map: "cb_scan_markup_photo_fk")
-  teacher User? @relation(fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id             String                @id @db.Uuid
+  submissionId   String                @map("submission_id") @db.Uuid
+  gradeId        String                @map("grade_id") @db.Uuid
+  photoId        String                @map("photo_id") @db.Uuid
+  sequence       Int
+  action         String
+  status         String?
+  notes          Json
+  layout         Json?
+  promptVersion  String?               @map("prompt_version")
+  requestedModel String?               @map("requested_model")
+  teacherId      String?               @map("teacher_id") @db.Uuid
+  removedNoteId  String?               @map("removed_note_id") @db.Uuid
+  publishedAt    DateTime?             @map("published_at") @db.Timestamptz(3)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  grade          ConceptBlankScanGrade @relation(fields: [gradeId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction, map: "cb_scan_markup_grade_fk")
+  photo          ConceptBlankScanPhoto @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction, map: "cb_scan_markup_photo_fk")
+  teacher        User?                 @relation(fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([gradeId, sequence], map: "cb_scan_markup_sequence")
   @@index([submissionId], map: "cb_scan_markup_submission")
   @@map("concept_blank_scan_markup")
 }
 
 model ConceptBlankScanUsageMonth {
-  month String @id
-  spentNanoUsd BigInt @default(0) @map("spent_nano_usd")
-  reservedNanoUsd BigInt @default(0) @map("reserved_nano_usd")
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
-  calls ConceptBlankScanUsageCall[] @relation("cbUsageMonth")
+  month           String                      @id
+  spentNanoUsd    BigInt                      @default(0) @map("spent_nano_usd")
+  reservedNanoUsd BigInt                      @default(0) @map("reserved_nano_usd")
+  updatedAt       DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(3)
+  calls           ConceptBlankScanUsageCall[] @relation("cbUsageMonth")
+
   @@map("concept_blank_scan_usage_month")
 }
 
 model ConceptBlankScanUsageCall {
-  id String @id @db.Uuid
-  month String
-  submissionId String? @map("submission_id") @db.Uuid
-  requestKey String @unique @map("request_key")
-  resultKey String @map("result_key")
-  jobId String? @map("job_id") @db.Uuid
-  bound Json?
-  queueOrder BigInt @default(autoincrement()) @map("queue_order")
-  settlementReason String? @map("settlement_reason")
-  dispatchedAt DateTime? @map("dispatched_at") @db.Timestamptz(3)
-  operation String
-  model String
-  tariffVersion String @map("tariff_version")
-  promptVersion String @map("prompt_version")
-  reservedNanoUsd BigInt @map("reserved_nano_usd")
-  costNanoUsd BigInt? @map("cost_nano_usd")
-  receipt Json?
-  resultText String? @map("result_text")
-  status String
-  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(3)
-  settledAt DateTime? @map("settled_at") @db.Timestamptz(3)
-  usageMonth ConceptBlankScanUsageMonth @relation("cbUsageMonth", fields: [month], references: [month], onDelete: NoAction, onUpdate: NoAction)
-  submission ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               String                      @id @db.Uuid
+  month            String
+  submissionId     String?                     @map("submission_id") @db.Uuid
+  requestKey       String                      @unique @map("request_key")
+  resultKey        String                      @map("result_key")
+  jobId            String?                     @map("job_id") @db.Uuid
+  bound            Json?
+  queueOrder       BigInt                      @default(autoincrement()) @map("queue_order")
+  settlementReason String?                     @map("settlement_reason")
+  dispatchedAt     DateTime?                   @map("dispatched_at") @db.Timestamptz(3)
+  operation        String
+  model            String
+  tariffVersion    String                      @map("tariff_version")
+  promptVersion    String                      @map("prompt_version")
+  reservedNanoUsd  BigInt                      @map("reserved_nano_usd")
+  costNanoUsd      BigInt?                     @map("cost_nano_usd")
+  receipt          Json?
+  resultText       String?                     @map("result_text")
+  status           String
+  startedAt        DateTime                    @default(now()) @map("started_at") @db.Timestamptz(3)
+  settledAt        DateTime?                   @map("settled_at") @db.Timestamptz(3)
+  usageMonth       ConceptBlankScanUsageMonth  @relation("cbUsageMonth", fields: [month], references: [month], onDelete: NoAction, onUpdate: NoAction)
+  submission       ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@map("concept_blank_scan_usage_call")
 }
 
 model ConceptBlankScanNameCapture {
-  assignmentId    String? @map("assignment_id") @db.Uuid
-  assignment      ConceptBlankPrintAssignment? @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  id String @id @db.Uuid
-  printedSheetId String @map("printed_sheet_id") @db.Uuid
-  teacherId String @map("teacher_id") @db.Uuid
-  requestId String @unique @map("request_id") @db.Uuid
-  photo Json
-  readings Json?
+  assignmentId      String?                      @map("assignment_id") @db.Uuid
+  assignment        ConceptBlankPrintAssignment? @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                String                       @id @db.Uuid
+  printedSheetId    String                       @map("printed_sheet_id") @db.Uuid
+  teacherId         String                       @map("teacher_id") @db.Uuid
+  requestId         String                       @unique @map("request_id") @db.Uuid
+  photo             Json
+  readings          Json?
   /// 칸 id → 읽는 모델이 본 표지(readings 는 옛 판이 엄격하게 읽어 옆에 둔다) — NULL 은 2026-12-07 칸이 서기 전의 촬영
-  readingTags Json? @map("reading_tags")
-  readPromptVersion String? @map("read_prompt_version")
-  requestedModel String? @map("requested_model")
-  writtenName String? @map("written_name")
-  writtenNameStatus String? @map("written_name_status")
-  nameMatchResult String? @map("name_match_result")
-  jobId String? @map("job_id") @db.Uuid
-  jobStartedAt DateTime? @map("job_started_at") @db.Timestamptz(3)
-  jobWaiting Boolean @default(false) @map("job_waiting")
-  lastError String? @map("last_error")
-  submissionId String? @unique @map("submission_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP + '7 days'::interval)")) @map("expires_at") @db.Timestamptz(3)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
-  printedSheet ConceptBlankPrintedSheet @relation(fields:[printedSheetId],references:[id],onDelete:NoAction,onUpdate:NoAction)
-  teacher User @relation(fields:[teacherId],references:[id],onDelete:NoAction,onUpdate:NoAction)
-  submission ConceptBlankScanSubmission? @relation(fields:[submissionId],references:[id],onDelete:NoAction,onUpdate:NoAction)
-  @@index([teacherId,printedSheetId,createdAt],map:"cb_scan_name_capture_teacher")
+  readingTags       Json?                        @map("reading_tags")
+  readPromptVersion String?                      @map("read_prompt_version")
+  requestedModel    String?                      @map("requested_model")
+  writtenName       String?                      @map("written_name")
+  writtenNameStatus String?                      @map("written_name_status")
+  nameMatchResult   String?                      @map("name_match_result")
+  jobId             String?                      @map("job_id") @db.Uuid
+  jobStartedAt      DateTime?                    @map("job_started_at") @db.Timestamptz(3)
+  jobWaiting        Boolean                      @default(false) @map("job_waiting")
+  lastError         String?                      @map("last_error")
+  submissionId      String?                      @unique @map("submission_id") @db.Uuid
+  createdAt         DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime                     @default(dbgenerated("(CURRENT_TIMESTAMP + '7 days'::interval)")) @map("expires_at") @db.Timestamptz(3)
+  deletedAt         DateTime?                    @map("deleted_at") @db.Timestamptz(3)
+  printedSheet      ConceptBlankPrintedSheet     @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teacher           User                         @relation(fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  submission        ConceptBlankScanSubmission?  @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([teacherId, printedSheetId, createdAt], map: "cb_scan_name_capture_teacher")
   @@map("concept_blank_scan_name_capture")
 }
 
@@ -4697,18 +4749,18 @@ model LectureWatchSession {
 }
 
 model LectureWatchEvent {
-  sessionId       String   @map("session_id") @db.Uuid
-  sequence        Int
-  receivedAt      DateTime @map("received_at")
-  kind            String   @db.VarChar(12)
-  positionMs      Int      @map("position_ms")
-  playbackRate    Decimal  @map("playback_rate") @db.Decimal(4, 2)
-  accepted        Boolean
-  mediaStartMs    Int?     @map("media_start_ms")
-  mediaEndMs      Int?     @map("media_end_ms")
-  playStartedAt   DateTime? @map("play_started_at")
-  skipStartMs     Int?     @map("skip_start_ms")
-  skipEndMs       Int?     @map("skip_end_ms")
+  sessionId     String    @map("session_id") @db.Uuid
+  sequence      Int
+  receivedAt    DateTime  @map("received_at")
+  kind          String    @db.VarChar(12)
+  positionMs    Int       @map("position_ms")
+  playbackRate  Decimal   @map("playback_rate") @db.Decimal(4, 2)
+  accepted      Boolean
+  mediaStartMs  Int?      @map("media_start_ms")
+  mediaEndMs    Int?      @map("media_end_ms")
+  playStartedAt DateTime? @map("play_started_at")
+  skipStartMs   Int?      @map("skip_start_ms")
+  skipEndMs     Int?      @map("skip_end_ms")
 
   session LectureWatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
@@ -4720,8 +4772,8 @@ model LectureWatchEvent {
 model LectureWatchSummary {
   studentId        String    @map("student_id") @db.Uuid
   revisionId       String    @map("revision_id") @db.Uuid
-  coveredIntervals Json @default("[]") @map("covered_intervals") @db.JsonB
-  skipIntervals    Json @default("[]") @map("skip_intervals") @db.JsonB
+  coveredIntervals Json      @default("[]") @map("covered_intervals") @db.JsonB
+  skipIntervals    Json      @default("[]") @map("skip_intervals") @db.JsonB
   coveredMs        Int       @map("covered_ms")
   playMs           BigInt    @map("play_ms")
   /// 미확인 영상 구간 합집합에서 확인 영상 구간 합집합을 뺀 길이(ms).
@@ -4789,4 +4841,40 @@ model EnglishItem {
   @@index([ownerId], map: "english_item_owner_idx")
   @@index([branchId], map: "english_item_branch_idx")
   @@map("english_item")
+}
+
+// ─────────────────────────────────────────────
+// 진도별 고정 일일테스트 (원장님 2026-12-26) — 차시마다 회차 넷 × 다섯 자리(자리 = 난이도 1~5).
+// 회차 1 = 기본 · 2~4 = 같은 유형에서 숫자만 바꾼 것. 일일테스트와 확인테스트는 같은 시험지.
+// 마이그레이션: 20261226090000_daily_test_set · 만드는 도구: scripts/daily-sets/build.ts
+// ─────────────────────────────────────────────
+
+model DailyTestSet {
+  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId  String   @map("unit_id") @db.Uuid
+  /// 1~4 — 1 은 기본, 2~4 는 숫자만 바꾼 회차
+  round   Int      @db.SmallInt
+  builder String   @db.VarChar(40)
+  builtAt DateTime @default(now()) @map("built_at") @db.Timestamptz(6)
+
+  unit  Unit               @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  items DailyTestSetItem[]
+
+  @@unique([unitId, round], map: "daily_test_set_unit_round_key")
+  @@map("daily_test_set")
+}
+
+model DailyTestSetItem {
+  setId     String @map("set_id") @db.Uuid
+  /// 1~5 — 난이도 단계
+  position  Int    @db.SmallInt
+  problemId String @map("problem_id") @db.Uuid
+
+  set     DailyTestSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  problem Problem      @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  @@id([setId, position])
+  @@unique([setId, problemId], map: "daily_test_set_item_problem_key")
+  @@index([problemId], map: "daily_test_set_item_problem_idx")
+  @@map("daily_test_set_item")
 }

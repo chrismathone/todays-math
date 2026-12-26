@@ -1401,6 +1401,15 @@ function projectClassRows(
 
 const prismaModels = {
   // Legacy fixtures have no managed bindings; managed integration suites inject explicit rows.
+  // 진도별 고정 일일테스트(2026-12-26) — 대역에는 세트가 없다: 아침 초안은 예전처럼 뽑는다
+  dailyTestSet: {
+    async count() {
+      return 0;
+    },
+    async findMany() {
+      return [];
+    },
+  },
   eywaManagedAccount: {
     async findUnique() {
       return null;
