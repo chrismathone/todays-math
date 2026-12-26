@@ -87,6 +87,7 @@ import { GAP2_MID_TWO_B } from "./gap2/midTwoB";
 import { GAP2_MID_TWO_C } from "./gap2/midTwoC";
 import { GAP2_MID_TWO_E } from "./gap2/midTwoE";
 import { GAP2_MID_TWO_F } from "./gap2/midTwoF";
+import { GAP2_MID_TWO_G } from "./gap2/midTwoG";
 import { GAP2_MID_TWO_D } from "./gap2/midTwoD";
 import { M1_CHOOSE } from "./m1Choose";
 import { M2_CHOOSE } from "./m2Choose";
@@ -228,6 +229,7 @@ const ALL: TypeEntry[] = [
   ...GAP2_MID_TWO_B,
   ...GAP2_MID_TWO_C,
   ...GAP2_MID_TWO_D,
+  ...GAP2_MID_TWO_G,
   ...GAP2_MID_TWO_F,
   ...GAP2_MID_TWO_E,
 ];
