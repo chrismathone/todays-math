@@ -54,13 +54,7 @@ async function main() {
   for (const m of pairedRows(made, ids)) {
     const { externalId } = m;
     const fact = classifyFact(
-      {
-        ...m,
-        questionGroupKey: m.groupKey,
-        actualFormat: null,
-        actualFormatVersion: null,
-        actualFormatDigest: null,
-      },
+      { ...m, questionGroupKey: m.groupKey },
       formatVersion,
     );
     rows.push({
@@ -84,13 +78,7 @@ async function main() {
   for (const want of wantedOf("gap1", json)) {
     const r = stored.rows.get(want.externalId)!;
     const fact = classifyFact(
-      {
-        ...r,
-        questionGroupKey: r.groupKey,
-        actualFormat: null,
-        actualFormatDigest: null,
-        actualFormatVersion: null,
-      },
+      { ...r, questionGroupKey: r.groupKey },
       formatVersion,
     );
     const why = want.faults({ ...r, ...fact });
