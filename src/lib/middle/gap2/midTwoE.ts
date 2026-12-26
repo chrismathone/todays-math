@@ -52,7 +52,7 @@ const mix = ([x, y]: XY, [u, v]: XY, t = 0.5): XY => [
 
 const rhombi = fixedCatalog(
   [
-    { b: 4, c: 2, h: 7, cos: 5, sin: 12, r: 13, tag: "합에서 한 조각 빼기" },
+    { b: 4, c: 6, h: 7, cos: 5, sin: 12, r: 13, tag: "합에서 한 조각 빼기" },
     { b: 7, c: 6, h: 6, cos: 3, sin: 4, r: 5, tag: "원래 넓이 복원" },
     { b: 7, c: 3, h: 6, cos: 3, sin: 4, r: 5, tag: "넓이의 차와 비" },
   ],
@@ -138,7 +138,7 @@ const rhombi = fixedCatalog(
             ["두 조각을 반대로 더하고 뺌", w + y - z],
             ["두 삼각형의 넓이만 더함", w + z],
             ["마름모 전체를 뺌", w + z - 2 * y],
-            ["두 조각을 모두 뺌", w - y - z],
+            ["삼각형 EAB 대신 EAC를 뺌", w - z],
           ]
         : [
             ["두 조각을 반대로 더하고 뺌", x + z - y],
@@ -303,7 +303,7 @@ const paired = fixedCatalog(
   [
     { a: 12, b: 8, k: 1.25, tag: "교점까지" },
     { a: 16, b: 12, k: 1.25, tag: "밑변의 차" },
-    { a: 10, b: 14, k: 1.5, tag: "선분 전체" },
+    { a: 14, b: 10, k: 1.5, tag: "선분 전체" },
     { a: 20, b: 12, k: 1.25, tag: "긴 쪽 조각" },
   ],
   ({ a, b, k, tag }) => {
@@ -328,8 +328,9 @@ const paired = fixedCatalog(
       },
       segs: ["AE", "AB", "BC", "CD", "DE", "AD"],
       names: "ABCDEX",
-      sides: { A: 225, B: 90, C: 270, D: 90, E: 315, X: 0 },
-      size: 240,
+      sides: { A: 225, B: 90, C: 270, D: 90, E: 315, X: rev ? 180 : 0 },
+      size: 242,
+      minW: 220,
     });
     const given = `${ol("AC")}=${a}, ${end ? ol("AE") : ol("CE")}=${end ? n : b}, ${rev ? ol("BX") : ol("BC")}=${rev ? x : w}`;
     const ask = rev ? "BC" : end ? "CX" : "BX";
@@ -392,6 +393,7 @@ const cross = fixedCatalog(
       names: "ABCDEP",
       segs: ["AB", "BC", "CA", "CD", "BE"],
       sides: { A: 90, B: 225, C: 315, D: 180, E: 45, P: 270 },
+      minW: 310,
       size: 240,
     });
     const g = lengths[given]!,
@@ -424,24 +426,28 @@ const cross = fixedCatalog(
 
 const outer = fixedCatalog(
   [
-    [14, 8, 15, 11],
-    [15, 9, 14, 8],
-    [16, 10, 15, 13],
-    [18, 8, 17, 13],
+    [9, 6, 8],
+    [15, 9, 10],
+    [16, 10, 12],
+    [25, 10, 8],
   ] as const,
-  ([a, b, c, k]) => {
+  ([a, b, k]) => {
+    const twice = 2 * k * (a - b);
+    const c = Math.sqrt(
+      a * a + b * b + 2 * Math.sqrt((a * b) ** 2 - twice ** 2),
+    );
     const x = (a * a + c * c - b * b) / (2 * c),
       A: XY = [x, Math.sqrt(a * a - x * x)],
       B: XY = [0, 0],
       C: XY = [c, 0],
       D: XY = [(c * a) / (a - b), 0],
-      E = mix(B, A, 1.28);
+      E = mix(B, A, 1.36);
     const image = marked({
       pts: { A, B, C, D, E },
       names: "ABCDE",
       segs: ["BE", "BD", "AC", "AD"],
       sides: { A: 135, B: 225, C: 270, D: 315, E: 90 },
-      size: 246,
+      size: 258,
     });
     const s = k * b,
       t = k * a,
@@ -461,7 +467,7 @@ const outer = fixedCatalog(
         ["BD 대신 BC에 외분비를 적용함", t],
         ["나누어진 두 부분으로 보고 더함", t + s],
         ["두 넓이가 같다고 봄", s],
-        ["넓이의 차와 합의 비를 ACD에 곱함", (s * (a - b)) / (a + b)],
+        ["밑변의 차와 전체의 비를 거꾸로 적용해 ACD에 곱함", (s * (a - b)) / a],
       ],
       image,
       "응용",
@@ -490,10 +496,9 @@ const feet = fixedCatalog(
       rights: [
         ["A", "B", "C"],
         ["B", "C", "D"],
-        ["F", "E", "C"],
       ],
       sides: { A: 90, B: 225, C: 315, D: 90, E: 270, F: 90 },
-      size: 262,
+      size: 300,
     });
     const top = ask === "AED",
       rev = ask === "EAB",
@@ -519,15 +524,7 @@ const feet = fixedCatalog(
             : [`$y=${d}$이다.`]),
         `그러므로 $x+y=${x}+${y}=${x + y}$이다.`,
       ],
-      [
-        ["밑변의 비를 거꾸로 씀", t - x + y],
-        ["발을 중점으로 봄", t / 2 + y],
-        ["대응각 대신 그 여각을 씀", x + (top ? 2 * d : rev ? d : 90 - d)],
-        [
-          "나머지 두 각을 같게 보지 않고 하나만 뺌",
-          x + (top ? 180 - d : rev ? 180 - 2 * d : 180 - d),
-        ],
-      ],
+      [["밑변의 비를 거꾸로 씀", t - x + y]],
       image,
     );
   },

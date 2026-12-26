@@ -216,6 +216,7 @@ it("연장선 순서와 외각의 양쪽을 재고 높이를 복원한다", () =
       k = a / len(p, "AB");
     expect(k * len(p, "AC")).toBeCloseTo(b, 4);
     const height = (2 * s) / len(p, "CD");
+    expect(area(p, "ACD") * k * k).toBeCloseTo(s, 4);
     return (len(p, "BC") * height) / 2;
   }));
 
