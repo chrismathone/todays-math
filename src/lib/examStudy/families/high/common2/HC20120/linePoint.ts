@@ -82,7 +82,7 @@ function bad(...g: Args) {
   if (g[7] === 6 && (!Number.isInteger(answer) || u === -1)) return "절편 계산";
   if (!g[7] && (a * d + b * e) * (a * e - b * d) === 0)
     return "조건의 직선이 대칭축과 평행하거나 수직";
-  if (!answer || g.slice(0, 7).map(Math.abs).includes(Math.abs(answer)))
+  if (!answer || [x, y, d, e, c, a, b].map(Math.abs).includes(Math.abs(answer)))
     return "발문에 든 답";
   if (slips.some((r) => Math.abs(r - answer) < 1e-8)) return "실수가 가려짐";
   return false;
