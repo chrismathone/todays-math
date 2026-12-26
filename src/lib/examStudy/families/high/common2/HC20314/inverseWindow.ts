@@ -1,42 +1,57 @@
 /** 14-1 역함수의 정의역을 두 입력 모두에서 확인한다. */
-import { need, res } from "../../check";
+import { need, res, E } from "../../check";
 import { spec } from "../../spec";
 import { minusText, linear, plusText, ratio, readLinear } from "../HC20311/kit";
+import { rootText } from "../HC20110/kit";
 
 type Args = [form: number, a: number, b: number, q: number, w: number];
 const CASES: Args[] = [
-  [0, 4, 32, -1, -11],
-  [1, 5, -60, 10, 37],
+  [0, 4, 32, -1, -12],
+  [1, 5, -60, 10, 36],
 ];
 const BRANCH = ["대칭인 두 입력의 합", "한 입력과 그 배수의 합"] as const;
-const num = (v: number) => `$${v}$`;
+const num = (v: string | number) => `$${v}$`;
 const args = (f: number, t: number) => (f ? [t, 2 * t] : [t - 1, t + 1]);
 function solve(f: number, a: number, b: number, q: number, w: number) {
   const A = f ? 5 : 2,
     B = f ? -6 * q : -4 * q,
     C = 2 * q * q - 2 * b - a * w + (f ? 0 : 2);
-  const delta = B * B - 4 * A * C;
-  const roots = [-1, 1].map((s) => (-B + s * Math.sqrt(delta)) / (2 * A));
+  const center = -B / (2 * A),
+    radius2 = center ** 2 - C / A;
+  const roots = [center - Math.sqrt(radius2), center + Math.sqrt(radius2)];
   const valid = roots.filter((t) =>
     args(f, t).every((x) => (f ? x <= q : x >= q)),
   );
+  const offset =
+    Number.isInteger(radius2) && radius2 > 0 ? rootText(radius2) : "";
+  const low = `${center}-${offset}`,
+    high = `${center}+${offset}`;
+  const answer = num(f ? low : high);
   const slips = [
-    ...roots.filter((t) => !valid.includes(t)),
-    roots[0]! + roots[1]!,
-    roots[0]! * roots[1]!,
-    -valid[0]!,
-    w,
+    num(f ? high : low),
+    num(low) + ", " + num(high),
+    num(2 * center),
+    num(C / A),
+    num(w),
   ];
-  return { A, B, C, roots, valid, slips };
+  return { A, B, C, roots, valid, slips, low, high, answer, center, radius2 };
 }
 function bad(...g: Args) {
   const [f, a, b, q] = g,
-    { roots, valid, slips } = solve(...g);
-  if (!q || a < 2 || !roots.every(Number.isInteger) || valid.length !== 1)
+    { roots, valid, slips, center, radius2, answer } = solve(...g);
+  if (
+    !q ||
+    a < 2 ||
+    !Number.isInteger(center) ||
+    !Number.isInteger(radius2) ||
+    radius2 <= 0 ||
+    Number.isInteger(Math.sqrt(radius2)) ||
+    valid.length !== 1
+  )
     return "두 후보";
   const wrong = roots.find((t) => t !== valid[0])!,
     failures = args(f, wrong).filter((y) => (f ? y > q : y < q));
-  if (failures.length !== (f ? 1 : 2) || slips.includes(valid[0]!))
+  if (failures.length !== (f ? 1 : 2) || slips.includes(answer))
     return "정의역의 부호";
   if (roots.filter((t) => args(f, t).every((y) => y >= -b / a)).length === 1)
     return "원래 정의역을 역함수에 적용";
@@ -68,13 +83,12 @@ export const inverseWindow = spec<Args>({
     test: bad,
     twin: (...g) => g.join("|"),
     same: (f, a, b, q, w) => [`h2f14:offset:${f}:${(a * w + 2 * b) / a}`],
-    drop: (...g) => num(solve(...g).slips[0]!),
+    drop: (...g) => solve(...g).slips[0]!,
     audit(...g): false | string {
       const r = inverseWindow.make(...g),
         o = separate(r.slots.map(String), g[0]);
       return (
-        (r.answer !== o.answer ||
-          solve(...g).slips.some((z) => num(z) === o.answer)) &&
+        (r.answer !== o.answer || solve(...g).slips.includes(o.answer)) &&
         "정의역과 대입을 재확인한다."
       );
     },
@@ -82,7 +96,7 @@ export const inverseWindow = spec<Args>({
   make(...g) {
     if (bad(...g)) throw Error("역함수 두 입력");
     const [f, a, b, q, w] = g,
-      { roots, valid, A, B, C } = solve(...g);
+      { answer, low, high, A, B, C, center, radius2 } = solve(...g);
     const expr = linear(a, b),
       r = `\\sqrt{${expr}}`;
 
@@ -92,12 +106,13 @@ export const inverseWindow = spec<Args>({
       form: f,
       branch: BRANCH[f]!,
       slots: [f ? `${q}-${r}` : plusText(r, q), w],
-      answer: num(valid[0]!),
+      answer,
       steps: [
         `$y=f(x)$에서 $${f ? q + "-y" : minusText("y", q)}=${r}$이므로 $y${f ? "\\le " : "\\ge "}${q}$이다. 제곱하면 $${expr}=${sq("y")}$이다.`,
         `따라서 $g(x)=${ratio(plusText(sq("x"), -b), String(a))}$이고 정의역은 $x${f ? "\\le " : "\\ge "}${q}$인 실수 전체이다.`,
         `두 입력이 모두 이 범위에 들어가려면 ${f ? `$t\\le ${q}$, $2t\\le ${q}$에서 $t\\le ${q / 2}$이다.` : `$t-1\\ge ${q}$, $t+1\\ge ${q}$에서 $t\\ge ${q + 1}$이다.`}`,
-        `주어진 식을 정리하면 $${reduced}=0$이다. $t=${roots[0]}$ 또는 $t=${roots[1]}$이므로 입력 조건에 맞는 값은 $${valid[0]}$이다.`,
+        `주어진 식을 정리하면 $${reduced}=0$, 즉 $(${minusText("t", center)})^{2}=${radius2}$이다.`,
+        `$t=${low}$ 또는 $t=${high}$이므로 입력 조건에 맞는 값은 ${answer}이다.`,
       ],
     };
   },
@@ -111,16 +126,28 @@ function separate(s: readonly string[], f: number) {
     q = Number(offset ?? low),
     h = Number(s[1]);
   need(a > 0 && !!q && Boolean(offset) === Boolean(f), "출력 방향");
-  // 인쇄식에서 입력 두 개를 다시 만들어 원래 함수에 넣는다.
+  // 두 입력의 역함숫값을 더한 식에서 세 점의 값으로 이차식을 복원한다.
   const inv = (y: number) => ((q - y) ** 2 - b) / a;
-  const good: number[] = [];
-  for (let t = -70; t <= 70; t++) {
-    const y = f ? t : t - 1,
-      z = f ? 2 * t : t + 1;
-    const at = (x: number) => q + (f ? -1 : 1) * Math.sqrt(a * x + b);
-    if (inv(y) + inv(z) === h && at(inv(y)) === y && at(inv(z)) === z)
-      good.push(t);
-  }
-  need(good.length === 1, "두 입력");
-  return res(num(good[0]!), [q, good[0]!]);
+  const inputs = (t: number) =>
+    f ? ([t, 2 * t] as const) : ([t - 1, t + 1] as const);
+  const diff = (t: number) => {
+    const [l, r] = inputs(t);
+    return (l - q) ** 2 + (r - q) ** 2 - 2 * b - a * h;
+  };
+  const A = (diff(1) + diff(-1)) / 2 - diff(0);
+  const mid = (diff(-1) - diff(1)) / (4 * A),
+    square = -diff(mid) / A;
+  need(square > 0 && Number.isInteger(square), "두 실근");
+  const at = (x: number) => q + (f ? -1 : 1) * Math.sqrt(a * x + b);
+  const match = [-1, 1].filter((sign) => {
+    const t = mid + sign * Math.sqrt(square),
+      pair = inputs(t);
+    return (
+      Math.abs(inv(pair[0]) + inv(pair[1]) - h) < 1e-8 &&
+      pair.every((y) => Math.abs(at(inv(y)) - y) < 1e-8)
+    );
+  });
+  need(match.length === 1, "두 입력 검토");
+  const result = `${mid}${match[0] === 1 ? "+" : "-"}${rootText(square)}`;
+  return res(num(result), [q, E(result)]);
 }
