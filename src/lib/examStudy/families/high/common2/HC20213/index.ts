@@ -4,10 +4,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { equalRoots } from "./equal-roots";
 import { strictValue } from "./strict-value";
 import { oneSide } from "./one-side";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20213",
-  specs: [oneSide, strictValue],
+  specs: [oneSide, strictValue, equalRoots],
 };
