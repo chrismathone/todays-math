@@ -363,6 +363,19 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 const tanD = (deg: number) => Math.tan(rad(deg));
 const angle = (a: string) => `\\angle ${a}`;
 const degrees = (n: number | string) => `${n}^\\circ`;
+function degreeTask(...args: Parameters<typeof numeric>): Built {
+  const item = numeric(...args);
+  const unit = (s: string) => s.slice(0, -1) + "^\\circ$";
+  return {
+    ...item,
+    body: {
+      ...item.body,
+      answer: unit(item.body.answer),
+      distractors: (item.body.distractors ?? []).map(unit),
+    },
+  };
+}
+
 function baseBisector() {
   const t = tanD(72),
     s = tanD(36),
@@ -381,7 +394,7 @@ function baseBisector() {
     sides: { A: 90, B: 225, C: 270, P: 45, D: 315 },
     size: 209,
   });
-  return numeric(
+  return degreeTask(
     "밑각",
     "밑각",
     36,
@@ -491,7 +504,7 @@ function outerBisector({ base: b, half: t, d, query }: OuterRow) {
       ["꼭지각의 절반으로 답함", apex / 2],
     ],
   };
-  return numeric(
+  return degreeTask(
     query,
     "꼭지각",
     answers[query],
@@ -509,6 +522,93 @@ export const BISECT_CATALOG = fixedCatalog<OuterRow | null>(
     { base: 69, half: 18, d: 2.1, query: "꼭지각" },
   ],
   (r) => (r ? outerBisector(r) : baseBisector()),
+);
+
+type MidFoot = { base: number; given: "밑각" | "수선" | "이등분" };
+export const FOOT_CATALOG = fixedCatalog<MidFoot>(
+  [
+    { base: 29, given: "밑각" },
+    { base: 62, given: "수선" },
+    { base: 23, given: "이등분" },
+  ],
+  ({ base: b, given }) => {
+    const x = Math.cos(rad(2 * b)),
+      h = Math.sin(rad(2 * b)),
+      high = b > 45;
+    const bisect = given === "이등분",
+      P: [number, number] = [x - h * tanD(45 - b), 0];
+    const image = marked({
+      pts: {
+        A: [x, h],
+        B: [-1, 0],
+        C: [1, 0],
+        H: [x, 0],
+        O: [0, 0],
+        ...(bisect ? { P } : {}),
+      },
+      segs: ["AB", "AC", "BC", "AH", "AO", ...(bisect ? ["AP"] : [])],
+      names: bisect ? "ABCHOP" : "ABCHO",
+      sides: { A: 90, B: 225, C: 315, O: 270, H: 270, P: 270 },
+      rights: [
+        ["B", "A", "C"],
+        ["A", "H", "C"],
+      ],
+      size: 255,
+    });
+    const delta = Math.abs(90 - 2 * b),
+      other = 90 - b;
+    const givenAngle =
+      given === "밑각"
+        ? `$\\angle ABC=${degrees(b)}$`
+        : high
+          ? `$H$는 $B$와 $O$ 사이에 있고 $\\angle OAH=${degrees(delta)}$`
+          : `$\\angle BAC$의 이등분선이 $BC$와 만나는 점을 $P$라 하자. $\\angle OAP=${degrees(45 - b)}$`;
+    const title = high ? "ABC" : "OAH";
+    const explanation = [
+      "직각삼각형의 외심 $O$는 빗변 $BC$의 중점이다.",
+      `$${ol("AO")}=${ol("BO")}$이므로 $\\angle BAO=\\angle ABO=\\angle ABC$이다.`,
+      "직각삼각형 $ABH$에서 $\\angle BAH=90^\\circ-\\angle ABC$이다.",
+    ];
+    if (high)
+      explanation.push(
+        "$H$가 $B$와 $O$ 사이에 있으므로 $\\angle BAH+\\angle HAO=\\angle BAO$이다.",
+        `$\\angle ABC=x$라 하면 $90^\\circ-x+${degrees(delta)}=x$이다.`,
+        `따라서 $2x=${degrees(2 * b)}$이므로 $x=${degrees(b)}$이다.`,
+      );
+    else {
+      if (bisect)
+        explanation.push(
+          "직각을 이등분하므로 $\\angle BAP=45^\\circ$이다.",
+          `$O$는 $B,P$ 사이에 있으므로 $\\angle BAO=45^\\circ-${degrees(45 - b)}=${degrees(b)}$이다.`,
+        );
+      explanation.push(
+        `따라서 $\\angle BAO=${degrees(b)}$이고 $\\angle BAH=90^\\circ-${degrees(b)}=${degrees(other)}$이다.`,
+        `$\\angle OAH=\\angle BAH-\\angle BAO=${degrees(other)}-${degrees(b)}=${degrees(delta)}$이다.`,
+      );
+    }
+    const mistakes: [string, number][] = high
+      ? [
+          ["더하지 않고 뺀 뒤 반으로 나눔", other],
+          ["직각과 주어진 각의 합을 반으로 나누지 않음", 2 * b],
+          ["주어진 각을 직각에서 뺌", 90 - delta],
+          ["더해야 할 각만 반으로 나눔", 90 - delta / 2],
+        ]
+      : [
+          ["직각의 이등분선과 이루는 각으로 답함", delta / 2],
+          ["수선과 변 AB 사이 각으로 답함", other],
+          ["중선과 변 AB 사이 각으로 답함", b],
+          ["중선을 각의 이등분선으로 봄", 45],
+        ];
+    return degreeTask(
+      given,
+      "직각과 외심",
+      high ? b : delta,
+      `$\\angle BAC=90^\\circ$인 직각삼각형 $ABC$의 외심을 $O$라 하고 점 $A$에서 빗변 $BC$에 내린 수선의 발을 $H$라 하자. ${givenAngle}일 때 $\\angle ${title}$의 크기를 구하시오.`,
+      explanation,
+      mistakes.map(([name, v]) => ({ name, v })),
+      image,
+    );
+  },
 );
 
 export const GAP2_MID_TWO_C: TypeEntry[] = [
@@ -539,5 +639,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-143",
     "이등변삼각형의 밑각 또는 꼭지각의 이등분선과 밑변 밖의 점이 만드는 각",
     BISECT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형의 외심",
+    "M2-144",
+    "직각삼각형의 빗변에 내린 수선과 외심을 이은 선분 사이의 각",
+    FOOT_CATALOG.pick,
   ),
 ];

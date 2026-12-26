@@ -6,6 +6,7 @@ import {
   ROAD_CATALOG,
   KITE_CATALOG,
   BISECT_CATALOG,
+  FOOT_CATALOG,
 } from "@/lib/middle/gap2/midTwoC";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -21,6 +22,7 @@ const catalogs = {
   "M2-141": ROAD_CATALOG,
   "M2-142": KITE_CATALOG,
   "M2-143": BISECT_CATALOG,
+  "M2-144": FOOT_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -64,6 +66,29 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
   }
 });
 
+it("그림에서 외심과 수선의 발을 읽어 주어진 예각과 답의 각을 재고 각도를 바꾼다", () => {
+  for (const { body } of FOOT_CATALOG.built()) {
+    const { points: p } = body.figureSpec as Drawing;
+    const ang = (name: string) => measured(p, name);
+    expect(lengthOf(p.B, p.O)).toBeCloseTo(lengthOf(p.O, p.C), 5);
+    expect(lengthOf(p.A, p.O)).toBeCloseTo(lengthOf(p.O, p.C), 5);
+    expect(ang("AHC")).toBeCloseTo(90, 4);
+    if (p.P) expect(ang("BAP")).toBeCloseTo(ang("PAC"), 4);
+    const c = body.content;
+    expect(body.answer).toContain("\\circ");
+    const matches = (q: string) =>
+      [...q.matchAll(/angle ([ABCOPH]{3})=(\d+)/g)].every(
+        ([, n, v]) => Math.abs(ang(n) - Number(v)) < 0.001,
+      );
+    expect(matches(c)).toBe(true);
+    expect(matches(c.replace(/=(\d+)/, "=73"))).toBe(false);
+    expect(shown(body.answer)[0]).toBeCloseTo(
+      ang(c.match(/angle ([A-Z]{3})\$의 크기/)![1]),
+      4,
+    );
+  }
+});
+
 function measured(points: Record<string, Point>, key: string) {
   return angleAt(points[key[0]], points[key[1]], points[key[2]]);
 }
@@ -91,10 +116,7 @@ it("이등분된 두 각과 같은 선분을 대조하고 발문에 주어진 �
   for (const { body } of BISECT_CATALOG.built()) {
     const c = body.content,
       graph = body.figureSpec as Drawing;
-    expect(Number(body.answer.replaceAll("$", ""))).toBeCloseTo(
-      readBisector(c, graph),
-      4,
-    );
+    expect(shown(body.answer)[0]).toBeCloseTo(readBisector(c, graph), 4);
     expect(() =>
       readBisector(c.replace("CD", "CB").replace(/=(\d+)/, "=1"), graph),
     ).toThrow();

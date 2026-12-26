@@ -37,6 +37,15 @@
         "gap-20261222|이등변삼각형의 성질|M2-143"
       ],
       "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 외심|M2-144"
+      ],
+      "variants": 3
     }
   ]
 }
