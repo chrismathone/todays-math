@@ -113,25 +113,41 @@ export interface SendOptions {
   retryEarly?: boolean;
   /** 들어가지 않은 채 엇갈렸으면 1초 뒤 새 번호로 다시 */
   retryConflict?: boolean;
-  /** 문제풀이 단계의 칸(`steps.turn`) — 다시 보내는 사이 다음 칸으로 갔으면 그 칸에 잘못 적지 않고 그만둔다 */
-  turn?: number;
+  /** 최초 전송과 수동 재전송이 같은 자리에서만 일어나게 한다. */
+  from: PracticeRunView;
 }
 export type SendRun = (
   event: PracticeRunEvent,
-  options?: SendOptions,
+  options: SendOptions,
 ) => Promise<PracticeRunView | null>;
 
 /** 끝내 못 보낸 사건의 알림 — 다시 보내 볼 만하면 [다시 보내기] */
 type Failed = { line: string; again?: () => void };
 
-/** 같은 문장의 «들음»도 다음 다시 듣기 칸이나 새 라운드로 옮겨 적으면 안 된다. */
+/** 다른 사건으로 판 번호가 올라도, 같은 문항의 같은 자리에만 다시 쓸 수 있다. */
+function samePosition(
+  from: PracticeRunView,
+  now: PracticeRunView,
+  type: PracticeRunEvent["type"],
+) {
+  if (from.runId !== now.runId || from.steps?.turn !== now.steps?.turn)
+    return false;
+  // 함께 보기에서 답을 보내는 동안 듣기만 끝났으면 같은 풀이 차례다.
+  const listeningEnded =
+    type === "answer" && from.phase === "listen" && now.phase === "question";
+  return (
+    (from.phase === now.phase || listeningEnded) &&
+    from.answers.length === now.answers.length &&
+    from.practice?.round === now.practice?.round &&
+    from.dictation?.attempts === now.dictation?.attempts
+  );
+}
+
 function samePractice(from: PracticeRunView, now: PracticeRunView | null) {
   return (
-    now?.runId === from.runId &&
-    now.phase === "practice" &&
+    now?.phase === "practice" &&
     !!now.practice &&
-    now.practice.round === from.practice?.round &&
-    now.steps?.turn === from.steps?.turn
+    samePosition(from, now, "heard")
   );
 }
 
@@ -197,8 +213,12 @@ export function PracticeItemFlow({
   // 사건은 늘 «방금 받은 판»의 번호로 보낸다 — 판을 바꾸는 곳은 `apply` 하나
   const runRef = useRef<PracticeRunView | null>(null);
   const apply = useCallback((view: PracticeRunView) => {
+    const current = runRef.current;
+    if (current?.runId === view.runId && current.revision > view.revision)
+      return current;
     runRef.current = view;
     setRun(view);
+    return view;
   }, []);
   // 학생 신호(보고서 signals.md §5) — 운영 원천만(판 id 가 서버의 것). 판을 연 때 이미 사건이 든 판이면 «이어 하기»
   const [resumed, setResumed] = useState(false);
@@ -291,31 +311,33 @@ export function PracticeItemFlow({
   );
 
   /**
-   * 사건을 보낸다 — 늘 «방금 받은 판»의 번호로. 망 · 5xx 는 같은 번호로 1 · 2 · 4초 뒤 다시(학생 사건의 멱등 열쇠는 판 번호다),
+   * 첫 사건의 자리를 지킨다. 망 · 5xx 는 1 · 2 · 4초 뒤, 엇갈림은 다시 읽은 판 번호로 보낸다.
    * 엇갈리면(CONFLICT) 다시 읽어 그 사건이 들어갔는지(`landed`) 본다 — 응답만 잃은 앞 전송이면 거기서 끝.
    * 그래도 안 되면 알림 줄(조용히가 아니면)을 내고 던진다.
    */
   const send: SendRun = useCallback(
-    async (event, options = {}) => {
+    async (event, options) => {
       let net = 0;
       let early = 0;
       let crossed = 0;
       for (;;) {
         const current = runRef.current;
-        if (!current) return null;
-        if (options.turn !== undefined && current.steps?.turn !== options.turn)
-          return current;
+        if (
+          !alive.current ||
+          !current ||
+          !samePosition(options.from, current, event.type)
+        )
+          return null;
         try {
           const view = await source.runEvent(
             current.runId,
             current.revision,
             event,
           );
-          if (alive.current) {
-            apply(view);
-            setError("");
-          }
-          return view;
+          if (!alive.current) return null;
+          const saved = apply(view);
+          setError("");
+          return saved;
         } catch (reason) {
           if (!alive.current) return null;
           if (transientFailure(reason))
@@ -326,13 +348,17 @@ export function PracticeItemFlow({
             });
           let again = false;
           if (isConflict(reason)) {
-            const fresh = await source.getRun(current.runId).catch(() => null);
+            const fetched = await source
+              .getRun(current.runId)
+              .catch(() => null);
             if (!alive.current) return null;
-            if (fresh) apply(fresh);
+            const fresh = fetched && apply(fetched);
             if (fresh && options.landed?.(fresh)) {
               setError("");
               return fresh;
             }
+            if (fresh && !samePosition(options.from, fresh, event.type))
+              return null;
             again = !!options.retryConflict && crossed++ < LISTENED_RETRIES;
             if (again) await pause(1000);
           } else if (
@@ -350,7 +376,13 @@ export function PracticeItemFlow({
             await pause(1000);
             again = true;
           }
-          if (!alive.current) return null;
+          const latest = runRef.current;
+          if (
+            !alive.current ||
+            !latest ||
+            !samePosition(options.from, latest, event.type)
+          )
+            return null;
           if (again) continue;
           if (!options.quiet) setError(practiceErrorLine(reason));
           throw reason;
@@ -379,12 +411,13 @@ export function PracticeItemFlow({
   // ── 듣기: 문항 구간을 한 번 튼다. 끝나면 «듣기 끝» ──
   // «듣기 끝»을 끝내 못 보내면 소리를 다시 틀지 않고 «듣기 끝»만 다시 보낸다(검토 F2)
   const sendListened = useCallback(
-    async function deliver(): Promise<void> {
+    async function deliver(from: PracticeRunView): Promise<void> {
       setFailed(null);
       try {
         await send(
           { type: "listened" },
           {
+            from,
             quiet: true,
             retryEarly: true,
             retryConflict: true,
@@ -392,8 +425,10 @@ export function PracticeItemFlow({
           },
         );
       } catch (reason) {
-        if (alive.current)
-          setFailed(sendFailure(reason, LISTENED_FAILED, () => void deliver()));
+        if (alive.current && runRef.current?.phase === "listen")
+          setFailed(
+            sendFailure(reason, LISTENED_FAILED, () => void deliver(from)),
+          );
       }
     },
     [send],
@@ -428,7 +463,7 @@ export function PracticeItemFlow({
         (ended) => {
           if (!ended || !alive.current) return;
           setRemaining(0);
-          void sendListened();
+          void sendListened(view);
         },
         async (reason: unknown) => {
           const trouble = await playFailure(source, reason);
@@ -469,12 +504,12 @@ export function PracticeItemFlow({
         saved = await send(
           { type: "heard", sentence: at },
           {
+            from,
             quiet: true,
             retryEarly: true,
             retryConflict: true,
             landed: (view) =>
               !samePractice(from, view) || !!view.practice?.heard.includes(at),
-            turn: from.steps?.turn,
           },
         );
       } catch (reason) {
@@ -611,14 +646,13 @@ export function PracticeItemFlow({
   }, [relistening, cursor, playSentence]);
 
   async function confirm(choice: number | null = selected) {
-    if (choice === null || busy) return;
+    if (!run || choice === null || busy) return;
     setBusy(true);
     signals.record({ type: "confirm", choice });
     try {
-      const before = runRef.current?.answers.length ?? 0;
       const view = await send(
         { type: "answer", choice },
-        { landed: (v) => v.answers.length > before },
+        { from: run, landed: (v) => v.answers.length > run.answers.length },
       );
       if (!view) return;
       // 수정안은 듣는 도중에 답할 수 있다 — 판이 듣기를 떠났으면 틀던 대화를 멈춘다
@@ -648,11 +682,11 @@ export function PracticeItemFlow({
 
   /** 문제풀이 단계 — 틀림 안내 · 다시 듣기 · 해설 칸을 마친다 */
   async function nextBlock() {
-    if (busy) return;
+    if (!run || busy) return;
     setBusy(true);
     dropChain();
     player.stop();
-    const turn = runRef.current?.steps?.turn;
+    const turn = run.steps?.turn;
     // 다시 듣기 칸을 마치고 다시 풀기로 — «문제로 돌아가기»(둘째 답의 반응 기준)
     const was = runRef.current?.steps;
     if (was?.block?.kind === "relisten" && was.next === "retry")
@@ -660,7 +694,7 @@ export function PracticeItemFlow({
     try {
       const view = await send(
         { type: "next" },
-        { turn, landed: (v) => v.steps?.turn !== turn },
+        { from: run, landed: (v) => v.steps?.turn !== turn },
       );
       setSelected(null);
       if (view?.phase === "done" && !view.result?.dictation)
@@ -684,13 +718,16 @@ export function PracticeItemFlow({
   }
 
   async function backToQuestion() {
-    if (busy) return;
+    if (!run || busy) return;
     setBusy(true);
     dropChain();
     player.stop();
     signals.record({ type: "back" });
     try {
-      await send({ type: "retry" }, { landed: (v) => v.phase === "question" });
+      await send(
+        { type: "retry" },
+        { from: run, landed: (v) => v.phase === "question" },
+      );
       setSelected(null);
     } catch {
       // 알림 줄
@@ -761,7 +798,7 @@ export function PracticeItemFlow({
             signals.record({ type: "translation", on });
             void send(
               { type: "translation", on },
-              { landed: (v) => v.practice?.translationOn === on },
+              { from: run, landed: (v) => v.practice?.translationOn === on },
             ).catch(() => {});
           }}
         />

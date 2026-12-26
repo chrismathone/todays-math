@@ -681,7 +681,8 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
   ) {
     const clock = testClock();
     const audio = fakePlayer(clock);
-    const net = flaky(withAdvance(practiceSource(clock), value));
+    const other = withAdvance(practiceSource(clock), value);
+    const net = flaky(other);
     if (rejection) net.fail("heard", 4, rejection);
     render(
       <ListeningPracticeApp
@@ -701,7 +702,7 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
     );
     await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
-    return { clock, audio, net };
+    return { clock, audio, net, other };
   }
 
   async function failedFirstSentence(mode: "manual" | "auto") {
@@ -715,6 +716,48 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
     const retry = within(alert).getByRole("button", { name: "다시 보내기" });
     return { ...view, retry };
   }
+
+  it.each(["network", "conflict", "early"] as const)(
+    "다른 창에서 또 틀려 2라운드가 되면 대기하던 첫 라운드의 들음을 보내지 않는다 (%s)",
+    async (failure) => {
+      const { clock, audio, net, retry, other } =
+        await failedFirstSentence("auto");
+      net.fail(
+        "heard",
+        1,
+        failure === "early"
+          ? new PracticeSourceError(409, "TOO_EARLY", "이름")
+          : failure,
+      );
+      fireEvent.click(retry);
+      await waitFor(() => expect(net.count("heard")).toBe(5));
+
+      const id = net.sent.find((e) => e.type === "heard")!.id;
+      let run = await other.getRun(id);
+      for (const sentence of [0, 1, 2]) {
+        clock.advance(2000);
+        run = await other.runEvent(id, run.revision, {
+          type: "heard",
+          sentence,
+        });
+      }
+      run = await other.runEvent(id, run.revision, { type: "retry" });
+      run = await other.runEvent(id, run.revision, {
+        type: "answer",
+        choice: 3,
+      });
+      expect(run.practice).toMatchObject({ round: 2, heard: [] });
+
+      // 둘째 문장의 충돌로 이 창도 다음 라운드임을 안다.
+      fireEvent.click(screen.getByRole("button", { name: "다음" }));
+      await act(async () => audio.last().finish());
+      expect(net.count("heard")).toBe(6);
+      await later(clock, 1000);
+      expect(await net.heard()).toEqual([]);
+      expect(net.count("heard")).toBe(6);
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
 
   it("auto — 망 복구 뒤 [다시 보내기]로 들음이 저장되면 다음 문장부터 한 번만 이어 간다", async () => {
     const { audio, clock, net, retry } = await failedFirstSentence("auto");
