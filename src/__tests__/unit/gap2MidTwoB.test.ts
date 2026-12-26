@@ -8,6 +8,7 @@ import {
   DIGITS_CATALOG,
   PAIR_CATALOG,
   MISS_CATALOG,
+  DECIMAL_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -25,6 +26,7 @@ const catalogs = {
   "M2-135": DIGITS_CATALOG,
   "M2-136": PAIR_CATALOG,
   "M2-137": MISS_CATALOG,
+  "M2-138": DECIMAL_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -65,6 +67,42 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function countFinite(c: string) {
+  const [a, b, d, e] = numbersInText(c);
+  const ends = (k: number, m: number) => {
+    let r = k % m;
+    const seen = new Set<number>();
+    while (r !== 0 && !seen.has(r)) {
+      seen.add(r);
+      r = (10 * r) % m;
+    }
+    return r === 0;
+  };
+  let good = 0;
+  for (let k = a; k <= b; k++) {
+    const hits = Number(ends(k, d)) + Number(ends(k, e));
+    if (
+      c.includes("어느 것도")
+        ? hits === 0
+        : c.includes("딱 하나")
+          ? hits === 1
+          : hits > 0
+    )
+      good++;
+  }
+  return good;
+}
+it("직접 나누어 나머지가 사라지는지 살피고 한 분모를 바꾼다", () => {
+  for (const { body } of DECIMAL_CATALOG.built()) {
+    const c = body.content,
+      p = countFinite(c);
+    expect(numericValue(body.answer)).toBe(p);
+    expect(
+      countFinite(c.replace(/dfrac\{n\}\{\d+\}/, "dfrac{n}{199}")),
+    ).not.toBe(p);
   }
 });
 
