@@ -1,23 +1,51 @@
-import { int, need, range, res } from "../../check";
-import { sum } from "../HC20210/witness";
-import { differs } from "../HC20211/numbers";
+import { need, int, range, res } from "../../check";
 import { spec } from "../../spec";
-
-function cases(a: number, b: number, u: number, k: number) {
-  const d = k ? 12 : 6,
-    r = k ? a % 3 : 1,
-    ns = range(1, u - 1).filter((x) => x % (k ? 3 : 2) === r),
-    hits = ns.filter((x) => ((x - a) * (x - b)) % d === 0);
-  return { d, r, ns, hits, ans: sum(hits) };
-}
-type Row = [a: number, b: number, u: number, k: number];
-const rows: Row[] = [
-  [3, 5, 11, 0],
-  [2, 5, 17, 1],
-  [3, 7, 13, 0],
-  [4, 7, 19, 1],
+const proofs = [
+  {
+    q: "$n^2-@n+@$이 $@$의 배수이면 $n$은 홀수이다.",
+    slots: [8, 15, 6],
+    branch: "짝수 대입",
+    contra: "$n$이 짝수이면 $n^2-8n+15$는 $6$의 배수가 아니다.",
+    s1: "$n^2-8n+15=(n-3)(n-5)$이다.",
+    s2: "두 수 $3$, $5$가 홀수이므로 $n$이 짝수이면 $n-3$과 $n-5$는 모두 홀수이다.",
+    s3: "두 홀수의 곱은 홀수이므로 짝수인 $6$의 배수가 될 수 없다.",
+    ans: "주어진 식의 값이 $6$의 배수이면 $n$은 홀수이다.",
+  },
+  {
+    q: "$n^2-@n+@$이 $@$의 배수이면 $n$을 $3$으로 나눈 나머지는 $2$이다.",
+    slots: [7, 10, 12],
+    branch: "두 인수의 공통 나머지",
+    contra:
+      "$n$을 $3$으로 나눈 나머지가 $0$ 또는 $1$이면 $n^2-7n+10$은 $12$의 배수가 아니다.",
+    s1: "$n^2-7n+10=(n-2)(n-5)$이다.",
+    s2: "$n$을 $3$으로 나눈 나머지가 $0$이면 두 인수의 나머지는 모두 $1$이고, $1$이면 모두 $2$이다.",
+    s3: "$1^2=1$, $2^2=4$이므로 곱을 $3$으로 나눈 나머지는 늘 $1$이다. 따라서 $12$의 배수가 아니다.",
+    ans: "주어진 식의 값이 $12$의 배수이면 $n$을 $3$으로 나눈 나머지는 $2$이다.",
+  },
+  {
+    q: "$n(n+@)$이 $@$의 배수이면 $n$은 $4$의 배수이다.",
+    slots: [4, 8],
+    branch: "네 경우의 짝홀 분류",
+    contra: "$n$이 $4$의 배수가 아니면 $n(n+4)$는 $8$의 배수가 아니다.",
+    s1: "$n$이 홀수이면 $n+4$도 홀수이므로 곱은 홀수이다.",
+    s2: "$n$이 짝수이고 $4$의 배수가 아니면 정수 $t$에 대하여 $n=4t+2$이다. 이때 $n(n+4)=4(2t+1)(2t+3)$이다.",
+    s3: "두 괄호 안의 수가 모두 홀수이므로 이 곱은 $4$의 홀수 배이다. 어느 경우에도 $8$의 배수가 아니다.",
+    ans: "주어진 곱이 $8$의 배수이면 $n$은 $4$의 배수이다.",
+  },
+  {
+    q: "$n^2+@m^2$이 $@$의 배수이면 $n$과 $m$은 모두 $5$의 배수이다.",
+    slots: [2, 5],
+    branch: "두 제곱의 나머지",
+    contra:
+      "$n$과 $m$ 중 적어도 하나가 $5$의 배수가 아니면 $n^2+2m^2$은 $5$의 배수가 아니다.",
+    s1: "정수를 $5$로 나눈 나머지 $0,1,2,3,4$를 각각 제곱하면 $0,1,4,9,16$이다.",
+    s2: "따라서 $n^2$의 나머지는 $0,1,4$ 중 하나이고 $2m^2$의 나머지는 $0,2,3$ 중 하나이다. 둘 중 적어도 하나는 $0$이 아니다.",
+    s3: "두 나머지의 합은 $1$ 이상 $7$ 이하이다. 합이 $5$가 되려면 $1+4$ 또는 $4+1$이어야 하는데 $2m^2$의 나머지로 $4$와 $1$ 모두 불가능하다.",
+    ans: "주어진 합이 $5$의 배수이면 두 수 모두 $5$의 배수이다.",
+  },
 ];
-
+type Row = [id: number];
+const rows: Row[] = [[0], [1], [2], [3]];
 export const contraDivisor = spec<Row>({
   key: "contra-divisor",
   title: "대우로 배수의 조건 증명하기",
@@ -26,110 +54,96 @@ export const contraDivisor = spec<Row>({
   ability: "reasoning",
   concepts: [1],
   pre: ["h2-02-12-c3"],
-  plan: "결론의 부정에서 시작해 가정의 부정을 이끌고 가능한 수만 대입한다.",
-  why: "대우를 증명해도 한 방향만 보장되므로 마지막에 원래 조건을 다시 확인한다.",
-  prompt: ["$n$은 홀수이다.", "$n$을 $3$으로 나눈 나머지는 $@$이다."].map(
-    (end) =>
-      "다음 명제가 참임을 대우를 이용하여 증명하시오.\n“자연수 $n$에 대하여 $n^2-@n+@$이 $@$의 배수이면 " +
-      end +
-      "”\n또 원래 명제의 가정을 만족하는 $@$ 미만의 자연수 $n$을 모두 찾아 그 합을 구하시오.",
+  plan: "결론이 거짓인 경우를 빠짐없이 나누어 명제의 가정이 거짓임을 보인다.",
+  why: "예 몇 개로 대신할 수 없는 일반적인 근거와 정확한 부정이 필요하다.",
+  prompt: proofs.map(
+    (r, i) =>
+      `${i === 3 ? "두 자연수 $n$, $m$" : "자연수 $n$"}에 대한 다음 명제가 참임을 증명하시오.\n“${r.q}”`,
   ),
   args: [],
   more: {
-    domain: "자연수의 이차식과 배수",
-    when: "결론만 만족하는 수와 등호 누락을 구별한다.",
-    branch: "짝홀 / 세 가지 나머지",
-    load: "후보 여섯 이하",
+    domain: "자연수 한 개 또는 두 개의 다항식",
+    when: "나머지의 모든 경우에서 대우가 참이다.",
+    branch: proofs.map((r) => r.branch).join(" / "),
+    load: "나머지 다섯 이하",
     count: 4,
     each: () => rows,
-    test(a, b, u, k) {
-      const { d, r, ns, hits, ans } = cases(a, b, u, k);
-      if (
-        ((u - a) * (u - b)) % d !== 0 ||
-        !hits.every((x) => ns.includes(x)) ||
-        a % (k ? 3 : 2) !== b % (k ? 3 : 2)
-      )
-        return "경계";
-      return differs(
-        ans,
-        [a + b, a * b, d, u, r],
-        [
-          sum(ns),
-          ans + u,
-          a + b,
-          hits.length,
-          ans - hits[0],
-          sum(range(1, u - 1)) - sum(ns),
-        ],
-      );
+    test(id) {
+      return proofs[id].slots.length < 2 ? "계수 누락" : false;
     },
-    audit(a, b, u, k) {
-      const { ns, ans } = cases(a, b, u, k);
-      return [sum(ns), ans + u, a + b].includes(ans) ? "가정 무시" : false;
+    audit(id) {
+      const { ans, contra } = proofs[id];
+      return ans === contra || !contra.includes("아니") ? "부정 누락" : false;
     },
-    twin: (...v) => v.join(":"),
-    same: (...v) => ["contra-divisor:" + v.join(":")],
+    twin: (id) => String(id),
+    same: (id) => ["contra:" + proofs[id].branch],
   },
-  make(a, b, u, k) {
-    const { d, r, ns, hits, ans } = cases(a, b, u, k);
-    const expr = `n^2-${a + b}n+${a * b}`,
-      other = 3 - r;
+  make(id) {
+    const { slots, branch, contra, s1, s2, s3, ans } = proofs[id];
     return {
-      form: k,
-      slots: k ? [a + b, a * b, d, r, u] : [a + b, a * b, d, u],
-      answer: `$${ans}$`,
-      branch: k ? "세 가지 나머지" : "짝홀",
+      slots,
+      branch,
+      form: id,
+      answer: ans,
       answerError:
-        "후보를 모두 더하고 가정을 다시 확인하지 않았다. 앞에서 감점한 수치 오류는 다시 감점하지 않는다. 답만 적으면 정답일 때 한 점이다.",
+        "주어진 명제를 근거로 되풀이하거나 몇 가지 예만 든 답은 영 점이다. 결론만 쓴 답도 영 점이다. 앞에서 감점한 계산 오류는 다시 감점하지 않는다.",
       steps: [
-        `$${expr}=(n-${a})(n-${b})$이다.`,
+        "원래 명제와 대우는 참과 거짓이 같다.",
         [
-          k
-            ? `대우는 ‘$n$을 $3$으로 나눈 나머지가 $0$ 또는 $${other}$이면 $${expr}$은 $${d}$의 배수가 아니다.’이다.`
-            : `대우는 ‘$n$이 짝수이면 $${expr}$은 $${d}$의 배수가 아니다.’이다.`,
-          "대우의 가정만 정확하다.",
-          "부정 기호를 사용해도 된다.",
-          "역을 대우로 썼다.",
+          `대우는 ‘${contra}’이다.`,
+          "대우의 가정만 옳게 썼다.",
+          "옳은 귀류법이나 직접 증명도 만점이다.",
+          "역을 대우로 적었다.",
           [],
-          { points: 2, evidence: "대우에서 가정과 결론의 부정" },
+          {
+            points: 2,
+            evidence: "대우의 가정과 결론 또는 동등한 증명의 출발점",
+          },
         ],
-        k
-          ? `$${a}$와 $${b}$를 $3$으로 나눈 나머지는 모두 $${r}$이다. 따라서 대우의 가정 아래에서 두 인수를 $3$으로 나눈 나머지는 모두 $1$이거나 모두 $2$이다.`
-          : `$n$이 짝수이면 $n-${a}$와 $n-${b}$는 모두 홀수이다.`,
+        s1,
         [
-          k
-            ? `$1^2=1$이고 $2^2=4$이므로 곱을 $3$으로 나눈 나머지는 $1$이다. 따라서 곱은 $${d}$의 배수가 될 수 없다. 대우가 참이므로 원래 명제도 참이다.`
-            : `두 홀수의 곱은 홀수이므로 $${d}$의 배수가 아니다. 따라서 대우가 참이므로 원래 명제도 참이다.`,
-          "두 인수의 나머지를 정확히 구했으나 곱에 적용하지 않았다.",
-          "식을 전개하여 나머지를 구해도 된다.",
-          "예를 하나만 들어 모든 자연수에 대해 참이라 했다.",
+          s2,
+          "일부 경우만 식으로 옮겼다.",
+          "다른 식으로 모든 경우를 분류해도 된다.",
+          "나머지 한 가지가 전체를 대표한다고 보았다.",
           undefined,
-          { points: 2, evidence: "모든 경우에서 가정이 거짓인 근거" },
+          { points: 2, evidence: "결론이 거짓인 모든 경우의 계산" },
         ],
         [
-          `결론을 만족하는 후보는 $${ns.join(", ")}$이다. 두 인수의 곱을 확인하면 각각 $${ns.map((x) => (x - a) * (x - b)).join(", ")}$이다.`,
+          s3,
           "",
-          "나머지를 직접 대입한 표도 허용한다.",
-          "결론이 참인 수를 모두 남겼다.",
+          "나머지를 표로 정리해도 된다.",
+          "인수 하나만 보고 곱의 나머지를 정했다.",
           undefined,
-          { points: 1, evidence: "원래 가정을 확인한 계산" },
+          { points: 1, evidence: "가정의 배수 조건이 성립하지 않는 근거" },
         ],
-        `따라서 $n$의 값은 $${hits.join(", ")}$이고 합은 $${hits.join("+")}=${ans}$이다.`,
+        `따라서 대우가 참이므로 ${ans}`,
       ],
     };
   },
   check(slots, form) {
-    const [s, t, d, z, u] = slots.map(int);
-    const hits = range(1, (form ? u : z) - 1).filter(
-      (n) => (n * n - s * n + t) % d === 0,
-    );
-    need(
-      range(0, d - 1).every(
-        (n) =>
-          (n * n - s * n + t) % d !== 0 ||
-          n % (form ? 3 : 2) === (form ? z : 1),
-      ),
-    );
-    return res(sum(hits), [d], [d], [hits[0]]);
+    const [a, b, c] = slots.map(int),
+      d = c ?? b;
+    const all = range(1, d);
+    const coef = proofs[form].contra.match(/\d+/g)!.map(Number);
+    if (form >= 2) need(coef.at(-2) === a);
+    else need(coef.at(-3) === a && coef.at(-2) === b);
+    for (const x of all)
+      for (const y of form === 3 ? all : [1]) {
+        const f =
+          form === 3
+            ? x * x + a * y * y
+            : form === 2
+              ? x * (x + a)
+              : x * x - a * x + b;
+        const ok = [
+          x % 2 === 1,
+          x % 3 === 2,
+          x % 4 === 0,
+          x % 5 === 0 && y % 5 === 0,
+        ];
+        need(f % d !== 0 || ok[form]);
+      }
+    return res(proofs[form].ans, [d], [[3, 3, 4, 2][form]], [d]);
   },
 });
