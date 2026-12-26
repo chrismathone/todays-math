@@ -92,12 +92,14 @@ function withCircles(
 type OctRow = { ask: "r" | "S"; p: number; q: number };
 const OCT_ROWS: readonly OctRow[] = [
   { ask: "r", p: 3, q: 1 },
-  { ask: "r", p: 1, q: 1 },
+  // 두 변을 맞바꾼 팔각형은 같은 도형이다 — √2 : 1 은 1 : √2(1|2)와 같아 1 : 5 로(r19 검토)
+  { ask: "r", p: 1, q: 5 },
   { ask: "r", p: 2, q: 1 },
   { ask: "r", p: 1, q: 2 },
   { ask: "r", p: 3, q: 2 },
   { ask: "S", p: 1, q: 3 },
-  { ask: "S", p: 2, q: 3 },
+  // 2√2 : 3 은 3√2 : 4(3|4)를 맞바꾼 것 — 2√2 : 5 로(r19 검토)
+  { ask: "S", p: 2, q: 5 },
   { ask: "S", p: 1, q: 4 },
   { ask: "S", p: 3, q: 4 },
 ];
@@ -203,16 +205,20 @@ type EqRow =
   | { kind: "eq"; ask: "S" | "L"; d: number }
   | { kind: "eq"; ask: "dFromSide"; s: number }
   | { kind: "eq"; ask: "dFromS"; S: Rad }
-  | { kind: "eqd"; mon: 120 | 90 | 60; r: number }
-  | { kind: "eqd"; mon: 60; d: number };
+  | { kind: "eqd"; mon: 120 | 90 | 60; r: number; ask?: "L" }
+  | { kind: "eqd"; mon: 60; d: number }
+  | { kind: "eqd"; mon: 60; S: Rad };
 const EQ_ROWS: readonly EqRow[] = [
   { kind: "eq", ask: "S", d: 2 },
   { kind: "eq", ask: "L", d: 3 },
   { kind: "eq", ask: "dFromSide", s: 6 },
   { kind: "eq", ask: "dFromS", S: R(48, 1, 3) },
-  { kind: "eqd", mon: 120, r: 4 },
-  { kind: "eqd", mon: 90, r: 6 },
-  { kind: "eqd", mon: 60, r: 6 },
+  // r19 검토: 반지름 4 는 OM=2 인 정삼각형과 같은 삼각형 · 같은 답이었다 — 10 으로
+  { kind: "eqd", mon: 120, r: 10 },
+  // ∠MON=90° 는 ∠A 를 ∠MON 으로 보아도 맞았다 — 넓이를 주고 OM 을 묻는다
+  { kind: "eqd", mon: 60, S: R(27, 1, 3) },
+  // ∠A=120° 면 AB 가 반지름과 같아 넓이는 발문의 수만으로 나온다 — 둘레를 묻는다
+  { kind: "eqd", mon: 60, r: 6, ask: "L" },
   { kind: "eqd", mon: 60, d: 3 },
 ];
 
@@ -263,12 +269,12 @@ function eqdFig(A: number) {
     // 직각 표시는 M, N 에서 끝나는 선분이 있어야 선다 — 변을 중점에서 나눠 긋는다
     segs: ["AM", "MB", "BC", "CN", "NA", "OM", "ON"],
     names: "ABCOMN",
-    // ∠A 가 둔각이면 M · N 이 원에 붙어 바깥 이름표가 호 너머로 간다 — 바로 아래(변 BC 위)로
     // B · C 는 반지름을 따라 바깥으로(엔진이 고르면 C 만 아래로 처진다)
+    // ∠A 가 둔각이면 M · N 도 반지름을 따라 바깥 — 현과 호 사이(r19 검토: BC 위에 두면 교점 이름으로 읽힌다)
     sides: {
       B: 270 - A,
       C: 270 + A,
-      ...(A > 90 && { M: -100, N: -80 }),
+      ...(A > 90 && { M: 180 - A / 2, N: A / 2 }),
     },
     rights: [
       ["O", "M", "A"],
@@ -277,7 +283,17 @@ function eqdFig(A: number) {
     angles: [{ v: "O", a: "N", b: "M", label: deg(360 - 180 - A) }],
     size: 200,
   });
-  return fit(withCircles(dimsIn(spec), [["O", "A"]]));
+  const s = fit(withCircles(dimsIn(spec), [["O", "A"]])) as Spec;
+  // 수선의 발 M · N 에 점을 찍어 이름표가 가리키는 곳을 보인다
+  // (둔각일 때 삼각형 안 · 옆에 두면 BC 나 B 의 이름표와 붙는다 — 반지름 방향 바깥이 가장 덜 헷갈린다)
+  return {
+    ...s,
+    points: {
+      ...s.points,
+      M: { ...s.points.M!, dot: true },
+      N: { ...s.points.N!, dot: true },
+    },
+  };
 }
 
 function eqItem(row: EqRow): Built {
@@ -287,9 +303,13 @@ function eqItem(row: EqRow): Built {
     `점 $O$가 외심이므로 $${ol("OA")}=${ol("OB")}=${ol("OC")}$이고, 내심이므로 $\\overline{OA}$, $\\overline{OB}$, $\\overline{OC}$는 각각 $\\angle A$, $\\angle B$, $\\angle C$를 이등분한다.`,
     `$\\triangle OAB$에서 $\\angle OAB=\\angle OBA$이므로 $\\angle A=\\angle B$이고, 같은 까닭으로 $\\angle B=\\angle C$이다. 따라서 $\\triangle ABC$는 정삼각형이고 $\\angle OBM=${deg(30)}$이다.`,
   ];
-  const by = (d: Rad) => [
-    `직각삼각형 $OBM$에서 $${ol("BM")}=\\dfrac{${ol("OM")}}{\\tan ${deg(30)}}=${T(mul(d, R(1, 1, 3)))}$, $${ol("OB")}=\\dfrac{${ol("OM")}}{\\sin ${deg(30)}}=${T(mul(d, R(2)))}$이다.`,
+  const by = (d: Rad, withOB = true) => [
+    withOB
+      ? `직각삼각형 $OBM$에서 $${ol("BM")}=\\dfrac{${ol("OM")}}{\\tan ${deg(30)}}=${T(mul(d, R(1, 1, 3)))}$, $${ol("OB")}=\\dfrac{${ol("OM")}}{\\sin ${deg(30)}}=${T(mul(d, R(2)))}$이다.`
+      : `직각삼각형 $OBM$에서 $${ol("BM")}=\\dfrac{${ol("OM")}}{\\tan ${deg(30)}}=${T(mul(d, R(1, 1, 3)))}$이다.`,
   ];
+  // 높이를 OA + OM 으로 쓰기 전에 — A, O, M 이 한 직선 위에 있는 까닭(r19 검토)
+  const line = `$${ol("AB")}=${ol("AC")}$, $${ol("OB")}=${ol("OC")}$이므로 두 점 $A$, $O$는 선분 $BC$의 수직이등분선 위에 있다. 따라서 세 점 $A$, $O$, $M$은 한 직선 위에 있다.`;
   if (row.ask === "S" || row.ask === "L") {
     const d = R(row.d);
     const side = mul(d, R(2, 1, 3));
@@ -315,6 +335,7 @@ function eqItem(row: EqRow): Built {
         [
           ...why,
           ...by(d),
+          line,
           `$${ol("BC")}=2${ol("BM")}=${T(side)}$이고, 높이는 $${ol("AM")}=${ol("OA")}+${ol("OM")}=${T(h)}$이다.`,
           `따라서 $\\triangle ABC=\\dfrac{1}{2}\\times${T(side)}\\times${T(h)}=${T(ans)}$이다.`,
         ],
@@ -336,7 +357,7 @@ function eqItem(row: EqRow): Built {
       `${head} $${ol("OM")}=${row.d}$일 때, 삼각형 $ABC$의 둘레의 길이를 구하시오.`,
       [
         ...why,
-        ...by(d),
+        ...by(d, false),
         `$${ol("BC")}=2${ol("BM")}=${T(side)}$이므로 둘레의 길이는 $3\\times${T(side)}=${T(ans)}$이다.`,
       ],
       { fig: eqFig("OM", d) },
@@ -385,6 +406,7 @@ function eqItem(row: EqRow): Built {
     [
       ...why,
       `$${ol("OM")}=d$라 하면 직각삼각형 $OBM$에서 $${ol("BM")}=\\dfrac{d}{\\tan ${deg(30)}}=\\sqrt{3}d$, $${ol("OB")}=\\dfrac{d}{\\sin ${deg(30)}}=2d$이다.`,
+      line,
       `$${ol("BC")}=2\\sqrt{3}d$, 높이 $${ol("AM")}=${ol("OA")}+${ol("OM")}=3d$이므로 $\\triangle ABC=\\dfrac{1}{2}\\times2\\sqrt{3}d\\times3d=3\\sqrt{3}d^{2}$이다.`,
       `$3\\sqrt{3}d^{2}=${T(S)}$에서 $d^{2}=${T(d2)}$이고, $d>0$이므로 $${ol("OM")}=${T(ans)}$이다.`,
     ],
@@ -392,7 +414,91 @@ function eqItem(row: EqRow): Built {
   );
 }
 
+const eqdHead = (mon: number, given: string) =>
+  `삼각형 $ABC$가 원 $O$에 내접한다. 점 $O$에서 두 변 $AB$, $AC$에 내린 수선의 발을 각각 $M$, $N$이라 하자. $${ol("OM")}=${ol("ON")}$, $\\angle MON=${deg(mon)}$이고 ${given}일 때,`;
+const eqdWhy = (mon: number) => {
+  const A = 180 - mon;
+  return [
+    `원의 중심에서 같은 거리에 있는 두 현의 길이는 같으므로 $${ol("AB")}=${ol("AC")}$이다.`,
+    `사각형 $AMON$에서 $\\angle A=${deg(360)}-${deg(90)}-${deg(90)}-${deg(mon)}=${deg(A)}$이다.`,
+    `$\\triangle OAM\\equiv\\triangle OAN$(RHS 합동)이므로 $\\angle OAM=\\dfrac{1}{2}\\angle A=${deg(A / 2)}$이다.`,
+  ];
+};
+
+/** 넓이를 주고 OM 을 묻는다 — AM = x 로 두면 넓이 = ½ × 2x × 2x × sin A */
+function eqdFromS(row: { mon: 60; S: Rad }): Built {
+  const A = 180 - row.mon;
+  const hA = (A / 2) as Sp;
+  const S = row.S;
+  // AM = x 일 때 OM = x tan(½A) · 넓이 = k x² 에서 x
+  const om = (k: Rad, half: Sp) => mul(root(div(S, k)), tanD(half));
+  const x2 = div(S, mul(R(2), sinA(A)));
+  const x = root(x2);
+  const ans = mul(x, tanD(hA));
+  return bw(
+    `eqd|${row.mon}|S${T(S)}`,
+    "eqd",
+    ans,
+    [
+      {
+        name: "∠A를 ∠MON으로 봄",
+        x: om(mul(R(2), sinA(row.mon)), (row.mon / 2) as Sp),
+      },
+      { name: "반지름(OA)을 답함", x: div(x, cosD(hA)) },
+      { name: "AB를 AM으로 봄", x: om(mul(R(1, 2), sinA(A)), hA) },
+      { name: "½을 빠뜨림", x: om(mul(R(4), sinA(A)), hA) },
+    ],
+    "∠A를 ∠MON으로 봄",
+    `${eqdHead(row.mon, `삼각형 $ABC$의 넓이가 $${T(S)}$`)} 선분 $OM$의 길이를 구하시오.`,
+    [
+      ...eqdWhy(row.mon),
+      `$${ol("AM")}=x$라 하면 $${ol("AB")}=${ol("AC")}=2x$이므로 $\\triangle ABC=\\dfrac{1}{2}\\times2x\\times2x\\times${sx(A)}=${co(mul(R(2), sinA(A)), "x^{2}")}$이다.`,
+      `$${co(mul(R(2), sinA(A)), "x^{2}")}=${T(S)}$에서 $x^{2}=${T(x2)}$이고, $x>0$이므로 $x=${T(x)}$이다.`,
+      `직각삼각형 $OAM$에서 $${ol("OM")}=${ol("AM")}\\tan ${deg(hA)}=${T(x)}\\times${T(tanD(hA))}=${T(ans)}$이다.`,
+    ],
+    { fig: eqdFig(A) },
+  );
+}
+
+/** 반지름을 주고 둘레를 묻는다 — A 에서 BC 에 내린 수선이 ∠A 를 이등분한다 */
+function eqdPerimeter(row: { mon: 120 | 90 | 60; r: number }): Built {
+  const A = 180 - row.mon;
+  const hA = (A / 2) as Sp;
+  const r = R(row.r);
+  const sideOf = (ang: number) => {
+    const ab = mul(r, cosD((ang / 2) as Sp), R(2));
+    const bc = mul(ab, sinA(ang / 2), R(2));
+    return { ab, bc };
+  };
+  const { ab, bc } = sideOf(A);
+  const am = mul(ab, R(1, 2));
+  const ans = add(mul(ab, R(2)), bc);
+  const w = sideOf(row.mon);
+  return bw(
+    `eqd|${row.mon}|r${row.r}|L`,
+    "eqd",
+    ans,
+    [
+      { name: "∠A를 ∠MON으로 봄", x: add(mul(w.ab, R(2)), w.bc) },
+      { name: "AB를 AM으로 봄", x: add(mul(am, R(2)), bc) },
+      { name: "BC를 BH로 봄", x: add(mul(ab, R(2)), mul(bc, R(1, 2))) },
+      { name: "세 변을 모두 AB로 봄", x: mul(ab, R(3)) },
+    ],
+    "∠A를 ∠MON으로 봄",
+    `${eqdHead(row.mon, `원 $O$의 반지름의 길이가 $${row.r}$`)} 삼각형 $ABC$의 둘레의 길이를 구하시오.`,
+    [
+      ...eqdWhy(row.mon),
+      `직각삼각형 $OAM$에서 $${ol("AM")}=${ol("OA")}\\cos ${deg(hA)}=${row.r}\\times${T(cosD(hA))}=${T(am)}$이므로 $${ol("AB")}=${ol("AC")}=${T(ab)}$이다.`,
+      `점 $A$에서 변 $BC$에 내린 수선의 발을 $H$라 하자. 이등변삼각형의 꼭짓점에서 밑변에 내린 수선은 꼭지각을 이등분하므로 $\\angle BAH=${deg(hA)}$이다. 따라서 $${ol("BH")}=${T(ab)}\\times\\sin ${deg(hA)}=${T(mul(bc, R(1, 2)))}$, $${ol("BC")}=${T(bc)}$이다.`,
+      `따라서 둘레의 길이는 $${T(ab)}+${T(ab)}+${T(bc)}=${T(ans)}$이다.`,
+    ],
+    { fig: eqdFig(A) },
+  );
+}
+
 function eqdItem(row: Extract<EqRow, { kind: "eqd" }>): Built {
+  if ("S" in row) return eqdFromS(row);
+  if ("r" in row && row.ask === "L") return eqdPerimeter(row);
   const A = 180 - row.mon;
   const hA = (A / 2) as Sp;
   const byR = "r" in row;
@@ -449,11 +555,9 @@ function eqdItem(row: Extract<EqRow, { kind: "eqd" }>): Built {
     mis,
     // ∠MON = 90° 이면 ∠A 도 90° — 그 실수는 정답과 같아 실수가 아니다
     row.mon === 90 ? "AB를 AM으로 봄" : "∠A를 ∠MON으로 봄",
-    `삼각형 $ABC$가 원 $O$에 내접한다. 점 $O$에서 두 변 $AB$, $AC$에 내린 수선의 발을 각각 $M$, $N$이라 하자. $${ol("OM")}=${ol("ON")}$, $\\angle MON=${deg(row.mon)}$이고 ${given}일 때, 삼각형 $ABC$의 넓이를 구하시오.`,
+    `${eqdHead(row.mon, given)} 삼각형 $ABC$의 넓이를 구하시오.`,
     [
-      `원의 중심에서 같은 거리에 있는 두 현의 길이는 같으므로 $${ol("AB")}=${ol("AC")}$이다.`,
-      `사각형 $AMON$에서 $\\angle A=${deg(360)}-${deg(90)}-${deg(90)}-${deg(row.mon)}=${deg(A)}$이다.`,
-      `$\\triangle OAM\\equiv\\triangle OAN$(RHS 합동)이므로 $\\angle OAM=\\dfrac{1}{2}\\angle A=${deg(hA)}$이다.`,
+      ...eqdWhy(row.mon),
       amLine,
       `따라서 $\\triangle ABC=\\dfrac{1}{2}\\times${T(ab)}\\times${T(ab)}\\times${sx(A)}=${T(ans)}$이다.`,
     ],
@@ -477,11 +581,13 @@ const ARC_ROWS: readonly ArcRow[] = [
   { kind: "fold", given: "arc", v: R(6) },
   { kind: "ring", ask: "S", ac: 2, cd: 6 },
   { kind: "ring", ask: "S", ac: 3, cd: 2 },
-  { kind: "ring", ask: "S", ac: 1, cd: 4 },
+  // AC=1 이면 곱하기가 하는 일이 없다(AD 만 셈해도 맞음) — 3 으로(r19 검토)
+  { kind: "ring", ask: "S", ac: 3, cd: 4 },
   { kind: "ring", ask: "S", ac: 4, cd: 6 },
   { kind: "ring", ask: "R", r: 3, ac: 2, cd: 4 },
   { kind: "ring", ask: "R", r: 5, ac: 1, cd: 6 },
-  { kind: "ring", ask: "R", r: 2, ac: 3, cd: 2 },
+  // AC · CD 가 넓이 문항(3|2)과 같았다 — 4 · 2 와 작은 원 3 으로(r19 검토)
+  { kind: "ring", ask: "R", r: 3, ac: 4, cd: 2 },
   { kind: "ring", ask: "R", r: 4, ac: 2, cd: 2 },
 ];
 
@@ -507,7 +613,8 @@ function foldItem(row: Extract<ArcRow, { kind: "fold" }>): Built {
           [
             piMis("∠AOB를 60°로 봄", mul(r, R(1, 3))),
             piMis("긴 호의 길이를 답함", mul(r, R(4, 3))),
-            piMis("반원의 호로 봄", r),
+            // 반원의 호와 긴 호는 짧은 호보다 길어 둘 다 풀지 않고 지워진다 — 반원 쪽을 반지름 대신 AM 을 쓴 실수로(r19 검토)
+            piMis("반지름 대신 AM을 씀", mul(r, R(1, 3, 3))),
             piMis("∠AOB를 90°로 봄", mul(r, R(1, 2))),
           ],
           "∠AOB를 60°로 봄",
@@ -659,12 +766,12 @@ function ringItem(row: Extract<ArcRow, { kind: "ring" }>): Built {
           piMis("CD × AD로 셈", R(cd * ad)),
         ],
         "AC × CD로 셈",
-        `${head} 두 원 사이의 넓이를 구하시오.`,
+        `${head} 두 원 사이의 부분의 넓이를 구하시오.`,
         [
           mLine,
           `큰 원, 작은 원의 반지름의 길이를 각각 $R$, $r$이라 하면 $R^{2}=${ol("OM")}^{2}+${ol("AM")}^{2}$, $r^{2}=${ol("OM")}^{2}+${ol("CM")}^{2}$이다.`,
           `$R^{2}-r^{2}=${ol("AM")}^{2}-${ol("CM")}^{2}=(${ol("AM")}+${ol("CM")})(${ol("AM")}-${ol("CM")})=${ol("AD")}\\times${ol("AC")}=${ad}\\times${ac}=${ac * ad}$이다.`,
-          `따라서 두 원 사이의 넓이는 $\\pi R^{2}-\\pi r^{2}=${piT(ans)}$이다.`,
+          `따라서 두 원 사이의 부분의 넓이는 $\\pi R^{2}-\\pi r^{2}=${piT(ans)}$이다.`,
         ],
         { ansTex: piT(ans), fig: ringFig(row) },
       ),
@@ -682,9 +789,16 @@ function ringItem(row: Extract<ArcRow, { kind: "ring" }>): Built {
         name: "OM을 작은 원의 반지름으로 봄",
         x: root(R(row.r ** 2 + am * am)),
       },
-      { name: "AM을 AC로 봄", x: root(R(om2 + ac * ac)) },
+      // 큰 원의 반지름은 작은 원의 반지름보다 크다 — 그보다 작거나 같은 값은 풀지 않고 지워진다(r19 검토)
+      ...(om2 + ac * ac > row.r ** 2
+        ? [{ name: "AM을 AC로 봄", x: root(R(om2 + ac * ac)) }]
+        : []),
       { name: "AM을 AD로 봄", x: root(R(om2 + ad * ad)) },
       { name: "반지름의 제곱을 답함", x: R(R2) },
+      {
+        name: "OM²을 구할 때 빼지 않고 더함",
+        x: root(R(row.r ** 2 + cm * cm + am * am)),
+      },
     ],
     "OM을 작은 원의 반지름으로 봄",
     `${head} 작은 원의 반지름의 길이가 $${row.r}$일 때, 큰 원의 반지름의 길이를 구하시오.`,
