@@ -4,5 +4,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { contraDivisor } from "./contra-divisor";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20214", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20214",
+  specs: [contraDivisor],
+};
