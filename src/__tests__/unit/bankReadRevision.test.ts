@@ -765,7 +765,7 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
     const legacy = vi.fn(async () => 42);
     await publicRead(legacy);
     await publicRead(legacy);
-    expect(legacy).toHaveBeenCalledTimes(2);
+    expect(legacy).toHaveBeenCalledTimes(1);
   });
 
   it("falls back on a classifier-version mismatch and rejects incomplete/catalog-tampered installs", async () => {

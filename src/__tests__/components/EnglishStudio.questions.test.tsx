@@ -40,7 +40,7 @@ beforeEach(() => {
   installDialogShim();
   Element.prototype.scrollIntoView = vi.fn();
   server.use(
-    // 처음 서는 출처는 지문 문항 은행이다(`EnglishBankExamBuilder.test.tsx` 가 본다) — 여기서는 저장된 세트로 바꿔 쓴다
+    // 메뉴로 들어가면 지문 문항 은행이다(`EnglishBankExamBuilder.test.tsx` 가 본다) — 여기서는 «내 시험지»의 세트에서 시작한다
     http.get(ENGLISH_BANK_SHEET_PATHS.scopes, () =>
       HttpResponse.json({ data: { items: [] } }),
     ),
@@ -71,19 +71,14 @@ beforeEach(() => {
 afterEach(async () => {
   await import("@/components/english/EnglishExamOutput");
 });
-const chooseSets = async () =>
-  fireEvent.click(
-    await screen.findByRole("button", { name: "저장된 문제 세트" }),
-  );
 async function compose() {
-  await chooseSets();
-  // 1단계 «범위 고르기»는 화면에 펴져 있다 — 체크하면 바로 구성표에 들어간다(적용 단추 없음).
-  fireEvent.change(await screen.findByLabelText("학년·과정"), {
-    target: { value: "" },
-  });
+  // 영어 «내 시험지»의 세트 줄 [시험지 만들기] — 그 세트가 미리 골라져 있다(원장님 2026-12-26)
   fireEvent.click(
-    screen.getByRole("checkbox", { name: new RegExp(item.title) }),
+    await screen.findByRole("button", { name: `${item.title} 시험지 만들기` }),
   );
+  expect(
+    await screen.findByRole("checkbox", { name: new RegExp(item.title) }),
+  ).toBeChecked();
   fireEvent.change(screen.getByLabelText(`${item.title} 구성 수`), {
     target: { value: "1" },
   });
@@ -101,7 +96,7 @@ describe("English bank workspace integration", () => {
     expect(isEnglishPanelView("english-questions")).toBe(true);
     render(
       <Harness
-        initialView="english-questions"
+        initialView="english-library"
         log={makeLog()}
         allowedMenus={["english-library"]}
       />,
@@ -123,7 +118,7 @@ describe("English bank workspace integration", () => {
       "today-english-exam",
       ENGLISH_MOCK_EXAMS.find((x) => x.id !== set.examId)!.id,
     );
-    render(<Harness initialView="english-questions" log={makeLog()} />);
+    render(<Harness initialView="english-library" log={makeLog()} />);
     await compose();
     fireEvent.click(
       await screen.findByRole("button", { name: "원본 세트 열기" }),
@@ -136,19 +131,11 @@ describe("English bank workspace integration", () => {
   it("shows an empty bank even before the first exam is registered", async () => {
     server.use(
       http.get("/api/english/exams", () => HttpResponse.json({ data: [] })),
-      http.get("/api/english/questions/scopes", () =>
-        HttpResponse.json({
-          data: { items: [], total: 0 },
-        }),
-      ),
     );
     render(<Harness initialView="english-questions" log={makeLog()} />);
-    await chooseSets();
-    // 1단계 화면 그대로 — 구성표가 «고를 범위 없음»을 말한다.
+    // 1단계 화면 그대로 — 시험이 없어도 은행에서 담을 수 있다.
     expect(
-      await screen.findByText(
-        "선택할 출제 범위가 없습니다. 등록된 자료를 확인해 주세요.",
-      ),
+      await screen.findByRole("region", { name: "범위 고르기" }),
     ).toBeVisible();
     expect(
       screen.queryByRole("heading", { name: "첫 시험을 등록해 주세요" }),
@@ -183,7 +170,7 @@ describe("시험지 만들기 — 계정 저장", () => {
     const cloud = libraryRoutes();
     const view = render(
       <Harness
-        initialView="english-questions"
+        initialView="english-library"
         log={makeLog()}
         allowedMenus={["english-library"]}
         storageScope="owner-a"
@@ -233,7 +220,7 @@ describe("시험지 만들기 — 계정 저장", () => {
     const cloud = libraryRoutes();
     render(
       <Harness
-        initialView="english-questions"
+        initialView="english-library"
         log={makeLog()}
         allowedMenus={["english-library"]}
       />,

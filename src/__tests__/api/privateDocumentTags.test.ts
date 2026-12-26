@@ -38,6 +38,14 @@ describe("bounded tag projection", () => {
     );
   });
 
+  it("영어 시험지의 태그도 읽는다 — 영어 «내 시험지»의 시험 종류 거르기", async () => {
+    const english = { ...draft, id: "en1", kind: "englishDraft" };
+    query.mockResolvedValue([{ ...english, tag: "단원TEST" }]);
+    expect([...(await listDocumentTags([english]))]).toEqual([
+      [workflowDocumentKey(english), "단원TEST"],
+    ]);
+  });
+
   it("does not query for kinds without tags and rejects unbounded input", async () => {
     expect(
       (await listDocumentTags([{ ...draft, kind: "extraction" }])).size,

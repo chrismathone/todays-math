@@ -4,9 +4,11 @@
 import type { ReactNode } from "react";
 
 import type { ExamBuilderOutputProps } from "@/components/exam-builder/types";
+import SheetTagPicker from "@/components/unified/print/SheetTagPicker";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
 import { bankSheetKey } from "@/contracts/englishBankSheet.contract";
+import type { SheetTag } from "@/contracts/sheetTag.contract";
 
 import {
   bankSheetProblems,
@@ -22,8 +24,10 @@ export default function EnglishBankExamOutput({
   onStep,
   options,
   meta,
+  tag,
   setOptions,
   setMeta,
+  setTag,
   notice,
   saveStatus,
   libraryLabel,
@@ -32,8 +36,11 @@ export default function EnglishBankExamOutput({
 }: ExamBuilderOutputProps<EnglishBankSheetQuestion> & {
   options: PrintOptions;
   meta: PrintMeta;
+  /** «시험 종류» — 수학과 같은 부품 · 같은 목록. 문제지와 정답지의 머리에 같이 찍힌다 */
+  tag: SheetTag | null;
   setOptions: (patch: Partial<PrintOptions>) => void;
   setMeta: (patch: Partial<PrintMeta>) => void;
+  setTag: (tag: SheetTag | null) => void;
   notice?: ReactNode;
   saveStatus?: string;
   libraryLabel?: string;
@@ -57,6 +64,10 @@ export default function EnglishBankExamOutput({
       onGoToStep={(step) => onStep(step === "upload" ? "scope" : "review")}
       builder={{
         headerTitle: "시험지 만들기",
+        sheetTag: tag,
+        settingsSlots: {
+          metaTop: <SheetTagPicker value={tag} onChange={setTag} />,
+        },
         stepNavigation: {
           label: "시험지 만들기 단계 이동",
           items: [

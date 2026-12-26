@@ -13,7 +13,7 @@ import {
   uniq,
   view,
 } from "./common2Shared";
-import { range } from "./core";
+import { range, once } from "./core";
 import {
   choose,
   countWords,
@@ -85,10 +85,11 @@ const eventSet = events(
   "ps-event-as-set",
   "사건을 집합으로 나타내기",
   "표본공간에서 조건에 알맞은 원소를 모두 찾습니다.",
-  rowsOf([range(6, 20), range(0, CONDITIONS.length - 1)], ([n, i]) => {
-    const c = CONDITIONS[i];
-    return fits(n, c) && among(n, c).length <= 8 && thin(2, n, i);
-  }),
+  () =>
+    rowsOf([range(6, 20), range(0, CONDITIONS.length - 1)], ([n, i]) => {
+      const c = CONDITIONS[i];
+      return fits(n, c) && among(n, c).length <= 8 && thin(2, n, i);
+    }),
   ([n, i]) =>
     view(
       `${cards(n)} 다음 수가 나오는 사건을 집합으로 나타내시오.`,
@@ -101,29 +102,31 @@ const eventSet = events(
 const members = (bits: number) =>
   range(1, 12).filter((x) => (bits >> (x - 1)) & 1);
 /** 겉보기에 고르게 흩어진 두 부분집합의 짝. */
-const PAIRS = range(0, 400)
-  .map((i) => {
-    const n = 6 + (i % 5);
-    const a = range(1, n).filter(
-      (x) => (x * 7 + i * 5 + ((i * x) % 11)) % 5 < 2,
-    );
-    const b = range(1, n).filter(
-      (x) => (x * 5 + i * 3 + ((i * x) % 7)) % 7 < 3,
-    );
-    return [n, a, b] as const;
-  })
-  .filter(
-    ([, a, b]) =>
-      a.length > 1 &&
-      b.length > 1 &&
-      a.length < 6 &&
-      b.length < 6 &&
-      String(a) !== String(b),
-  )
-  .filter(
-    (v, i, all) =>
-      all.findIndex((x) => JSON.stringify(x) === JSON.stringify(v)) === i,
-  );
+const PAIRS = once(() =>
+  range(0, 400)
+    .map((i) => {
+      const n = 6 + (i % 5);
+      const a = range(1, n).filter(
+        (x) => (x * 7 + i * 5 + ((i * x) % 11)) % 5 < 2,
+      );
+      const b = range(1, n).filter(
+        (x) => (x * 5 + i * 3 + ((i * x) % 7)) % 7 < 3,
+      );
+      return [n, a, b] as const;
+    })
+    .filter(
+      ([, a, b]) =>
+        a.length > 1 &&
+        b.length > 1 &&
+        a.length < 6 &&
+        b.length < 6 &&
+        String(a) !== String(b),
+    )
+    .filter(
+      (v, i, all) =>
+        all.findIndex((x) => JSON.stringify(x) === JSON.stringify(v)) === i,
+    ),
+);
 const OPERATIONS: readonly (readonly [
   (t: boolean) => string,
   (a: boolean, b: boolean) => boolean,
@@ -145,15 +148,16 @@ const eventOperations = events(
   "ps-event-operations",
   "합사건, 곱사건, 여사건 구하기",
   "합사건은 합집합, 곱사건은 교집합, 여사건은 여집합과 같은 방법으로 구합니다.",
-  rowsOf([range(0, 5), range(0, PAIRS.length - 1)], ([o, i]) => {
-    const [n, a, b] = PAIRS[i];
-    const size = range(1, n).filter((x) =>
-      OPERATIONS[o][1](a.includes(x), b.includes(x)),
-    ).length;
-    return size > 0 && size < n && thin(8, o, i);
-  }),
+  () =>
+    rowsOf([range(0, 5), range(0, PAIRS().length - 1)], ([o, i]) => {
+      const [n, a, b] = PAIRS()[i];
+      const size = range(1, n).filter((x) =>
+        OPERATIONS[o][1](a.includes(x), b.includes(x)),
+      ).length;
+      return size > 0 && size < n && thin(8, o, i);
+    }),
   ([o, i]) => {
-    const [n, a, b] = PAIRS[i];
+    const [n, a, b] = PAIRS()[i];
     return view(
       `표본공간 $${setName("S", roster(range(1, n), true), true)}$의 다음 두 사건 ${it("A")}, ${it("B")}에 대하여 사건 $${OPERATIONS[o][0](true)}$를 구하시오.`,
       (t) =>
@@ -187,16 +191,17 @@ const exclusiveCount = events(
   "ps-event-exclusive-count",
   "배반사건의 개수 구하기",
   "사건 A에 속하지 않는 원소로만 이루어진 부분집합의 개수를 구합니다.",
-  rowsOf([range(4, 9), range(1, 300)], ([n, bits]) => {
-    const a = members(bits);
-    return (
-      bits < 2 ** n &&
-      a.length > 0 &&
-      a.length < n - 1 &&
-      a.length < 5 &&
-      thin(4, n, bits)
-    );
-  }),
+  () =>
+    rowsOf([range(4, 9), range(1, 300)], ([n, bits]) => {
+      const a = members(bits);
+      return (
+        bits < 2 ** n &&
+        a.length > 0 &&
+        a.length < n - 1 &&
+        a.length < 5 &&
+        thin(4, n, bits)
+      );
+    }),
   ([n, bits]) =>
     view(
       `표본공간 $${setName("S", roster(range(1, n), true), true)}$의 사건 중에서 다음 사건 ${it("A")}와 서로 배반인 사건의 개수를 구하시오.`,
@@ -208,35 +213,37 @@ const exclusiveCount = events(
 );
 const PAIR_NAMES = ["A와 B", "B와 C", "A와 C"];
 const pairName = wordAnswer(...PAIR_NAMES);
-const TRIPLES = range(0, 900)
-  .map((i) =>
-    [3, 5, 7].map((k, j) =>
-      range(1, 9).filter(
-        (x) =>
-          (x * k + i * (j + 2) + ((i * x) % (k + 4))) % 5 < 1 + ((i + j) % 2),
+const TRIPLES = once(() =>
+  range(0, 900)
+    .map((i) =>
+      [3, 5, 7].map((k, j) =>
+        range(1, 9).filter(
+          (x) =>
+            (x * k + i * (j + 2) + ((i * x) % (k + 4))) % 5 < 1 + ((i + j) % 2),
+        ),
       ),
+    )
+    .filter(
+      (s) =>
+        s.every((v) => v.length > 1 && v.length < 5) &&
+        [
+          [0, 1],
+          [1, 2],
+          [0, 2],
+        ].filter(([a, b]) => s[a].every((x) => !s[b].includes(x))).length === 1,
+    )
+    .filter(
+      (v, i, all) =>
+        all.findIndex((x) => JSON.stringify(x) === JSON.stringify(v)) === i,
     ),
-  )
-  .filter(
-    (s) =>
-      s.every((v) => v.length > 1 && v.length < 5) &&
-      [
-        [0, 1],
-        [1, 2],
-        [0, 2],
-      ].filter(([a, b]) => s[a].every((x) => !s[b].includes(x))).length === 1,
-  )
-  .filter(
-    (v, i, all) =>
-      all.findIndex((x) => JSON.stringify(x) === JSON.stringify(v)) === i,
-  );
+);
 const exclusivePair = events(
   "ps-event-exclusive-pair",
   "서로 배반인 두 사건 찾기",
   "곱사건이 공사건인 두 사건을 찾습니다.",
-  range(0, Math.min(TRIPLES.length, 150) - 1).map((i) => [i]),
+  () => range(0, Math.min(TRIPLES().length, 150) - 1).map((i) => [i]),
   ([i]) => {
-    const s = TRIPLES[i];
+    const s = TRIPLES()[i];
     return view(
       `다음 세 사건 ${it("A")}, ${it("B")}, ${it("C")} 중에서 서로 배반인 두 사건을 찾으시오.`,
       (t) =>
@@ -279,9 +286,10 @@ const cardProbability = meaning(
   "ps-probability-of-number-card",
   "수학적 확률 구하기",
   "일어날 수 있는 모든 경우의 수에 대한 사건이 일어나는 경우의 수의 비율을 구합니다.",
-  rowsOf([range(8, 30), range(0, CONDITIONS.length - 1)], ([n, i]) => {
-    return fits(n, CONDITIONS[i]) && thin(4, n, i);
-  }),
+  () =>
+    rowsOf([range(8, 30), range(0, CONDITIONS.length - 1)], ([n, i]) => {
+      return fits(n, CONDITIONS[i]) && thin(4, n, i);
+    }),
   ([n, i]) =>
     view(
       `${cards(n)} 다음 수가 나올 확률을 구하시오.`,
@@ -321,31 +329,32 @@ const DICE: readonly (readonly [
   [(_, t) => `a${GE(t)}b`, (a, b) => a >= b],
   [(k) => `a=${k}b`, (a, b, k) => a === k * b],
 ];
-const GRID = rowsOf([range(1, 6), range(1, 6)]);
+const GRID = once(() => rowsOf([range(1, 6), range(1, 6)]));
 const diceProbability = meaning(
   "ps-probability-two-dice",
   "주사위를 두 번 던질 때의 확률",
   "순서쌍을 빠짐없이 세어 전체 경우의 수 36으로 나눕니다.",
-  rowsOf([range(0, 11), range(-3, 30)], ([kind, k]) => {
-    const size = GRID.filter(([a, b]) => DICE[kind][1](a, b, k)).length;
-    return (
-      size > 0 &&
-      size < 36 &&
-      (kind < 3 || kind > 4 || (kind === 4 ? k > 0 : true)) &&
-      (kind !== 6 || (k > 2 && k < 13)) &&
-      (kind !== 7 || k > 11) &&
-      (kind !== 10 || k === 0) &&
-      (kind !== 11 || (k > 0 && k < 4)) &&
-      ((kind !== 6 && kind !== 7) || k % 3 !== 1)
-    );
-  }),
+  () =>
+    rowsOf([range(0, 11), range(-3, 30)], ([kind, k]) => {
+      const size = GRID().filter(([a, b]) => DICE[kind][1](a, b, k)).length;
+      return (
+        size > 0 &&
+        size < 36 &&
+        (kind < 3 || kind > 4 || (kind === 4 ? k > 0 : true)) &&
+        (kind !== 6 || (k > 2 && k < 13)) &&
+        (kind !== 7 || k > 11) &&
+        (kind !== 10 || k === 0) &&
+        (kind !== 11 || (k > 0 && k < 4)) &&
+        ((kind !== 6 && kind !== 7) || k % 3 !== 1)
+      );
+    }),
   ([kind, k]) =>
     view(
       "한 개의 주사위를 두 번 던져 나오는 눈의 수를 차례로 $a$, $b$라 할 때, 다음을 만족시킬 확률을 구하시오.",
       (t) => DICE[kind][0](k, t),
       () =>
         numberAnswer(
-          GRID.filter(([a, b]) => DICE[kind][1](a, b, k)).length,
+          GRID().filter(([a, b]) => DICE[kind][1](a, b, k)).length,
           36,
         ),
       (answer) => {
@@ -408,16 +417,17 @@ const ballProbability = meaning(
   "공을 동시에 꺼낼 때의 확률",
   "조합을 이용하여 전체 경우의 수와 사건이 일어나는 경우의 수를 각각 구합니다.",
   // [흰 공, 검은 공, 꺼내는 수, 흰 공의 수]
-  rowsOf(
-    [range(2, 6), range(2, 6), [2, 3, 4], range(0, 4)],
-    ([w, b, r, k]) =>
-      w + b <= 10 &&
-      k <= r &&
-      k <= w &&
-      r - k <= b &&
-      r < w + b - 1 &&
-      thin(2, w, b, r, k),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 6), range(2, 6), [2, 3, 4], range(0, 4)],
+      ([w, b, r, k]) =>
+        w + b <= 10 &&
+        k <= r &&
+        k <= w &&
+        r - k <= b &&
+        r < w + b - 1 &&
+        thin(2, w, b, r, k),
+    ),
   ([w, b, r, k]) =>
     view(
       `${BAG} 임의로 $${r}$개의 공을 동시에 꺼낼 때, ${
@@ -475,14 +485,15 @@ const lineupProbability = meaning(
   "ps-probability-lineup",
   "일렬로 나열할 때의 확률",
   "순열을 이용하여 전체 경우의 수와 사건이 일어나는 경우의 수를 각각 구합니다.",
-  rowsOf(
-    [range(0, 3), range(3, 7), range(0, 5), range(1, 6)],
-    ([kind, n, i, j]) =>
-      i < j &&
-      j < n &&
-      (n > 3 || kind !== 1) &&
-      thin(n > 4 ? 3 : 1, kind, n, i, j),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), range(3, 7), range(0, 5), range(1, 6)],
+      ([kind, n, i, j]) =>
+        i < j &&
+        j < n &&
+        (n > 3 || kind !== 1) &&
+        thin(n > 4 ? 3 : 1, kind, n, i, j),
+    ),
   ([kind, n, i, j]) =>
     view(
       `다음 문자를 임의로 일렬로 나열할 때, ${LINEUPS[kind][0](`$${LETTERS[i]}$`, `$${LETTERS[j]}$`)} 확률을 구하시오.`,
@@ -522,13 +533,14 @@ const statistical = meaning(
   "ps-statistical-probability",
   "통계적 확률 구하기",
   "시행 횟수를 충분히 크게 하였을 때의 상대도수를 통계적 확률로 생각합니다.",
-  rowsOf(
-    [[0, 1, 2], [200, 250, 300, 400, 500, 600, 800, 1000], range(1, 19)],
-    ([kind, n, k]) =>
-      (n * k) % 20 === 0 &&
-      (kind === 2 ? k < 3 : k > 6 && k < 17) &&
-      thin(kind === 2 ? 1 : 3, kind, n, k),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1, 2], [200, 250, 300, 400, 500, 600, 800, 1000], range(1, 19)],
+      ([kind, n, k]) =>
+        (n * k) % 20 === 0 &&
+        (kind === 2 ? k < 3 : k > 6 && k < 17) &&
+        thin(kind === 2 ? 1 : 3, kind, n, k),
+    ),
   ([kind, n, k]) => {
     const [ask, all, good, unit] = SAMPLES[kind];
     return view(
@@ -713,10 +725,10 @@ const quarters = (list: readonly number[]) =>
       ([x, y, z]) => x + y + z <= D,
     ).map(([x, y, z]) => [x, y, z, D - x - y - z]),
   );
-const GENERAL = quarters([6, 8, 9, 10, 12]).filter((w) =>
-  w.every((x) => x > 0),
+const GENERAL = once(() =>
+  quarters([6, 8, 9, 10, 12]).filter((w) => w.every((x) => x > 0)),
 );
-const APART = quarters([6, 8, 9, 10, 12]).filter((w) => w[1] === 0);
+const APART = once(() => quarters([6, 8, 9, 10, 12]).filter((w) => w[1] === 0));
 
 const additionRule = relation(
   addition,
@@ -729,7 +741,7 @@ const additionRule = relation(
     [[A, B, AUB], AB],
     [[A, AB, AUB], B],
   ],
-  GENERAL,
+  GENERAL(),
   7,
 );
 const additionExclusive = relation(
@@ -745,7 +757,7 @@ const additionExclusive = relation(
     [[A, B], ACBC],
     [[AC, AUB], B],
   ],
-  APART,
+  APART(),
   3,
 );
 const complement = relation(
@@ -764,22 +776,25 @@ const complement = relation(
     [[AC, ACB], ACBC],
     [[A, B, ACBC], AB],
   ],
-  GENERAL,
+  GENERAL(),
   11,
 );
-const RULES = [1, 2, 3, 4, 5, 6, 7].flatMap((a) =>
-  range(a + 1, 8).flatMap((b) => (a > 1 && b % a ? [[a, b]] : [])),
+const RULES = once(() =>
+  [1, 2, 3, 4, 5, 6, 7].flatMap((a) =>
+    range(a + 1, 8).flatMap((b) => (a > 1 && b % a ? [[a, b]] : [])),
+  ),
 );
 const additionCards = addition(
   "ps-addition-number-card",
   "두 배수 조건 중 적어도 하나를 만족시킬 확률",
   "각 배수의 개수의 합에서 공배수의 개수를 뺀 뒤 전체 개수로 나눕니다.",
-  rowsOf([range(12, 40), range(0, RULES.length - 1)], ([n, i]) => {
-    const [, b] = RULES[i];
-    return 2 * b <= n && thin(2, n, i);
-  }),
+  () =>
+    rowsOf([range(12, 40), range(0, RULES().length - 1)], ([n, i]) => {
+      const [, b] = RULES()[i];
+      return 2 * b <= n && thin(2, n, i);
+    }),
   ([n, i]) => {
-    const [a, b] = RULES[i];
+    const [a, b] = RULES()[i];
     return view(
       `${cards(n)} 다음 수가 나올 확률을 구하시오.`,
       (t) => sentence(`${a}의 배수 또는 ${b}의 배수`, t),
@@ -803,11 +818,12 @@ const atLeastOne = addition(
   "적어도 한 개가 나올 확률",
   "여사건은 하나도 나오지 않는 사건이므로 1에서 그 확률을 뺍니다.",
   // [흰 공, 검은 공, 꺼내는 수]
-  rowsOf(
-    [range(2, 6), range(2, 6), [2, 3, 4], [0, 1]],
-    ([w, b, r, black]) =>
-      w + b <= 10 && r <= (black ? w : b) && thin(1, w, b, r),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 6), range(2, 6), [2, 3, 4], [0, 1]],
+      ([w, b, r, black]) =>
+        w + b <= 10 && r <= (black ? w : b) && thin(1, w, b, r),
+    ),
   ([w, b, r, black]) =>
     view(
       `${BAG} 임의로 $${r}$개의 공을 동시에 꺼낼 때, ${black ? "검은" : "흰"} 공이 적어도 한 개 나올 확률을 구하시오.`,
@@ -854,20 +870,21 @@ const conditionalValue = relation(
       [B, AC],
     ],
   ],
-  GENERAL,
+  GENERAL(),
   9,
 );
 const conditionalSets = conditional(
   "ps-conditional-sets",
   "집합으로 주어진 사건의 조건부확률 구하기",
   "조건이 되는 사건의 원소 중에서 다른 사건에도 속하는 원소의 비율을 구합니다.",
-  rowsOf([[0, 1], range(0, PAIRS.length - 1)], ([swap, i]) => {
-    const [, a, b] = PAIRS[i];
-    const both = a.filter((x) => b.includes(x)).length;
-    return both > 0 && both < (swap ? b : a).length && thin(2, swap, i);
-  }),
+  () =>
+    rowsOf([[0, 1], range(0, PAIRS().length - 1)], ([swap, i]) => {
+      const [, a, b] = PAIRS()[i];
+      const both = a.filter((x) => b.includes(x)).length;
+      return both > 0 && both < (swap ? b : a).length && thin(2, swap, i);
+    }),
   ([swap, i]) => {
-    const [n, a, b] = PAIRS[i];
+    const [n, a, b] = PAIRS()[i];
     const both = a.filter((x) => b.includes(x)).length;
     return view(
       `표본공간 $${setName("S", roster(range(1, n), true), true)}$의 각 근원사건이 일어날 가능성이 모두 같을 때, 다음 두 사건 ${it("A")}, ${it("B")}에 대하여 $${label(swap ? [A, B] : [B, A], true)}$의 값을 구하시오.`,
@@ -889,21 +906,22 @@ const conditionalCards = conditional(
   "ps-conditional-number-card",
   "뽑은 수의 조건부확률 구하기",
   "조건에 맞는 수만 모아 그중에서 다른 조건에도 맞는 수의 비율을 구합니다.",
-  rowsOf(
-    [
-      range(10, 30),
-      range(0, CONDITIONS.length - 1),
-      range(0, CONDITIONS.length - 1),
-    ],
-    ([n, i, j]) => {
-      const [c, d] = [CONDITIONS[i], CONDITIONS[j]];
-      if (c[0] === d[0] || !fits(n, c) || !fits(n, d) || !thin(70, n, i, j))
-        return false;
-      const given = among(n, c);
-      const both = given.filter((x) => holds(d, x)).length;
-      return given.length > 2 && both > 0 && both < given.length;
-    },
-  ),
+  () =>
+    rowsOf(
+      [
+        range(10, 30),
+        range(0, CONDITIONS.length - 1),
+        range(0, CONDITIONS.length - 1),
+      ],
+      ([n, i, j]) => {
+        const [c, d] = [CONDITIONS[i], CONDITIONS[j]];
+        if (c[0] === d[0] || !fits(n, c) || !fits(n, d) || !thin(70, n, i, j))
+          return false;
+        const given = among(n, c);
+        const both = given.filter((x) => holds(d, x)).length;
+        return given.length > 2 && both > 0 && both < given.length;
+      },
+    ),
   ([n, i, j]) => {
     const [c, d] = [CONDITIONS[i], CONDITIONS[j]];
     return view(
@@ -943,13 +961,14 @@ const conditionalTable = conditional(
   "표에서 조건부확률 구하기",
   "조건에 맞는 행이나 열의 합계를 분모로 놓습니다.",
   // [묻는 것(0 ~ 3 = 성별을 알 때, 4 ~ 7 = 의견을 알 때), 네 칸]
-  rowsOf(
-    [range(0, 7), range(4, 18), range(4, 18), range(4, 18), range(4, 18)],
-    ([ask, a, b, c, d]) =>
-      [24, 25, 28, 30, 32, 35, 36].includes(a + b + c + d) &&
-      new Set([a, b, c, d]).size === 4 &&
-      thin(260, ask, a, b, c, d),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 7), range(4, 18), range(4, 18), range(4, 18), range(4, 18)],
+      ([ask, a, b, c, d]) =>
+        [24, 25, 28, 30, 32, 35, 36].includes(a + b + c + d) &&
+        new Set([a, b, c, d]).size === 4 &&
+        thin(260, ask, a, b, c, d),
+    ),
   ([ask, ...v]) => {
     const [i, j] = [(ask >> 1) & 1, ask & 1];
     const byRow = ask < 4;
@@ -996,7 +1015,7 @@ const multiplicationRule = relation(
     ],
     [[A, B, [B, A]], AUB],
   ],
-  GENERAL,
+  GENERAL(),
   11,
 );
 const totalProbability = relation(
@@ -1020,18 +1039,20 @@ const totalProbability = relation(
 const COLORS = ["검은 공", "흰 공"];
 const ORDER = ["첫 번째", "두 번째", "세 번째"];
 /** 한 개씩 차례로 꺼내기 [흰, 검은, 차례(1 = 흰) …] */
-const DRAWS = [2, 3].flatMap((size) =>
-  rowsOf(
-    [range(2, 7), range(2, 7), ...Array.from({ length: size }, () => [0, 1])],
-    ([w, b, ...s]) => {
-      const white = s.filter((x) => x).length;
-      return (
-        w + b <= 10 &&
-        white <= w &&
-        size - white <= b &&
-        thin(size === 2 ? 1 : 3, w, b, ...s)
-      );
-    },
+const DRAWS = once(() =>
+  [2, 3].flatMap((size) =>
+    rowsOf(
+      [range(2, 7), range(2, 7), ...Array.from({ length: size }, () => [0, 1])],
+      ([w, b, ...s]) => {
+        const white = s.filter((x) => x).length;
+        return (
+          w + b <= 10 &&
+          white <= w &&
+          size - white <= b &&
+          thin(size === 2 ? 1 : 3, w, b, ...s)
+        );
+      },
+    ),
   ),
 );
 const drawType = (back: boolean) =>
@@ -1043,7 +1064,7 @@ const drawType = (back: boolean) =>
     back
       ? "매번 주머니의 상태가 같으므로 각 시행의 확률을 그대로 곱합니다."
       : "앞에서 꺼낸 공만큼 주머니의 공이 줄어든 상태에서 다음 확률을 구하여 곱합니다.",
-    DRAWS,
+    DRAWS(),
     ([w, b, ...s]) => {
       const every = s.every((x) => x === s[0]);
       return view(
@@ -1112,10 +1133,11 @@ const lots = multiplication(
   "ps-drawing-lots",
   "차례로 제비를 뽑을 때의 확률",
   "먼저 뽑은 사람의 결과에 따라 경우를 나누고 곱셈정리를 이용합니다.",
-  rowsOf(
-    [range(0, 4), range(5, 15), range(2, 5)],
-    ([m, n, k]) => n - k > 2 && thin(1, m, n, k),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 4), range(5, 15), range(2, 5)],
+      ([m, n, k]) => n - k > 2 && thin(1, m, n, k),
+    ),
   ([m, n, k]) =>
     view(
       `당첨 제비가 들어 있는 다음 제비 중에서 갑과 을이 이 순서대로 임의로 한 개씩 뽑을 때, ${LOTS[m][0]} 확률을 구하시오. (단, 뽑은 제비는 다시 넣지 않는다.)`,
@@ -1141,10 +1163,12 @@ const lots = multiplication(
 // ───────────────────────── 사건의 독립과 종속 ─────────────────────────
 
 /** 독립인 두 사건의 무게: 확률 i/m 과 j/n. */
-const FREE = rowsOf(
-  [range(2, 6), range(1, 5), range(2, 6), range(1, 5)],
-  ([m, i, n, j]) => i < m && j < n && q(i, m)[1] === m && q(j, n)[1] === n,
-).map(([m, i, n, j]) => [i * (n - j), i * j, (m - i) * j, (m - i) * (n - j)]);
+const FREE = once(() =>
+  rowsOf(
+    [range(2, 6), range(1, 5), range(2, 6), range(1, 5)],
+    ([m, i, n, j]) => i < m && j < n && q(i, m)[1] === m && q(j, n)[1] === n,
+  ).map(([m, i, n, j]) => [i * (n - j), i * j, (m - i) * j, (m - i) * (n - j)]),
+);
 const independentValue = relation(
   independence,
   "ps-independent-value",
@@ -1159,7 +1183,7 @@ const independentValue = relation(
     [[A, B], ACBC],
     [[AC, B], AB],
   ],
-  FREE,
+  FREE(),
   4,
 );
 const independentFind = relation(
@@ -1175,7 +1199,7 @@ const independentFind = relation(
     [[B, AUB], A],
     [[A, ACB], B],
   ],
-  FREE,
+  FREE(),
   3,
 );
 const BOND = wordAnswer("독립", "종속");
@@ -1240,30 +1264,33 @@ const decideSets = independence(
   },
 );
 /** [공통분모 m·n 의 무게…, 곱사건 대신 합사건을 주는가] */
-const DECIDE = FREE.flatMap((w, i) =>
-  [0, 1].flatMap((cup) =>
-    thin(3, i, cup)
-      ? [
-          [cup, ...w],
-          // 곱사건을 한 눈금 옮겨 종속으로.
-          ...(w[0] > 1 && w[2] > 1
-            ? [[cup, w[0] - 1, w[1] + 1, w[2] - 1, w[3] + 1]]
-            : [[cup, w[0] + 1, w[1] - 1, w[2] + 1, w[3] - 1]].filter((v) =>
-                v.slice(1).every((x) => x > 0),
-              )),
-        ]
-      : [],
+const DECIDE = once(() =>
+  FREE().flatMap((w, i) =>
+    [0, 1].flatMap((cup) =>
+      thin(3, i, cup)
+        ? [
+            [cup, ...w],
+            // 곱사건을 한 눈금 옮겨 종속으로.
+            ...(w[0] > 1 && w[2] > 1
+              ? [[cup, w[0] - 1, w[1] + 1, w[2] - 1, w[3] + 1]]
+              : [[cup, w[0] + 1, w[1] - 1, w[2] + 1, w[3] - 1]].filter((v) =>
+                  v.slice(1).every((x) => x > 0),
+                )),
+          ]
+        : [],
+    ),
   ),
 );
 const decideValues = independence(
   "ps-independence-decide-values",
   "확률의 값으로 독립과 종속 판정하기",
   "곱사건의 확률을 구하여 두 확률의 곱과 비교합니다.",
-  DECIDE.filter((v, i) => {
-    const line = (x: number[]) =>
-      `${x[0]}|${conditionLine([A, B, x[0] ? AUB : AB], x.slice(1), false)}`;
-    return DECIDE.findIndex((x) => line(x) === line(v)) === i;
-  }),
+  () =>
+    DECIDE().filter((v, i) => {
+      const line = (x: number[]) =>
+        `${x[0]}|${conditionLine([A, B, x[0] ? AUB : AB], x.slice(1), false)}`;
+      return DECIDE().findIndex((x) => line(x) === line(v)) === i;
+    }),
   ([cup, ...w]) =>
     view(
       `두 사건 ${it("A")}, ${it("B")}에 대하여 다음이 성립할 때, ${it("A")}, ${it("B")}가 서로 독립인지 종속인지 말하시오.`,
@@ -1309,16 +1336,17 @@ const people = independence(
   "ps-independent-two-people",
   "두 사람이 각각 맞힐 확률이 주어진 경우",
   "맞힐 확률과 맞히지 못할 확률 중에서 경우에 알맞은 것을 곱합니다.",
-  rowsOf(
-    [range(0, 4), range(2, 6), range(1, 5), range(2, 6), range(1, 5)],
-    ([mode, m, i, n, j]) =>
-      i < m &&
-      j < n &&
-      q(i, m)[1] === m &&
-      q(j, n)[1] === n &&
-      (m !== n || i !== j) &&
-      thin(4, mode, m, i, n, j),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 4), range(2, 6), range(1, 5), range(2, 6), range(1, 5)],
+      ([mode, m, i, n, j]) =>
+        i < m &&
+        j < n &&
+        q(i, m)[1] === m &&
+        q(j, n)[1] === n &&
+        (m !== n || i !== j) &&
+        thin(4, mode, m, i, n, j),
+    ),
   ([mode, m, i, n, j]) =>
     view(
       `어떤 문제를 갑과 을이 맞힐 확률이 각각 다음과 같을 때, 이 문제를 ${PEOPLE[mode][0]} 확률을 구하시오. (단, 두 사람이 문제를 맞히는 사건은 서로 독립이다.)`,
@@ -1368,10 +1396,11 @@ const repeated = trials(
   "ps-repeated-trials",
   "동전, 주사위, 자유투를 여러 번 던질 때의 확률",
   "한 번의 시행에서 일어날 확률을 구한 뒤 독립시행의 확률을 이용합니다.",
-  rowsOf(
-    [range(0, 7), range(3, 8), range(1, 7)],
-    ([kind, n, r]) => r < n && REPEATED[kind][3][1] ** n <= 50000 && r <= n,
-  ),
+  () =>
+    rowsOf(
+      [range(0, 7), range(3, 8), range(1, 7)],
+      ([kind, n, r]) => r < n && REPEATED[kind][3][1] ** n <= 50000 && r <= n,
+    ),
   ([kind, n, r]) => {
     const [who, when, what, p] = REPEATED[kind];
     return view(
@@ -1391,11 +1420,12 @@ const trialValue = trials(
   "독립시행의 확률 계산",
   "조합의 수에 일어날 확률과 일어나지 않을 확률의 거듭제곱을 곱합니다.",
   // [p 의 분모, 분자, n, r]
-  rowsOf(
-    [range(2, 5), range(1, 4), range(3, 8), range(1, 7)],
-    ([b, a, n, r]) =>
-      a < b && q(a, b)[1] === b && r < n && b ** n <= 20000 && b ** n > 10,
-  ),
+  () =>
+    rowsOf(
+      [range(2, 5), range(1, 4), range(3, 8), range(1, 7)],
+      ([b, a, n, r]) =>
+        a < b && q(a, b)[1] === b && r < n && b ** n <= 20000 && b ** n > 10,
+    ),
   ([b, a, n, r]) =>
     view(
       `한 번의 시행에서 사건 ${it("A")}가 일어날 확률이 $p$인 독립시행을 $n$번 반복한다. 다음과 같을 때, 사건 ${it("A")}가 $r$번 일어날 확률을 구하시오.`,
@@ -1424,18 +1454,19 @@ const trialRange = trials(
   "ps-independent-trials-range",
   "독립시행에서 횟수의 범위가 주어진 사건의 확률",
   "알맞은 횟수의 확률을 모두 더하거나 여사건의 확률을 이용합니다.",
-  rowsOf(
-    [range(0, 2), range(2, 5), range(1, 4), range(3, 6), range(1, 5)],
-    ([kind, b, a, n, r]) =>
-      a < b &&
-      q(a, b)[1] === b &&
-      b ** n <= 5000 &&
-      (kind === 0
-        ? r === 1
-        : kind === 1
-          ? r > 1 && r < n && r >= n - 2
-          : r < 3 && r < n - 1),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 2), range(2, 5), range(1, 4), range(3, 6), range(1, 5)],
+      ([kind, b, a, n, r]) =>
+        a < b &&
+        q(a, b)[1] === b &&
+        b ** n <= 5000 &&
+        (kind === 0
+          ? r === 1
+          : kind === 1
+            ? r > 1 && r < n && r >= n - 2
+            : r < 3 && r < n - 1),
+    ),
   ([kind, b, a, n, r]) =>
     view(
       `한 번의 시행에서 사건 ${it("A")}가 일어날 확률이 $p$인 독립시행을 $n$번 반복한다. 다음과 같을 때, 사건 ${it("A")}가 ${SPANS[kind][0](r)} 일어날 확률을 구하시오.`,
@@ -1463,11 +1494,12 @@ const walk = trials(
   "수직선 위를 움직이는 점의 위치에 대한 확률",
   "앞면이 나온 횟수를 문자로 놓고 점의 좌표를 식으로 나타내어 횟수를 먼저 구합니다.",
   // [앞면의 이동, 뒷면의 이동, 던지는 횟수, 앞면의 횟수]
-  rowsOf(
-    [range(1, 4), [-3, -2, -1], range(3, 8), range(0, 8)],
-    // 모두 앞면이거나 모두 뒷면인 시시한 경우는 뺀다.
-    ([a, b, n, r]) => r > 0 && r < n && thin(n > 5 ? 3 : 1, a, b, n, r),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 4), [-3, -2, -1], range(3, 8), range(0, 8)],
+      // 모두 앞면이거나 모두 뒷면인 시시한 경우는 뺀다.
+      ([a, b, n, r]) => r > 0 && r < n && thin(n > 5 ? 3 : 1, a, b, n, r),
+    ),
   ([a, b, n, r]) => {
     const to = a * r + b * (n - r);
     return view(

@@ -15,6 +15,8 @@ import {
   type Domain,
   type Rational,
 } from "../middle/exact";
+import { arithmeticExampleIndex } from "../../exampleIndex";
+import HIGH_DOMAINS from "./domains.json";
 
 export {
   add,
@@ -425,17 +427,42 @@ type HighSpec = {
   unit: string;
   title: string;
   description: string;
-  domain: Domain;
+  /** 조합을 거르는 도메인은 함수로 적는다 — 처음 그 유형을 낼 때 한 번만 센다. */
+  domain: Domain | (() => Domain);
   prompt(parameters: number[]): ArithmeticV2Prompt;
   solve(parameters: number[]): ArithmeticV2Answer;
   /** `solve` 와 다른 길로 확인한다. `solve` 를 부르지 않는다. */
   check(parameters: number[], answer: ArithmeticV2Answer): boolean;
 };
+/** 여러 유형이 같이 쓰는 표. 처음 쓸 때 한 번만 만든다. */
+export function once<T>(build: () => T): () => T {
+  let made: { value: T } | undefined;
+  return () => (made ??= { value: build() }).value;
+}
+/**
+ * 유형마다 [문항의 수, 목록에 보일 예의 값]. 서버와 화면은 유형 전부의 «개수»와 «예»만 먼저 쓰므로,
+ * 여기 적어 두고 조합은 세지 않는다. 고등 유형 전부를 켤 때마다 세면 8초 · 2.4GB 가 든다(2026-12-26).
+ * 다시 적기: `npx tsx scripts/arithmetic/high-domains.ts --write`. 실제와 같은지는 시험이 지킨다.
+ */
+const KNOWN = HIGH_DOMAINS as unknown as Readonly<
+  Record<string, readonly [number, readonly number[]] | undefined>
+>;
+/** 유형의 진짜 도메인. 표(`domains.json`)를 적는 도구와 그것을 지키는 시험만 쓴다. */
+export const HIGH_DOMAIN_OF = new Map<string, () => Domain>();
 const ANSWER_KEYS = ["kind", "exact", "text", "latex"];
 const PROMPT_KEYS = ["layout", "text", "latex", "instruction"];
 
 export function defineHigh(spec: HighSpec): ArithmeticV2Definition {
-  const { id, grade, strand, unit, title, description, domain } = spec;
+  const { id, grade, strand, unit, title, description } = spec;
+  const build = spec.domain;
+  const domain = typeof build === "function" ? once(build) : () => build;
+  HIGH_DOMAIN_OF.set(id, domain);
+  // 표에 아직 없는 새 유형은 그 자리에서 센다.
+  const known = KNOWN[id];
+  const size = known ? known[0] : domain().size;
+  const example = arithmeticExampleIndex(id, size);
+  const has = (parameters: number[]) =>
+    known?.[1].join() === parameters.join() || domain().contains(parameters);
   return {
     id,
     grade,
@@ -445,11 +472,12 @@ export function defineHigh(spec: HighSpec): ArithmeticV2Definition {
     labels: [unit, title],
     curriculum: { semester: null, unit },
     rankGroup: id,
-    domainSize: domain.size,
+    domainSize: size,
     problemAt(index): ArithmeticV2Candidate {
-      if (!Number.isSafeInteger(index) || index < 0 || index >= domain.size)
+      if (!Number.isSafeInteger(index) || index < 0 || index >= size)
         throw new RangeError(`${id}: invalid index`);
-      const parameters = domain.at(index);
+      const parameters =
+        known && index === example ? [...known[1]] : domain().at(index);
       return {
         parameters,
         prompt: spec.prompt(parameters),
@@ -464,7 +492,7 @@ export function defineHigh(spec: HighSpec): ArithmeticV2Definition {
           !Array.from(parameters).every(
             (p) => Number.isSafeInteger(p) && !Object.is(p, -0),
           ) ||
-          !domain.contains(parameters) ||
+          !has(parameters) ||
           !Object.keys(answer).every((k) => ANSWER_KEYS.includes(k)) ||
           !Object.keys(prompt).every((k) => PROMPT_KEYS.includes(k))
         )

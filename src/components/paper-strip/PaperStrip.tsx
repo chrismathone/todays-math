@@ -201,6 +201,12 @@ export type PaperStripProps = {
   pages: readonly PaperStripPage[];
   /** 띠 위의 안내 한 줄. */
   hint: ReactNode;
+  /**
+   * 띠가 무엇인지 적는 머리글(«미리보기 · A4 · 1단 · 25문항 · 4쪽») — 안내와 **한 줄에** 선다(원장님 2026-12-26 «1행으로 해서
+   * 행절약»). 폭이 모자라면 안내를 통째로 숨긴다(말줄임하지 않는다) — 글로 준 안내는 쪽 단추의 풀이(`title`)에 남는다.
+   * 편집 격자(`editable`)에는 쓰지 않는다.
+   */
+  heading?: ReactNode;
   /** 외부의 미리보기 바로가기가 초점을 옮길 영역. */
   id?: string;
   busy?: boolean;
@@ -231,6 +237,7 @@ export function PaperStrip(props: PaperStripProps) {
 function HorizontalPaperStrip({
   pages,
   hint,
+  heading,
   id,
   busy = false,
   label = "지면 미리보기",
@@ -301,7 +308,16 @@ function HorizontalPaperStrip({
   const enlargeable = pages.filter((page) => page.enlargeLabel !== undefined);
   return (
     <>
-      <p className={s.hint}>{hint}</p>
+      {heading ? (
+        <div className={s.head} data-paper-strip-head="">
+          <span className={s.heading}>{heading}</span>
+          <div className={s.headHint}>
+            <p>{hint}</p>
+          </div>
+        </div>
+      ) : (
+        <p className={s.hint}>{hint}</p>
+      )}
       <div className={`${s.frame} ${fill ? s.fillFrame : ""}`}>
         <div
           id={id}
@@ -327,6 +343,9 @@ function HorizontalPaperStrip({
                   {page.enlargeLabel !== undefined && (
                     <button
                       type="button"
+                      title={
+                        heading && typeof hint === "string" ? hint : undefined
+                      }
                       className={s.enlarge}
                       // 부르는 쪽이 이 단추를 끄는 판으로 쓸 수 있다(④ 미리보기의 문항 끌어 옮기기 — `PreviewReorder`).
                       data-paper-enlarge=""

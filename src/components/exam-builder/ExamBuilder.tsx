@@ -59,7 +59,10 @@ import QuestionPicker from "./QuestionPicker";
 import ReplaceDialog from "./ReplaceDialog";
 import { moveItem } from "@/components/reorder/reorderMath";
 import { useReorder } from "@/components/reorder/useReorder";
-import { useBuilderScrollFrame } from "./useBuilderScrollFrame";
+import {
+  useBuilderScrollFrame,
+  useNarrowBuilder,
+} from "./useBuilderScrollFrame";
 import {
   REVIEW_SORT_OPTIONS,
   sortReviewQuestions,
@@ -82,6 +85,7 @@ export default function ExamBuilder<T>({
   reviewSorting = false,
   renderOutput,
   initialScopeIds,
+  initialScopeCount = 5,
   initialGroup,
   initialStep,
   preserveStoredOutput = false,
@@ -132,7 +136,7 @@ export default function ExamBuilder<T>({
     return initialScopeIds?.length
       ? initialScopeIds.map((scopeId) => ({
           scopeId,
-          count: counts.get(scopeId) ?? 5,
+          count: counts.get(scopeId) ?? initialScopeCount,
         }))
       : Array.from(counts, ([scopeId, count]) => ({ scopeId, count }));
   }
@@ -307,7 +311,12 @@ export default function ExamBuilder<T>({
   );
   const [swappedId, setSwappedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  // `quiet` — 화면으로 이미 보이는 성공(«N문항을 구성했습니다»)은 띠를 세우지 않고 화면 낭독기에만 알린다
+  // (원장님 2026-12-26 «이런 메시지도 사실 필요없음 중복이라고 보여짐»).
+  const [notice, showNotice] = useState<{ text: string; quiet?: boolean }>({
+    text: "",
+  });
+  const setNotice = (text: string) => showNotice({ text });
   const [error, setError] = useState("");
   const [history, setHistory] = useState<T[][]>([]);
   // 문항 검토는 문제만 먼저 — 정답 · 해설은 눌러서 편다(원장님 2026-10-18 «해설은 처음에 숨기는 게 좋을 듯»).
@@ -348,6 +357,7 @@ export default function ExamBuilder<T>({
   const scopeRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { rootRef, bandRef } = useBuilderScrollFrame(step);
+  const narrow = useNarrowBuilder(rootRef, step);
   const [focusRequest, setFocusRequest] = useState(0);
   useEffect(() => {
     if (!focusRequest || step === "output") return;
@@ -1112,20 +1122,23 @@ export default function ExamBuilder<T>({
         setHasComposed(true);
         setApplyReport(null);
         const keptCount = plan?.kept.length ?? 0;
-        setNotice(
-          [
-            distinct.length < requested
-              ? `요청한 ${requested}문항 중 ${distinct.length}문항을 구성했습니다. 부족한 범위는 다른 범위로 채우지 않았습니다.`
-              : `${distinct.length}문항을 구성했습니다.`,
-            keptCount
-              ? `검토하던 ${keptCount}문항은 그대로 두고 ${distinct.length - keptCount}문항을 새로 채웠습니다.`
-              : plan?.redrawn
-                ? "난이도 · 형식 조건에 맞추려고 문항을 모두 새로 뽑았습니다."
-                : "",
-            ...notes,
-          ]
-            .filter(Boolean)
-            .join(" "),
+        const known = [
+          distinct.length < requested
+            ? `요청한 ${requested}문항 중 ${distinct.length}문항을 구성했습니다. 부족한 범위는 다른 범위로 채우지 않았습니다.`
+            : "",
+          keptCount
+            ? `검토하던 ${keptCount}문항은 그대로 두고 ${distinct.length - keptCount}문항을 새로 채웠습니다.`
+            : plan?.redrawn
+              ? "난이도 · 형식 조건에 맞추려고 문항을 모두 새로 뽑았습니다."
+              : "",
+          ...notes,
+        ]
+          .filter(Boolean)
+          .join(" ");
+        showNotice(
+          known
+            ? { text: known }
+            : { text: `${distinct.length}문항을 구성했습니다.`, quiet: true },
         );
         go("review");
         onOutputIntent?.();
@@ -1384,21 +1397,41 @@ export default function ExamBuilder<T>({
         : conditions
           ? "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."
           : `최대 ${maxQuestions}문항`;
+  const scopeReasonLine = source.requireScopeCounts && scopeReason && (
+    <p id={`${uid}-scope-reason`} className={s.scopeReason} role="status">
+      {scopeReason}
+    </p>
+  );
+  const scopeActions = (
+    <div className={sc.footActions}>
+      {named && (
+        <button
+          type="button"
+          disabled={actionsDisabled || !allocations.length || saving}
+          onClick={() => setSaving(true)}
+        >
+          조건 저장
+        </button>
+      )}
+      <button
+        type="button"
+        className={s.primary}
+        disabled={actionsDisabled || !valid}
+        aria-describedby={scopeReasonLine ? `${uid}-scope-reason` : undefined}
+        onClick={() => void run("compose")}
+      >
+        {busy ? "준비 중…" : scopeReviewLabel}
+      </button>
+    </div>
+  );
+  // 좁은 화면은 단추 줄(과 막힌 까닭)을 카드 안이 아니라 화면 아래 고정 줄에 둔다 — 내려야 보이지 않게
   const scopeFooter = (
     <footer
       className={source.requireScopeCounts ? s.scopeFooter : s.panelFooter}
     >
       {source.requireScopeCounts ? (
         <>
-          {scopeReason && (
-            <p
-              id={`${uid}-scope-reason`}
-              className={s.scopeReason}
-              role="status"
-            >
-              {scopeReason}
-            </p>
-          )}
+          {!narrow && scopeReasonLine}
           <dl className={s.scopeMetrics} aria-label="문항 수 요약">
             <div>
               <dt>요청</dt>
@@ -1426,30 +1459,7 @@ export default function ExamBuilder<T>({
           <small>{scopeFooterNote}</small>
         </div>
       )}
-      <div className={sc.footActions}>
-        {named && (
-          <button
-            type="button"
-            disabled={actionsDisabled || !allocations.length || saving}
-            onClick={() => setSaving(true)}
-          >
-            조건 저장
-          </button>
-        )}
-        <button
-          type="button"
-          className={s.primary}
-          disabled={actionsDisabled || !valid}
-          aria-describedby={
-            source.requireScopeCounts && scopeReason
-              ? `${uid}-scope-reason`
-              : undefined
-          }
-          onClick={() => void run("compose")}
-        >
-          {busy ? "준비 중…" : scopeReviewLabel}
-        </button>
-      </div>
+      {!narrow && scopeActions}
     </footer>
   );
   const saveConditionBox = step === "scope" &&
@@ -1479,6 +1489,18 @@ export default function ExamBuilder<T>({
         }}
       />
     );
+  /** 제목 칸 — 1단계의 조건 줄과 2단계 왼쪽 칸 맨 위가 같은 꼴(이름이 위 · 칸이 아래)이다. */
+  const titleField = (
+    <label>
+      제목
+      <input
+        value={title}
+        maxLength={100}
+        disabled={actionsDisabled}
+        onChange={(event) => onTitleChange(event.target.value)}
+      />
+    </label>
+  );
   const scopePickerId = `${uid}-scope-picker`;
   const scopeSplit = source.requireScopeCounts && (
     <ScopeSplit
@@ -1634,9 +1656,13 @@ export default function ExamBuilder<T>({
           {identityError} 현재 문항은 유지했습니다.
         </p>
       )}
-      {notice && (
-        <p className={s.notice} role="status">
-          {notice}
+      {notice.text && (
+        <p
+          className={notice.quiet ? s.srOnly : s.notice}
+          role="status"
+          data-quiet={notice.quiet ? "" : undefined}
+        >
+          {notice.text}
         </p>
       )}
       {step === "scope" ? (
@@ -1646,7 +1672,7 @@ export default function ExamBuilder<T>({
           aria-label="시험지 설정"
           role="group"
         >
-          {!(named && source.requireScopeCounts) && (
+          {!source.requireScopeCounts && (
             <div className={s.toolbar}>
               <label htmlFor={`${uid}-title`}>제목</label>
               <input
@@ -1658,21 +1684,15 @@ export default function ExamBuilder<T>({
               />
             </div>
           )}
+          {/* 저장한 조건이 없는 과목(영어 은행)도 제목 줄은 수학과 같은 꼴 — 없는 기능의 단추 · 줄은 세우지 않는다 */}
+          {source.requireScopeCounts && !named && (
+            <div className={sc.compactConditionBar}>
+              <div className={sc.conditionTitleRow}>{titleField}</div>
+            </div>
+          )}
           {named && (
             <ConditionLine
-              titleField={
-                source.requireScopeCounts ? (
-                  <label>
-                    제목
-                    <input
-                      value={title}
-                      maxLength={100}
-                      disabled={actionsDisabled}
-                      onChange={(event) => onTitleChange(event.target.value)}
-                    />
-                  </label>
-                ) : undefined
-              }
+              titleField={source.requireScopeCounts ? titleField : undefined}
               appliedName={markActive ? appliedMark!.name : null}
               count={saved && !saved.error ? saved.items.length : null}
               disabled={actionsDisabled}
@@ -2101,47 +2121,52 @@ export default function ExamBuilder<T>({
               {!source.requireScopeCounts && saveConditionBox}
             </section>
           </div>
+          {narrow && (
+            <section
+              className={`${s.panel} ${s.stepDock}`}
+              aria-label="다음 단계 안내"
+              data-step-dock
+            >
+              {scopeReasonLine}
+              {scopeActions}
+            </section>
+          )}
         </div>
       ) : (
         <div className={s.reviewStep} data-builder-review>
-          <div className={s.toolbar}>
-            <label htmlFor={`${uid}-review-title`}>제목</label>
-            <input
-              id={`${uid}-review-title`}
-              value={title}
-              maxLength={100}
-              disabled={actionsDisabled}
-              onChange={(event) => onTitleChange(event.target.value)}
-            />
-          </div>
-          <div className={s.stepSummary} data-exam-step-summary>
-            <span>
-              <span>
-                <b>{allocations.length}개 범위</b> · {questions.length}문항
-                {conditionNote ? ` · ${conditionNote}` : ""}
-              </span>
-              {selectedScopes.length > 0 && (
-                <small>
-                  {selectedScopes
-                    .slice(0, 2)
-                    .map((scope) => scope.label)
-                    .join(" · ")}
-                  {selectedScopes.length > 2
-                    ? ` 외 ${selectedScopes.length - 2}개`
-                    : ""}
-                </small>
-              )}
-            </span>
-            <button
-              type="button"
-              disabled={actionsDisabled}
-              onClick={() => go("scope")}
-            >
-              범위 설정 고치기
-            </button>
-          </div>
           <div className={s.reviewLayout} data-review-layout>
             <aside className={s.reviewRail} data-exam-review-rail>
+              {/* 제목 · 범위 요약을 왼쪽 칸 맨 위로 — 오른쪽 문항이 그만큼 높이를 더 쓴다(원장님 2026-12-26) */}
+              <section
+                className={`${s.panel} ${s.reviewScope}`}
+                aria-label="제목과 범위"
+              >
+                {titleField}
+                <div className={s.stepSummary} data-exam-step-summary>
+                  <span>
+                    <b>{allocations.length}개 범위</b> · {questions.length}문항
+                    {conditionNote ? ` · ${conditionNote}` : ""}
+                  </span>
+                  {selectedScopes.length > 0 && (
+                    <small>
+                      {selectedScopes
+                        .slice(0, 2)
+                        .map((scope) => scope.label)
+                        .join(" · ")}
+                      {selectedScopes.length > 2
+                        ? ` 외 ${selectedScopes.length - 2}개`
+                        : ""}
+                    </small>
+                  )}
+                  <button
+                    type="button"
+                    disabled={actionsDisabled}
+                    onClick={() => go("scope")}
+                  >
+                    범위 설정 고치기
+                  </button>
+                </div>
+              </section>
               <section
                 className={`${s.panel} ${s.statistics}`}
                 aria-label="담은 문항 통계"
@@ -2319,24 +2344,23 @@ export default function ExamBuilder<T>({
                 {pagination("순서표 쪽 이동")}
                 {orderReorder.overlay}
               </section>
-              <section
-                className={`${s.panel} ${s.outputAction}`}
-                aria-label="다음 단계 안내"
-                data-output-status={outputReasons.length ? "blocked" : "ready"}
-              >
+            </aside>
+            {/* 이전 · 다음 — 왼쪽 칸이 스크롤돼도 그 아래에 늘 보인다(좁은 화면은 화면 아래). 까닭은 막혔을 때만. */}
+            <section
+              className={`${s.panel} ${s.stepDock}`}
+              aria-label="다음 단계 안내"
+              data-step-dock
+              data-output-status={outputReasons.length ? "blocked" : "ready"}
+            >
+              {outputReasons.length > 0 && (
                 <div
                   id={`${uid}-output-reason`}
                   className={s.outputReason}
                   role={intentWarning ? "alert" : "status"}
                 >
-                  {outputReasons.length ? (
-                    outputReasons.map((reason) => <p key={reason}>{reason}</p>)
-                  ) : (
-                    <>
-                      <strong>양식 구성·출력으로 이동할 수 있습니다.</strong>
-                      <p>담은 문항의 순서가 그대로 이어집니다.</p>
-                    </>
-                  )}
+                  {outputReasons.map((reason) => (
+                    <p key={reason}>{reason}</p>
+                  ))}
                   {intentWarning && (
                     <button
                       type="button"
@@ -2357,28 +2381,30 @@ export default function ExamBuilder<T>({
                     </button>
                   )}
                 </div>
-                <div className={s.outputButtons}>
-                  <button
-                    type="button"
-                    disabled={actionsDisabled}
-                    onClick={() => go("scope")}
-                  >
-                    이전: 범위 설정
-                  </button>
-                  <button
-                    type="button"
-                    className={s.primary}
-                    disabled={
-                      actionsDisabled || !questions.length || !outputAllowed
-                    }
-                    aria-describedby={`${uid}-output-reason`}
-                    onClick={() => void run("output")}
-                  >
-                    다음: 양식 구성·출력
-                  </button>
-                </div>
-              </section>
-            </aside>
+              )}
+              <div className={s.outputButtons}>
+                <button
+                  type="button"
+                  disabled={actionsDisabled}
+                  onClick={() => go("scope")}
+                >
+                  이전: 범위 설정
+                </button>
+                <button
+                  type="button"
+                  className={s.primary}
+                  disabled={
+                    actionsDisabled || !questions.length || !outputAllowed
+                  }
+                  aria-describedby={
+                    outputReasons.length ? `${uid}-output-reason` : undefined
+                  }
+                  onClick={() => void run("output")}
+                >
+                  다음: 양식 구성·출력
+                </button>
+              </div>
+            </section>
             <section
               className={s.review}
               ref={reviewRef}

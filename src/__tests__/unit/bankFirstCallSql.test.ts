@@ -298,3 +298,60 @@ it("counts exact reviewed stock only while its approval and engine evidence are 
     await pg.exec("ROLLBACK");
   }
 });
+
+// 같은 글을 여섯 번째 부를 때부터 PostgreSQL 은 값을 모르는 계획을 쓴다. 그때 형식 모음(운영 6,717개)을
+// 문항마다 다시 풀면 50배 넘게 느려진다(2026-12-26 리뷰) — 한 번만 풀어 두는지 계획으로 본다.
+it("parses the known formats once even under a generic plan", async () => {
+  const known = new Map(rows.map((row) => [row.id, row.actual_format]));
+  const where = { pool: "shared" as const };
+  const literal = (value: unknown): string =>
+    Array.isArray(value)
+      ? `ARRAY[${value.map(literal).join(",")}]::text[]`
+      : typeof value === "string"
+        ? `'${value.replaceAll("'", "''")}'`
+        : String(value);
+  // Prisma 는 글 값을 text 로 보낸다(`prismaPglite.ts`) — jsonb 로 풀리는 것은 서버 안에서다.
+  const type = (value: unknown) =>
+    Array.isArray(value)
+      ? "text[]"
+      : typeof value === "number"
+        ? "bigint"
+        : typeof value === "boolean"
+          ? "boolean"
+          : "text";
+  const reads: Prisma.Sql[] = [
+    questionCountsSql(where, ["unit", "family"], "short_answer", known)!,
+    questionPageSql(
+      where,
+      [{ problemCode: "asc" }, { id: "asc" }],
+      true,
+      "short_answer",
+      0,
+      20,
+      known,
+    )!,
+  ];
+  await pg.exec("SET plan_cache_mode = force_generic_plan");
+  try {
+    for (const sql of reads) {
+      await pg.exec(
+        `PREPARE known_formats(${sql.values.map(type).join(",")}) AS ${sql.text}`,
+      );
+      const { rows: lines } = await pg.query<{ "QUERY PLAN": string }>(
+        `EXPLAIN (VERBOSE, COSTS OFF) EXECUTE known_formats(${sql.values.map(literal).join(",")})`,
+      );
+      await pg.exec("DEALLOCATE known_formats");
+      const lookups = lines
+        .map((line) => line["QUERY PLAN"])
+        .filter((line) => line.includes("->>"));
+      expect(lookups.length).toBeGreaterThan(0);
+      expect(lookups.filter((line) => /::jsonb\)? ->>/.test(line))).toEqual([]);
+    }
+  } finally {
+    await pg.exec("RESET plan_cache_mode");
+  }
+  // 찾아 둔 형식이 칸에 적힌 것과 같으면 셈도 같다
+  const count = async (map: ReadonlyMap<string, string>) =>
+    raw(questionCountsSql(where, ["unit", "family"], "short_answer", map)!);
+  expect(await count(known)).toEqual(await count(new Map()));
+});

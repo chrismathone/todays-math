@@ -95,20 +95,15 @@
   min-width: 0;
 }
 .previewHead,
-.previewWhere {
+.previewHead {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
 }
-.previewHead h2,
-.previewWhere p {
+.previewHead h2 {
   margin: 0;
-}
-.previewWhere p {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 /* 띠의 쪽 — 공용 띠가 내려 주는 배율로 A4 지면을 줄인다. 조판을 다시 흘리지 않도록 크기는 그대로 두고 통째로 줄인다. */
 .stripPage {

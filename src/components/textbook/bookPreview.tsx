@@ -396,29 +396,26 @@ export function BookPreview({
           {modes}
         </div>
       )}
-      <div className={styles.previewWhere}>
-        <p>
-          <span className={styles.muted}>지금</span>{" "}
-          <span data-book-preview-where>{where ?? "구획 없음"}</span>
-        </p>
-      </div>
       <PaperStrip
         label="교재 지면"
         pages={pages}
+        heading={
+          <>
+            지금 <span data-book-preview-where>{where ?? "구획 없음"}</span>{" "}
+            <span>
+              {measured < order.length
+                ? `· 그리는 중 ${measured}/${order.length} 구획`
+                : `· ${pageCount}쪽`}
+            </span>
+          </>
+        }
         scrollTo={
           jump.sectionId
             ? { key: firstKey(jump.sectionId), nonce: jump.nonce }
             : null
         }
         onVisible={(key) => setVisible(sectionOf(key))}
-        hint={
-          <>
-            옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다. ·{" "}
-            {measured < order.length
-              ? `그리는 중 ${measured}/${order.length} 구획`
-              : `${pageCount}쪽`}
-          </>
-        }
+        hint="옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다."
       />
       <p className={styles.muted}>
         구획마다 따로 그린 미리보기입니다. 전체 교재의 쪽 번호와 이어 붙는

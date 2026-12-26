@@ -117,8 +117,8 @@ describe("문항 고르기 — 찾기", () => {
   it("지문마다 한 줄이고, 유형을 고르면 그 문항이 든 지문만 남는다", async () => {
     await openForm();
     await openPicker();
-    expect(list().getAllByRole("listitem")).toHaveLength(10);
-    expect(dialog().getByText("지문 10편")).toBeVisible();
+    expect(list().getAllByRole("listitem")).toHaveLength(11);
+    expect(dialog().getByText("지문 11편")).toBeVisible();
     const row = list()
       .getByRole("button", { name: `${named(BRIDGE)} 보기` })
       .closest("li")!;
@@ -145,7 +145,7 @@ describe("문항 고르기 — 찾기", () => {
       facets().getByRole("checkbox", { name: "과제로 낸 적 없는 것만" }),
     );
     await waitFor(() =>
-      expect(list().getAllByRole("listitem")).toHaveLength(9),
+      expect(list().getAllByRole("listitem")).toHaveLength(10),
     );
     expect(
       list().queryByRole("button", { name: `${named(CHART)} 보기` }),
@@ -483,7 +483,7 @@ describe("원천", () => {
         ),
       );
     });
-    expect(READING_DEV_ITEMS).toHaveLength(22);
+    expect(READING_DEV_ITEMS).toHaveLength(23);
     for (const view of ["items", "sets"] as const)
       expect(
         englishItemPageSchema.safeParse(

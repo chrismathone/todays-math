@@ -1920,6 +1920,26 @@ describe("English extraction documents share the routes but never enter the math
     ).toBe(403);
   });
 
+  it("영어 시험지도 «시험 종류»를 담는다 — 정해진 값만, 영어 작업에는 없다", async () => {
+    englishOnly();
+    const save = (kind: string, tag: unknown, id: string) =>
+      saveDocument(
+        englishReq(id, "PUT", "", {
+          kind,
+          title: "중3 영어 시험지",
+          payload: { problems: [], data: { crops: [] }, tag },
+          expectedRevision: null,
+        }),
+        id,
+      );
+    expect((await save("englishDraft", "단원TEST", "en-tag")).status).toBe(200);
+    expect(find(viewer, "en-tag")!.payload.tag).toBe("단원TEST");
+    expect((await save("englishDraft", "기말", "en-bad")).status).toBe(400);
+    expect((await save("englishExtraction", "숙제", "en-work")).status).toBe(
+      400,
+    );
+  });
+
   it("동료가 학원에 공개한 영어 자료는 목록에 서고, 사본도 영어 자료로 연다", async () => {
     englishOnly();
     docs.push(

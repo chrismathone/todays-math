@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { pagination } from "@/lib/adminAccounts";
-import { arithmeticSheetWriterEnabled } from "@/lib/arithmeticDocumentPolicy";
+import { arithmeticSheetWriterEnabled } from "@/lib/arithmeticSheetWriter";
 import {
   authorizePrivate,
   documentDto,

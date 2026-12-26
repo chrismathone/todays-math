@@ -365,9 +365,6 @@ export function Step3({
             </div>
           )}
           <div className={we.bottomActions}>
-            <button type="button" className={we.addMore}>
-              <Icon name="plus" size={16} /> 문제 더 담기
-            </button>
             <button type="button" className={we.secondaryButton}>
               <Icon name="save" size={18} /> 작업 파일 내보내기
             </button>

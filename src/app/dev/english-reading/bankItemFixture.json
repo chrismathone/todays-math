@@ -2716,5 +2716,130 @@
     }
    }
   }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "내용 일치",
+   "difficulty": "low",
+   "theme": "science",
+   "prompt": "다음 Open It Up Day 안내문의 내용과 일치하지 않는 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "detail",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "korean",
+     "position": 4,
+     "negativeStem": true
+    },
+    "topics": [],
+    "keywords": [
+     "science museum",
+     "broken appliance",
+     "take apart",
+     "teen workshop"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "6479f141103c8919904164b9dc10afe6c6268ce4726d3d0dddfb4cd12fbbab90",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "notice",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 11,
+     "readingGrade": 5.1,
+     "words": 140,
+     "sentences": 13,
+     "averageSentenceWords": 10.8,
+     "longestSentenceWords": 26,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 77,
+      "uniqueWords": 74,
+      "beyondBasicShare": 0.052,
+      "hardWords": [
+       "teens",
+       "appliances",
+       "appliance",
+       "unplugged"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "single",
+     "field": null,
+     "area": "reading",
+     "subtype": "detail",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 세부 정보 파악",
+     "level": 1,
+     "skills": [
+      "안내문에서 세부 정보 찾기",
+      "수량 표현 확인하기",
+      "선지와 본문 대조하기"
+     ],
+     "words": [
+      "solid",
+      "weigh",
+      "particular",
+      "necessary",
+      "transportation",
+      "warn"
+     ],
+     "phrases": [
+      "in detail"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.554,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
  ]
 ]

@@ -1,7 +1,7 @@
 import type { ArithmeticV2Answer, ArithmeticV2Definition } from "../../types";
 import { coprime, given, listed, poly, shown } from "./algebraShared";
 import { count, limit, thin } from "./calculusShared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import {
   AN,
   BN,
@@ -103,23 +103,24 @@ const ratio = sequence(
   "calc2-sequence-ratio",
   "분수식으로 된 수열의 극한값",
   "분모의 최고차항으로 분자와 분모를 나눕니다.",
-  range(-6, 8).flatMap((a) =>
-    [-5, -2, 0, 1, 3, 4].flatMap((b) =>
-      [-3, 0, 1, 2].flatMap((c) =>
-        [1, 2, 3, 4, 5].flatMap((d) =>
-          [-3, 0, 1, 2]
-            .filter(
-              (e) =>
-                count([a, b, c]) > 1 &&
-                (a !== 0 || thin(4, b, c, d, e)) &&
-                thin(6, a, b, c, d, e) &&
-                proper(over(inN(a, b, c), inN(d, e, e === 0 ? 1 : 0))),
-            )
-            .map((e) => [a, b, c, d, e]),
+  () =>
+    range(-6, 8).flatMap((a) =>
+      [-5, -2, 0, 1, 3, 4].flatMap((b) =>
+        [-3, 0, 1, 2].flatMap((c) =>
+          [1, 2, 3, 4, 5].flatMap((d) =>
+            [-3, 0, 1, 2]
+              .filter(
+                (e) =>
+                  count([a, b, c]) > 1 &&
+                  (a !== 0 || thin(4, b, c, d, e)) &&
+                  thin(6, a, b, c, d, e) &&
+                  proper(over(inN(a, b, c), inN(d, e, e === 0 ? 1 : 0))),
+              )
+              .map((e) => [a, b, c, d, e]),
+          ),
         ),
       ),
     ),
-  ),
   ([a, b, c, d, e]) =>
     limitView(over(inN(a, b, c), inN(d, e, e === 0 ? 1 : 0)), () => num(a, d)),
 );
@@ -128,28 +129,29 @@ const factored = sequence(
   "calc2-sequence-ratio-factored",
   "곱으로 된 분수식의 극한값",
   "전개했을 때의 최고차항의 계수를 비교합니다.",
-  [0, 1].flatMap((mode) =>
-    [1, 2, 3, 4, -1, -2].flatMap((a) =>
-      nonzero(3).flatMap((b) =>
-        [1, 2, 3, 5].flatMap((c) =>
-          nonzero(3).flatMap((d) =>
-            [1, 2, 3, 6]
-              .filter(
-                (e) =>
-                  coprime(a, b) &&
-                  coprime(c, d) &&
-                  !(a === c && b === d) &&
-                  thin(7, mode, a, b, c, d, e) &&
-                  proper(
-                    over(1, mode ? mul(inN(a, b), inN(c, d)) : inN(e, 0, b)),
-                  ),
-              )
-              .map((e) => [mode, a, b, c, d, e]),
+  () =>
+    [0, 1].flatMap((mode) =>
+      [1, 2, 3, 4, -1, -2].flatMap((a) =>
+        nonzero(3).flatMap((b) =>
+          [1, 2, 3, 5].flatMap((c) =>
+            nonzero(3).flatMap((d) =>
+              [1, 2, 3, 6]
+                .filter(
+                  (e) =>
+                    coprime(a, b) &&
+                    coprime(c, d) &&
+                    !(a === c && b === d) &&
+                    thin(7, mode, a, b, c, d, e) &&
+                    proper(
+                      over(1, mode ? mul(inN(a, b), inN(c, d)) : inN(e, 0, b)),
+                    ),
+                )
+                .map((e) => [mode, a, b, c, d, e]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   ([mode, a, b, c, d, e]) => {
     const product = mul(inN(a, b), inN(c, d));
     const other = inN(e, 0, b);
@@ -163,7 +165,7 @@ const radicalRatio = sequence(
   "calc2-sequence-radical-ratio",
   "근호가 있는 분수식의 극한값",
   "근호 안의 차수까지 살펴 분자와 분모를 같은 식으로 나눕니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((a) =>
       [-1, 0, 2].flatMap((b) =>
         [1, 2, 3].flatMap((k) =>
@@ -202,7 +204,7 @@ const radicalDifference = sequence(
   "calc2-sequence-radical-difference",
   "근호가 있는 식의 차의 극한값",
   "근호가 있는 식을 유리화하여 분수식으로 고칩니다.",
-  [
+  () => [
     ...[0, 2].flatMap((mode) =>
       [1, 2, 3].flatMap((k) =>
         nonzero(9).flatMap((a) =>
@@ -258,7 +260,7 @@ const sumRatio = sequence(
   "calc2-sequence-sum-ratio",
   "합으로 된 수열의 극한값",
   "자연수의 거듭제곱의 합을 먼저 식으로 나타냅니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5, 6].flatMap((a) =>
       [-3, -1, 0, 1, 2].flatMap((b) =>
         [1, 2, 3].flatMap((c) =>
@@ -310,22 +312,23 @@ const properties = sequence(
   "calc2-sequence-properties",
   "수열의 극한의 성질",
   "수렴하는 두 수열의 극한값을 구하는 식에 대입하여 계산합니다.",
-  [0, 1, 2].flatMap((mode) =>
-    nonzero(5).flatMap((p) =>
-      nonzero(5).flatMap((r) =>
-        [1, 2, 3].flatMap((a) =>
-          nonzero(4)
-            .filter(
-              (b) =>
-                (mode !== 2 || a * p + b !== 0) &&
-                (mode !== 1 || r + b !== 0) &&
-                thin(9, mode, p, r, a, b),
-            )
-            .map((b) => [mode, p, r, a, b]),
+  () =>
+    [0, 1, 2].flatMap((mode) =>
+      nonzero(5).flatMap((p) =>
+        nonzero(5).flatMap((r) =>
+          [1, 2, 3].flatMap((a) =>
+            nonzero(4)
+              .filter(
+                (b) =>
+                  (mode !== 2 || a * p + b !== 0) &&
+                  (mode !== 1 || r + b !== 0) &&
+                  thin(9, mode, p, r, a, b),
+              )
+              .map((b) => [mode, p, r, a, b]),
+          ),
         ),
       ),
     ),
-  ),
   ([mode, p, r, a, b]) => {
     const e =
       mode === 0
@@ -372,7 +375,7 @@ const givenLimit = sequence(
   "calc2-sequence-given-limit",
   "주어진 극한값으로 구하는 극한값",
   "주어진 식을 새로운 수열로 놓고 구하려는 수열을 나타냅니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((a) =>
       nonzero(4).flatMap((b) =>
         [1, 2, 3].flatMap((c) =>
@@ -440,7 +443,7 @@ const constants = sequence(
   "calc2-sequence-constants",
   "극한값으로 미지수 구하기",
   "극한값이 0이 아닌 수가 되도록 차수와 계수를 맞춥니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((L) =>
       [1, 2, 3, 4].flatMap((d) =>
         nonzero(4)
@@ -483,7 +486,7 @@ const squeeze = sequence(
   "calc2-sequence-squeeze",
   "부등식으로 구하는 수열의 극한값",
   "양쪽 식의 극한값이 같음을 이용합니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((a) =>
       [1, 2, 3, 4].flatMap((c) =>
         [1, 2, 3].flatMap((d) =>
@@ -545,7 +548,7 @@ const geometricRatio = sequence(
   "calc2-sequence-geometric-ratio",
   "거듭제곱이 있는 분수식의 극한값",
   "밑의 절댓값이 가장 큰 거듭제곱으로 분자와 분모를 나눕니다.",
-  [
+  () => [
     ...[3, 4, 5, 6, 7].flatMap((p) =>
       [2, 3, 4, 5]
         .filter((r) => r < p)
@@ -608,29 +611,33 @@ const geometricRatio = sequence(
 );
 
 /** (αx + β)/γ 를 공비로 하는 등비수열 · 등비급수. 첫째항 x + c 가 있으면 x = −c 에서도 수렴한다. */
-const RATIOS: number[][] = [
-  ...[1, 2, 3, 4].flatMap((a) =>
-    range(-5, 5).flatMap((b) =>
-      [1, 2, 3, 4, 5, 6]
-        .filter(
-          (c) =>
-            coprime(a, b, c) &&
-            (c > 1 || a > 1) &&
-            (b !== 0 || a > 1 || c > 1) &&
-            thin(2, a, b, c),
-        )
-        .map((c) => [0, a, b, c, 0]),
+const RATIOS: () => number[][] = once(() =>
+  [
+    ...[1, 2, 3, 4].flatMap((a) =>
+      range(-5, 5).flatMap((b) =>
+        [1, 2, 3, 4, 5, 6]
+          .filter(
+            (c) =>
+              coprime(a, b, c) &&
+              (c > 1 || a > 1) &&
+              (b !== 0 || a > 1 || c > 1) &&
+              thin(2, a, b, c),
+          )
+          .map((c) => [0, a, b, c, 0]),
+      ),
     ),
-  ),
-  ...range(-5, 5).flatMap((b) =>
-    [2, 3, 4, 5].flatMap((c) =>
-      // 왼쪽 끝(공비 −1) · 구간 안
-      [b + c, b + c - 1, b]
-        .filter((k, i) => k !== 0 && !(i === 2 && b === 0) && thin(2, i, b, c))
-        .map((k) => [1, 1, b, c, k]),
+    ...range(-5, 5).flatMap((b) =>
+      [2, 3, 4, 5].flatMap((c) =>
+        // 왼쪽 끝(공비 −1) · 구간 안
+        [b + c, b + c - 1, b]
+          .filter(
+            (k, i) => k !== 0 && !(i === 2 && b === 0) && thin(2, i, b, c),
+          )
+          .map((k) => [1, 1, b, c, k]),
+      ),
     ),
-  ),
-].filter((v, i, all) => all.findIndex((w) => w.join() === v.join()) === i);
+  ].filter((v, i, all) => all.findIndex((w) => w.join() === v.join()) === i),
+);
 const convergence = (
   make: typeof sequence,
   id: string,
@@ -638,7 +645,7 @@ const convergence = (
   description: string,
   isSeries: boolean,
 ) =>
-  make(id, title, description, RATIOS, ([mode, a, b, c, k]) => {
+  make(id, title, description, RATIOS(), ([mode, a, b, c, k]) => {
     const inside = polynomial([a, b]);
     const r = c === 1 ? inside : written(inside, c);
     const general = mode ? mul(add(X, k), tower(r, sub(N, 1))) : tower(r, N);
@@ -683,24 +690,25 @@ const caseLimit = sequence(
   "calc2-sequence-limit-function",
   "등비수열의 극한으로 정의된 함수의 값",
   "밑의 절댓값이 1보다 작을 때, 1일 때, 1보다 클 때로 나누어 극한값을 구합니다.",
-  [1, 2, 3, -1, -2].flatMap((a) =>
-    nonzero(3).flatMap((b) =>
-      range(-3, 4).flatMap((c) =>
-        [
-          [1, 2],
-          [-1, 2],
-          [1, 3],
-          [1, 1],
-          [2, 1],
-          [3, 1],
-          [-2, 1],
-          [-3, 1],
-        ]
-          .filter(([n, d]) => thin(4, a, b, c, n, d))
-          .map(([n, d]) => [a, b, c, n, d]),
+  () =>
+    [1, 2, 3, -1, -2].flatMap((a) =>
+      nonzero(3).flatMap((b) =>
+        range(-3, 4).flatMap((c) =>
+          [
+            [1, 2],
+            [-1, 2],
+            [1, 3],
+            [1, 1],
+            [2, 1],
+            [3, 1],
+            [-2, 1],
+            [-3, 1],
+          ]
+            .filter(([n, d]) => thin(4, a, b, c, n, d))
+            .map(([n, d]) => [a, b, c, n, d]),
+        ),
       ),
     ),
-  ),
   ([a, b, c, n, d]) => {
     const e = over(
       add(mul(a, tower(X, add(N, 1))), polynomial([b, c])),
@@ -732,25 +740,26 @@ const recurrence = sequence(
   "calc2-sequence-recurrence",
   "귀납적으로 정의된 수열의 극한값",
   "수열이 수렴하면 이웃한 두 항의 극한값이 같음을 이용합니다.",
-  [
-    [1, 2],
-    [-1, 2],
-    [1, 3],
-    [2, 3],
-    [-1, 3],
-    [-2, 3],
-    [1, 4],
-    [3, 4],
-    [1, 5],
-    [2, 5],
-    [3, 5],
-  ].flatMap(([n, d]) =>
-    range(1, 5).flatMap((p) =>
-      nonzero(6)
-        .filter((s) => p * (d - n) !== s * d && thin(3, n, d, p, s))
-        .map((s) => [n, d, p, s]),
+  () =>
+    [
+      [1, 2],
+      [-1, 2],
+      [1, 3],
+      [2, 3],
+      [-1, 3],
+      [-2, 3],
+      [1, 4],
+      [3, 4],
+      [1, 5],
+      [2, 5],
+      [3, 5],
+    ].flatMap(([n, d]) =>
+      range(1, 5).flatMap((p) =>
+        nonzero(6)
+          .filter((s) => p * (d - n) !== s * d && thin(3, n, d, p, s))
+          .map((s) => [n, d, p, s]),
+      ),
     ),
-  ),
   ([n, d, p, s]) => ({
     ask: "다음과 같이 정의된 수열 $\\{a_{n}\\}$이 수렴할 때, $\\lim_{n \\to \\infty}{a_{n}}$의 값을 구하시오.",
     body: (t) =>
@@ -807,7 +816,7 @@ const degrees = sequence(
   "calc2-sequence-degrees",
   "분자와 분모의 차수가 다른 식의 극한",
   "분자와 분모의 차수를 비교합니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((a) =>
       [-3, 0, 1, 5].flatMap((b) =>
         [1, 2, 3].flatMap((c) =>
@@ -862,7 +871,7 @@ const geometricTrend = sequence(
   "calc2-sequence-geometric-trend",
   "등비수열의 수렴과 발산",
   "공비가 1보다 큰지, 1인지, -1과 1 사이인지, -1 이하인지 살핍니다.",
-  [
+  () => [
     ...[
       [1, 2],
       [2, 3],
@@ -924,20 +933,21 @@ const oscillating = sequence(
   "calc2-sequence-oscillating",
   "진동하는 항이 있는 수열의 극한값",
   "값이 일정한 범위에서 변하는 항을 이용해 부등식을 세웁니다.",
-  [0, 1, 2].flatMap((f) =>
-    range(-3, 4).flatMap((a) =>
-      [1, 2, 3, -1].flatMap((b) =>
-        [1, 2, 3].flatMap((c) =>
-          [0, 1, 2]
-            .filter(
-              (d) =>
-                coprime(a, b, c, d) && thin(a === 0 ? 3 : 5, f, a, b, c, d),
-            )
-            .map((d) => [f, a, b, c, d]),
+  () =>
+    [0, 1, 2].flatMap((f) =>
+      range(-3, 4).flatMap((a) =>
+        [1, 2, 3, -1].flatMap((b) =>
+          [1, 2, 3].flatMap((c) =>
+            [0, 1, 2]
+              .filter(
+                (d) =>
+                  coprime(a, b, c, d) && thin(a === 0 ? 3 : 5, f, a, b, c, d),
+              )
+              .map((d) => [f, a, b, c, d]),
+          ),
         ),
       ),
     ),
-  ),
   ([f, a, b, c, d]) => {
     const g = f === 0 ? sin(N) : f === 1 ? cos(N) : tower(num(-1), N);
     const e = over(add(mul(a, N), mul(b, g)), inN(c, d));
@@ -956,7 +966,7 @@ const partialRelation = sequence(
   "calc2-sequence-partial-sum",
   "합으로 구한 일반항의 극한값",
   "제n항까지의 합과 제(n−1)항까지의 합의 차로 일반항을 구한 뒤 극한값을 구합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5].flatMap((a) =>
       range(-4, 5)
         .filter((b) => range(1, 9).every((n) => a * n + b !== 0))
@@ -1062,7 +1072,7 @@ const partialSum = series(
   "calc2-series-partial-sum",
   "부분합으로 구하는 급수의 합",
   "부분합의 극한값이 급수의 합입니다.",
-  [
+  () => [
     ...nonzero(7).flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((c) =>
         [1, 2, 3]
@@ -1108,25 +1118,26 @@ const telescoping = series(
   "calc2-series-telescoping",
   "부분분수로 구하는 급수의 합",
   "일반항을 두 분수의 차로 나타내면 사이의 항이 소거됩니다.",
-  [1, 2, 3, 4, 6].flatMap((c) =>
-    [1, 2, 3, 4].flatMap((a) =>
-      range(-3, 4).flatMap((b) =>
-        (a === 1 ? [1, 2, 3] : [1]).flatMap((k) =>
-          [0, 1]
-            .filter(
-              (e) =>
-                a + b > 0 &&
-                coprime(a, b) &&
-                (a === 1 ? b >= 0 : true) &&
-                // 답의 분모가 60 을 넘는 것은 뺀다.
-                shortSum(c, a, b, k) &&
-                thin(2, c, a, b, k, e),
-            )
-            .map((e) => [c, a, b, k, e]),
+  () =>
+    [1, 2, 3, 4, 6].flatMap((c) =>
+      [1, 2, 3, 4].flatMap((a) =>
+        range(-3, 4).flatMap((b) =>
+          (a === 1 ? [1, 2, 3] : [1]).flatMap((k) =>
+            [0, 1]
+              .filter(
+                (e) =>
+                  a + b > 0 &&
+                  coprime(a, b) &&
+                  (a === 1 ? b >= 0 : true) &&
+                  // 답의 분모가 60 을 넘는 것은 뺀다.
+                  shortSum(c, a, b, k) &&
+                  thin(2, c, a, b, k, e),
+              )
+              .map((e) => [c, a, b, k, e]),
+          ),
         ),
       ),
     ),
-  ),
   ([c, a, b, k, e]) => {
     const f = over(
       c,
@@ -1152,7 +1163,7 @@ const differences = series(
   "calc2-series-differences",
   "두 항의 차로 된 급수의 합",
   "부분합에서 소거되고 남는 항의 극한값을 구합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5].flatMap((a) =>
       range(-1, 5)
         .filter((b) => a + b > 0 && coprime(a, b))
@@ -1205,17 +1216,18 @@ const necessary = series(
   "calc2-series-necessary",
   "급수가 수렴할 때 일반항의 극한값",
   "급수가 수렴하면 일반항의 극한값은 0입니다.",
-  nonzero(6).flatMap((a) =>
-    [1, 2, 3].flatMap((c) =>
-      [-2, 0, 1, 3].flatMap((b) =>
-        [1, 2, 3, -1, -2].flatMap((p) =>
-          nonzero(4)
-            .filter((r) => a !== b * c && thin(13, a, b, c, p, r))
-            .map((r) => [a, b, c, p, r]),
+  () =>
+    nonzero(6).flatMap((a) =>
+      [1, 2, 3].flatMap((c) =>
+        [-2, 0, 1, 3].flatMap((b) =>
+          [1, 2, 3, -1, -2].flatMap((p) =>
+            nonzero(4)
+              .filter((r) => a !== b * c && thin(13, a, b, c, p, r))
+              .map((r) => [a, b, c, p, r]),
+          ),
         ),
       ),
     ),
-  ),
   ([a, b, c, p, r]) => {
     const inside = over(inN(a, b), inN(c, 1));
     const asked = add(mul(p, AN), r);
@@ -1243,7 +1255,7 @@ const seriesTrend = series(
   "calc2-series-trend",
   "급수의 수렴과 발산",
   "일반항이 0에 수렴하지 않으면 발산합니다. 0에 수렴하면 부분합의 극한을 조사합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [-2, 0, 1, 3].flatMap((b) =>
         [1, 2, 3].flatMap((c) =>
@@ -1312,17 +1324,18 @@ const linear = series(
   "calc2-series-properties",
   "급수의 성질",
   "급수의 성질로 식을 나눈 뒤 두 급수의 합을 대입합니다.",
-  [0, 1].flatMap((mode) =>
-    nonzero(6).flatMap((p) =>
-      nonzero(6).flatMap((r) =>
-        [1, 2, 3, 4].flatMap((a) =>
-          [-3, -2, -1, 1, 2, 3, 5]
-            .filter((b) => p !== r && thin(16, mode, p, r, a, b))
-            .map((b) => [mode, p, r, a, b]),
+  () =>
+    [0, 1].flatMap((mode) =>
+      nonzero(6).flatMap((p) =>
+        nonzero(6).flatMap((r) =>
+          [1, 2, 3, 4].flatMap((a) =>
+            [-3, -2, -1, 1, 2, 3, 5]
+              .filter((b) => p !== r && thin(16, mode, p, r, a, b))
+              .map((b) => [mode, p, r, a, b]),
+          ),
         ),
       ),
     ),
-  ),
   ([mode, p, r, a, b]) => {
     const e = add(mul(a, AN), mul(b, BN));
     const whole = a * p + b * r;
@@ -1364,7 +1377,7 @@ const geometric = series(
   "calc2-series-geometric",
   "등비급수의 합",
   "첫째항과 공비를 찾아 등비급수의 합의 공식에 대입합니다.",
-  [
+  () => [
     ...PROPER.flatMap(([n, d]) => [
       ...[1, 2, 3, 4, 5, 6, 8, 9].map((a) => [0, a, n, d, 0]),
       ...[1, 2, 3].map((a) => [1, a, n, d, 0]),
@@ -1415,28 +1428,29 @@ const combined = series(
   "calc2-series-geometric-combined",
   "두 등비급수로 나누어 구하는 합",
   "분자를 나누어 두 등비급수의 합으로 나타냅니다.",
-  [4, 5, 6, 7, 8, 9, 10].flatMap((r) =>
-    range(1, 5).flatMap((p) =>
-      range(p + 1, 6).flatMap((m) =>
-        [1, 2, 3].flatMap((a) =>
-          [-3, -2, -1, 1, 2, 3].flatMap((b) =>
-            [0, 1]
-              .filter(
-                (s) =>
-                  m < r &&
-                  a !== m &&
-                  Math.abs(b) !== p &&
-                  thin(11, r, p, m, a, b, s) &&
-                  Math.abs(
-                    add(num(a * m ** s * m, r - m), num(b * p, r - p)).a[0],
-                  ) < 100,
-              )
-              .map((s) => [r, p, m, a, b, s]),
+  () =>
+    [4, 5, 6, 7, 8, 9, 10].flatMap((r) =>
+      range(1, 5).flatMap((p) =>
+        range(p + 1, 6).flatMap((m) =>
+          [1, 2, 3].flatMap((a) =>
+            [-3, -2, -1, 1, 2, 3].flatMap((b) =>
+              [0, 1]
+                .filter(
+                  (s) =>
+                    m < r &&
+                    a !== m &&
+                    Math.abs(b) !== p &&
+                    thin(11, r, p, m, a, b, s) &&
+                    Math.abs(
+                      add(num(a * m ** s * m, r - m), num(b * p, r - p)).a[0],
+                    ) < 100,
+                )
+                .map((s) => [r, p, m, a, b, s]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   ([r, p, m, a, b, s]) => {
     const f = over(
       add(mul(a, based(m, inNshift(1, s))), p === 1 ? b : mul(b, based(p, N))),
@@ -1467,13 +1481,14 @@ const findRatio = series(
   "calc2-series-find-term",
   "등비급수의 합으로 첫째항이나 공비 구하기",
   "등비급수의 합의 공식에 주어진 값을 대입하여 방정식을 풉니다.",
-  [0, 1].flatMap((mode) =>
-    PROPER.flatMap(([n, d]) =>
-      nonzero(8)
-        .filter((a) => thin(2, mode, n, d, a))
-        .map((a) => [mode, n, d, a]),
+  () =>
+    [0, 1].flatMap((mode) =>
+      PROPER.flatMap(([n, d]) =>
+        nonzero(8)
+          .filter((a) => thin(2, mode, n, d, a))
+          .map((a) => [mode, n, d, a]),
+      ),
     ),
-  ),
   ([mode, n, d, a]) => {
     const whole = num(a * d, d - n);
     const S = value(whole);
@@ -1510,11 +1525,12 @@ const squares = series(
   "calc2-series-squares",
   "등비급수와 각 항을 제곱한 급수",
   "각 항의 제곱도 등비수열을 이룹니다.",
-  PROPER.flatMap(([n, d]) =>
-    nonzero(6)
-      .filter((a) => Math.abs(a * d) < 40)
-      .map((a) => [n, d, a]),
-  ),
+  () =>
+    PROPER.flatMap(([n, d]) =>
+      nonzero(6)
+        .filter((a) => Math.abs(a * d) < 40)
+        .map((a) => [n, d, a]),
+    ),
   ([n, d, a]) => {
     const [S, Q] = [num(a * d, d - n), num(a * a * d * d, d * d - n * n)];
     return {
@@ -1553,13 +1569,14 @@ const alternating = series(
   "calc2-series-trigonometric",
   "삼각함수가 있는 등비급수의 합",
   "항을 몇 개 적어 보고 공비를 찾습니다.",
-  [0, 1, 2].flatMap((mode) =>
-    PROPER.filter(([n]) => n > 0).flatMap(([n, d]) =>
-      [1, 2, 3, 5, 6]
-        .filter((a) => thin(a === 1 ? 1 : 2, mode, n, d, a))
-        .map((a) => [mode, n, d, a]),
+  () =>
+    [0, 1, 2].flatMap((mode) =>
+      PROPER.filter(([n]) => n > 0).flatMap(([n, d]) =>
+        [1, 2, 3, 5, 6]
+          .filter((a) => thin(a === 1 ? 1 : 2, mode, n, d, a))
+          .map((a) => [mode, n, d, a]),
+      ),
     ),
-  ),
   ([mode, n, d, a]) => {
     const angle = mode === 0 ? mul(N, pi(1)) : over(mul(N, pi(1)), 2);
     const f = mul(a, tower(num(n, d), N), mode === 1 ? sin(angle) : cos(angle));

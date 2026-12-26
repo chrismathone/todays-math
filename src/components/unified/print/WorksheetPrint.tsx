@@ -300,17 +300,6 @@ export function WorksheetPrint({
 
   return (
     <div className={`${editor.paperCanvas} ${s.previewContainer}`}>
-      <div className={editor.paperToolbar}>
-        <span>
-          미리보기 · A4 ·{" "}
-          {questions.pages[0]?.fullWidthOpening
-            ? questions.pages.length === 1
-              ? "문제 1단"
-              : "첫 쪽 1단, 이후 2단"
-            : options.columns + "단"}{" "}
-          · {selected.length}문항 · {total}쪽
-        </span>
-      </div>
       {(oversizedDescriptive || descriptiveOverflow) && (
         <p className={editor.subtle} role="alert">
           서술형 문제·답란 또는 채점표가 한 쪽에 들어가지 않아 출력을
@@ -363,6 +352,17 @@ export function WorksheetPrint({
           label="시험지 미리보기"
           fill
           busy={!ready}
+          heading={
+            <>
+              미리보기 · A4 ·{" "}
+              {questions.pages[0]?.fullWidthOpening
+                ? questions.pages.length === 1
+                  ? "문제 1단"
+                  : "첫 쪽 1단, 이후 2단"
+                : options.columns + "단"}{" "}
+              · {selected.length}문항 · {total}쪽
+            </>
+          }
           hint={
             onMove
               ? "문제를 끌어 순서를 바꾸고, 쪽을 누르면 크게 볼 수 있어요."

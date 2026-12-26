@@ -31,6 +31,7 @@ import {
   rational,
   readNamed,
   tuples,
+  once,
 } from "./core";
 import {
   flip,
@@ -135,16 +136,20 @@ const angle = shown(
   ([n, d]) => lowest(n, d),
 );
 const degreeShown = shown("expression", ([n], latex) => degree(n, latex));
-const DEGREES = range(-72, 144)
-  .flatMap((k) => [k * 5, k * 6])
-  .filter((n, i, all) => all.indexOf(n) === i && n !== 0 && Math.abs(n) <= 720)
-  .filter((n) => q(n, 180)[1] <= 12 || oneIn(4, n));
+const DEGREES = once(() =>
+  range(-72, 144)
+    .flatMap((k) => [k * 5, k * 6])
+    .filter(
+      (n, i, all) => all.indexOf(n) === i && n !== 0 && Math.abs(n) <= 720,
+    )
+    .filter((n) => q(n, 180)[1] <= 12 || oneIn(4, n)),
+);
 const toRadian = defineHigh({
   ...basic,
   id: "alg-angle-to-radian",
   title: "육십분법을 호도법으로 나타내기",
   description: "180도가 호도법으로 파이임을 이용합니다.",
-  domain: tuples(DEGREES.map((n) => [n])),
+  domain: () => tuples(DEGREES().map((n) => [n])),
   prompt: ([n]) =>
     both((t) => degree(n, t), "다음 각을 호도법으로 나타내시오."),
   solve: ([n]) => angle.write(...q(n, 180)),
@@ -158,7 +163,7 @@ const toDegree = defineHigh({
   id: "alg-angle-to-degree",
   title: "호도법을 육십분법으로 나타내기",
   description: "호도법의 파이가 180도임을 이용합니다.",
-  domain: tuples(DEGREES.map((n) => [...q(n, 180)])),
+  domain: () => tuples(DEGREES().map((n) => [...q(n, 180)])),
   prompt: ([n, d]) =>
     both((t) => angleText(n, d, t), "다음 각을 육십분법으로 나타내시오."),
   solve: ([n, d]) => degreeShown.write((180 * n) / d),
@@ -185,17 +190,18 @@ const generalAngle = defineHigh({
   description:
     "한 바퀴의 정수배를 더하거나 빼서 0도 이상이고 한 바퀴보다 작은 각을 찾습니다.",
   // [0, 도, 1] · [1, 분자, 분모]
-  domain: tuples([
-    ...range(-150, 300)
-      .map((k) => k * 5)
-      .filter((n) => (n < 0 || n > 360) && n % 360 !== 0 && oneIn(2, n))
-      .map((n) => [0, n, 1]),
-    ...[2, 3, 4, 5, 6].flatMap((d) =>
-      range(-5 * d, 8 * d)
-        .filter((n) => coprime(n, d) && (n < 0 || n > 2 * d))
-        .map((n) => [1, n, d]),
-    ),
-  ]),
+  domain: () =>
+    tuples([
+      ...range(-150, 300)
+        .map((k) => k * 5)
+        .filter((n) => (n < 0 || n > 360) && n % 360 !== 0 && oneIn(2, n))
+        .map((n) => [0, n, 1]),
+      ...[2, 3, 4, 5, 6].flatMap((d) =>
+        range(-5 * d, 8 * d)
+          .filter((n) => coprime(n, d) && (n < 0 || n > 2 * d))
+          .map((n) => [1, n, d]),
+      ),
+    ]),
   prompt: ([mode, n, d]) =>
     both(
       (t) => (mode ? angleText(n, d, t) : degree(n, t)),
@@ -236,21 +242,22 @@ const sector = defineHigh({
   title: "부채꼴의 호의 길이와 넓이",
   description: "반지름의 길이와 호도법의 각으로 구합니다.",
   // 반지름 r, 중심각 (n/d)π
-  domain: tuples(
-    range(2, 15).flatMap((r) =>
-      [2, 3, 4, 5, 6, 8, 9, 12].flatMap((d) =>
-        range(1, 2 * d - 1)
-          .filter(
-            (n) =>
-              coprime(n, d) &&
-              q(r * n, d)[1] <= 2 &&
-              q(r * r * n, 2 * d)[1] <= 2 &&
-              r * r * n <= 200 * d,
-          )
-          .map((n) => [r, n, d]),
+  domain: () =>
+    tuples(
+      range(2, 15).flatMap((r) =>
+        [2, 3, 4, 5, 6, 8, 9, 12].flatMap((d) =>
+          range(1, 2 * d - 1)
+            .filter(
+              (n) =>
+                coprime(n, d) &&
+                q(r * n, d)[1] <= 2 &&
+                q(r * r * n, 2 * d)[1] <= 2 &&
+                r * r * n <= 200 * d,
+            )
+            .map((n) => [r, n, d]),
+        ),
       ),
     ),
-  ),
   prompt: ([r, n, d]) =>
     both(
       (t) => listed([`r=${r}`, `${theta(t)}=${angleText(n, d, t)}`], t),
@@ -281,24 +288,25 @@ const sectorInverse = defineHigh({
   title: "호의 길이와 넓이로 반지름과 중심각 구하기",
   description: "넓이가 반지름과 호의 길이의 곱의 절반임을 이용합니다.",
   // [r, n, d, π 여부] — 중심각 n/d (또는 (n/d)π)
-  domain: tuples(
-    range(2, 12).flatMap((r) =>
-      [1, 2, 3, 4, 5, 6].flatMap((d) =>
-        range(1, 6 * d).flatMap((n) =>
-          [0, 1]
-            .filter(
-              (pi) =>
-                coprime(n, d) &&
-                (pi ? n < 2 * d : d <= 3) &&
-                Number.isInteger((r * n) / d) &&
-                q(r * r * n, 2 * d)[1] === 1 &&
-                (r * r * n) / d <= 200,
-            )
-            .map((pi) => [r, n, d, pi]),
+  domain: () =>
+    tuples(
+      range(2, 12).flatMap((r) =>
+        [1, 2, 3, 4, 5, 6].flatMap((d) =>
+          range(1, 6 * d).flatMap((n) =>
+            [0, 1]
+              .filter(
+                (pi) =>
+                  coprime(n, d) &&
+                  (pi ? n < 2 * d : d <= 3) &&
+                  Number.isInteger((r * n) / d) &&
+                  q(r * r * n, 2 * d)[1] === 1 &&
+                  (r * r * n) / d <= 200,
+              )
+              .map((pi) => [r, n, d, pi]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([r, n, d, pi]) =>
     both((t) => {
       const one = (a: number) => (pi ? angleText(a, 1, t) : String(a));
@@ -340,31 +348,32 @@ const pointValues = defineHigh({
   id: "alg-trig-point",
   title: "동경 위의 점으로 삼각함수의 값 구하기",
   description: "원점에서 점까지의 거리를 구해 삼각함수의 정의에 대입합니다.",
-  domain: tuples([
-    ...nonzero(5).flatMap((x) =>
-      nonzero(5)
-        .filter(
-          (y) =>
-            coprime(x, y) &&
-            x * x + y * y <= 29 &&
-            Math.abs(x) + Math.abs(y) > 1,
-        )
-        .map((y) => [x, y]),
-    ),
-    ...[
-      [5, 12],
-      [8, 15],
-      [6, 8],
-      [2, 4],
-    ].flatMap(([a, b]) =>
-      [1, -1].flatMap((s) =>
-        [1, -1].flatMap((u) => [
-          [s * a, u * b],
-          [s * b, u * a],
-        ]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((x) =>
+        nonzero(5)
+          .filter(
+            (y) =>
+              coprime(x, y) &&
+              x * x + y * y <= 29 &&
+              Math.abs(x) + Math.abs(y) > 1,
+          )
+          .map((y) => [x, y]),
       ),
-    ),
-  ]),
+      ...[
+        [5, 12],
+        [8, 15],
+        [6, 8],
+        [2, 4],
+      ].flatMap(([a, b]) =>
+        [1, -1].flatMap((s) =>
+          [1, -1].flatMap((u) => [
+            [s * a, u * b],
+            [s * b, u * a],
+          ]),
+        ),
+      ),
+    ]),
   prompt: ([x, y]) =>
     both(
       (t) => (t ? `{\\mathrm{P}}(${x},\\ ${y})` : `P(${x}, ${y})`),
@@ -398,21 +407,22 @@ const specialValue = defineHigh({
   title: "특수각의 삼각함수의 값",
   description: "각을 줄여 제1사분면의 각으로 고치고 부호를 정합니다.",
   // [함수, k, 단위] — 각 15°·k, 단위 1 이면 육십분법
-  domain: tuples(
-    [0, 1, 2].flatMap((f) =>
-      range(-24, 36).flatMap((k) =>
-        [0, 1]
-          .filter(
-            () =>
-              isSpecial(f, k) &&
-              (k < 0 || k > 6) &&
-              // 축 위의 각은 조금만 둔다.
-              (k % 6 !== 0 || oneIn(3, f, k)),
-          )
-          .map((unit) => [f, k, unit]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((f) =>
+        range(-24, 36).flatMap((k) =>
+          [0, 1]
+            .filter(
+              () =>
+                isSpecial(f, k) &&
+                (k < 0 || k > 6) &&
+                // 축 위의 각은 조금만 둔다.
+                (k % 6 !== 0 || oneIn(3, f, k)),
+            )
+            .map((unit) => [f, k, unit]),
+        ),
       ),
     ),
-  ),
   prompt: ([f, k, unit]) =>
     both((t) => {
       const a = angleOf(k, unit, t);
@@ -448,29 +458,30 @@ const specialMixed = defineHigh({
   title: "특수각의 삼각함수가 섞인 계산",
   description: "각각의 값을 구해 차례로 계산합니다.",
   // f(a) g(b) ± h(c)
-  domain: tuples(
-    [0, 1, 2].flatMap((f) =>
-      MIXED_ANGLES.flatMap((a) =>
-        [0, 1, 2].flatMap((g) =>
-          MIXED_ANGLES.flatMap((b) =>
-            [1, -1].flatMap((s) =>
-              [0, 1, 2].flatMap((h) =>
-                MIXED_ANGLES.filter((c) => {
-                  if (!oneIn(90, f, a, g, b, s, h, c)) return false;
-                  if ((f === g && a === b) || (a < 5 && b < 5 && c < 5))
-                    return false;
-                  const first = surdTimes(special(f, a), special(g, b))!;
-                  const last = special(h, c);
-                  const v = surdPlus(first, s > 0 ? last : negative(last));
-                  return v !== null && v[3] <= 4;
-                }).map((c) => [f, a, g, b, s, h, c]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((f) =>
+        MIXED_ANGLES.flatMap((a) =>
+          [0, 1, 2].flatMap((g) =>
+            MIXED_ANGLES.flatMap((b) =>
+              [1, -1].flatMap((s) =>
+                [0, 1, 2].flatMap((h) =>
+                  MIXED_ANGLES.filter((c) => {
+                    if (!oneIn(90, f, a, g, b, s, h, c)) return false;
+                    if ((f === g && a === b) || (a < 5 && b < 5 && c < 5))
+                      return false;
+                    const first = surdTimes(special(f, a), special(g, b))!;
+                    const last = special(h, c);
+                    const v = surdPlus(first, s > 0 ? last : negative(last));
+                    return v !== null && v[3] <= 4;
+                  }).map((c) => [f, a, g, b, s, h, c]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([f, a, g, b, s, h, c]) =>
     both((t) => {
       const one = (i: number, k: number) => trig(i, angleText(k, 12, t), t);
@@ -507,7 +518,7 @@ const quadrantText = (at: number, latex: boolean) => {
   return `${low} ${relationText(0, latex)} ${theta(latex)} ${relationText(0, latex)} ${high}`;
 };
 const others = (f: number) => [0, 1, 2].filter((g) => g !== f);
-const OTHERS = [0, 1, 2].map((f) => surdList(others(f)));
+const OTHERS = once(() => [0, 1, 2].map((f) => surdList(others(f))));
 const TRIPLES = [
   [3, 5],
   [4, 5],
@@ -517,39 +528,41 @@ const TRIPLES = [
   [15, 17],
 ];
 /** [함수, 사분면, a, b]: sin · cos 은 크기 a/b, tan 은 a/b */
-const GIVEN_RATIOS = [0, 1, 2].flatMap((f) =>
-  [0, 1, 2, 3].flatMap((at) =>
-    (f < 2
-      ? [
-          ...TRIPLES,
-          ...[2, 3, 4, 5, 6].flatMap((b) =>
-            range(1, b - 1)
-              .filter((a) => coprime(a, b))
-              .map((a) => [a, b]),
-          ),
-        ]
-      : [
-          [3, 4],
-          [4, 3],
-          [5, 12],
-          [12, 5],
-          [8, 15],
-          [15, 8],
-          [1, 2],
-          [2, 1],
-          [1, 3],
-          [3, 1],
-          [2, 3],
-          [3, 2],
-          [4, 1],
-          [1, 4],
-        ]
-    )
-      .filter(
-        ([a, b], i, all) =>
-          all.findIndex((v) => v.join() === `${a},${b}`) === i,
+const GIVEN_RATIOS = once(() =>
+  [0, 1, 2].flatMap((f) =>
+    [0, 1, 2, 3].flatMap((at) =>
+      (f < 2
+        ? [
+            ...TRIPLES,
+            ...[2, 3, 4, 5, 6].flatMap((b) =>
+              range(1, b - 1)
+                .filter((a) => coprime(a, b))
+                .map((a) => [a, b]),
+            ),
+          ]
+        : [
+            [3, 4],
+            [4, 3],
+            [5, 12],
+            [12, 5],
+            [8, 15],
+            [15, 8],
+            [1, 2],
+            [2, 1],
+            [1, 3],
+            [3, 1],
+            [2, 3],
+            [3, 2],
+            [4, 1],
+            [1, 4],
+          ]
       )
-      .map((v) => [f, at, ...v]),
+        .filter(
+          ([a, b], i, all) =>
+            all.findIndex((v) => v.join() === `${a},${b}`) === i,
+        )
+        .map((v) => [f, at, ...v]),
+    ),
   ),
 );
 const givenOne = defineHigh({
@@ -557,7 +570,7 @@ const givenOne = defineHigh({
   id: "alg-trig-from-one-value",
   title: "한 삼각함수의 값으로 나머지 값 구하기",
   description: "제곱의 합이 1임을 이용하고 사분면에서 부호를 정합니다.",
-  domain: tuples(GIVEN_RATIOS),
+  domain: () => tuples(GIVEN_RATIOS()),
   prompt([f, at, a, b]) {
     const asked = others(f)
       .map((g) => `$\\${NAMES[g]}{\\theta}$`)
@@ -577,17 +590,20 @@ const givenOne = defineHigh({
     const [s, c] = SIGNS[at];
     if (f === 2) {
       const h = a * a + b * b;
-      return OTHERS[2].write(...surd(0, s * a, h, h), ...surd(0, c * b, h, h));
+      return OTHERS()[2].write(
+        ...surd(0, s * a, h, h),
+        ...surd(0, c * b, h, h),
+      );
     }
     const rest = b * b - a * a;
     const other = surd(0, f === 0 ? c : s, rest, b);
     const tan =
       f === 0 ? surd(0, s * c * a, rest, rest) : surd(0, s * c, rest, a);
-    return OTHERS[f].write(...other, ...tan);
+    return OTHERS()[f].write(...other, ...tan);
   },
   // 사분면 안의 각을 실제로 구해 넣는다.
   check([f, at, a, b], answer) {
-    const v = OTHERS[f].read(answer);
+    const v = OTHERS()[f].read(answer);
     if (!v) return false;
     const acute = [Math.asin, Math.acos, Math.atan][f](a / b);
     const real = [acute, Math.PI - acute, Math.PI + acute, 2 * Math.PI - acute][
@@ -642,17 +658,18 @@ const sumRelation = defineHigh({
   id: "alg-trig-sum-product",
   title: "사인과 코사인의 합 또는 차로 식의 값 구하기",
   description: "주어진 등식을 제곱해 두 값의 곱을 구합니다.",
-  domain: tuples(
-    SUM_ASKS.flatMap((_, ask) =>
-      [1, -1].flatMap((s) =>
-        [2, 3, 4, 5].flatMap((d) =>
-          nonzero(6)
-            .filter((n) => coprime(n, d) && n * n < 2 * d * d)
-            .map((n) => [ask, s, n, d]),
+  domain: () =>
+    tuples(
+      SUM_ASKS.flatMap((_, ask) =>
+        [1, -1].flatMap((s) =>
+          [2, 3, 4, 5].flatMap((d) =>
+            nonzero(6)
+              .filter((n) => coprime(n, d) && n * n < 2 * d * d)
+              .map((n) => [ask, s, n, d]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([ask, s, n, d]) =>
     both(
       (t) => SUM_ASKS[ask].text(s, t),
@@ -742,23 +759,24 @@ const identity = defineHigh({
   id: "alg-trig-identity",
   title: "삼각함수 사이의 관계를 이용한 식의 계산",
   description: "제곱의 합이 1임을 이용해 식을 간단히 합니다.",
-  domain: tuples([
-    ...range(1, 5).flatMap((a) =>
-      nonzero(5)
-        .filter((b) => coprime(a, b))
-        .map((b) => [0, a, b]),
-    ),
-    ...[1, 2].flatMap((mode) =>
-      range(1, 6).flatMap((a) => [1, -1].map((b) => [mode, a, b])),
-    ),
-    ...[3, 4].flatMap((mode) =>
-      range(1, 4).flatMap((a) =>
-        range(-4, 4)
-          .filter((b) => oneIn(2, mode, a, b))
-          .map((b) => [mode, a, b]),
+  domain: () =>
+    tuples([
+      ...range(1, 5).flatMap((a) =>
+        nonzero(5)
+          .filter((b) => coprime(a, b))
+          .map((b) => [0, a, b]),
       ),
-    ),
-  ]),
+      ...[1, 2].flatMap((mode) =>
+        range(1, 6).flatMap((a) => [1, -1].map((b) => [mode, a, b])),
+      ),
+      ...[3, 4].flatMap((mode) =>
+        range(1, 4).flatMap((a) =>
+          range(-4, 4)
+            .filter((b) => oneIn(2, mode, a, b))
+            .map((b) => [mode, a, b]),
+        ),
+      ),
+    ]),
   prompt: ([mode, a, b]) =>
     both((t) => IDENTITIES[mode].text(a, b, t), SIMPLIFY),
   solve: ([mode, a, b]) => numberAnswer(IDENTITIES[mode].solve(a, b)),
@@ -798,9 +816,11 @@ const shiftText = (f: number, k: number, s: number, t: boolean) =>
     ),
     t,
   );
-const SHIFTS = [0, 1].flatMap((f) =>
-  range(0, 4).flatMap((k) =>
-    [1, -1].filter((s) => k > 0 || s < 0).map((s) => [f, k, s]),
+const SHIFTS = once(() =>
+  [0, 1].flatMap((f) =>
+    range(0, 4).flatMap((k) =>
+      [1, -1].filter((s) => k > 0 || s < 0).map((s) => [f, k, s]),
+    ),
   ),
 );
 const angleLaws = defineHigh({
@@ -809,18 +829,19 @@ const angleLaws = defineHigh({
   title: "일반각에 대한 삼각함수의 성질",
   description: "각을 바꾸고 부호를 정한 뒤 같은 것끼리 모읍니다.",
   // [계수, 함수, k, 부호] 둘. 둘째 계수가 0 이면 한 항이다.
-  domain: tuples([
-    ...SHIFTS.map((v) => [1, ...v, 0, 0, 0, 1]),
-    ...SHIFTS.flatMap((v, i) =>
-      SHIFTS.flatMap((w, j) =>
-        [1, 2, 3].flatMap((a) =>
-          [1, -1, 2, -2]
-            .filter((b) => i !== j && oneIn(4, i, j, a, b))
-            .map((b) => [a, ...v, b, ...w]),
+  domain: () =>
+    tuples([
+      ...SHIFTS().map((v) => [1, ...v, 0, 0, 0, 1]),
+      ...SHIFTS().flatMap((v, i) =>
+        SHIFTS().flatMap((w, j) =>
+          [1, 2, 3].flatMap((a) =>
+            [1, -1, 2, -2]
+              .filter((b) => i !== j && oneIn(4, i, j, a, b))
+              .map((b) => [a, ...v, b, ...w]),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([a, f, k, s, b, g, l, u]) =>
     both(
       (t) =>
@@ -889,24 +910,25 @@ const periodType = defineHigh({
   description:
     "x의 계수로 주기를, 삼각함수의 계수와 상수항으로 최대·최소를 정합니다.",
   // y = a f((n/d)x + (p/12)π·…) + c
-  domain: tuples(
-    [0, 1].flatMap((f) =>
-      nonzero(5).flatMap((a) =>
-        SCALES.flatMap(([n, d]) =>
-          [0, 2, -3, 4, 6, -12].flatMap((p) =>
-            range(-4, 4)
-              .filter(
-                (c) =>
-                  (d === 1 || p === 0) &&
-                  a + c !== 0 &&
-                  oneIn(3, f, a, n, d, p, c),
-              )
-              .map((c) => [f, a, n, d, p, c]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((f) =>
+        nonzero(5).flatMap((a) =>
+          SCALES.flatMap(([n, d]) =>
+            [0, 2, -3, 4, 6, -12].flatMap((p) =>
+              range(-4, 4)
+                .filter(
+                  (c) =>
+                    (d === 1 || p === 0) &&
+                    a + c !== 0 &&
+                    oneIn(3, f, a, n, d, p, c),
+                )
+                .map((c) => [f, a, n, d, p, c]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([f, a, n, d, p, c]) =>
     both((t) => {
       const x = scaled(n, d, t);
@@ -938,21 +960,22 @@ const tangentPeriod = defineHigh({
   id: "alg-trig-tangent-period",
   title: "탄젠트함수의 주기",
   description: "탄젠트함수의 주기를 x의 계수의 절댓값으로 나눕니다.",
-  domain: tuples(
-    nonzero(3).flatMap((a) =>
-      [
-        [2, 1],
-        [3, 1],
-        [4, 1],
-        [5, 1],
-        [1, 2],
-        [1, 3],
-        [2, 3],
-        [3, 2],
-        [3, 4],
-      ].flatMap(([n, d]) => [0, 1, -2].map((c) => [a, n, d, c])),
+  domain: () =>
+    tuples(
+      nonzero(3).flatMap((a) =>
+        [
+          [2, 1],
+          [3, 1],
+          [4, 1],
+          [5, 1],
+          [1, 2],
+          [1, 3],
+          [2, 3],
+          [3, 2],
+          [3, 4],
+        ].flatMap(([n, d]) => [0, 1, -2].map((c) => [a, n, d, c])),
+      ),
     ),
-  ),
   prompt: ([a, n, d, c]) =>
     both(
       (t) => `y=${joined([[a, trig(2, scaled(n, d, t), t)]])}${tail(c)}`,
@@ -977,17 +1000,18 @@ const findCoefficients = defineHigh({
   title: "주기와 최대·최소로 계수 구하기",
   description: "최댓값과 최솟값으로 a, c를, 주기로 b를 구합니다.",
   // [함수, a, b 의 분자, 분모, c]
-  domain: tuples(
-    [0, 1].flatMap((f) =>
-      range(1, 6).flatMap((a) =>
-        [...SCALES, [6, 1], [1, 4]].flatMap(([n, d]) =>
-          range(-4, 4)
-            .filter((c) => oneIn(2, f, a, n, d, c))
-            .map((c) => [f, a, n, d, c]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((f) =>
+        range(1, 6).flatMap((a) =>
+          [...SCALES, [6, 1], [1, 4]].flatMap(([n, d]) =>
+            range(-4, 4)
+              .filter((c) => oneIn(2, f, a, n, d, c))
+              .map((c) => [f, a, n, d, c]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([f, a, n, d, c]) =>
     both(
       (t) =>
@@ -1061,16 +1085,18 @@ const sameValue = (f: number, at: number) => {
   );
 };
 /** 함수마다 서로 다른 값을 주는 자리. */
-const VALUES = [0, 1, 2].flatMap((f) => {
-  const seen = new Set<string>();
-  return range(0, 23)
-    .filter((k) => {
-      if (!isSpecial(f, k)) return false;
-      const name = special(f, k).join();
-      return !seen.has(name) && Boolean(seen.add(name));
-    })
-    .map((k) => [f, k]);
-});
+const VALUES = once(() =>
+  [0, 1, 2].flatMap((f) => {
+    const seen = new Set<string>();
+    return range(0, 23)
+      .filter((k) => {
+        if (!isSpecial(f, k)) return false;
+        const name = special(f, k).join();
+        return !seen.has(name) && Boolean(seen.add(name));
+      })
+      .map((k) => [f, k]);
+  }),
+);
 /** f(…) = 값. style 1 이면 분모를 없애고 한쪽으로 모은다. */
 const valueSides = (
   f: number,
@@ -1096,19 +1122,20 @@ const basicEquation = defineHigh({
   id: "alg-trig-equation-basic",
   title: "기본 삼각방정식",
   description: "단위원에서 같은 값을 갖는 각을 모두 찾습니다.",
-  domain: tuples(
-    VALUES.flatMap(([f, at]) =>
-      [0, 1]
-        .filter(
-          (style) =>
-            !style ||
-            special(f, at)
-              .slice(0, 2)
-              .some((n) => n !== 0),
-        )
-        .map((style) => [f, at, style]),
+  domain: () =>
+    tuples(
+      VALUES().flatMap(([f, at]) =>
+        [0, 1]
+          .filter(
+            (style) =>
+              !style ||
+              special(f, at)
+                .slice(0, 2)
+                .some((n) => n !== 0),
+          )
+          .map((style) => [f, at, style]),
+      ),
     ),
-  ),
   prompt: ([f, at, style]) =>
     both(
       (t) => valueSides(f, at, style, "x", t).join("="),
@@ -1128,28 +1155,29 @@ const shiftedEquation = defineHigh({
   title: "각이 일차식인 삼각방정식",
   description: "각 전체를 한 문자로 놓고 그 범위를 먼저 구합니다.",
   // f(mx/w + p·15°) = 값. [f, at, m, w, p]
-  domain: tuples(
-    VALUES.flatMap(([f, at]) =>
-      [
-        [2, 1, 0],
-        [1, 2, 0],
-        ...[2, 3, 4, 6, -2, -3, -4, -6].map((p) => [1, 1, p]),
-      ]
-        .filter(([m, w, p]) => {
-          // 해가 하나 이상, 넷 이하
-          const count = range(0, 143).filter((i) => {
-            const k = (i * m) / (6 * w) + p;
-            return (
-              Number.isInteger(k) &&
-              isSpecial(f, k) &&
-              special(f, k).join() === special(f, at).join()
-            );
-          }).length;
-          return count > 0 && count <= 4;
-        })
-        .map((v) => [f, at, ...v]),
+  domain: () =>
+    tuples(
+      VALUES().flatMap(([f, at]) =>
+        [
+          [2, 1, 0],
+          [1, 2, 0],
+          ...[2, 3, 4, 6, -2, -3, -4, -6].map((p) => [1, 1, p]),
+        ]
+          .filter(([m, w, p]) => {
+            // 해가 하나 이상, 넷 이하
+            const count = range(0, 143).filter((i) => {
+              const k = (i * m) / (6 * w) + p;
+              return (
+                Number.isInteger(k) &&
+                isSpecial(f, k) &&
+                special(f, k).join() === special(f, at).join()
+              );
+            }).length;
+            return count > 0 && count <= 4;
+          })
+          .map((v) => [f, at, ...v]),
+      ),
     ),
-  ),
   prompt: ([f, at, m, w, p]) =>
     both((t) => {
       const x = scaled(m, w, t);
@@ -1184,18 +1212,20 @@ const PLACE = [
  * [함수, 꼴, u, v]: 두 값 u/2, v/2 (u < v)를 근으로 갖는 이차식.
  * 꼴 0 은 한 함수로만, 꼴 1 은 제곱을 다른 함수로 바꾸어 적는다.
  */
-const QUADRATIC_ROWS = [0, 1].flatMap((f) =>
-  [0, 1].flatMap((form) =>
-    [-6, -4, -2, -1, 0, 1, 2, 4, 6].flatMap((u) =>
-      [-6, -4, -2, -1, 0, 1, 2, 4, 6]
-        .filter(
-          (v) =>
-            u < v &&
-            // 하나는 −1 ~ 1 안에 있어야 한다.
-            (Math.abs(u) <= 2 || Math.abs(v) <= 2) &&
-            !(u === -v),
-        )
-        .map((v) => [f, form, u, v]),
+const QUADRATIC_ROWS = once(() =>
+  [0, 1].flatMap((f) =>
+    [0, 1].flatMap((form) =>
+      [-6, -4, -2, -1, 0, 1, 2, 4, 6].flatMap((u) =>
+        [-6, -4, -2, -1, 0, 1, 2, 4, 6]
+          .filter(
+            (v) =>
+              u < v &&
+              // 하나는 −1 ~ 1 안에 있어야 한다.
+              (Math.abs(u) <= 2 || Math.abs(v) <= 2) &&
+              !(u === -v),
+          )
+          .map((v) => [f, form, u, v]),
+      ),
     ),
   ),
 );
@@ -1243,7 +1273,7 @@ const quadraticEquation = defineHigh({
   id: "alg-trig-equation-quadratic",
   title: "이차식으로 된 삼각방정식",
   description: "한 함수로 통일해 이차방정식을 풀고 범위에 맞는 값만 남깁니다.",
-  domain: tuples(QUADRATIC_ROWS),
+  domain: () => tuples(QUADRATIC_ROWS()),
   prompt: ([f, form, u, v]) =>
     both(
       (t) => `${quadraticTrig(f, form, quadraticOf(u, v), t)}=0`,
@@ -1335,24 +1365,27 @@ const basicInequality = defineHigh({
   id: "alg-trig-inequality-basic",
   title: "기본 삼각부등식",
   description: "등식을 만족시키는 각을 먼저 찾고 그래프에서 범위를 읽습니다.",
-  domain: tuples(
-    VALUES.filter(
-      ([f, at]) =>
-        f === 2 || special(f, at)[3] === 2 || special(f, at)[0] === 0,
-    ).flatMap(([f, at]) =>
-      RELATIONS.flatMap((r) =>
-        [0, 1]
-          .filter(
-            (style) =>
-              !style ||
-              special(f, at)
-                .slice(0, 2)
-                .some((n) => n !== 0),
-          )
-          .map((style) => [r, f, at, style]),
-      ),
+  domain: () =>
+    tuples(
+      VALUES()
+        .filter(
+          ([f, at]) =>
+            f === 2 || special(f, at)[3] === 2 || special(f, at)[0] === 0,
+        )
+        .flatMap(([f, at]) =>
+          RELATIONS.flatMap((r) =>
+            [0, 1]
+              .filter(
+                (style) =>
+                  !style ||
+                  special(f, at)
+                    .slice(0, 2)
+                    .some((n) => n !== 0),
+              )
+              .map((style) => [r, f, at, style]),
+          ),
+        ),
     ),
-  ),
   prompt: ([r, f, at, style]) =>
     both(
       (t) => valueSides(f, at, style, "x", t).join(` ${relationText(r, t)} `),
@@ -1395,14 +1428,15 @@ const quadraticInequality = defineHigh({
   id: "alg-trig-inequality-quadratic",
   title: "이차식으로 된 삼각부등식",
   description: "한 함수로 통일해 그 값의 범위를 구한 뒤 각의 범위를 찾습니다.",
-  domain: tuples(
-    QUADRATIC_ROWS.flatMap((v) => RELATIONS.map((r) => [r, ...v])).filter(
-      (v) => {
-        const pieces = quadraticArcs(v);
-        return pieces.length > 0 && pieces.length <= 12;
-      },
+  domain: () =>
+    tuples(
+      QUADRATIC_ROWS()
+        .flatMap((v) => RELATIONS.map((r) => [r, ...v]))
+        .filter((v) => {
+          const pieces = quadraticArcs(v);
+          return pieces.length > 0 && pieces.length <= 12;
+        }),
     ),
-  ),
   prompt: ([r, f, form, u, v]) =>
     both(
       (t) =>
@@ -1423,19 +1457,20 @@ const quadraticExtrema = defineHigh({
   title: "이차식으로 된 삼각함수의 최댓값과 최솟값",
   description: "한 함수로 통일하고 그 값이 -1 이상 1 이하임을 씁니다.",
   // t = f(x), 꼴 0: y = a t² + bt + c, 꼴 1: a(1 − 다른²) + bt + c 를 풀어 적는다.
-  domain: tuples(
-    [0, 1].flatMap((f) =>
-      [0, 1].flatMap((form) =>
-        [1, -1, 2, -2].flatMap((a) =>
-          nonzero(4).flatMap((b) =>
-            range(-4, 4)
-              .filter((c) => oneIn(2, f, form, a, b, c))
-              .map((c) => [f, form, a, b, c]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((f) =>
+        [0, 1].flatMap((form) =>
+          [1, -1, 2, -2].flatMap((a) =>
+            nonzero(4).flatMap((b) =>
+              range(-4, 4)
+                .filter((c) => oneIn(2, f, form, a, b, c))
+                .map((c) => [f, form, a, b, c]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([f, form, a, b, c]) =>
     both(
       (t) =>
@@ -1499,26 +1534,27 @@ const sineLaw = defineHigh({
   title: "사인법칙으로 변의 길이 구하기",
   description: "변의 길이와 마주 보는 각의 사인값의 비가 같음을 이용합니다.",
   // a = k√r, A, B → b
-  domain: tuples(
-    ANGLES.flatMap((A) =>
-      ANGLES.flatMap((B) =>
-        range(1, 12).flatMap((k) =>
-          [1, 2, 3, 6]
-            .filter((r) => {
-              if (A === B || A + B >= 180) return false;
-              const first = over(k, r, sineOf(A));
-              const b = surdTimes(first, sineOf(B))!;
-              return (
-                b[3] === 1 &&
-                Math.abs(b[1] || b[0]) <= 24 &&
-                (r === 1 || k <= 6)
-              );
-            })
-            .map((r) => [A, B, k, r]),
+  domain: () =>
+    tuples(
+      ANGLES.flatMap((A) =>
+        ANGLES.flatMap((B) =>
+          range(1, 12).flatMap((k) =>
+            [1, 2, 3, 6]
+              .filter((r) => {
+                if (A === B || A + B >= 180) return false;
+                const first = over(k, r, sineOf(A));
+                const b = surdTimes(first, sineOf(B))!;
+                return (
+                  b[3] === 1 &&
+                  Math.abs(b[1] || b[0]) <= 24 &&
+                  (r === 1 || k <= 6)
+                );
+              })
+              .map((r) => [A, B, k, r]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([A, B, k, r]) =>
     both(
       (t) =>
@@ -1545,19 +1581,20 @@ const circumradius = defineHigh({
   description:
     "변의 길이를 마주 보는 각의 사인값으로 나누면 외접원의 지름입니다.",
   // [0, A, k, r] = a, A → R · [1, A, k, 1] = R, A → a
-  domain: tuples([
-    ...ANGLES.flatMap((A) =>
-      range(1, 15).flatMap((k) =>
-        [1, 2, 3, 5]
-          .filter((r) => {
-            const R = over(k, r, sineOf(A));
-            return R[3] <= 3 && surd(0, R[1] || R[0], R[2], 2 * R[3])[3] <= 1;
-          })
-          .map((r) => [0, A, k, r]),
+  domain: () =>
+    tuples([
+      ...ANGLES.flatMap((A) =>
+        range(1, 15).flatMap((k) =>
+          [1, 2, 3, 5]
+            .filter((r) => {
+              const R = over(k, r, sineOf(A));
+              return R[3] <= 3 && surd(0, R[1] || R[0], R[2], 2 * R[3])[3] <= 1;
+            })
+            .map((r) => [0, A, k, r]),
+        ),
       ),
-    ),
-    ...ANGLES.flatMap((A) => range(2, 15).map((k) => [1, A, k, 1])),
-  ]),
+      ...ANGLES.flatMap((A) => range(2, 15).map((k) => [1, A, k, 1])),
+    ]),
   prompt: ([mode, A, k, r]) =>
     both(
       (t) =>
@@ -1589,21 +1626,25 @@ const circumradius = defineHigh({
 });
 
 /** [b, k, r, A]: c = k√r, a² 이 정수 */
-const COSINE_SIDES = range(1, 9).flatMap((b) =>
-  range(1, 9).flatMap((k) =>
-    [60, 120, 45, 135, 30, 150]
-      .map((A) => [b, k, A % 60 === 0 ? 1 : A % 45 === 0 ? 2 : 3, A])
-      .filter(([, , r, A]) => {
-        const c = k * Math.sqrt(r);
-        const square = Math.round(b * b + c * c - 2 * b * c * Math.cos(deg(A)));
-        const [m, free] = squareFree(square);
-        if (r > 1 && k > 5) return false;
-        return (
-          (free <= 21 || oneIn(3, b, k, r, A)) &&
-          m <= 13 &&
-          !(r === 1 && b === k)
-        );
-      }),
+const COSINE_SIDES = once(() =>
+  range(1, 9).flatMap((b) =>
+    range(1, 9).flatMap((k) =>
+      [60, 120, 45, 135, 30, 150]
+        .map((A) => [b, k, A % 60 === 0 ? 1 : A % 45 === 0 ? 2 : 3, A])
+        .filter(([, , r, A]) => {
+          const c = k * Math.sqrt(r);
+          const square = Math.round(
+            b * b + c * c - 2 * b * c * Math.cos(deg(A)),
+          );
+          const [m, free] = squareFree(square);
+          if (r > 1 && k > 5) return false;
+          return (
+            (free <= 21 || oneIn(3, b, k, r, A)) &&
+            m <= 13 &&
+            !(r === 1 && b === k)
+          );
+        }),
+    ),
   ),
 );
 const oppositeSquare = ([b, k, r, A]: readonly number[]) => {
@@ -1619,7 +1660,7 @@ const cosineLaw = defineHigh({
   id: "alg-cosine-law-side",
   title: "코사인법칙으로 변의 길이 구하기",
   description: "두 변과 끼인각으로 나머지 한 변을 구합니다.",
-  domain: tuples(COSINE_SIDES),
+  domain: () => tuples(COSINE_SIDES()),
   prompt: ([b, k, r, A]) =>
     both(
       (t) => law([`b=${b}`, `c=${sideText(k, r, t)}`, `A=${degree(A, t)}`], t),
@@ -1640,7 +1681,7 @@ const angleFromSides = defineHigh({
   id: "alg-cosine-law-angle",
   title: "세 변의 길이로 각의 크기 구하기",
   description: "코사인법칙으로 코사인의 값을 구해 각을 정합니다.",
-  domain: tuples(COSINE_SIDES),
+  domain: () => tuples(COSINE_SIDES()),
   prompt: (v) =>
     both(
       (t) =>
@@ -1681,25 +1722,26 @@ const cosineValue = defineHigh({
   title: "코사인의 값 구하기",
   description: "세 변의 길이 또는 사인의 비를 코사인법칙에 대입합니다.",
   // [0, …] 세 변 · [1, …] sinA : sinB : sinC
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      range(2, 9).flatMap((a) =>
-        range(2, 9).flatMap((b) =>
-          range(2, 9)
-            .filter(
-              (c) =>
-                isTriangle(a, b, c) &&
-                new Set([a, b, c]).size > 1 &&
-                a * a + b * b !== c * c &&
-                (mode === 0 || coprime(a, b, c)) &&
-                q(a * a + b * b - c * c, 2 * a * b)[1] <= 24 &&
-                oneIn(2, mode, a, b, c),
-            )
-            .map((c) => [mode, a, b, c]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        range(2, 9).flatMap((a) =>
+          range(2, 9).flatMap((b) =>
+            range(2, 9)
+              .filter(
+                (c) =>
+                  isTriangle(a, b, c) &&
+                  new Set([a, b, c]).size > 1 &&
+                  a * a + b * b !== c * c &&
+                  (mode === 0 || coprime(a, b, c)) &&
+                  q(a * a + b * b - c * c, 2 * a * b)[1] <= 24 &&
+                  oneIn(2, mode, a, b, c),
+              )
+              .map((c) => [mode, a, b, c]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, a, b, c]) =>
     both(
       (t) =>
@@ -1732,24 +1774,25 @@ const areaBySine = defineHigh({
   title: "삼각형과 사각형의 넓이",
   description:
     "두 길이와 그 사이의 각의 사인값을 곱합니다. 삼각형과 대각선이 주어진 사각형은 그 절반입니다.",
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      range(2, 12).flatMap((p) =>
-        range(2, 12).flatMap((k) =>
-          [1, 2, 3].flatMap((r) =>
-            ANGLES.filter(
-              (A) =>
-                areaOf([mode, p, k, r, A])[3] <= 2 &&
-                (r === 1 || (k <= 6 && p <= 8)) &&
-                p * k <= 100 &&
-                (mode < 2 || A < 90) &&
-                oneIn(4, mode, p, k, r, A),
-            ).map((A) => [mode, p, k, r, A]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        range(2, 12).flatMap((p) =>
+          range(2, 12).flatMap((k) =>
+            [1, 2, 3].flatMap((r) =>
+              ANGLES.filter(
+                (A) =>
+                  areaOf([mode, p, k, r, A])[3] <= 2 &&
+                  (r === 1 || (k <= 6 && p <= 8)) &&
+                  p * k <= 100 &&
+                  (mode < 2 || A < 90) &&
+                  oneIn(4, mode, p, k, r, A),
+              ).map((A) => [mode, p, k, r, A]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, p, k, r, A]) =>
     both((t) => {
       const names =
@@ -1807,23 +1850,26 @@ const areaBySides = defineHigh({
   id: "alg-triangle-area-sides",
   title: "세 변의 길이로 삼각형의 넓이 구하기",
   description: "코사인의 값에서 사인의 값을 구해 넓이를 계산합니다.",
-  domain: tuples(
-    range(2, 18).flatMap((a) =>
-      range(a, 18).flatMap((b) =>
-        range(b, 18)
-          .filter((c) => {
-            // 직각삼각형은 코사인을 쓰지 않아도 풀린다.
-            if (!isTriangle(a, b, c) || a === c || a * a + b * b === c * c)
-              return false;
-            const [m, free] = squareFree(sixteenth(a, b, c));
-            return (
-              free <= 15 && q(m, 4)[1] <= 4 && (free === 1 || oneIn(2, a, b, c))
-            );
-          })
-          .map((c) => [a, b, c]),
+  domain: () =>
+    tuples(
+      range(2, 18).flatMap((a) =>
+        range(a, 18).flatMap((b) =>
+          range(b, 18)
+            .filter((c) => {
+              // 직각삼각형은 코사인을 쓰지 않아도 풀린다.
+              if (!isTriangle(a, b, c) || a === c || a * a + b * b === c * c)
+                return false;
+              const [m, free] = squareFree(sixteenth(a, b, c));
+              return (
+                free <= 15 &&
+                q(m, 4)[1] <= 4 &&
+                (free === 1 || oneIn(2, a, b, c))
+              );
+            })
+            .map((c) => [a, b, c]),
+        ),
       ),
     ),
-  ),
   prompt: ([a, b, c]) =>
     both(
       (t) => law([`a=${a}`, `b=${b}`, `c=${c}`], t),

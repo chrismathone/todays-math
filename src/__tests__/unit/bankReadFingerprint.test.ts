@@ -14,7 +14,11 @@ import {
   ACTUAL_FORMAT_VERSION,
   actualFormatDigest,
 } from "@/lib/problem/actualFormat";
-import { cachedBankRead, invalidateBankReadCache } from "@/lib/bankReadCache";
+import {
+  BANK_UNFILLED_TTL_MS,
+  cachedBankRead,
+  invalidateBankReadCache,
+} from "@/lib/bankReadCache";
 import {
   withBankReadFingerprint,
   bankFormatsCurrent,
@@ -137,7 +141,7 @@ it("covers unit order and book/material edits even though Unit has no updated_at
   expect(compute).toHaveBeenCalledTimes(4);
 });
 
-it("does not hide legacy NULL/version facts behind cached results or skip their lazy-fill reader", async () => {
+it("counts once per bank state even while some rows lack a stored format, and recounts as soon as they are filled", async () => {
   await pg.query(
     "UPDATE problem SET content=content || ' changed' WHERE id=$1",
     [id],
@@ -148,6 +152,12 @@ it("does not hide legacy NULL/version facts behind cached results or skip their 
     return cachedBankRead("public", compute);
   });
   await read(() => cachedBankRead("public", compute));
+  expect(compute).toHaveBeenCalledTimes(1);
+  // 빈 칸을 채우는 읽기는 이따금 다시 해 본다 — 한 시간이 아니라 5분.
+  const later = Date.now() + BANK_UNFILLED_TTL_MS + 1000;
+  const now = vi.spyOn(Date, "now").mockReturnValue(later);
+  await read(() => cachedBankRead("public", compute));
+  now.mockRestore();
   expect(compute).toHaveBeenCalledTimes(2);
   const input = (
     await pg.query<{

@@ -12,7 +12,7 @@ import {
   view,
   type Plane,
 } from "./common2Shared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { typesOf } from "./expression";
 import {
   answerOf,
@@ -67,10 +67,12 @@ const lineText = (m: number, n: number, t: boolean) =>
 /** y = mx + k */
 const family = (m: number) => `y=${m === 1 ? "" : m === -1 ? "-" : m}x + k`;
 
-const PARABOLAS = rowsOf([[3], [0, 1], nonzero(6).map((p) => 4 * p)]);
+const PARABOLAS = once(() =>
+  rowsOf([[3], [0, 1], nonzero(6).map((p) => 4 * p)]),
+);
 const SMALL = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 18, 20, 25];
-const CLOSED = rowsOf([[0], SMALL, SMALL], ([, a, b]) => a !== b);
-const OPEN = rowsOf([[1, 2], SMALL, SMALL]);
+const CLOSED = once(() => rowsOf([[0], SMALL, SMALL], ([, a, b]) => a !== b));
+const OPEN = once(() => rowsOf([[1, 2], SMALL, SMALL]));
 const SLOPES = nonzero(3);
 /** 기울기 m 인 접선의 y절편의 제곱. 양수일 때만 접선이 있다. */
 const square = ([kind, a, b]: Curve, m: number) =>
@@ -84,19 +86,20 @@ const count = tangent(
   "이차곡선과 직선의 교점의 개수",
   "두 식에서 한 문자를 없애 얻은 이차방정식의 판별식의 부호를 봅니다.",
   // [m, n, 곡선]
-  [...PARABOLAS, ...CLOSED, ...OPEN].flatMap((c) =>
-    rowsOf([SLOPES, range(-9, 9)], ([m, n]) => {
-      const { A, D } = meeting(c, slopeLine(m, n));
-      if (Math.abs(A) < 1e-9 || !n) return false;
-      const touch = Math.abs(D) < 1e-9;
-      return thin(
-        touch ? (c[0] === 3 ? 1 : 3) : c[0] === 3 ? 12 : 60,
-        m,
-        n,
-        ...c,
-      );
-    }).map((v) => [...v, ...c]),
-  ),
+  () =>
+    [...PARABOLAS(), ...CLOSED(), ...OPEN()].flatMap((c) =>
+      rowsOf([SLOPES, range(-9, 9)], ([m, n]) => {
+        const { A, D } = meeting(c, slopeLine(m, n));
+        if (Math.abs(A) < 1e-9 || !n) return false;
+        const touch = Math.abs(D) < 1e-9;
+        return thin(
+          touch ? (c[0] === 3 ? 1 : 3) : c[0] === 3 ? 12 : 60,
+          m,
+          n,
+          ...c,
+        );
+      }).map((v) => [...v, ...c]),
+    ),
   ([m, n, ...c]) =>
     view(
       `다음 ${NAMES[c[0]]}과 직선이 만나는 점의 개수를 구하시오.`,
@@ -123,12 +126,13 @@ const parabolaRange = tangent(
   "포물선과 직선의 위치 관계로 상수의 범위 구하기",
   "두 식에서 y를 없애 얻은 이차방정식의 판별식의 부호로 k의 값의 범위를 구합니다.",
   // [방식, m, 곡선]
-  PARABOLAS.flatMap((c) =>
-    rowsOf([[0, 1], SLOPES], ([, m]) => {
-      const [n, d] = intercept(c, m);
-      return Math.abs(n / d) < 38;
-    }).map((v) => [...v, ...c]),
-  ),
+  () =>
+    PARABOLAS().flatMap((c) =>
+      rowsOf([[0, 1], SLOPES], ([, m]) => {
+        const [n, d] = intercept(c, m);
+        return Math.abs(n / d) < 38;
+      }).map((v) => [...v, ...c]),
+    ),
   ([mode, m, ...c]) =>
     view(
       `${RANGE("포물선")}${mode ? "만나지 않을" : "서로 다른 두 점에서 만날"} 때, 상수 $k$의 값의 범위를 구하시오.`,
@@ -162,12 +166,13 @@ const conicRange = tangent(
   "geo-conic-line-range",
   "타원, 쌍곡선과 직선의 위치 관계로 상수의 범위 구하기",
   "두 식에서 y를 없애 얻은 이차방정식의 판별식의 부호로 k의 값의 범위를 구합니다.",
-  [...CLOSED, ...OPEN].flatMap((c) =>
-    rowsOf([[0, 1], SLOPES], ([mode, m]) => {
-      const w = square(c, m);
-      return w > 0 && thin(isWhole(w) ? 1 : 10, mode, m, ...c);
-    }).map((v) => [...v, ...c]),
-  ),
+  () =>
+    [...CLOSED(), ...OPEN()].flatMap((c) =>
+      rowsOf([[0, 1], SLOPES], ([mode, m]) => {
+        const w = square(c, m);
+        return w > 0 && thin(isWhole(w) ? 1 : 10, mode, m, ...c);
+      }).map((v) => [...v, ...c]),
+    ),
   ([mode, m, ...c]) => {
     const w = square(c, m);
     const inside = (c[0] === 0) !== !!mode;
@@ -255,7 +260,7 @@ const parabolaSlope = tangent(
   "geo-parabola-tangent-slope",
   "기울기가 주어진 포물선의 접선의 방정식",
   "포물선 y²=4px에 접하고 기울기가 m인 직선의 방정식은 y=mx+p/m입니다.",
-  PARABOLAS.flatMap((c) => SLOPES.map((m) => [m, ...c])),
+  () => PARABOLAS().flatMap((c) => SLOPES.map((m) => [m, ...c])),
   ([m, ...c]) =>
     single(
       `다음 포물선에 접하고 기울기가 $${m}$인 직선의 방정식을 구하시오.`,
@@ -271,7 +276,12 @@ const slopeRows = (list: readonly number[][], n: number) =>
       return w > 0 && thin(isWhole(w) ? 1 : n, m, ...c);
     }).map((m) => [m, ...c]),
   );
-const conicSlope = (kind: number, id: string, how: string, rows: number[][]) =>
+const conicSlope = (
+  kind: number,
+  id: string,
+  how: string,
+  rows: () => number[][],
+) =>
   tangent(
     id,
     `기울기가 주어진 ${NAMES[kind]}의 접선의 방정식`,
@@ -289,13 +299,13 @@ const ellipseSlope = conicSlope(
   0,
   "geo-ellipse-tangent-slope",
   "타원 x²/a²+y²/b²=1의 접선을 y=mx+n으로 놓으면 n²=a²m²+b²입니다.",
-  slopeRows(CLOSED, 4),
+  () => slopeRows(CLOSED(), 4),
 );
 const hyperbolaSlope = conicSlope(
   1,
   "geo-hyperbola-tangent-slope",
   "쌍곡선 x²/a²-y²/b²=±1의 접선을 y=mx+n으로 놓습니다. 우변이 1이면 n²=a²m²-b², -1이면 n²=b²-a²m²입니다.",
-  slopeRows(OPEN, 5),
+  () => slopeRows(OPEN(), 5),
 );
 
 /** 평행 · 수직인 직선. [수직, m, c, 곡선] */
@@ -303,13 +313,14 @@ const parallel = tangent(
   "geo-tangent-parallel",
   "한 직선에 평행하거나 수직인 접선의 방정식",
   "주어진 직선에서 접선의 기울기를 먼저 구합니다.",
-  [...PARABOLAS, ...CLOSED, ...OPEN].flatMap((c) =>
-    rowsOf([[0, 1], SLOPES, nonzero(6)], ([s, m, n]) => {
-      if (c[0] === 3) return thin(6, s, m, n, ...c);
-      const w = square(c, m);
-      return w > 0 && thin(isWhole(w) ? 16 : 120, s, m, n, ...c);
-    }).map((v) => [...v, ...c]),
-  ),
+  () =>
+    [...PARABOLAS(), ...CLOSED(), ...OPEN()].flatMap((c) =>
+      rowsOf([[0, 1], SLOPES, nonzero(6)], ([s, m, n]) => {
+        if (c[0] === 3) return thin(6, s, m, n, ...c);
+        const w = square(c, m);
+        return w > 0 && thin(isWhole(w) ? 16 : 120, s, m, n, ...c);
+      }).map((v) => [...v, ...c]),
+    ),
   ([s, m, n, ...c]) => {
     const body = () => {
       // 기울기가 m (평행) 또는 −1/m (수직)인 직선.
@@ -332,7 +343,7 @@ const pointsOf = (list: readonly number[][], reach = 12) =>
       return v === (kind === 2 ? -1 : 1) * a * b;
     }).map((p) => [...p, ...c]),
   );
-const ANY = rowsOf([range(1, 60), range(1, 60)]);
+const ANY = once(() => rowsOf([range(1, 60), range(1, 60)]));
 const atView = (
   c: Curve,
   x: number,
@@ -369,7 +380,7 @@ const parabolaAt = tangent(
   "geo-parabola-tangent-at-point",
   "포물선 위의 점에서의 접선의 방정식",
   "y²=4px 위의 점 (a, b)에서의 접선은 by=2p(x+a)입니다.",
-  pointsOf(rowsOf([[3], [0, 1], nonzero(16)])),
+  () => pointsOf(rowsOf([[3], [0, 1], nonzero(16)])),
   ([x, y, ...c]) =>
     atView(
       c,
@@ -380,7 +391,12 @@ const parabolaAt = tangent(
       readOne,
     ),
 );
-const conicAt = (kind: number, id: string, how: string, rows: number[][]) =>
+const conicAt = (
+  kind: number,
+  id: string,
+  how: string,
+  rows: () => number[][],
+) =>
   tangent(
     id,
     `${NAMES[kind]} 위의 점에서의 접선의 방정식`,
@@ -403,26 +419,36 @@ const ellipseAt = conicAt(
   0,
   "geo-ellipse-tangent-at-point",
   "x² 대신 ax, y² 대신 by를 대입합니다. (a, b)는 접점의 좌표입니다.",
-  pointsOf(ANY.filter(([a, b]) => a !== b).map((v) => [0, ...v])),
+  () =>
+    pointsOf(
+      ANY()
+        .filter(([a, b]) => a !== b)
+        .map((v) => [0, ...v]),
+    ),
 );
 const hyperbolaAt = conicAt(
   1,
   "geo-hyperbola-tangent-at-point",
   "x² 대신 ax, y² 대신 by를 대입합니다. (a, b)는 접점의 좌표입니다.",
-  pointsOf(rowsOf([[1, 2], range(1, 30), range(1, 30)]), 9),
+  () => pointsOf(rowsOf([[1, 2], range(1, 30), range(1, 30)]), 9),
 );
 const area = tangent(
   "geo-tangent-axes-area",
   "접선과 좌표축으로 둘러싸인 삼각형의 넓이",
   "접선의 x절편과 y절편을 구합니다.",
-  [
-    ...pointsOf(rowsOf([[3], [0, 1], nonzero(12)])),
-    ...pointsOf(ANY.filter(([a, b]) => a !== b).map((v) => [0, ...v])),
-    ...pointsOf(rowsOf([[1, 2], range(1, 20), range(1, 20)]), 9),
-  ].filter(([x, y, ...c]) => {
-    const s = areaOf(x, y, c);
-    return Number.isInteger(2 * s) && s <= 60;
-  }),
+  () =>
+    [
+      ...pointsOf(rowsOf([[3], [0, 1], nonzero(12)])),
+      ...pointsOf(
+        ANY()
+          .filter(([a, b]) => a !== b)
+          .map((v) => [0, ...v]),
+      ),
+      ...pointsOf(rowsOf([[1, 2], range(1, 20), range(1, 20)]), 9),
+    ].filter(([x, y, ...c]) => {
+      const s = areaOf(x, y, c);
+      return Number.isInteger(2 * s) && s <= 60;
+    }),
   ([x, y, ...c]) =>
     view(
       `다음 ${NAMES[c[0]]} 위의 점 $${tuple([x, y], true)}$에서의 접선과 $x$축, $y$축으로 둘러싸인 삼각형의 넓이를 구하시오.`,
@@ -478,10 +504,11 @@ const parabolaOutside = tangent(
   "포물선 밖의 점에서 그은 접선의 방정식",
   "접점을 (a, b)로 놓거나, 기울기가 m인 접선의 식에 점의 좌표를 대입합니다. y축에 평행한 접선이 있는지도 확인합니다.",
   // [축, p, s, t]: 접점이 (ps², 2ps), (pt², 2pt)
-  rowsOf(
-    [[0, 1], nonzero(4), range(-4, 4), range(-4, 4)],
-    ([, p, s, u]) => s > u && s * u !== 0 && Math.abs(p * s * u) <= 16,
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], nonzero(4), range(-4, 4), range(-4, 4)],
+      ([, p, s, u]) => s > u && s * u !== 0 && Math.abs(p * s * u) <= 16,
+    ),
   ([axis, p, s, u]) => {
     const [a, b] = [p * s * u, p * (s + u)];
     return outsideView([3, axis, 4 * p], axis ? b : a, axis ? a : b, () =>
@@ -520,7 +547,7 @@ const outsideRows = (list: readonly number[][], n: number) =>
       }),
     );
   });
-const conicOutside = (kind: number, id: string, rows: number[][]) =>
+const conicOutside = (kind: number, id: string, rows: () => number[][]) =>
   tangent(
     id,
     `${NAMES[kind]} 밖의 점에서 그은 접선의 방정식`,
@@ -532,30 +559,30 @@ const conicOutside = (kind: number, id: string, rows: number[][]) =>
         return [all[i], all[j]];
       }),
   );
-const ellipseOutside = conicOutside(
-  0,
-  "geo-ellipse-tangent-outside",
+const ellipseOutside = conicOutside(0, "geo-ellipse-tangent-outside", () =>
   outsideRows(
-    ANY.filter(([a, b]) => a !== b && a <= 40 && b <= 40).map((v) => [0, ...v]),
+    ANY()
+      .filter(([a, b]) => a !== b && a <= 40 && b <= 40)
+      .map((v) => [0, ...v]),
     3,
   ),
 );
-const hyperbolaOutside = conicOutside(
-  1,
-  "geo-hyperbola-tangent-outside",
+const hyperbolaOutside = conicOutside(1, "geo-hyperbola-tangent-outside", () =>
   outsideRows(rowsOf([[1, 2], range(1, 40), range(1, 40)]), 3),
 );
 
 /** 포물선 y² = 4px 와 직선의 두 교점. */
-const CROSS = rowsOf(
-  [[0, 1], nonzero(3), nonzero(6), range(-12, 12), range(-12, 12)],
-  // [축, m, p, 교점의 두 번째 좌표 둘] — 직선의 기울기와 절편이 정수가 되는 것만
-  ([axis, m, p, s, u]) => {
-    if (s >= u) return false;
-    return axis
-      ? s + u === 4 * p * m && (s * u) % (4 * p) === 0
-      : (s + u) * m === 4 * p && (m * s * u) % (4 * p) === 0;
-  },
+const CROSS = once(() =>
+  rowsOf(
+    [[0, 1], nonzero(3), nonzero(6), range(-12, 12), range(-12, 12)],
+    // [축, m, p, 교점의 두 번째 좌표 둘] — 직선의 기울기와 절편이 정수가 되는 것만
+    ([axis, m, p, s, u]) => {
+      if (s >= u) return false;
+      return axis
+        ? s + u === 4 * p * m && (s * u) % (4 * p) === 0
+        : (s + u) * m === 4 * p && (m * s * u) % (4 * p) === 0;
+    },
+  ),
 );
 const crossing = ([axis, m, p, s, u]: readonly number[]) => ({
   curve: [3, axis, 4 * p],
@@ -601,14 +628,15 @@ const midpoint = tangent(
   "이차곡선과 직선이 만나는 두 점을 이은 선분의 중점",
   "두 식을 연립한 이차방정식의 근과 계수의 관계를 이용합니다.",
   // [m, n, 곡선]
-  [...PARABOLAS, ...CLOSED, ...OPEN].flatMap((c) =>
-    rowsOf([[1, -1, 2, -2], nonzero(8)], ([m, n]) => {
-      const { A, D } = meeting(c, slopeLine(m, n));
-      if (Math.abs(A) < 1e-9 || D < 1e-9) return false;
-      const x = halfSum(c, m, n);
-      return x[0] % x[1] === 0 && thin(c[0] === 3 ? 2 : 5, m, n, ...c);
-    }).map((v) => [...v, ...c]),
-  ),
+  () =>
+    [...PARABOLAS(), ...CLOSED(), ...OPEN()].flatMap((c) =>
+      rowsOf([[1, -1, 2, -2], nonzero(8)], ([m, n]) => {
+        const { A, D } = meeting(c, slopeLine(m, n));
+        if (Math.abs(A) < 1e-9 || D < 1e-9) return false;
+        const x = halfSum(c, m, n);
+        return x[0] % x[1] === 0 && thin(c[0] === 3 ? 2 : 5, m, n, ...c);
+      }).map((v) => [...v, ...c]),
+    ),
   ([m, n, ...c]) =>
     view(
       `다음 ${NAMES[c[0]]}과 직선이 만나는 두 점을 이은 선분의 중점의 좌표를 구하시오.`,
@@ -638,10 +666,11 @@ const unknown = tangent(
   "직선이 포물선에 접할 때 상수 구하기",
   "두 식에서 한 문자를 없애 얻은 이차방정식의 판별식이 0입니다.",
   // [축, m, n]: y² = ax (a = 4mn), x² = ay (a = −4n/m²)
-  rowsOf(
-    [[0, 1], nonzero(4), nonzero(9)],
-    ([axis, m, n]) => !axis || (4 * n) % (m * m) === 0,
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], nonzero(4), nonzero(9)],
+      ([axis, m, n]) => !axis || (4 * n) % (m * m) === 0,
+    ),
   ([axis, m, n]) =>
     view(
       "다음 포물선과 직선이 접할 때, $0$이 아닌 상수 $a$의 값을 구하시오.",

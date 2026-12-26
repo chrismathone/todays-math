@@ -290,6 +290,8 @@ form.bankFilters {
   border: 1px solid var(--pt-track);
   border-radius: 10px;
   background: var(--pt-wash);
+  font-size: 15px;
+  line-height: 1.75;
 }
 .bankPassage img {
   display: block;
@@ -300,8 +302,6 @@ form.bankFilters {
 }
 .bankPassage p {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.75;
   white-space: pre-wrap;
 }
 .bankPassage u,

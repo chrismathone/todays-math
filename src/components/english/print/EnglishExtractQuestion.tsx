@@ -9,6 +9,7 @@
  *  - 발문(문항 발문 · 머리의 발문 줄)의 부정어는 굵은 밑줄(원장님 2026-12-08 · `lib/promptNegation.ts` — 수학과 같은 규칙).
  *    ③ 카드의 발문 칸도 같은 부품 · 같은 속성(`emphasizeNegation`)이다. 지문 · 보기 · 각주는 그대로.
  *  - 지문은 빈 줄에서 문단(`splitPassageParagraphs`), 문단 사이 10px(`ENGLISH_PARAGRAPH_GAP`) — 대화 줄바꿈은 그대로.
+ *  - 안내문은 테두리 상자(`EnglishNotice` — 원장님 2026-12-26). 화면과 학생 «지문 풀이»도 같은 부품이다.
  *  - 보기 줄은 `englishOptionLayout`(번호뿐인 보기는 글 속 번호가 곧 보기). 표 보기는 머리줄 (A)(B) + 칸.
  *    보기 번호 배치(5행 · 3열 2행 · 2열 3행 · 자동 — 시험지 설정)는 수학과 같은 함수(`choiceColumnCount`)로 열 수를 정한다
  *    (2026-12-08 원장님 «수학의 기능 중에 가져오지 않은 기능 … 전부 가져와서»). 표 보기는 표 그대로다. 여러 열은 행마다 한 덩이
@@ -54,6 +55,9 @@ import {
 } from "@/lib/english/extract/sheet";
 import { figureWidthStyle, parseFigureDimensions } from "@/lib/figurePrintSize";
 
+import { englishNotice } from "@/lib/english/notice";
+
+import EnglishNoticeBox from "../EnglishNotice";
 import { EnglishUnderlineText } from "../EnglishPromptText";
 
 import {
@@ -82,9 +86,32 @@ export function EnglishExtractText({
   );
 }
 
-function Paragraphs({ text, label }: { text: string; label: string }) {
+function Paragraphs({
+  text,
+  label,
+  boxed = false,
+}: {
+  text: string;
+  label: string;
+  /** 이미 상자 안이다 — 안내문이어도 테두리를 두 겹으로 두르지 않는다 */
+  boxed?: boolean;
+}) {
   const paragraphs = text.trim() ? splitPassageParagraphs(text) : [];
   if (!paragraphs.length) return null;
+  const notice = boxed ? null : englishNotice(text);
+  if (notice)
+    return (
+      <div
+        aria-label={label}
+        data-english-extract-passage=""
+        style={{ margin: "6px 0" }}
+      >
+        <EnglishNoticeBox
+          notice={notice}
+          underlineClassName={print.underline}
+        />
+      </div>
+    );
   return (
     <div aria-label={label} data-english-extract-passage="">
       {paragraphs.map((paragraph, order) => (
@@ -193,7 +220,7 @@ function Given({ text }: { text: string }) {
         whiteSpace: "pre-wrap",
       }}
     >
-      <Paragraphs text={text} label="주어진 글" />
+      <Paragraphs text={text} label="주어진 글" boxed />
     </div>
   );
 }

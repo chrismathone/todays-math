@@ -2,6 +2,7 @@
  * 지문 문항 은행 — 엔진이 만든 것을 저장할 단위로 싼다. 두 엔진(지문 엔진 · 문항 엔진)의 결과가 같은 꼴(`slot` · `draft`)이라 길이 하나다.
  * 싣는 도구만 부른다 — 낱말 목록까지 읽는 엔진의 검사(`passage-engine/check.ts`)에 기댄다.
  */
+import { isEnglishNotice } from "../notice";
 import { hasPhrase, targetsIn } from "../passage-engine/check";
 import {
   originalsOf,
@@ -68,6 +69,14 @@ export function packReadingUnit(
   },
 ): ReadingBankUnit {
   const used = targetsIn(slot, originalsOf(draft));
+  // 안내문 상자는 글의 꼴로 선다 — 저장한 시험지와 과제에는 글의 종류가 없다
+  if (
+    isEnglishNotice(originalsOf(draft).join("\n\n")) !==
+    (slot.textType === "notice")
+  )
+    throw new Error(
+      `${slot.id} — ${slot.textType === "notice" ? "안내문인데 제목과 «• 이름: 내용» 줄의 꼴이 아닙니다." : "안내문이 아닌데 안내문의 꼴입니다."}`,
+    );
   return readingBankUnitSchema.parse({
     schemaVersion: 1,
     engine: more.engine,

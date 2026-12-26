@@ -4,6 +4,39 @@
   font-size: 14px;
   line-height: 1.5;
 }
+/* 머리글과 안내를 한 줄에 — 왼쪽 머리글, 오른쪽 끝 안내. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 0 8px;
+  color: var(--learn-muted, #61738c);
+  font-size: 14px;
+  line-height: 21px;
+}
+.heading {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* 안내가 한 줄에 안 들어가면 다음 줄로 밀려 통째로 가려진다 — 반쯤 잘린 글을 남기지 않는다 */
+.headHint {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 21px;
+  overflow: hidden;
+}
+.headHint::before {
+  content: "";
+  height: 21px;
+}
+.headHint > p {
+  margin: 0;
+  white-space: nowrap;
+}
 .frame {
   position: relative;
   overflow: hidden;
@@ -251,6 +284,7 @@
 }
 @media print {
   .hint,
+  .head,
   .frame,
   .dialog {
     display: none !important;

@@ -250,7 +250,11 @@ export function readingDevTasks(today: string): LocalReadingTask[] {
       dueDate: due(6),
       snapshot: freezeBank(
         [SETS[0]!],
-        [pickDevUnit("고1-5-36"), pickDevUnit("고1-5-26")],
+        [
+          pickDevUnit("고1-5-14"),
+          pickDevUnit("고1-5-36"),
+          pickDevUnit("고1-5-26"),
+        ],
       ),
       rules: rules({}),
     },

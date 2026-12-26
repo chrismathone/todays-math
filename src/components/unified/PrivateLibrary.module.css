@@ -526,6 +526,10 @@
   padding: 44px 16px;
   color: var(--library-muted);
 }
+/* 목록을 둔 채 다시 읽는 동안 — 표 위 한 줄만 */
+.loading:has(+ table) {
+  padding: 10px 16px;
+}
 .empty h2 {
   margin: 0 0 8px;
   color: var(--library-ink);

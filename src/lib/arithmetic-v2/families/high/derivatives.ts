@@ -54,6 +54,7 @@ import {
   readNamed,
   tuples,
   univariate,
+  once,
 } from "./core";
 import {
   agreesOnLine,
@@ -121,24 +122,27 @@ const averageRate = defineHigh({
   title: "평균변화율",
   description: "함숫값의 변화량을 변수의 변화량으로 나눕니다.",
   // [세제곱, 제곱, 일차, 상수, p, r]
-  domain: tuples(
-    [0, 1, -1].flatMap((a) =>
-      [0, 1, 2, 3, -1, -2].flatMap((b) =>
-        range(-4, 5).flatMap((c) =>
-          range(-3, 3).flatMap((d) =>
-            range(-3, 2).flatMap((p) =>
-              range(p + 1, 4)
-                .filter(
-                  (r) =>
-                    count([a, b]) > 0 && c !== 0 && thin(12, a, b, c, d, p, r),
-                )
-                .map((r) => [a, b, c, d, p, r]),
+  domain: () =>
+    tuples(
+      [0, 1, -1].flatMap((a) =>
+        [0, 1, 2, 3, -1, -2].flatMap((b) =>
+          range(-4, 5).flatMap((c) =>
+            range(-3, 3).flatMap((d) =>
+              range(-3, 2).flatMap((p) =>
+                range(p + 1, 4)
+                  .filter(
+                    (r) =>
+                      count([a, b]) > 0 &&
+                      c !== 0 &&
+                      thin(12, a, b, c, d, p, r),
+                  )
+                  .map((r) => [a, b, c, d, p, r]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, d, p, r]) =>
     both(
       (t) => f([a, b, c, d], t),
@@ -166,26 +170,27 @@ const limitGiven = defineHigh({
   title: "미분계수의 정의를 이용한 극한값",
   description: "분모를 괄호 안의 두 값의 차에 맞추어 미분계수의 꼴로 만듭니다.",
   // f′(p) = k, lim {f(p+ah) − f(p+bh)}/(ch)
-  domain: tuples(
-    [0, 1, 2, 3, -1].flatMap((p) =>
-      nonzero(6).flatMap((k) =>
-        [1, 2, 3, -1, -2].flatMap((a) =>
-          [0, 0, -1, -2, -3, 1].flatMap((b, i) =>
-            [1, 2, 3]
-              .filter(
-                (c) =>
-                  i !== 1 &&
-                  a !== b &&
-                  // 정의 그대로인 것은 뺀다.
-                  !(a === 1 && b === 0 && c === 1) &&
-                  thin(4, p, k, a, b, c),
-              )
-              .map((c) => [p, k, a, b, c]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, 3, -1].flatMap((p) =>
+        nonzero(6).flatMap((k) =>
+          [1, 2, 3, -1, -2].flatMap((a) =>
+            [0, 0, -1, -2, -3, 1].flatMap((b, i) =>
+              [1, 2, 3]
+                .filter(
+                  (c) =>
+                    i !== 1 &&
+                    a !== b &&
+                    // 정의 그대로인 것은 뺀다.
+                    !(a === 1 && b === 0 && c === 1) &&
+                    thin(4, p, k, a, b, c),
+                )
+                .map((c) => [p, k, a, b, c]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([p, k, a, b, c]) => {
     const inside = (m: number) =>
       p === 0 && m !== 0
@@ -221,20 +226,21 @@ const limitPoint = defineHigh({
   title: "미분계수를 이용한 여러 가지 극한값",
   description: "함숫값의 차가 나오도록 식을 나누어 정리합니다.",
   // [꼴, p, m = f(p), k = f′(p)] 0 (f(x)−f(p))/(x²−p²) · 1 (x²−p²)/(f(x)−f(p)) · 2 (xf(p)−pf(x))/(x−p) · 3 (x²f(p)−p²f(x))/(x−p)
-  domain: tuples([
-    ...[0, 1].flatMap((mode) =>
-      nonzero(5).flatMap((p) => nonzero(8).map((k) => [mode, p, 0, k])),
-    ),
-    ...[2, 3].flatMap((mode) =>
-      [1, 2, 3, -1, -2].flatMap((p) =>
-        nonzero(6).flatMap((m) =>
-          nonzero(6)
-            .filter((k) => thin(2, mode, p, m, k))
-            .map((k) => [mode, p, m, k]),
+  domain: () =>
+    tuples([
+      ...[0, 1].flatMap((mode) =>
+        nonzero(5).flatMap((p) => nonzero(8).map((k) => [mode, p, 0, k])),
+      ),
+      ...[2, 3].flatMap((mode) =>
+        [1, 2, 3, -1, -2].flatMap((p) =>
+          nonzero(6).flatMap((m) =>
+            nonzero(6)
+              .filter((k) => thin(2, mode, p, m, k))
+              .map((k) => [mode, p, m, k]),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt([mode, p, m, k]) {
     const line = poly([1, -p], true);
     const square = poly([1, 0, -p * p], true);
@@ -284,12 +290,14 @@ const limitPoint = defineHigh({
 });
 
 /** 다항식 [세제곱, 제곱, 일차, 상수] */
-const CUBICS = [0, 1, 2, -1].flatMap((a) =>
-  range(-4, 4).flatMap((b) =>
-    range(-5, 5).flatMap((c) =>
-      range(-4, 5)
-        .filter((d) => count([a, b]) > 0 && count([a, b, c, d]) > 1)
-        .map((d) => [a, b, c, d]),
+const CUBICS = once(() =>
+  [0, 1, 2, -1].flatMap((a) =>
+    range(-4, 4).flatMap((b) =>
+      range(-5, 5).flatMap((c) =>
+        range(-4, 5)
+          .filter((d) => count([a, b]) > 0 && count([a, b, c, d]) > 1)
+          .map((d) => [a, b, c, d]),
+      ),
     ),
   ),
 );
@@ -299,19 +307,20 @@ const limitPolynomial = defineHigh({
   title: "주어진 함수의 미분계수를 이용한 극한값",
   description: "극한을 미분계수로 바꾼 다음 도함수의 값을 구합니다.",
   // […식, 꼴, p, k] 0 lim (f(p+kh) − f(p))/h · 1 lim (f(x) − f(p))/(x−p)
-  domain: tuples(
-    CUBICS.flatMap((v) =>
-      [0, 1].flatMap((mode) =>
-        [1, 2, 3, -1, -2].flatMap((p) =>
-          (mode ? [1] : [1, 2, 3, -1])
-            .filter(
-              (k) => at(derive(v), p) !== 0 && thin(130, ...v, mode, p, k),
-            )
-            .map((k) => [...v, mode, p, k]),
+  domain: () =>
+    tuples(
+      CUBICS().flatMap((v) =>
+        [0, 1].flatMap((mode) =>
+          [1, 2, 3, -1, -2].flatMap((p) =>
+            (mode ? [1] : [1, 2, 3, -1])
+              .filter(
+                (k) => at(derive(v), p) !== 0 && thin(130, ...v, mode, p, k),
+              )
+              .map((k) => [...v, mode, p, k]),
+          ),
         ),
       ),
     ),
-  ),
   prompt([a, b, c, d, mode, p, k]) {
     const target = mode
       ? limit(
@@ -345,24 +354,27 @@ const byDefinition = defineHigh({
   title: "정의를 이용한 미분계수",
   description: "평균변화율을 약분한 다음 극한값을 구합니다.",
   // ax² + bx + c 또는 x³ + bx + c 의 x = p 에서의 미분계수
-  domain: tuples([
-    ...[1, 2, 3, -1, -2].flatMap((a) =>
-      range(-5, 5).flatMap((b) =>
-        range(-4, 5).flatMap((c) =>
-          range(-3, 3)
-            .filter(
-              (p) => p !== 0 && 2 * a * p + b !== 0 && thin(4, a, b, c, p),
-            )
-            .map((p) => [0, a, b, c, p]),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3, -1, -2].flatMap((a) =>
+        range(-5, 5).flatMap((b) =>
+          range(-4, 5).flatMap((c) =>
+            range(-3, 3)
+              .filter(
+                (p) => p !== 0 && 2 * a * p + b !== 0 && thin(4, a, b, c, p),
+              )
+              .map((p) => [0, a, b, c, p]),
+          ),
         ),
       ),
-    ),
-    ...range(-4, 4).flatMap((b) =>
-      range(-3, 3).flatMap((c) =>
-        [1, -1, 2].filter((p) => thin(2, b, c, p)).map((p) => [1, 0, b, c, p]),
+      ...range(-4, 4).flatMap((b) =>
+        range(-3, 3).flatMap((c) =>
+          [1, -1, 2]
+            .filter((p) => thin(2, b, c, p))
+            .map((p) => [1, 0, b, c, p]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([e, a, b, c, p]) =>
     both(
       (t) => f([e, a, b, c], t),
@@ -390,22 +402,23 @@ const limitPower = defineHigh({
   id: "calc-derivative-limit-power",
   title: "미분계수로 바꾸어 구하는 극한값",
   description: "분자를 함숫값의 차로 보고 도함수에 대입합니다.",
-  domain: tuples(
-    [1, -1].flatMap((p) =>
-      range(4, 12).flatMap((n) =>
-        range(1, 5).flatMap((m) =>
-          range(-3, 4)
-            .filter(
-              (k) =>
-                m < n - 1 &&
-                (k !== 0 || m === 1) &&
-                n * p ** (n - 1) + k * m * p ** (m - 1) !== 0,
-            )
-            .map((k) => [p, n, m, k]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((p) =>
+        range(4, 12).flatMap((n) =>
+          range(1, 5).flatMap((m) =>
+            range(-3, 4)
+              .filter(
+                (k) =>
+                  m < n - 1 &&
+                  (k !== 0 || m === 1) &&
+                  n * p ** (n - 1) + k * m * p ** (m - 1) !== 0,
+              )
+              .map((k) => [p, n, m, k]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([p, n, m, k]) =>
     both(
       (t) =>
@@ -451,24 +464,25 @@ const polynomial = defineHigh({
   title: "다항함수의 도함수",
   description: "지수를 앞으로 내리고 차수를 하나 낮춥니다.",
   // [x⁴, x³, x², x, 상수]
-  domain: tuples(
-    [0, 1, 2, -1, 3].flatMap((e) =>
-      range(-3, 4).flatMap((a) =>
-        range(-5, 5).flatMap((b) =>
-          range(-6, 7).flatMap((c) =>
-            range(-7, 8)
-              .filter(
-                (d) =>
-                  count([e, a, b, c]) > 1 &&
-                  count([e, a, b, c, d]) < 5 &&
-                  thin(18, e, a, b, c, d),
-              )
-              .map((d) => [e, a, b, c, d]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, -1, 3].flatMap((e) =>
+        range(-3, 4).flatMap((a) =>
+          range(-5, 5).flatMap((b) =>
+            range(-6, 7).flatMap((c) =>
+              range(-7, 8)
+                .filter(
+                  (d) =>
+                    count([e, a, b, c]) > 1 &&
+                    count([e, a, b, c, d]) < 5 &&
+                    thin(18, e, a, b, c, d),
+                )
+                .map((d) => [e, a, b, c, d]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: (v) => both((t) => curve(v, t), DIFFERENTIATE),
   solve: (v) => derivativeAnswer(whole(derive(v))),
   check: (v, answer) => accumulates(answer, (x) => at(v, x)),
@@ -567,7 +581,7 @@ const product = defineHigh({
   id: "calc-derivative-product",
   title: "곱의 미분법",
   description: "하나씩 미분하여 더한 다음 정리합니다.",
-  domain: tuples(PRODUCTS),
+  domain: () => tuples(PRODUCTS),
   prompt: (v) => both((t) => `y=${productText(v, t)}`, DIFFERENTIATE),
   solve: (v) => derivativeAnswer(whole(productRule(v))),
   check: (v, answer) => accumulates(answer, (x) => productValue(v, x)),
@@ -588,15 +602,16 @@ const powerOfLinear = defineHigh({
   title: "거듭제곱으로 된 함수의 도함수",
   description: "지수와 괄호 안의 일차항의 계수를 함께 곱합니다.",
   // m(ax + b)^n
-  domain: tuples(
-    [3, 4, 5, 6].flatMap((n) =>
-      [1, 2, 3, 4, 5].flatMap((a) =>
-        nonzero(7)
-          .filter((b) => coprime(a, b))
-          .map((b) => [n, a, b]),
+  domain: () =>
+    tuples(
+      [3, 4, 5, 6].flatMap((n) =>
+        [1, 2, 3, 4, 5].flatMap((a) =>
+          nonzero(7)
+            .filter((b) => coprime(a, b))
+            .map((b) => [n, a, b]),
+        ),
       ),
     ),
-  ),
   prompt: ([n, a, b]) =>
     both(
       (t) => `y=${power(`(${poly([a, b], t)})`, n, t)}`,
@@ -621,20 +636,21 @@ const derivativeValue = defineHigh({
   id: "calc-derivative-value",
   title: "다항함수의 미분계수",
   description: "도함수를 구한 다음 값을 대입합니다.",
-  domain: tuples(
-    [0, 1, -1, 2].flatMap((e) =>
-      CUBICS.flatMap(([a, b, c, d]) =>
-        [1, 2, -1, -2, 3]
-          .filter(
-            (p) =>
-              Math.abs(at(derive([e, a, b, c, d]), p)) <= 80 &&
-              count([e, a, b, c, d]) < 5 &&
-              thin(20, e, a, b, c, d, p),
-          )
-          .map((p) => [e, a, b, c, d, p]),
+  domain: () =>
+    tuples(
+      [0, 1, -1, 2].flatMap((e) =>
+        CUBICS().flatMap(([a, b, c, d]) =>
+          [1, 2, -1, -2, 3]
+            .filter(
+              (p) =>
+                Math.abs(at(derive([e, a, b, c, d]), p)) <= 80 &&
+                count([e, a, b, c, d]) < 5 &&
+                thin(20, e, a, b, c, d, p),
+            )
+            .map((p) => [e, a, b, c, d, p]),
+        ),
       ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => f(v.slice(0, 5), t),
@@ -653,16 +669,17 @@ const productValueType = defineHigh({
   id: "calc-derivative-product-value",
   title: "곱으로 된 함수의 미분계수",
   description: "전개하지 않고 곱의 미분법에 바로 대입합니다.",
-  domain: tuples(
-    PRODUCTS.flatMap((v) =>
-      [1, 2, -1, -2]
-        .filter((p) => {
-          const k = at(productRule(v), p);
-          return k !== 0 && Math.abs(k) <= 90 && thin(2, ...v, p);
-        })
-        .map((p) => [...v, p]),
+  domain: () =>
+    tuples(
+      PRODUCTS.flatMap((v) =>
+        [1, 2, -1, -2]
+          .filter((p) => {
+            const k = at(productRule(v), p);
+            return k !== 0 && Math.abs(k) <= 90 && thin(2, ...v, p);
+          })
+          .map((p) => [...v, p]),
+      ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => `f(x)=${productText(v, t)}`,
@@ -682,28 +699,29 @@ const productGiven = defineHigh({
   title: "함숫값과 미분계수로 구하는 곱으로 나타낸 함수의 미분계수",
   description: "곱의 미분법에 주어진 값을 대입합니다.",
   // g = (ax² + bx + c)f(x), f(p) = m, f′(p) = k → g′(p)
-  domain: tuples(
-    [0, 1, 2, -1].flatMap((a) =>
-      range(-3, 4).flatMap((b) =>
-        range(-4, 5).flatMap((c) =>
-          [1, 2, -1].flatMap((p) =>
-            nonzero(5).flatMap((m) =>
-              nonzero(5)
-                .filter(
-                  (k) =>
-                    count([a, b]) > 0 &&
-                    count([a, b, c]) > 1 &&
-                    at([a, b, c], p) !== 0 &&
-                    2 * a * p + b !== 0 &&
-                    thin(45, a, b, c, p, m, k),
-                )
-                .map((k) => [a, b, c, p, m, k]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, -1].flatMap((a) =>
+        range(-3, 4).flatMap((b) =>
+          range(-4, 5).flatMap((c) =>
+            [1, 2, -1].flatMap((p) =>
+              nonzero(5).flatMap((m) =>
+                nonzero(5)
+                  .filter(
+                    (k) =>
+                      count([a, b]) > 0 &&
+                      count([a, b, c]) > 1 &&
+                      at([a, b, c], p) !== 0 &&
+                      2 * a * p + b !== 0 &&
+                      thin(45, a, b, c, p, m, k),
+                  )
+                  .map((k) => [a, b, c, p, m, k]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, p, m, k]) =>
     both(
       (t) => listed([value("f", p, m), value("f'", p, k)], t),
@@ -724,28 +742,29 @@ const findConstants = defineHigh({
   title: "함숫값과 미분계수로 미지수 구하기",
   description: "함숫값의 식과 미분계수의 식을 연립합니다.",
   // f = ex³ + ax² + bx + c, f(p) = …, f′(r) = …
-  domain: tuples(
-    [0, 1, -1, 2].flatMap((e) =>
-      nonzero(5).flatMap((a) =>
-        nonzero(6).flatMap((b) =>
-          range(-3, 3).flatMap((c) =>
-            [1, 2, -1].flatMap((p) =>
-              [1, 2, -1, -2]
-                .filter(
-                  (r) =>
-                    // ap² + bp 와 2ar + b 가 서로 다른 조건이어야 한다.
-                    p * p !== 2 * r * p &&
-                    (e !== 0 || c !== 0) &&
-                    Math.abs(at([e, a, b, c], p)) <= 30 &&
-                    thin(24, e, a, b, c, p, r),
-                )
-                .map((r) => [e, a, b, c, p, r]),
+  domain: () =>
+    tuples(
+      [0, 1, -1, 2].flatMap((e) =>
+        nonzero(5).flatMap((a) =>
+          nonzero(6).flatMap((b) =>
+            range(-3, 3).flatMap((c) =>
+              [1, 2, -1].flatMap((p) =>
+                [1, 2, -1, -2]
+                  .filter(
+                    (r) =>
+                      // ap² + bp 와 2ar + b 가 서로 다른 조건이어야 한다.
+                      p * p !== 2 * r * p &&
+                      (e !== 0 || c !== 0) &&
+                      Math.abs(at([e, a, b, c], p)) <= 30 &&
+                      thin(24, e, a, b, c, p, r),
+                  )
+                  .map((r) => [e, a, b, c, p, r]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([e, a, b, c, p, r]) =>
     both(
       (t) =>
@@ -777,34 +796,35 @@ const differentiable = defineHigh({
   title: "미분가능하도록 하는 미지수",
   description: "경계에서 함숫값과 미분계수가 각각 같아야 합니다.",
   // [0, c, d, e, m, a, b] 왼쪽 cx² + dx + e, 오른쪽 ax + b · [1, …] 왼쪽 ax² + b, 오른쪽 dx + e · [2, …] 왼쪽 cx³ + dx, 오른쪽 ax² + b(…)
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      [1, 2, -1, 3].flatMap((c) =>
-        range(-6, 6).flatMap((d) =>
-          range(-5, 5).flatMap((e) =>
-            [1, 2, -1, -2].flatMap((m) => {
-              const [height, k] =
-                mode === 0
-                  ? [at([c, d, e], m), 2 * c * m + d]
-                  : mode === 1
-                    ? [d * m + e, d]
-                    : [at([c, 0, d, e], m), 3 * c * m * m + d];
-              const a = mode === 0 ? k : k / (2 * m);
-              const b = mode === 0 ? height - a * m : height - a * m * m;
-              return Number.isInteger(a) &&
-                a !== 0 &&
-                (mode !== 1 || (d !== 0 && c === 1)) &&
-                Math.abs(a) <= 12 &&
-                Math.abs(b) <= 30 &&
-                thin(mode === 1 ? 1 : 5, mode, c, d, e, m)
-                ? [[mode, c, d, e, m, a, b]]
-                : [];
-            }),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        [1, 2, -1, 3].flatMap((c) =>
+          range(-6, 6).flatMap((d) =>
+            range(-5, 5).flatMap((e) =>
+              [1, 2, -1, -2].flatMap((m) => {
+                const [height, k] =
+                  mode === 0
+                    ? [at([c, d, e], m), 2 * c * m + d]
+                    : mode === 1
+                      ? [d * m + e, d]
+                      : [at([c, 0, d, e], m), 3 * c * m * m + d];
+                const a = mode === 0 ? k : k / (2 * m);
+                const b = mode === 0 ? height - a * m : height - a * m * m;
+                return Number.isInteger(a) &&
+                  a !== 0 &&
+                  (mode !== 1 || (d !== 0 && c === 1)) &&
+                  Math.abs(a) <= 12 &&
+                  Math.abs(b) <= 30 &&
+                  thin(mode === 1 ? 1 : 5, mode, c, d, e, m)
+                  ? [[mode, c, d, e, m, a, b]]
+                  : [];
+              }),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, c, d, e, m]) =>
     both(
       (t) =>
@@ -852,19 +872,20 @@ const divisible = defineHigh({
   description:
     "나누는 일차식이 0이 되는 값을 다항식과 그 도함수에 대입하면 모두 0입니다.",
   // x³ + cx² + ax + b = (x−p)²(x−r) → c = −2p − r. 꼴 1 은 x³ + ax² + bx + c, 꼴 2 는 x⁴ + ax + b
-  domain: tuples([
-    ...[0, 1].flatMap((mode) =>
-      nonzero(4).flatMap((p) =>
-        range(-5, 5)
-          .filter(
-            (r) =>
-              r !== p && (mode === 0 || r !== 0) && Math.abs(p * p * r) <= 48,
-          )
-          .map((r) => [mode, p, r]),
+  domain: () =>
+    tuples([
+      ...[0, 1].flatMap((mode) =>
+        nonzero(4).flatMap((p) =>
+          range(-5, 5)
+            .filter(
+              (r) =>
+                r !== p && (mode === 0 || r !== 0) && Math.abs(p * p * r) <= 48,
+            )
+            .map((r) => [mode, p, r]),
+        ),
       ),
-    ),
-    ...nonzero(2).map((p) => [2, p, 0]),
-  ]),
+      ...nonzero(2).map((p) => [2, p, 0]),
+    ]),
   prompt: ([mode, p, r]) =>
     both(
       (t) => {
@@ -908,26 +929,27 @@ const remainder = defineHigh({
   title: "완전제곱식으로 나눈 나머지",
   description: "나머지를 일차식으로 놓고 양변을 미분합니다.",
   // xⁿ + kx^m + c 를 (x−p)² 으로
-  domain: tuples([
-    ...[1, -1].flatMap((p) =>
-      range(5, 12).flatMap((n) =>
-        range(1, 4).flatMap((m) =>
-          nonzero(3).flatMap((k) =>
-            range(-2, 3)
-              .filter((c) => thin(3, p, n, m, k, c))
-              .map((c) => [p, n, m, k, c]),
+  domain: () =>
+    tuples([
+      ...[1, -1].flatMap((p) =>
+        range(5, 12).flatMap((n) =>
+          range(1, 4).flatMap((m) =>
+            nonzero(3).flatMap((k) =>
+              range(-2, 3)
+                .filter((c) => thin(3, p, n, m, k, c))
+                .map((c) => [p, n, m, k, c]),
+            ),
           ),
         ),
       ),
-    ),
-    ...[2, -2].flatMap((p) =>
-      range(3, 4).flatMap((n) =>
-        range(1, 2).flatMap((m) =>
-          nonzero(3).flatMap((k) => [0, 1, -1].map((c) => [p, n, m, k, c])),
+      ...[2, -2].flatMap((p) =>
+        range(3, 4).flatMap((n) =>
+          range(1, 2).flatMap((m) =>
+            nonzero(3).flatMap((k) => [0, 1, -1].map((c) => [p, n, m, k, c])),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([p, n, m, k, c]) =>
     both(
       (t) =>
@@ -967,34 +989,35 @@ const selfReference = defineHigh({
   title: "미분계수를 포함한 함수",
   description: "미분계수는 상수이므로 한 문자로 놓고 구합니다.",
   // f = ax³ + bx² + k·f′(p)·x^e, e = 1 또는 2 → f′(r)
-  domain: tuples(
-    [0, 1, 2, -1].flatMap((a) =>
-      range(-4, 4).flatMap((b) =>
-        [1, 2].flatMap((e) =>
-          [1, 2, 3, -1, -2].flatMap((k) =>
-            [1, -1, 2].flatMap((p) =>
-              range(-2, 3)
-                .filter((r) => {
-                  const left = 1 - k * e * p ** (e - 1);
-                  const right = 3 * a * p * p + 2 * b * p;
-                  return (
-                    count([a, b]) > 0 &&
-                    !(e === 2 && b !== 0) &&
-                    left !== 0 &&
-                    right !== 0 &&
-                    Number.isInteger(right / left) &&
-                    r !== p &&
-                    !(e === 2 && r === 0) &&
-                    thin(2, a, b, e, k, p, r)
-                  );
-                })
-                .map((r) => [a, b, e, k, p, r]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, -1].flatMap((a) =>
+        range(-4, 4).flatMap((b) =>
+          [1, 2].flatMap((e) =>
+            [1, 2, 3, -1, -2].flatMap((k) =>
+              [1, -1, 2].flatMap((p) =>
+                range(-2, 3)
+                  .filter((r) => {
+                    const left = 1 - k * e * p ** (e - 1);
+                    const right = 3 * a * p * p + 2 * b * p;
+                    return (
+                      count([a, b]) > 0 &&
+                      !(e === 2 && b !== 0) &&
+                      left !== 0 &&
+                      right !== 0 &&
+                      Number.isInteger(right / left) &&
+                      r !== p &&
+                      !(e === 2 && r === 0) &&
+                      thin(2, a, b, e, k, p, r)
+                    );
+                  })
+                  .map((r) => [a, b, e, k, p, r]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, e, k, p, r]) =>
     both(
       (t) =>
@@ -1071,18 +1094,19 @@ const atPoint = defineHigh({
   id: "calc-tangent-at-point",
   title: "곡선 위의 점에서의 접선",
   description: "미분계수로 기울기를 구하고 점을 지나게 합니다.",
-  domain: tuples(
-    CUBICS.flatMap((v) =>
-      [0, 1, 2, -1, -2]
-        .filter(
-          (p) =>
-            Math.abs(at(v, p)) <= 12 &&
-            at(derive(v), p) !== 0 &&
-            thin(12, ...v, p),
-        )
-        .map((p) => [...v, p]),
+  domain: () =>
+    tuples(
+      CUBICS().flatMap((v) =>
+        [0, 1, 2, -1, -2]
+          .filter(
+            (p) =>
+              Math.abs(at(v, p)) <= 12 &&
+              at(derive(v), p) !== 0 &&
+              thin(12, ...v, p),
+          )
+          .map((p) => [...v, p]),
+      ),
     ),
-  ),
   prompt: ([a, b, c, d, p]) =>
     both(
       (t) => curve([a, b, c, d], t),
@@ -1103,21 +1127,22 @@ const normal = defineHigh({
   id: "calc-tangent-normal",
   title: "접선에 수직인 직선",
   description: "수직인 두 직선의 기울기의 곱은 -1입니다.",
-  domain: tuples(
-    CUBICS.flatMap((v) =>
-      [0, 1, 2, -1, -2]
-        .filter((p) => {
-          const m = at(derive(v), p);
-          return (
-            Math.abs(at(v, p)) <= 9 &&
-            m !== 0 &&
-            Math.abs(m) <= 6 &&
-            thin(12, ...v, p)
-          );
-        })
-        .map((p) => [...v, p]),
+  domain: () =>
+    tuples(
+      CUBICS().flatMap((v) =>
+        [0, 1, 2, -1, -2]
+          .filter((p) => {
+            const m = at(derive(v), p);
+            return (
+              Math.abs(at(v, p)) <= 9 &&
+              m !== 0 &&
+              Math.abs(m) <= 6 &&
+              thin(12, ...v, p)
+            );
+          })
+          .map((p) => [...v, p]),
+      ),
     ),
-  ),
   prompt: ([a, b, c, d, p]) =>
     both(
       (t) => curve([a, b, c, d], t),
@@ -1142,28 +1167,29 @@ const givenSlope = defineHigh({
   title: "기울기가 주어진 접선",
   description: "도함수의 값이 기울기와 같은 점을 찾습니다.",
   // [0, a, b, c, p, 0] ax² + bx + c, 접점 p · [1, k, p, r, s, d] 기울기 s, f′ − s = 3k(x−p)(x−r), f(0) = d
-  domain: tuples([
-    ...[1, 2, -1, 3].flatMap((a) =>
-      range(-5, 5).flatMap((b) =>
-        range(-4, 5).flatMap((c) =>
-          range(-3, 3)
-            .filter((p) => 2 * a * p + b !== 0 && thin(5, a, b, c, p))
-            .map((p) => [0, a, b, c, p, 0]),
-        ),
-      ),
-    ),
-    ...[1, -1].flatMap((k) =>
-      range(-3, 2).flatMap((p) =>
-        range(p + 1, 4).flatMap((r) =>
-          nonzero(6).flatMap((s) =>
-            range(-3, 4)
-              .filter((d) => (p + r) % 2 === 0 && thin(2, k, p, r, s, d))
-              .map((d) => [1, k, p, r, s, d]),
+  domain: () =>
+    tuples([
+      ...[1, 2, -1, 3].flatMap((a) =>
+        range(-5, 5).flatMap((b) =>
+          range(-4, 5).flatMap((c) =>
+            range(-3, 3)
+              .filter((p) => 2 * a * p + b !== 0 && thin(5, a, b, c, p))
+              .map((p) => [0, a, b, c, p, 0]),
           ),
         ),
       ),
-    ),
-  ]),
+      ...[1, -1].flatMap((k) =>
+        range(-3, 2).flatMap((p) =>
+          range(p + 1, 4).flatMap((r) =>
+            nonzero(6).flatMap((s) =>
+              range(-3, 4)
+                .filter((d) => (p + r) % 2 === 0 && thin(2, k, p, r, s, d))
+                .map((d) => [1, k, p, r, s, d]),
+            ),
+          ),
+        ),
+      ),
+    ]),
   prompt(v) {
     const [c, m] = slopeCurve(v);
     return both(
@@ -1207,32 +1233,33 @@ const fromOutside = defineHigh({
   description: "접점의 좌표를 문자로 놓고 주어진 점을 지나게 합니다.",
   // y = ax² + bx + c, 접점 p < r → 만나는 점 ((p+r)/2, apr + b(p+r)/2 + c)
   // a = 0 이면 y = cx³ + bx + p, 접점 r → 점 (0, p − 2cr³)
-  domain: tuples([
-    ...[1, -1].flatMap((c) =>
-      range(-4, 4).flatMap((b) =>
-        range(-3, 4).flatMap((d) =>
-          [1, -1, 2, -2]
-            .filter((r) => thin(2, c, b, d, r))
-            .map((r) => [0, b, c, d, r]),
-        ),
-      ),
-    ),
-    ...[1, -1, 2].flatMap((a) =>
-      range(-4, 4).flatMap((b) =>
-        range(-3, 4).flatMap((c) =>
-          range(-3, 3).flatMap((p) =>
-            [2, 4]
-              .filter(
-                (w) =>
-                  Math.abs(a * p * (p + w) + b * (p + w / 2) + c) <= 12 &&
-                  thin(3, a, b, c, p, w),
-              )
-              .map((w) => [a, b, c, p, p + w]),
+  domain: () =>
+    tuples([
+      ...[1, -1].flatMap((c) =>
+        range(-4, 4).flatMap((b) =>
+          range(-3, 4).flatMap((d) =>
+            [1, -1, 2, -2]
+              .filter((r) => thin(2, c, b, d, r))
+              .map((r) => [0, b, c, d, r]),
           ),
         ),
       ),
-    ),
-  ]),
+      ...[1, -1, 2].flatMap((a) =>
+        range(-4, 4).flatMap((b) =>
+          range(-3, 4).flatMap((c) =>
+            range(-3, 3).flatMap((p) =>
+              [2, 4]
+                .filter(
+                  (w) =>
+                    Math.abs(a * p * (p + w) + b * (p + w / 2) + c) <= 12 &&
+                    thin(3, a, b, c, p, w),
+                )
+                .map((w) => [a, b, c, p, p + w]),
+            ),
+          ),
+        ),
+      ),
+    ]),
   prompt: ([a, b, c, p, r]) =>
     both(
       (t) => (a === 0 ? curve([c, 0, b, p], t) : curve([a, b, c], t)),
@@ -1280,28 +1307,29 @@ const tangentConstants = defineHigh({
   title: "접선의 기울기로 미지수 구하기",
   description: "점을 지나는 조건과 기울기의 조건을 함께 씁니다.",
   // y = ex³ + ax² + bx + c (꼴 0), y = x³ + cx² + ax + b (꼴 1), 점 x = p, 기울기 m
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      [1, -1, 2].flatMap((e) =>
-        range(-5, 5).flatMap((a) =>
-          range(-6, 6).flatMap((b) =>
-            range(-4, 4).flatMap((c) =>
-              [1, 2, -1, -2]
-                .filter(
-                  (p) =>
-                    a !== 0 &&
-                    b !== 0 &&
-                    c !== 0 &&
-                    Math.abs(at(tangentCubic(mode, e, a, b, c), p)) <= 15 &&
-                    thin(16, mode, e, a, b, c, p),
-                )
-                .map((p) => [mode, e, a, b, c, p]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        [1, -1, 2].flatMap((e) =>
+          range(-5, 5).flatMap((a) =>
+            range(-6, 6).flatMap((b) =>
+              range(-4, 4).flatMap((c) =>
+                [1, 2, -1, -2]
+                  .filter(
+                    (p) =>
+                      a !== 0 &&
+                      b !== 0 &&
+                      c !== 0 &&
+                      Math.abs(at(tangentCubic(mode, e, a, b, c), p)) <= 15 &&
+                      thin(16, mode, e, a, b, c, p),
+                  )
+                  .map((p) => [mode, e, a, b, c, p]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt([mode, e, a, b, c, p]) {
     const g = tangentCubic(mode, e, a, b, c);
     return both(
@@ -1360,29 +1388,30 @@ const rolle = defineHigh({
   title: "롤의 정리를 만족시키는 값",
   description: "양 끝의 함숫값이 같으면 접선이 x축에 평행한 점이 있습니다.",
   // f = k(x−low)(x−high)(x−r) + d
-  domain: tuples(
-    [1, -1].flatMap((k) =>
-      range(-4, 2).flatMap((low) =>
-        range(low + 1, 4).flatMap((high) =>
-          range(-6, 6).flatMap((r) =>
-            range(-2, 3)
-              .filter((d) => {
-                if (r > low && r < high) return false;
-                const c = expand([k], [1, -low], [1, -high], [1, -r]);
-                const v = onlyInside(k, c[1], c[2], low, high);
-                return (
-                  v !== null &&
-                  v[2] <= 21 &&
-                  Math.abs(c[3]) <= 20 &&
-                  (v[1] === 0 || thin(4, k, low, high, r, d))
-                );
-              })
-              .map((d) => [k, low, high, r, d]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((k) =>
+        range(-4, 2).flatMap((low) =>
+          range(low + 1, 4).flatMap((high) =>
+            range(-6, 6).flatMap((r) =>
+              range(-2, 3)
+                .filter((d) => {
+                  if (r > low && r < high) return false;
+                  const c = expand([k], [1, -low], [1, -high], [1, -r]);
+                  const v = onlyInside(k, c[1], c[2], low, high);
+                  return (
+                    v !== null &&
+                    v[2] <= 21 &&
+                    Math.abs(c[3]) <= 20 &&
+                    (v[1] === 0 || thin(4, k, low, high, r, d))
+                  );
+                })
+                .map((d) => [k, low, high, r, d]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([k, low, high, r, d]) =>
     both(
       (t) => f(combine(expand([k], [1, -low], [1, -high], [1, -r]), [d]), t),
@@ -1404,31 +1433,32 @@ const meanValue = defineHigh({
   title: "평균값 정리를 만족시키는 값",
   description: "평균변화율과 미분계수가 같은 값을 열린구간에서 찾습니다.",
   // f = kx³ + bx² + cx + d, [low, high]
-  domain: tuples(
-    [0, 1, -1].flatMap((k) =>
-      range(-3, 3).flatMap((b) =>
-        range(-4, 4).flatMap((c) =>
-          range(-3, 1).flatMap((low) =>
-            range(low + 1, 4)
-              .filter((high) => {
-                if (k === 0)
-                  return b !== 0 && c !== 0 && thin(5, b, c, low, high);
-                const g = [k, b, c, 0];
-                const m = (at(g, high) - at(g, low)) / (high - low);
-                const v = onlyInside(k, b, c - m, low, high);
-                return (
-                  m !== 0 &&
-                  v !== null &&
-                  v[2] <= 21 &&
-                  (v[1] === 0 || thin(8, k, b, c, low, high))
-                );
-              })
-              .map((high) => [k, b, c, low, high]),
+  domain: () =>
+    tuples(
+      [0, 1, -1].flatMap((k) =>
+        range(-3, 3).flatMap((b) =>
+          range(-4, 4).flatMap((c) =>
+            range(-3, 1).flatMap((low) =>
+              range(low + 1, 4)
+                .filter((high) => {
+                  if (k === 0)
+                    return b !== 0 && c !== 0 && thin(5, b, c, low, high);
+                  const g = [k, b, c, 0];
+                  const m = (at(g, high) - at(g, low)) / (high - low);
+                  const v = onlyInside(k, b, c - m, low, high);
+                  return (
+                    m !== 0 &&
+                    v !== null &&
+                    v[2] <= 21 &&
+                    (v[1] === 0 || thin(8, k, b, c, low, high))
+                  );
+                })
+                .map((high) => [k, b, c, low, high]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([k, b, c, low, high]) =>
     both(
       (t) => f([k, b, c, 0], t),
@@ -1465,17 +1495,19 @@ const fromCritical = (k: number, p: number, r: number, d: number): number[] => {
   const m = (p + r) % 2 === 0 ? k : 2 * k;
   return [m, (-3 * m * (p + r)) / 2 || 0, 3 * m * p * r || 0, d];
 };
-const CRITICAL = [1, -1].flatMap((k) =>
-  range(-4, 3).flatMap((p) =>
-    range(p + 1, 5).flatMap((r) =>
-      range(-5, 6)
-        .filter((d) => {
-          const c = fromCritical(k, p, r, d);
-          return (
-            Math.abs(at(c, p)) <= 60 && Math.abs(at(c, r)) <= 60 && r - p <= 5
-          );
-        })
-        .map((d) => [k, p, r, d]),
+const CRITICAL = once(() =>
+  [1, -1].flatMap((k) =>
+    range(-4, 3).flatMap((p) =>
+      range(p + 1, 5).flatMap((r) =>
+        range(-5, 6)
+          .filter((d) => {
+            const c = fromCritical(k, p, r, d);
+            return (
+              Math.abs(at(c, p)) <= 60 && Math.abs(at(c, r)) <= 60 && r - p <= 5
+            );
+          })
+          .map((d) => [k, p, r, d]),
+      ),
     ),
   ),
 );
@@ -1497,11 +1529,12 @@ const monotone = defineHigh({
   title: "삼차함수가 증가하거나 감소하는 구간",
   description: "도함수의 부호를 조사합니다.",
   // […함수, 0 감소 · 1 증가]
-  domain: tuples(
-    CRITICAL.flatMap((v) =>
-      [0, 1].filter((up) => thin(2, ...v, up)).map((up) => [...v, up]),
+  domain: () =>
+    tuples(
+      CRITICAL().flatMap((v) =>
+        [0, 1].filter((up) => thin(2, ...v, up)).map((up) => [...v, up]),
+      ),
     ),
-  ),
   prompt: ([k, p, r, d, up]) =>
     both(
       (t) => f(fromCritical(k, p, r, d), t),
@@ -1549,15 +1582,16 @@ const monotoneCondition = defineHigh({
   id: "calc-monotone-condition",
   title: "실수 전체에서 증가하거나 감소할 조건",
   description: "도함수의 부호가 바뀌지 않도록 판별식을 씁니다.",
-  domain: tuples(
-    LETTERS.flatMap(([mode, k, m]) =>
-      [1, -1].flatMap((s) =>
-        range(-5, 5)
-          .filter((d) => thin(3, mode, s, k, m, d))
-          .map((d) => [mode, s, k, m, d]),
+  domain: () =>
+    tuples(
+      LETTERS.flatMap(([mode, k, m]) =>
+        [1, -1].flatMap((s) =>
+          range(-5, 5)
+            .filter((d) => thin(3, mode, s, k, m, d))
+            .map((d) => [mode, s, k, m, d]),
+        ),
       ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => withLetter(v, t),
@@ -1580,26 +1614,27 @@ const monotoneInterval = defineHigh({
   title: "주어진 구간에서 증가하거나 감소할 조건",
   description: "구간에서 도함수의 최솟값이나 최댓값을 0과 비교합니다.",
   // kx³ + bx² + ax + d, [low, high], 1 증가 · 0 감소
-  domain: tuples(
-    [1, -1].flatMap((k) =>
-      nonzero(6).flatMap((b) =>
-        range(-3, 2).flatMap((low) =>
-          range(low + 1, 4).flatMap((high) =>
-            [1, 0].flatMap((up) =>
-              range(-3, 3)
-                .filter((d) => {
-                  const [n, m] = steepest(k, b, low, high, up);
-                  return (
-                    Math.abs(n / m) <= 36 && thin(9, k, b, low, high, up, d)
-                  );
-                })
-                .map((d) => [k, b, low, high, up, d]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((k) =>
+        nonzero(6).flatMap((b) =>
+          range(-3, 2).flatMap((low) =>
+            range(low + 1, 4).flatMap((high) =>
+              [1, 0].flatMap((up) =>
+                range(-3, 3)
+                  .filter((d) => {
+                    const [n, m] = steepest(k, b, low, high, up);
+                    return (
+                      Math.abs(n / m) <= 36 && thin(9, k, b, low, high, up, d)
+                    );
+                  })
+                  .map((d) => [k, b, low, high, up, d]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([k, b, low, high, up, d]) =>
     both(
       (t) => `f(x)=${mixed([k, b, "a", d], t)}`,
@@ -1651,7 +1686,7 @@ const extremaCubic = defineHigh({
   id: "calc-extrema-cubic",
   title: "삼차함수의 극값",
   description: "도함수가 0이 되는 곳에서 부호의 변화를 봅니다.",
-  domain: tuples(CRITICAL),
+  domain: () => tuples(CRITICAL()),
   prompt: ([k, p, r, d]) =>
     both(
       (t) => f(fromCritical(k, p, r, d), t),
@@ -1684,16 +1719,17 @@ const extremaQuartic = defineHigh({
   id: "calc-extrema-quartic",
   title: "사차함수의 극값",
   description: "도함수의 부호가 바뀌지 않는 곳에서는 극값을 갖지 않습니다.",
-  domain: tuples([
-    ...[1, -1, 2].flatMap((k) =>
-      [1, 2, 3]
-        .filter((m) => m < 3 || k !== 2)
-        .flatMap((m) => range(-6, 7).map((d) => [0, k, m, d])),
-    ),
-    ...[1, -1].flatMap((k) =>
-      nonzero(3).flatMap((m) => range(-6, 7).map((d) => [1, k, m, d])),
-    ),
-  ]),
+  domain: () =>
+    tuples([
+      ...[1, -1, 2].flatMap((k) =>
+        [1, 2, 3]
+          .filter((m) => m < 3 || k !== 2)
+          .flatMap((m) => range(-6, 7).map((d) => [0, k, m, d])),
+      ),
+      ...[1, -1].flatMap((k) =>
+        nonzero(3).flatMap((m) => range(-6, 7).map((d) => [1, k, m, d])),
+      ),
+    ]),
   prompt: (v) =>
     both(
       (t) => f(quarticOf(v), t),
@@ -1733,7 +1769,7 @@ const extremaPositions = defineHigh({
   title: "극값을 갖는 점으로 미지수 구하기",
   description: "극값을 갖는 두 x의 값에서 도함수가 0임을 이용합니다.",
   // k 와 상수항만 드러내고 x², x 의 계수를 a, b 로 감춘다
-  domain: tuples(CRITICAL.filter((v) => thin(2, ...v))),
+  domain: () => tuples(CRITICAL().filter((v) => thin(2, ...v))),
   prompt([k, p, r, d]) {
     const c = fromCritical(k, p, r, d);
     const [high, low] = k > 0 ? [p, r] : [r, p];
@@ -1764,27 +1800,28 @@ const extremaGiven = defineHigh({
   title: "극값으로 미지수 구하기",
   description: "함숫값의 조건과 도함수가 0이 되는 조건을 함께 씁니다.",
   // f = ex³ + ax² + bx + c, x = p 에서 극값
-  domain: tuples(
-    [1, -1, 2].flatMap((e) =>
-      range(-9, 9).flatMap((a) =>
-        range(-5, 5).flatMap((c) =>
-          [1, 2, 3, -1, -2, -3]
-            .filter((p) => {
-              const b = -3 * e * p * p - 2 * a * p;
-              return (
-                a !== 0 &&
-                b !== 0 &&
-                a !== -3 * e * p &&
-                Math.abs(b) <= 24 &&
-                Math.abs(at([e, a, b, c], p)) <= 30 &&
-                thin(2, e, a, c, p)
-              );
-            })
-            .map((p) => [e, a, c, p]),
+  domain: () =>
+    tuples(
+      [1, -1, 2].flatMap((e) =>
+        range(-9, 9).flatMap((a) =>
+          range(-5, 5).flatMap((c) =>
+            [1, 2, 3, -1, -2, -3]
+              .filter((p) => {
+                const b = -3 * e * p * p - 2 * a * p;
+                return (
+                  a !== 0 &&
+                  b !== 0 &&
+                  a !== -3 * e * p &&
+                  Math.abs(b) <= 24 &&
+                  Math.abs(at([e, a, b, c], p)) <= 30 &&
+                  thin(2, e, a, c, p)
+                );
+              })
+              .map((p) => [e, a, c, p]),
+          ),
         ),
       ),
     ),
-  ),
   prompt([e, a, c, p]) {
     const b = -3 * e * p * p - 2 * a * p;
     // f″(p) = 6ep + 2a
@@ -1822,11 +1859,12 @@ const extremaOther = defineHigh({
   title: "도함수와 한 극값으로 다른 극값 구하기",
   description: "적분상수를 구한 다음 다른 극값을 계산합니다.",
   // […함수, 0 극댓값을 준다 · 1 극솟값을 준다]
-  domain: tuples(
-    CRITICAL.flatMap((v) =>
-      [0, 1].filter((w) => thin(3, ...v, w)).map((w) => [...v, w]),
+  domain: () =>
+    tuples(
+      CRITICAL().flatMap((v) =>
+        [0, 1].filter((w) => thin(3, ...v, w)).map((w) => [...v, w]),
+      ),
     ),
-  ),
   prompt([k, p, r, d, which]) {
     const c = fromCritical(k, p, r, d);
     const given = at(c, k > 0 === (which === 0) ? p : r);
@@ -1860,17 +1898,18 @@ const extremaCondition = defineHigh({
   description:
     "도함수의 부호가 바뀌려면 도함수가 서로 다른 두 실수에서 0이어야 합니다.",
   // [꼴, 부호, k, m, d, 0 갖지 않는다 · 1 갖는다]
-  domain: tuples(
-    LETTERS.flatMap(([mode, k, m]) =>
-      [1, -1].flatMap((s) =>
-        [0, 1].flatMap((has) =>
-          range(-5, 5)
-            .filter((d) => thin(has ? 4 : 8, mode, s, k, m, d, has))
-            .map((d) => [mode, s, k, m, d, has]),
+  domain: () =>
+    tuples(
+      LETTERS.flatMap(([mode, k, m]) =>
+        [1, -1].flatMap((s) =>
+          [0, 1].flatMap((has) =>
+            range(-5, 5)
+              .filter((d) => thin(has ? 4 : 8, mode, s, k, m, d, has))
+              .map((d) => [mode, s, k, m, d, has]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => withLetter(v, t),
@@ -1899,24 +1938,25 @@ const closedExtrema = defineHigh({
   id: "calc-extrema-closed-interval",
   title: "닫힌구간에서의 최댓값과 최솟값",
   description: "극값과 양 끝의 함숫값을 비교합니다.",
-  domain: tuples(
-    CRITICAL.flatMap((v) =>
-      range(-4, 2).flatMap((low) =>
-        range(low + 2, 5)
-          .filter((high) => {
-            const [, p, r] = v;
-            const c = fromCritical(v[0], p, r, v[3]);
-            return (
-              ((p > low && p < high) || (r > low && r < high)) &&
-              Math.abs(at(c, low)) <= 60 &&
-              Math.abs(at(c, high)) <= 60 &&
-              thin(4, ...v, low, high)
-            );
-          })
-          .map((high) => [...v, low, high]),
+  domain: () =>
+    tuples(
+      CRITICAL().flatMap((v) =>
+        range(-4, 2).flatMap((low) =>
+          range(low + 2, 5)
+            .filter((high) => {
+              const [, p, r] = v;
+              const c = fromCritical(v[0], p, r, v[3]);
+              return (
+                ((p > low && p < high) || (r > low && r < high)) &&
+                Math.abs(at(c, low)) <= 60 &&
+                Math.abs(at(c, high)) <= 60 &&
+                thin(4, ...v, low, high)
+              );
+            })
+            .map((high) => [...v, low, high]),
+        ),
       ),
     ),
-  ),
   prompt: ([k, p, r, d, low, high]) =>
     both(
       (t) => f(fromCritical(k, p, r, d), t),
@@ -1952,25 +1992,29 @@ const closedConstant = defineHigh({
   title: "최댓값이나 최솟값으로 미지수 구하기",
   description: "미지수를 그대로 두고 최댓값이나 최솟값을 구합니다.",
   // [k, p, r, a, low, high, 0 최댓값 · 1 최솟값]
-  domain: tuples(
-    CRITICAL.filter((v) => v[3] !== 0).flatMap((v) =>
-      range(-4, 2).flatMap((low) =>
-        range(low + 2, 5).flatMap((high) =>
-          [0, 1]
-            .filter((which) => {
-              const c = fromCritical(v[0], v[1], v[2], v[3]);
-              return (
-                ((v[1] > low && v[1] < high) || (v[2] > low && v[2] < high)) &&
-                Math.abs(at(c, low)) <= 50 &&
-                Math.abs(at(c, high)) <= 50 &&
-                thin(9, ...v, low, high, which)
-              );
-            })
-            .map((which) => [...v, low, high, which]),
+  domain: () =>
+    tuples(
+      CRITICAL()
+        .filter((v) => v[3] !== 0)
+        .flatMap((v) =>
+          range(-4, 2).flatMap((low) =>
+            range(low + 2, 5).flatMap((high) =>
+              [0, 1]
+                .filter((which) => {
+                  const c = fromCritical(v[0], v[1], v[2], v[3]);
+                  return (
+                    ((v[1] > low && v[1] < high) ||
+                      (v[2] > low && v[2] < high)) &&
+                    Math.abs(at(c, low)) <= 50 &&
+                    Math.abs(at(c, high)) <= 50 &&
+                    thin(9, ...v, low, high, which)
+                  );
+                })
+                .map((which) => [...v, low, high, which]),
+            ),
+          ),
         ),
-      ),
     ),
-  ),
   prompt([k, p, r, a, low, high, which]) {
     const c = fromCritical(k, p, r, a);
     const values = [low, high, p, r]
@@ -2010,19 +2054,20 @@ const rootCount = defineHigh({
   id: "calc-equation-root-count",
   title: "삼차방정식의 실근의 개수",
   description: "극댓값과 극솟값의 부호를 살펴 실근의 개수를 구합니다.",
-  domain: tuples([
-    ...CRITICAL.filter((v) => v[0] > 0 && v[3] !== 0),
-    // 한 극값이 0 이라 실근이 둘인 것
-    ...range(-3, 2).flatMap((p) =>
-      range(p + 1, 4).flatMap((r) =>
-        [0, 1].flatMap((which) => {
-          const c = fromCritical(1, p, r, 0);
-          const d = -at(c, which ? r : p);
-          return Math.abs(d) > 6 && Math.abs(d) <= 40 ? [[1, p, r, d]] : [];
-        }),
+  domain: () =>
+    tuples([
+      ...CRITICAL().filter((v) => v[0] > 0 && v[3] !== 0),
+      // 한 극값이 0 이라 실근이 둘인 것
+      ...range(-3, 2).flatMap((p) =>
+        range(p + 1, 4).flatMap((r) =>
+          [0, 1].flatMap((which) => {
+            const c = fromCritical(1, p, r, 0);
+            const d = -at(c, which ? r : p);
+            return Math.abs(d) > 6 && Math.abs(d) <= 40 ? [[1, p, r, d]] : [];
+          }),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([k, p, r, d]) =>
     both(
       (t) => `${poly(fromCritical(k, p, r, d), t)}=0`,
@@ -2040,16 +2085,18 @@ const rootCount = defineHigh({
 });
 
 /** f(x) = k 꼴로 묻는 삼차함수 — 상수항은 0 이다. */
-const LEVELS = [1, -1].flatMap((s) =>
-  range(-3, 3).flatMap((p) =>
-    range(p + 1, 5)
-      .filter((r) => {
-        const c = fromCritical(s, p, r, 0);
-        return (
-          r - p <= 5 && Math.abs(at(c, p)) <= 80 && Math.abs(at(c, r)) <= 80
-        );
-      })
-      .map((r) => [s, p, r]),
+const LEVELS = once(() =>
+  [1, -1].flatMap((s) =>
+    range(-3, 3).flatMap((p) =>
+      range(p + 1, 5)
+        .filter((r) => {
+          const c = fromCritical(s, p, r, 0);
+          return (
+            r - p <= 5 && Math.abs(at(c, p)) <= 80 && Math.abs(at(c, r)) <= 80
+          );
+        })
+        .map((r) => [s, p, r]),
+    ),
   ),
 );
 /** 방정식의 모양: 0 f(x) = k · 1 f(x) − k = 0 · 2 f(x) + k = 0 */
@@ -2064,11 +2111,12 @@ const levelRange = defineHigh({
   title: "실근의 개수로 상수의 범위 구하기",
   description: "곡선과 x축에 평행한 직선이 만나는 점의 개수를 셉니다.",
   // […함수, 방정식의 모양, 실근의 개수 3 또는 1]
-  domain: tuples(
-    LEVELS.flatMap((v) =>
-      [0, 1, 2].flatMap((form) => [3, 1].map((n) => [...v, form, n])),
+  domain: () =>
+    tuples(
+      LEVELS().flatMap((v) =>
+        [0, 1, 2].flatMap((form) => [3, 1].map((n) => [...v, form, n])),
+      ),
     ),
-  ),
   prompt: ([s, p, r, form, n]) =>
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
@@ -2090,7 +2138,7 @@ const levelRange = defineHigh({
     const c = fromCritical(s, p, r, 0);
     const v = readScaled(answer);
     if (!v) return false;
-    return HALVES.every(
+    return HALVES().every(
       (k) =>
         inPieces(v, k) ===
         (countRoots((x) => at(c, x) - levelOf(form, k), [p, r]) === n),
@@ -2136,7 +2184,7 @@ function readScaled(answer: ArithmeticV2Answer) {
     : null;
 }
 /** 반 칸 눈금 — 정수만 보면 k ≥ 48 과 k ＞ 47 이 같아 보인다. */
-const HALVES = range(-180, 180).map((i) => i / 2);
+const HALVES = once(() => range(-180, 180).map((i) => i / 2));
 const inPieces = (
   pieces: NonNullable<ReturnType<typeof readScaled>>,
   k: number,
@@ -2152,7 +2200,8 @@ const levelTwo = defineHigh({
   id: "calc-equation-two-roots",
   title: "서로 다른 두 실근을 가질 때의 상수",
   description: "x축에 평행한 직선이 극대 또는 극소인 점을 지날 때입니다.",
-  domain: tuples(LEVELS.flatMap((v) => [0, 1, 2].map((form) => [...v, form]))),
+  domain: () =>
+    tuples(LEVELS().flatMap((v) => [0, 1, 2].map((form) => [...v, form]))),
   prompt: ([s, p, r, form]) =>
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
@@ -2185,11 +2234,14 @@ const levelSigns = defineHigh({
   title: "실근의 부호로 상수의 범위 구하기",
   description: "곡선이 y축과 만나는 점의 위치도 함께 살핍니다.",
   // p < 0 < r. […함수, 방정식의 모양, 양의 실근의 개수 1 또는 2]
-  domain: tuples(
-    LEVELS.filter(([, p, r]) => p < 0 && r > 0).flatMap((v) =>
-      [0, 1, 2].flatMap((form) => [1, 2].map((n) => [...v, form, n])),
+  domain: () =>
+    tuples(
+      LEVELS()
+        .filter(([, p, r]) => p < 0 && r > 0)
+        .flatMap((v) =>
+          [0, 1, 2].flatMap((form) => [1, 2].map((n) => [...v, form, n])),
+        ),
     ),
-  ),
   prompt: ([s, p, r, form, n]) =>
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
@@ -2209,7 +2261,7 @@ const levelSigns = defineHigh({
     const c = fromCritical(s, p, r, 0);
     const v = readScaled(answer);
     if (!v) return false;
-    return HALVES.every((k) => {
+    return HALVES().every((k) => {
       const g = (x: number) => at(c, x) - levelOf(form, k);
       const half = (ends: readonly number[]) =>
         ends.slice(1).filter((x, i) => g(ends[i]) * g(x) < 0).length;
@@ -2232,19 +2284,20 @@ const always = defineHigh({
   title: "모든 실수에서 성립하는 부등식",
   description: "좌변의 최솟값을 구하여 0과 비교합니다.",
   // [꼴, m, d, 관계(3 이상 · 2 초과), k 의 부호]
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      (mode === 2 ? [1, 2] : [1, -1, 2, -2]).flatMap((m) =>
-        range(-5, 6).flatMap((d) =>
-          [3, 2].flatMap((rel) =>
-            [1, -1]
-              .filter((s) => thin(2, mode, m, d, rel, s))
-              .map((s) => [mode, m, d, rel, s]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        (mode === 2 ? [1, 2] : [1, -1, 2, -2]).flatMap((m) =>
+          range(-5, 6).flatMap((d) =>
+            [3, 2].flatMap((rel) =>
+              [1, -1]
+                .filter((s) => thin(2, mode, m, d, rel, s))
+                .map((s) => [mode, m, d, rel, s]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, m, d, rel, s]) =>
     both(
       (t) =>
@@ -2261,7 +2314,7 @@ const always = defineHigh({
     if (!v) return false;
     const c = alwaysCurve([mode, m, d]);
     const low = Math.min(...range(-40, 40).map((i) => at(c, i / 4)));
-    return HALVES.every(
+    return HALVES().every(
       (k) =>
         inPieces(v, k) === (rel === 3 ? low + s * k >= 0 : low + s * k > 0),
     );
@@ -2276,33 +2329,36 @@ const positive = defineHigh({
   title: "정해진 범위에서 성립하는 부등식",
   description: "주어진 범위에서의 최솟값을 구하여 0과 비교합니다.",
   // […삼차식, low, high, 관계, k 의 부호]
-  domain: tuples(
-    CRITICAL.filter((v) => Math.abs(v[3]) <= 4).flatMap((v) =>
-      range(-3, 2).flatMap((low) =>
-        [ENDLESS, ...range(low + 2, 5)].flatMap((high) =>
-          [3, 2].flatMap((rel) =>
-            [1, -1]
-              .filter((s) => {
-                const [k, p, r] = v;
-                const c = fromCritical(k, p, r, v[3]);
-                // 극소인 곳이 범위 안에 있다.
-                const dip = k > 0 ? r : p;
-                return (
-                  dip > low &&
-                  dip < high &&
-                  (high === ENDLESS
-                    ? k > 0 && low >= 0 && low <= 1
-                    : Math.abs(at(c, high)) <= 60) &&
-                  Math.abs(at(c, low)) <= 60 &&
-                  thin(high === ENDLESS ? 4 : 24, ...v, low, high, rel, s)
-                );
-              })
-              .map((s) => [...v, low, high, rel, s]),
+  domain: () =>
+    tuples(
+      CRITICAL()
+        .filter((v) => Math.abs(v[3]) <= 4)
+        .flatMap((v) =>
+          range(-3, 2).flatMap((low) =>
+            [ENDLESS, ...range(low + 2, 5)].flatMap((high) =>
+              [3, 2].flatMap((rel) =>
+                [1, -1]
+                  .filter((s) => {
+                    const [k, p, r] = v;
+                    const c = fromCritical(k, p, r, v[3]);
+                    // 극소인 곳이 범위 안에 있다.
+                    const dip = k > 0 ? r : p;
+                    return (
+                      dip > low &&
+                      dip < high &&
+                      (high === ENDLESS
+                        ? k > 0 && low >= 0 && low <= 1
+                        : Math.abs(at(c, high)) <= 60) &&
+                      Math.abs(at(c, low)) <= 60 &&
+                      thin(high === ENDLESS ? 4 : 24, ...v, low, high, rel, s)
+                    );
+                  })
+                  .map((s) => [...v, low, high, rel, s]),
+              ),
+            ),
           ),
         ),
-      ),
     ),
-  ),
   prompt: ([k, p, r, d, low, high, rel, s]) =>
     both(
       (t) =>
@@ -2325,7 +2381,7 @@ const positive = defineHigh({
     const least = Math.min(
       ...range(4 * low, 4 * Math.min(high, 15)).map((i) => at(c, i / 4)),
     );
-    return HALVES.every(
+    return HALVES().every(
       (n) =>
         inPieces(v, n) === (rel === 3 ? least + s * n >= 0 : least + s * n > 0),
     );
@@ -2344,23 +2400,24 @@ const velocity = defineHigh({
   title: "위치로 속도와 가속도 구하기",
   description: "위치를 한 번 미분하면 속도, 두 번 미분하면 가속도입니다.",
   // x = at³ + bt² + ct, 시각 s
-  domain: tuples(
-    [0, 1, 2, -1].flatMap((a) =>
-      range(-9, 9).flatMap((b) =>
-        range(-9, 12).flatMap((c) =>
-          range(1, 5)
-            .filter(
-              (s) =>
-                count([a, b]) > 0 &&
-                count([a, b, c]) > 1 &&
-                Math.abs(3 * a * s * s + 2 * b * s + c) <= 60 &&
-                thin(5, a, b, c, s),
-            )
-            .map((s) => [a, b, c, s]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, -1].flatMap((a) =>
+        range(-9, 9).flatMap((b) =>
+          range(-9, 12).flatMap((c) =>
+            range(1, 5)
+              .filter(
+                (s) =>
+                  count([a, b]) > 0 &&
+                  count([a, b, c]) > 1 &&
+                  Math.abs(3 * a * s * s + 2 * b * s + c) <= 60 &&
+                  thin(5, a, b, c, s),
+              )
+              .map((s) => [a, b, c, s]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, s]) =>
     both(
       (t) => place([a, b, c, 0], t),
@@ -2390,19 +2447,20 @@ const turning = defineHigh({
   title: "운동 방향을 바꾸는 시각",
   description: "속도의 부호가 바뀌는 시각을 찾습니다.",
   // [k, p, r, d] 속도 3k(t−p)(t−r) (또는 두 배), p ≤ 0 이면 하나만 답이다
-  domain: tuples(
-    [1, -1].flatMap((k) =>
-      range(-3, 5).flatMap((p) =>
-        range(p + 1, 7).flatMap((r) =>
-          range(0, 4)
-            .filter(
-              (d) => p !== 0 && r > 0 && r - p <= 7 && thin(2, k, p, r, d),
-            )
-            .map((d) => [k, p, r, d]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((k) =>
+        range(-3, 5).flatMap((p) =>
+          range(p + 1, 7).flatMap((r) =>
+            range(0, 4)
+              .filter(
+                (d) => p !== 0 && r > 0 && r - p <= 7 && thin(2, k, p, r, d),
+              )
+              .map((d) => [k, p, r, d]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, r, d]) =>
     both(
       (t) => place(fromCritical(k, p, r, d), t),
@@ -2431,17 +2489,18 @@ const turningAcceleration = defineHigh({
   title: "운동 방향을 바꾸는 순간의 가속도",
   description: "속도의 부호가 바뀌는 시각을 먼저 구합니다.",
   // 속도 3k(t−p)(t−r) (또는 두 배), p < 0 < r
-  domain: tuples(
-    [1, -1].flatMap((k) =>
-      range(-5, -1).flatMap((p) =>
-        range(1, 6).flatMap((r) =>
-          range(0, 6)
-            .filter((d) => thin(2, k, p, r, d))
-            .map((d) => [k, p, r, d]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((k) =>
+        range(-5, -1).flatMap((p) =>
+          range(1, 6).flatMap((r) =>
+            range(0, 6)
+              .filter((d) => thin(2, k, p, r, d))
+              .map((d) => [k, p, r, d]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, r, d]) =>
     both(
       (t) => place(fromCritical(k, p, r, d), t),
@@ -2473,26 +2532,27 @@ const atVelocity = defineHigh({
   title: "속도가 정해진 순간의 가속도",
   description: "속도의 식으로 시각을 먼저 구합니다.",
   // x = at³ + bt² + ct, 시각 s 에서의 속도를 준다. 다른 시각은 음수다.
-  domain: tuples(
-    [1, 2, -1, -2].flatMap((a) =>
-      range(-6, 9).flatMap((b) =>
-        range(-6, 9).flatMap((c) =>
-          range(1, 5)
-            .filter((s) => {
-              // 3at² + 2bt = 3as² + 2bs 의 다른 근: −2b/(3a) − s
-              const other = (-2 * b) / (3 * a) - s;
-              return (
-                c !== 0 &&
-                other < 0 &&
-                Math.abs(3 * a * s * s + 2 * b * s + c) <= 60 &&
-                thin(3, a, b, c, s)
-              );
-            })
-            .map((s) => [a, b, c, s]),
+  domain: () =>
+    tuples(
+      [1, 2, -1, -2].flatMap((a) =>
+        range(-6, 9).flatMap((b) =>
+          range(-6, 9).flatMap((c) =>
+            range(1, 5)
+              .filter((s) => {
+                // 3at² + 2bt = 3as² + 2bs 의 다른 근: −2b/(3a) − s
+                const other = (-2 * b) / (3 * a) - s;
+                return (
+                  c !== 0 &&
+                  other < 0 &&
+                  Math.abs(3 * a * s * s + 2 * b * s + c) <= 60 &&
+                  thin(3, a, b, c, s)
+                );
+              })
+              .map((s) => [a, b, c, s]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, s]) =>
     both(
       (t) => place([a, b, c, 0], t),
@@ -2522,9 +2582,10 @@ const thrown = defineHigh({
   title: "위로 던진 물체의 최고 높이",
   description: "가장 높은 곳에서는 속도가 0입니다.",
   // h = h₀ + vt − 5t²
-  domain: tuples(
-    range(1, 6).flatMap((s) => range(0, 24).map((i) => [5 * i, 10 * s])),
-  ),
+  domain: () =>
+    tuples(
+      range(1, 6).flatMap((s) => range(0, 24).map((i) => [5 * i, 10 * s])),
+    ),
   prompt: ([start, v]) =>
     both(
       (t) => `h=${poly([-5, v, start], t, "t")}`,

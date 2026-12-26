@@ -110,8 +110,8 @@ describe("은행의 유형", () => {
 });
 
 describe("저장하는 지문 한 단위", () => {
-  it("표본 열 편이 모두 꼴에 맞고 도표에는 그림이 있다", () => {
-    expect(UNITS).toHaveLength(10);
+  it("표본 열한 편이 모두 꼴에 맞고 도표에는 그림이 있다", () => {
+    expect(UNITS).toHaveLength(11);
     for (const unit of UNITS)
       expect(unit.figure !== null, unit.slot.id).toBe(
         unit.slot.textType === "chart",
@@ -125,7 +125,7 @@ describe("저장하는 지문 한 단위", () => {
       ["고1-5-07", "고1-5-07-grammar"],
     ])
       expect(bankPassageKey(unitOf(a!)), b).toBe(bankPassageKey(unitOf(b!)));
-    expect(new Set(UNITS.map(bankPassageKey)).size).toBe(6);
+    expect(new Set(UNITS.map(bankPassageKey)).size).toBe(7);
   });
   it("이름이 같으면 번호가 같고, 내용이 다르면 지문(sha)이 다르다", () => {
     expect(readingUnitId("고1-5-26")).toBe(readingUnitId("고1-5-26"));

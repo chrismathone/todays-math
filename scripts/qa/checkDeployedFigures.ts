@@ -177,21 +177,29 @@ export async function assertFigureColumns(prisma: PrismaClient): Promise<void> {
       ORDER BY table_name, column_name`,
   )) as Array<{ table: string; column: string; type: string }>;
 
+  // 표마다 **한 번만** 훑는다. 칸마다 따로 물으면 문제 표(25만 줄)를 스무 번 넘게 통째로 읽어,
+  // 밀 때마다 작은 운영 DB 의 캐시가 비고 그동안 화면이 다 느려졌다(2026-12-26 — 437회 · 2시간 반).
+  const byTable = new Map<string, typeof candidates>();
+  for (const c of candidates)
+    byTable.set(c.table, [...(byTable.get(c.table) ?? []), c]);
+
   const found: string[] = [];
-  for (const c of candidates) {
-    const t = `"${c.table}"`;
-    const col = `"${c.column}"`;
-    const sql =
-      c.type === "ARRAY"
-        ? // ⚠️ `'/figures/%'` 가 아니라 `'/figures%'` 다. 앞의 것은 `/figures-svg/…`
-          //    를 **안 본다** — 벡터만 담은 컬럼이 생기면 그 컬럼은 이 검사에서
-          //    구조적으로 0이 된다. 훑는 경로에서 겪은 것과 **같은 눈멂**이다.
-          `SELECT EXISTS (SELECT 1 FROM ${t}, unnest(${col}) AS v WHERE v LIKE '/figures%') AS hit`
-        : `SELECT EXISTS (SELECT 1 FROM ${t} WHERE ${col} LIKE '/figures%') AS hit`;
-    const [row] = (await prisma.$queryRawUnsafe(sql)) as Array<{
-      hit: boolean;
-    }>;
-    if (row?.hit) found.push(`${c.table}.${c.column}`);
+  for (const [table, columns] of byTable) {
+    const hits = columns.map((c, i) => {
+      const col = `"${c.column}"`;
+      // ⚠️ `'/figures/%'` 가 아니라 `'/figures%'` 다. 앞의 것은 `/figures-svg/…`
+      //    를 **안 본다** — 벡터만 담은 컬럼이 생기면 그 컬럼은 이 검사에서
+      //    구조적으로 0이 된다. 훑는 경로에서 겪은 것과 **같은 눈멂**이다.
+      return c.type === "ARRAY"
+        ? `bool_or(EXISTS (SELECT 1 FROM unnest(${col}) AS v WHERE v LIKE '/figures%')) AS c${i}`
+        : `bool_or(${col} LIKE '/figures%') AS c${i}`;
+    });
+    const [row] = (await prisma.$queryRawUnsafe(
+      `SELECT ${hits.join(", ")} FROM "${table}"`,
+    )) as Array<Record<string, boolean | null>>;
+    columns.forEach((c, i) => {
+      if (row?.[`c${i}`]) found.push(`${table}.${c.column}`);
+    });
   }
 
   const known = FIGURE_URL_COLUMNS.map((c) => `${c.table}.${c.column}`).sort();

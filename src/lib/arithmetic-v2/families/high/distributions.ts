@@ -14,7 +14,7 @@ import {
 } from "./algebraShared";
 import { near, power, thin } from "./calculusShared";
 import { rowsOf, view } from "./common2Shared";
-import { namedAnswer, range, rational, readNamed } from "./core";
+import { namedAnswer, range, rational, readNamed, once } from "./core";
 import { sumOf } from "./geometryShared";
 import {
   B,
@@ -80,15 +80,17 @@ const VALUES: readonly number[][] = [
   [-1, 0, 1, 2],
 ];
 /** [값의 번호, 무게 …]. 무게의 합이 분모다. */
-const TABLES: readonly number[][] = VALUES.flatMap((xs, i) =>
-  [4, 5, 6, 8, 10, 12].flatMap((D) =>
-    rowsOf(
-      Array.from({ length: xs.length }, () => range(1, D - xs.length + 1)),
-      (w) => total(w) === D && thin(D > 6 ? 3 : 1, i, ...w),
-    )
-      // 모두 약분되면 분모가 작은 표와 겹친다.
-      .filter((w) => w.some((k) => q(k, D)[1] === D))
-      .map((w) => [i, ...w]),
+const TABLES: () => readonly number[][] = once(() =>
+  VALUES.flatMap((xs, i) =>
+    [4, 5, 6, 8, 10, 12].flatMap((D) =>
+      rowsOf(
+        Array.from({ length: xs.length }, () => range(1, D - xs.length + 1)),
+        (w) => total(w) === D && thin(D > 6 ? 3 : 1, i, ...w),
+      )
+        // 모두 약분되면 분모가 작은 표와 겹친다.
+        .filter((w) => w.some((k) => q(k, D)[1] === D))
+        .map((w) => [i, ...w]),
+    ),
   ),
 );
 const tableOf = ([i, ...w]: readonly number[], t: boolean) =>
@@ -100,7 +102,7 @@ const tableOf = ([i, ...w]: readonly number[], t: boolean) =>
 const shares = (w: readonly number[]) => w.map((k) => k / total(w));
 const TABLE = `확률변수 ${X}의 확률분포가 다음 표와 같을 때,`;
 const pickTables = (every: number, keep: (v: readonly number[]) => boolean) =>
-  TABLES.filter((v) => keep(v) && thin(every, 9, ...v));
+  TABLES().filter((v) => keep(v) && thin(every, 9, ...v));
 
 const cell = (k: number) => (k === 1 ? "a" : `${k}a`);
 const missing = variable(
@@ -108,20 +110,21 @@ const missing = variable(
   "확률분포표에서 상수 구하기",
   "확률의 총합이 1임을 이용하여 방정식을 세웁니다.",
   // [표 …, 문자가 있는 칸, 둘째 칸(-1 = 없음)]
-  TABLES.flatMap((v) => {
-    const w = v.slice(1);
-    return w.flatMap((_, i) =>
-      [-1, ...range(i + 1, w.length - 1)]
-        .filter(
-          (j) =>
-            j < 0 ||
-            (w[j] % w[i] === 0 && w[j] / w[i] <= 3 && w.length > 3) ||
-            (w[j] === 2 * w[i] && w.length === 3),
-        )
-        .filter((j) => thin(j < 0 ? 16 : 7, ...v, i, j))
-        .map((j) => [...v, i, j]),
-    );
-  }),
+  () =>
+    TABLES().flatMap((v) => {
+      const w = v.slice(1);
+      return w.flatMap((_, i) =>
+        [-1, ...range(i + 1, w.length - 1)]
+          .filter(
+            (j) =>
+              j < 0 ||
+              (w[j] % w[i] === 0 && w[j] / w[i] <= 3 && w.length > 3) ||
+              (w[j] === 2 * w[i] && w.length === 3),
+          )
+          .filter((j) => thin(j < 0 ? 16 : 7, ...v, i, j))
+          .map((j) => [...v, i, j]),
+      );
+    }),
   (row) => {
     const [i, j] = row.slice(-2);
     const [at, ...w] = row.slice(0, -2);
@@ -152,19 +155,22 @@ const tableProbability = variable(
   "확률분포표에서 범위의 확률 구하기",
   "범위에 속하는 확률변수의 값의 확률을 모두 더합니다.",
   // [표 …, 종류(0 사이, 1 이상, 2 이하), 앞의 끝, 뒤의 끝]
-  TABLES.filter((v) => v.length > 4).flatMap((v) => {
-    const xs = VALUES[v[0]];
-    return rowsOf([range(0, 2), range(0, 3), range(0, 3)])
-      .filter(
-        ([kind, i, j]) =>
-          (kind === 0
-            ? i < j && j - i < 3
-            : j === 0 && (kind === 1 ? i > 0 && i < 3 : i > 0 && i < 3)) &&
-          j < xs.length &&
-          thin(38, ...v, kind, i, j),
-      )
-      .map((r) => [...v, ...r]);
-  }),
+  () =>
+    TABLES()
+      .filter((v) => v.length > 4)
+      .flatMap((v) => {
+        const xs = VALUES[v[0]];
+        return rowsOf([range(0, 2), range(0, 3), range(0, 3)])
+          .filter(
+            ([kind, i, j]) =>
+              (kind === 0
+                ? i < j && j - i < 3
+                : j === 0 && (kind === 1 ? i > 0 && i < 3 : i > 0 && i < 3)) &&
+              j < xs.length &&
+              thin(38, ...v, kind, i, j),
+          )
+          .map((r) => [...v, ...r]);
+      }),
   (row) => {
     const [kind, i, j] = row.slice(-3);
     const [at, ...w] = row.slice(0, -3);
@@ -234,21 +240,21 @@ const xList = (n: number, t: boolean) => {
 };
 const formula = (kind: number, n: number, c: number, t: boolean) =>
   `${Pr(`${ital("X", t)}=x`, t)}=${FORMS[kind][0](c, t)}${t ? "\\ \\ \\allowbreak " : " "}${xList(n, t)}`;
-const FORMULA_ROWS = rowsOf(
-  [range(0, 7), range(3, 9), range(0, 10)],
-  ([kind, n, c]) =>
+const FORMULA_ROWS = once(() =>
+  rowsOf([range(0, 7), range(3, 9), range(0, 10)], ([kind, n, c]) =>
     kind === 3 || kind === 7
       ? c > 0 && c < 4
       : kind === 4
         ? c > n && c < n + 3
         : c === 0 && (kind !== 5 || n < 7),
+  ),
 );
 const MASS = `확률변수 ${X}의 확률질량함수가 다음과 같을 때,`;
 const pmfConstant = variable(
   "ps-pmf-formula-constant",
   "확률질량함수의 상수 구하기",
   "확률변수의 모든 값에 대한 확률의 합이 1임을 이용합니다.",
-  FORMULA_ROWS,
+  () => FORMULA_ROWS(),
   ([kind, n, c]) =>
     view(
       `${MASS} 상수 $k$의 값을 구하시오.`,
@@ -282,11 +288,12 @@ const pmfProbability = variable(
   "확률질량함수에서 확률 구하기",
   "확률의 총합으로 상수를 먼저 구한 뒤 알맞은 확률을 더합니다.",
   // [꼴, n, c, 종류(1 이상, 2 이하), 끝]
-  FORMULA_ROWS.flatMap((v) =>
-    rowsOf([[1, 2], range(2, 8)])
-      .filter(([, e]) => e < v[1] && thin(5, ...v, e))
-      .map((r) => [...v, ...r]),
-  ),
+  () =>
+    FORMULA_ROWS().flatMap((v) =>
+      rowsOf([[1, 2], range(2, 8)])
+        .filter(([, e]) => e < v[1] && thin(5, ...v, e))
+        .map((r) => [...v, ...r]),
+    ),
   ([kind, n, c, side, e]) =>
     view(
       `${MASS} $${between(side, String(e), "", true)}$의 값을 구하시오. (단, $k$는 상수이다.)`,
@@ -334,10 +341,11 @@ const pmfBalls = variable(
   "시행에서 확률변수의 확률분포 구하기",
   "확률변수가 가질 수 있는 값마다 조합을 이용하여 확률을 구합니다.",
   // [흰 공, 검은 공, 꺼내는 수]
-  rowsOf(
-    [range(2, 7), range(2, 7), [2, 3]],
-    ([w, b, r]) => w + b <= 11 && w >= r && b >= r,
-  ),
+  () =>
+    rowsOf(
+      [range(2, 7), range(2, 7), [2, 3]],
+      ([w, b, r]) => w + b <= 11 && w >= r && b >= r,
+    ),
   ([w, b, r]) =>
     view(
       `다음 공이 들어 있는 주머니에서 임의로 $${r}$개의 공을 동시에 꺼낼 때, 나오는 흰 공의 개수를 확률변수 ${X}라 하자. ${range(
@@ -386,13 +394,13 @@ const momentTable = (
   title: string,
   help: string,
   kind: number,
-  rows: readonly (readonly number[])[],
+  rows: () => readonly (readonly number[])[],
 ) =>
   discrete(
     id,
     title,
     help,
-    rows.map((v) => [...v]),
+    () => rows().map((v) => [...v]),
     ([i, ...w]) =>
       view(
         `${TABLE} $${MOMENT[kind](ital("X", true), true)}$의 값을 구하시오.`,
@@ -407,35 +415,37 @@ const meanTable = momentTable(
   "확률분포표에서 평균 구하기",
   "확률변수의 값과 그 확률을 각각 곱하여 모두 더합니다.",
   0,
-  pickTables(3, () => true),
+  () => pickTables(3, () => true),
 );
 const varianceTable = momentTable(
   "ps-discrete-variance",
   "확률분포표에서 분산 구하기",
   "제곱의 평균에서 평균의 제곱을 뺍니다.",
   1,
-  pickTables(1, ([i, ...w]) => meanOf(VALUES[i], w)[1] < 3),
+  () => pickTables(1, ([i, ...w]) => meanOf(VALUES[i], w)[1] < 3),
 );
 const deviationTable = momentTable(
   "ps-discrete-standard-deviation",
   "확률분포표에서 표준편차 구하기",
   "분산을 구한 뒤 양의 제곱근을 구합니다.",
   2,
-  pickTables(1, ([i, ...w]) => {
-    const [n, d] = varianceOf(VALUES[i], w);
-    const [, , r, under] = surd(0, 1, n * d, d);
-    return meanOf(VALUES[i], w)[1] < 3 && r < 40 && under < 7;
-  }),
+  () =>
+    pickTables(1, ([i, ...w]) => {
+      const [n, d] = varianceOf(VALUES[i], w);
+      const [, , r, under] = surd(0, 1, n * d, d);
+      return meanOf(VALUES[i], w)[1] < 3 && r < 40 && under < 7;
+    }),
 );
 const meanBalls = discrete(
   "ps-discrete-mean-from-trial",
   "시행에서 확률변수의 평균 구하기",
   "확률분포를 구한 뒤 값과 확률을 각각 곱하여 더합니다.",
   // [흰 공, 검은 공, 꺼내는 수, 검은 공을 세는가]
-  rowsOf(
-    [range(2, 6), range(2, 6), [2, 3], [0, 1]],
-    ([w, b, r]) => w + b <= 9 && w >= r - 1 && b >= r - 1,
-  ),
+  () =>
+    rowsOf(
+      [range(2, 6), range(2, 6), [2, 3], [0, 1]],
+      ([w, b, r]) => w + b <= 9 && w >= r - 1 && b >= r - 1,
+    ),
   ([w, b, r, black]) =>
     view(
       `다음 공이 들어 있는 주머니에서 임의로 $${r}$개의 공을 동시에 꺼낼 때, 나오는 ${black ? "검은" : "흰"} 공의 개수를 확률변수 ${X}라 하자. $${E(ital("X", true), true)}$의 값을 구하시오.`,
@@ -475,12 +485,13 @@ const squareMean = discrete(
   "평균과 제곱의 평균, 분산의 관계",
   "분산은 제곱의 평균에서 평균의 제곱을 뺀 값입니다.",
   // [묻는 방식, 평균, 분산]
-  rowsOf(
-    [range(0, 3), [-4, -3, -2, 2, 3, 4, 5, 6, 7, 8], range(1, 25)],
-    ([mode, m, v]) =>
-      (mode !== 3 || Number.isInteger(Math.sqrt(v))) &&
-      thin(mode === 3 ? 1 : mode === 1 ? 3 : 4, mode, m, v),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), [-4, -3, -2, 2, 3, 4, 5, 6, 7, 8], range(1, 25)],
+      ([mode, m, v]) =>
+        (mode !== 3 || Number.isInteger(Math.sqrt(v))) &&
+        thin(mode === 3 ? 1 : mode === 1 ? 3 : 4, mode, m, v),
+    ),
   ([mode, m, v]) => {
     const [known, asked] = SQUARES[mode];
     const values: readonly string[] = [
@@ -514,16 +525,17 @@ const linearMoment = discrete(
   "확률변수의 일차식의 평균, 분산, 표준편차 구하기",
   "평균은 같은 일차식에 대입하고, 분산에는 일차항의 계수의 제곱을, 표준편차에는 계수의 절댓값을 곱합니다.",
   // [종류, a, b, 주어진 값]
-  rowsOf(
-    [
-      range(0, 2),
-      [-4, -3, -2, -1, 2, 3, 4, 5],
-      [-5, -3, -2, -1, 1, 2, 4, 7],
-      range(2, 12),
-    ],
-    ([kind, a, b, v]) =>
-      thin(10, kind, a, b, v) && (a !== -1 || kind === 0 || b > 0),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(0, 2),
+        [-4, -3, -2, -1, 2, 3, 4, 5],
+        [-5, -3, -2, -1, 1, 2, 4, 7],
+        range(2, 12),
+      ],
+      ([kind, a, b, v]) =>
+        thin(10, kind, a, b, v) && (a !== -1 || kind === 0 || b > 0),
+    ),
   ([kind, a, b, v]) =>
     view(
       `확률변수 ${X}에 대하여 다음이 성립할 때, $${MOMENT[kind](linear(a, b, true), true)}$의 값을 구하시오.`,
@@ -546,19 +558,22 @@ const linearTable = discrete(
   "확률분포표에서 일차식의 평균, 분산, 표준편차 구하기",
   "주어진 확률변수의 평균과 분산을 먼저 구한 뒤 일차식의 평균과 분산을 구합니다.",
   // [표 …, 종류, a, b]
-  TABLES.filter((v) => {
-    const w = v.slice(1);
-    return meanOf(VALUES[v[0]], w)[1] < 3;
-  }).flatMap((v) =>
-    rowsOf([range(0, 2), [-3, -2, 2, 3, 4], [-3, -1, 1, 2, 5]])
-      .filter(([kind, a, b]) => {
-        if (!thin(70, ...v, kind, a, b)) return false;
-        const [n, d] = varianceOf(VALUES[v[0]], v.slice(1));
-        const [, , r, under] = surd(0, 1, n * d, d);
-        return kind < 2 || (r < 30 && under < 7);
+  () =>
+    TABLES()
+      .filter((v) => {
+        const w = v.slice(1);
+        return meanOf(VALUES[v[0]], w)[1] < 3;
       })
-      .map((r) => [...v, ...r]),
-  ),
+      .flatMap((v) =>
+        rowsOf([range(0, 2), [-3, -2, 2, 3, 4], [-3, -1, 1, 2, 5]])
+          .filter(([kind, a, b]) => {
+            if (!thin(70, ...v, kind, a, b)) return false;
+            const [n, d] = varianceOf(VALUES[v[0]], v.slice(1));
+            const [, , r, under] = surd(0, 1, n * d, d);
+            return kind < 2 || (r < 30 && under < 7);
+          })
+          .map((r) => [...v, ...r]),
+      ),
   (row) => {
     const [kind, a, b] = row.slice(-3);
     const [i, ...w] = row.slice(0, -3);
@@ -594,15 +609,16 @@ const linearFind = discrete(
   "평균과 분산으로 일차식의 계수와 상수항 구하기",
   "분산의 관계에서 일차항의 계수를, 평균의 관계에서 상수항을 구합니다.",
   // [E(X), V(X), a, b]
-  rowsOf(
-    [
-      range(2, 9),
-      [1, 2, 3, 4, 5, 6, 9],
-      range(2, 5),
-      [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5],
-    ],
-    (v) => thin(14, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(2, 9),
+        [1, 2, 3, 4, 5, 6, 9],
+        range(2, 5),
+        [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5],
+      ],
+      (v) => thin(14, ...v),
+    ),
   ([m, v, a, b]) => {
     const Y = (t: boolean) => ital("Y", t);
     return view(
@@ -636,12 +652,13 @@ const tableUnknowns = discrete(
   "평균이 주어진 확률분포표에서 상수 구하기",
   "확률의 총합이 1이라는 식과 평균에 대한 식을 연립합니다.",
   // [표 …, 칸, 칸]
-  TABLES.flatMap((v) => {
-    const xs = VALUES[v[0]];
-    return rowsOf([range(0, 3), range(0, 3)])
-      .filter(([i, j]) => i < j && j < xs.length && thin(20, ...v, i, j))
-      .map((r) => [...v, ...r]);
-  }),
+  () =>
+    TABLES().flatMap((v) => {
+      const xs = VALUES[v[0]];
+      return rowsOf([range(0, 3), range(0, 3)])
+        .filter(([i, j]) => i < j && j < xs.length && thin(20, ...v, i, j))
+        .map((r) => [...v, ...r]);
+    }),
   (row) => {
     const [i, j] = row.slice(-2);
     const [at, ...w] = row.slice(0, -2);
@@ -686,19 +703,21 @@ const DENSITIES: readonly (readonly [
   [(lo) => `(x ${lo < 0 ? "+" : "-"} ${Math.abs(lo)})`, (x, lo) => x - lo],
   [() => "|x|", (x) => Math.abs(x)],
 ];
-const DENSITY_ROWS = rowsOf(
-  [range(0, 4), range(-6, 6), range(1, 10)],
-  ([kind, lo, hi]) =>
-    hi > lo &&
-    (kind === 0
-      ? hi - lo > 1 && hi - lo < 11 && lo > -4 && lo < 4 && thin(2, lo, hi)
-      : kind === 1
-        ? lo >= 0 && lo < 4 && hi < 9 && hi - lo > (lo ? 0 : 1)
-        : kind === 2
-          ? lo === 0 && hi > 1
-          : kind === 3
-            ? lo !== 0 && lo > -5 && hi - lo < 8 && hi - lo > 1 && lo < 5
-            : lo === -hi && hi < 7),
+const DENSITY_ROWS = once(() =>
+  rowsOf(
+    [range(0, 4), range(-6, 6), range(1, 10)],
+    ([kind, lo, hi]) =>
+      hi > lo &&
+      (kind === 0
+        ? hi - lo > 1 && hi - lo < 11 && lo > -4 && lo < 4 && thin(2, lo, hi)
+        : kind === 1
+          ? lo >= 0 && lo < 4 && hi < 9 && hi - lo > (lo ? 0 : 1)
+          : kind === 2
+            ? lo === 0 && hi > 1
+            : kind === 3
+              ? lo !== 0 && lo > -5 && hi - lo < 8 && hi - lo > 1 && lo < 5
+              : lo === -hi && hi < 7),
+  ),
 );
 /** 밀도의 넓이(a = 1) × 2. 삼각형과 사다리꼴의 넓이 공식으로. */
 const doubled = (
@@ -737,7 +756,7 @@ const densityConstant = continuous(
   "ps-density-constant",
   "확률밀도함수의 상수 구하기",
   "확률밀도함수의 그래프와 x축 사이의 넓이가 1임을 이용합니다.",
-  DENSITY_ROWS,
+  () => DENSITY_ROWS(),
   (v) =>
     view(
       `${DENSITY} 상수 $a$의 값을 구하시오.`,
@@ -755,7 +774,7 @@ const densityConstant = continuous(
 );
 /** 구간의 확률 [꼴 셋, 종류, 끝, 끝]. 끝은 0.5 씩의 눈금이다. */
 const densityRows = (every: number) =>
-  DENSITY_ROWS.flatMap((v) => {
+  DENSITY_ROWS().flatMap((v) => {
     const [, lo, hi] = v;
     return rowsOf([
       range(0, 2),
@@ -782,7 +801,7 @@ const densityType = (
     id,
     title,
     help,
-    densityRows(every),
+    () => densityRows(every),
     ([kind, lo, hi, side, c, d]) => {
       const form = [kind, lo, hi];
       const [from, to] = [
@@ -855,14 +874,13 @@ const byTossing = (n: number, [a, b]: Q) => {
 const meanB = (n: number, [a, b]: Q) => q(n * a, b);
 const varB = (n: number, [a, b]: Q) => q(n * a * (b - a), b * b);
 /** [확률의 번호, 시행 횟수] — 평균이 정수이고 표준편차가 간단한 것. */
-const BINOMIALS = rowsOf(
-  [range(0, CHANCES.length - 1), range(6, 225)],
-  ([i, n]) => {
+const BINOMIALS = once(() =>
+  rowsOf([range(0, CHANCES.length - 1), range(6, 225)], ([i, n]) => {
     const p = CHANCES[i];
     if (meanB(n, p)[1] > 1 || varB(n, p)[1] > 4) return false;
     const [a, b] = varB(n, p);
     return surd(0, 1, a * b, b)[2] < 12;
-  },
+  }),
 );
 const follows = (n: number | string, i: number, t: boolean) =>
   B(n, fr(CHANCES[i], t), t);
@@ -871,9 +889,10 @@ const binomialMoments = binomial(
   "ps-binomial-moments",
   "이항분포의 평균, 분산, 표준편차 구하기",
   "평균은 시행 횟수와 확률의 곱, 분산은 여기에 여사건의 확률을 곱한 값, 표준편차는 분산의 양의 제곱근입니다.",
-  rowsOf([range(0, 2), range(0, BINOMIALS.length - 1)], ([kind, k]) =>
-    thin(3, kind, ...BINOMIALS[k]),
-  ).map(([kind, k]) => [kind, ...BINOMIALS[k]]),
+  () =>
+    rowsOf([range(0, 2), range(0, BINOMIALS().length - 1)], ([kind, k]) =>
+      thin(3, kind, ...BINOMIALS()[k]),
+    ).map(([kind, k]) => [kind, ...BINOMIALS()[k]]),
   ([kind, i, n]) =>
     view(
       `${LAW} $${MOMENT[kind](ital("X", true), true)}$의 값을 구하시오.`,
@@ -897,12 +916,13 @@ const binomialCounts = binomial(
   "횟수를 나타내는 확률변수의 평균, 분산, 표준편차 구하기",
   "한 번의 시행에서 일어날 확률을 구하여 이항분포로 나타냅니다.",
   // [상황, 종류, 횟수]
-  rowsOf(
-    [range(0, 6), range(0, 2), range(6, 225)],
-    ([k, kind, n]) =>
-      BINOMIALS.some((v) => v[0] === COUNTS[k][2] && v[1] === n) &&
-      thin(3, k, kind, n),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 6), range(0, 2), range(6, 225)],
+      ([k, kind, n]) =>
+        BINOMIALS().some((v) => v[0] === COUNTS[k][2] && v[1] === n) &&
+        thin(3, k, kind, n),
+    ),
   ([k, kind, n]) => {
     const [who, what, i] = COUNTS[k];
     return view(
@@ -933,9 +953,10 @@ const binomialFind = binomial(
   "ps-binomial-find-parameters",
   "평균과 분산으로 이항분포 구하기",
   "분산을 평균으로 나누면 여사건의 확률이 됩니다.",
-  BINOMIALS.filter(
-    (v) => varB(v[1], CHANCES[v[0]])[1] === 1 && thin(2, 5, ...v),
-  ),
+  () =>
+    BINOMIALS().filter(
+      (v) => varB(v[1], CHANCES[v[0]])[1] === 1 && thin(2, 5, ...v),
+    ),
   ([i, n]) => {
     const p = CHANCES[i];
     const names = ["n", "p"];
@@ -967,16 +988,17 @@ const binomialSize = binomial(
   "평균이나 분산으로 시행 횟수 구하기",
   "평균이나 분산을 시행 횟수에 대한 식으로 나타내어 방정식을 풉니다.",
   // [종류, 확률, n]
-  rowsOf([range(0, 2), range(0, BINOMIALS.length - 1)])
-    .map(([kind, k]) => [kind, ...BINOMIALS[k]])
-    .filter(([kind, i, n]) => {
-      const [a, b] = varB(n, CHANCES[i]);
-      return (
-        (kind !== 1 || b === 1) &&
-        (kind !== 2 || surd(0, 1, a * b, b)[2] === 1) &&
-        thin(kind === 2 ? 1 : 3, 7, kind, i, n)
-      );
-    }),
+  () =>
+    rowsOf([range(0, 2), range(0, BINOMIALS().length - 1)])
+      .map(([kind, k]) => [kind, ...BINOMIALS()[k]])
+      .filter(([kind, i, n]) => {
+        const [a, b] = varB(n, CHANCES[i]);
+        return (
+          (kind !== 1 || b === 1) &&
+          (kind !== 2 || surd(0, 1, a * b, b)[2] === 1) &&
+          thin(kind === 2 ? 1 : 3, 7, kind, i, n)
+        );
+      }),
   ([kind, i, n]) =>
     view(
       `이항분포 $${follows("n", i, true)}$${withEul(CHANCES[i][0])} 따르는 확률변수 ${X}에 대하여 다음이 성립할 때, 자연수 $n$의 값을 구하시오.`,
@@ -1002,14 +1024,15 @@ const binomialProbability = binomial(
   "이항분포에서 확률 구하기",
   "이항분포의 확률질량함수에 값을 대입합니다.",
   // [확률, n, 종류(0 = 값 하나, 1 이상, 2 이하), r]
-  rowsOf(
-    [range(0, 10), range(3, 7), range(0, 2), range(0, 7)],
-    ([i, n, kind, r]) =>
-      r <= n &&
-      CHANCES[i][1] ** n <= 16000 &&
-      (kind === 0 || (kind === 1 ? r >= n - 1 && r < n : r === 1)) &&
-      thin(kind ? 2 : 3, i, n, kind, r),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 10), range(3, 7), range(0, 2), range(0, 7)],
+      ([i, n, kind, r]) =>
+        r <= n &&
+        CHANCES[i][1] ** n <= 16000 &&
+        (kind === 0 || (kind === 1 ? r >= n - 1 && r < n : r === 1)) &&
+        thin(kind ? 2 : 3, i, n, kind, r),
+    ),
   ([i, n, kind, r]) =>
     view(
       `${LAW} $${kind ? between(kind, String(r), "", true) : Pr(`${ital("X", true)}=${r}`, true)}$의 값을 구하시오.`,
@@ -1036,9 +1059,10 @@ const binomialMass = binomial(
   "ps-binomial-mass-function",
   "확률질량함수를 보고 이항분포의 평균, 분산, 표준편차 구하기",
   "확률질량함수의 꼴에서 시행 횟수와 확률을 읽어 이항분포로 나타냅니다.",
-  rowsOf([range(0, 2), range(0, BINOMIALS.length - 1)])
-    .map(([kind, k]) => [kind, ...BINOMIALS[k]])
-    .filter(([kind, i, n]) => i > 0 && n < 151 && thin(3, 11, kind, i, n)),
+  () =>
+    rowsOf([range(0, 2), range(0, BINOMIALS().length - 1)])
+      .map(([kind, k]) => [kind, ...BINOMIALS()[k]])
+      .filter(([kind, i, n]) => i > 0 && n < 151 && thin(3, 11, kind, i, n)),
   ([kind, i, n]) =>
     view(
       `${MASS} $${MOMENT[kind](ital("X", true), true)}$의 값을 구하시오.`,
@@ -1061,23 +1085,24 @@ const binomialLinear = binomial(
   "이항분포를 따르는 확률변수의 일차식의 평균과 분산",
   "이항분포의 평균과 분산을 먼저 구한 뒤 일차식의 평균과 분산을 구합니다.",
   // [종류(0 ~ 2, 3 = E(X²)), 확률, n, a, b]
-  rowsOf([
-    range(0, 3),
-    range(0, BINOMIALS.length - 1),
-    [-3, -2, 2, 3, 4],
-    [-5, -1, 1, 3, 4],
-  ])
-    .map(([kind, k, a, b]) => [kind, ...BINOMIALS[k], a, b])
-    .filter(
-      ([kind, i, n, a, b]) =>
-        n < 151 &&
-        (kind < 3
-          ? thin(110, kind, i, n, a, b)
-          : a === 2 &&
-            b === 1 &&
-            varB(n, CHANCES[i])[1] === 1 &&
-            thin(5, i, n)),
-    ),
+  () =>
+    rowsOf([
+      range(0, 3),
+      range(0, BINOMIALS().length - 1),
+      [-3, -2, 2, 3, 4],
+      [-5, -1, 1, 3, 4],
+    ])
+      .map(([kind, k, a, b]) => [kind, ...BINOMIALS()[k], a, b])
+      .filter(
+        ([kind, i, n, a, b]) =>
+          n < 151 &&
+          (kind < 3
+            ? thin(110, kind, i, n, a, b)
+            : a === 2 &&
+              b === 1 &&
+              varB(n, CHANCES[i])[1] === 1 &&
+              thin(5, i, n)),
+      ),
   ([kind, i, n, a, b]) =>
     view(
       `${LAW} $${kind === 3 ? E(square(true), true) : MOMENT[kind](linear(a, b, true), true)}$의 값을 구하시오.`,

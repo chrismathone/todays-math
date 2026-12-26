@@ -6,7 +6,9 @@
  *
  * Scope uses equal-height cards with scrollable bodies and a full-width
  * allocation table reached by document scrolling. On wide, tall screens,
- * review and output scroll within their columns. The output paper strip and
+ * review and output scroll within their columns, and the review step buttons
+ * stay in their own row under the left column (원장님 2026-12-26 «스크롤 위치
+ * 상관없이 고정»); narrow screens pin them to the bottom. The output paper strip and
  * its horizontal scrollbar fit inside the preview column.
  */
 import assert from "node:assert/strict";
@@ -36,18 +38,35 @@ function readFrame() {
     frame.style.getPropertyValue("--builder-viewport-bottom") || "0",
   );
   const scopeBodies = frame.querySelectorAll("[data-scope-scroll]");
-  const columns = [...(scopeBodies.length ? scopeBodies : frame.children)].map(
-    (column) => {
-      const rect = column.getBoundingClientRect();
-      return {
-        top: rect.top,
-        bottom: rect.bottom,
-        scrollHeight: column.scrollHeight,
-        clientHeight: column.clientHeight,
-        overflowY: getComputedStyle(column).overflowY,
-      };
-    },
-  );
+  // The step buttons are a row of their own, not a column.
+  const dockRow = frame.querySelector(":scope > [data-step-dock]");
+  const columns = [
+    ...(scopeBodies.length ? scopeBodies : frame.children),
+  ].flatMap((column) => {
+    if (column === dockRow) return [];
+    const rect = column.getBoundingClientRect();
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      scrollHeight: column.scrollHeight,
+      clientHeight: column.clientHeight,
+      overflowY: getComputedStyle(column).overflowY,
+    };
+  });
+  const dockRect = dockRow?.getBoundingClientRect();
+  const dock = dockRect && {
+    top: dockRect.top,
+    bottom: dockRect.bottom,
+    gap: parseFloat(getComputedStyle(frame).rowGap) || 0,
+    rows: new Set(
+      [...dockRow.querySelectorAll("button")].map((button) =>
+        Math.round(button.getBoundingClientRect().top),
+      ),
+    ).size,
+    cut: [...dockRow.querySelectorAll("button")].some(
+      (button) => button.scrollWidth > button.clientWidth,
+    ),
+  };
   let scope = null;
   if (scopeBodies.length) {
     const [left, divider, right] = frame.children;
@@ -81,9 +100,23 @@ function readFrame() {
     pageScroll: document.scrollingElement.scrollHeight - innerHeight,
     reserve: Math.max(12, bottom),
     columns,
+    dock,
     scope,
     strip,
   };
+}
+/** Where a column may end: the left review column stops above its buttons. */
+const roomEnd = (m, i, limit) =>
+  i === 0 && m.dock ? m.dock.top - m.dock.gap : limit;
+/** The step buttons stand in one row, uncut, at the bottom of the room. */
+function assertDock(label, m, limit) {
+  assert.ok(m.dock, `${label}: no step buttons`);
+  assert.equal(m.dock.rows, 1, `${label}: step buttons wrap`);
+  assert.equal(m.dock.cut, false, `${label}: a step button is cut`);
+  assert.ok(
+    Math.abs(m.dock.bottom - limit) <= 1,
+    `${label}: step buttons are not at the bottom ${JSON.stringify(m.dock)}`,
+  );
 }
 
 /** The frame once two readings agree — a layout still moving is a failure. */
@@ -126,10 +159,11 @@ function assertWide(label, m) {
     // A column scrolls inside only when it already uses all of the room.
     if (c.scrollHeight > c.clientHeight + 1)
       assert.ok(
-        Math.abs(c.bottom - limit) <= 1,
+        Math.abs(c.bottom - roomEnd(m, i, limit)) <= 1,
         `${label}: column ${i} scrolls before it fills the room ${JSON.stringify(c)}`,
       );
   }
+  if (label.includes("review")) assertDock(label, m, limit);
 }
 
 function assertScope(label, m) {
@@ -280,10 +314,16 @@ try {
     } else if (width > 900) {
       // Low screens keep the earlier rule for the review columns:
       // 12px under the viewport, the page scrolling to give them more room.
-      for (const step of ["review", "review-folded"])
-        for (const c of seen[step].columns)
+      for (const step of ["review", "review-folded"]) {
+        const m = seen[step];
+        for (const [i, c] of m.columns.entries())
           if (c.scrollHeight > c.clientHeight + 1)
-            assert.ok(Math.abs(c.bottom - (height - 12)) <= 1, step);
+            assert.ok(
+              Math.abs(c.bottom - roomEnd(m, i, height - 12)) <= 1,
+              step,
+            );
+        assertDock(step, m, height - 12);
+      }
       // The output frame was already one screen tall at every height.
       for (const step of ["output", "output-pages", "output-folded"])
         assert.equal(seen[step].reach.y, 0, `${size} ${step}`);
@@ -292,6 +332,7 @@ try {
       for (const step of ["review", "review-folded"]) {
         assert.ok(seen[step].columns.every((c) => c.overflowY === "visible"));
         assert.ok(seen[step].pageScroll > 0);
+        assertDock(step, seen[step], height);
       }
     }
     for (const [step, m] of Object.entries(seen))

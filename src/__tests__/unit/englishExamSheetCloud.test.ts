@@ -68,6 +68,22 @@ describe("englishExamSheetPayload · readEnglishExamSheet", () => {
     expect(legacy.step).toBe("review");
   });
 
+  it("«시험 종류»를 담고 다시 읽는다 — 고르지 않으면 칸이 없고, 칸이 없는 옛 시험지는 «없음»이다", () => {
+    const tagged = content({ tag: "단원TEST" });
+    const payload = englishExamSheetPayload("x", tagged);
+    expect(payload.tag).toBe("단원TEST");
+    expect(readEnglishExamSheet(tagged.title, payload)).toEqual(tagged);
+    // 서식 묶음에는 섞지 않는다 — 내 양식 · 수학 시험지와 같은 자리다
+    expect(payload.printMeta).not.toHaveProperty("sheetTag");
+    const plain = englishExamSheetPayload("x", content());
+    expect(plain).not.toHaveProperty("tag");
+    expect(readEnglishExamSheet("옛 시험지", plain).tag).toBeUndefined();
+    // 모르는 값은 «없음»으로 — 여는 일을 막지 않는다
+    expect(
+      readEnglishExamSheet("x", { ...plain, tag: "기말" }).tag,
+    ).toBeUndefined();
+  });
+
   it("«문제 추출» ④ 의 시험지 · 꼴이 틀린 문항은 열지 않는다", () => {
     expect(() =>
       readEnglishExamSheet("④", {

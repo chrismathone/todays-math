@@ -232,7 +232,7 @@ const basic = definite(
   "calc2-definite-basic",
   "여러 가지 함수의 정적분",
   "부정적분에 위끝을 대입한 값에서 아래끝을 대입한 값을 뺍니다.",
-  [
+  () => [
     ...usable(
       basicPair,
       [1, 2, 3, -1].flatMap((a) => [1, -1, 2].map((b) => [0, a, b])),
@@ -300,7 +300,7 @@ const absolute = definite(
   "calc2-definite-absolute",
   "절댓값이 있는 함수의 정적분",
   "절댓값 안의 부호가 바뀌는 곳에서 구간을 나눕니다.",
-  [
+  () => [
     ...[2, 3, 4, 5].flatMap((p) =>
       [
         [0, 1],
@@ -425,7 +425,7 @@ const substitution = definite(
   "calc2-definite-substitution",
   "치환적분법으로 구하는 정적분",
   "치환하면 위끝과 아래끝도 함께 바꿉니다.",
-  [
+  () => [
     ...usable(
       substitutionPair,
       lead(
@@ -519,20 +519,21 @@ const shifted = definite(
   "calc2-definite-substitution-shift",
   "치환한 뒤 남은 식까지 고쳐 쓰는 정적분",
   "치환한 뒤 남은 문자와 위끝, 아래끝을 모두 고칩니다.",
-  usable(
-    shiftPair,
-    [
-      ...[0, 1].flatMap((mode) =>
-        [1, 2, 3].flatMap((k) => [1, 2, 4].map((a) => [mode, k, a, 0])),
-      ),
-      ...[1, 2].flatMap((k) =>
-        nonzero(2).flatMap((a) => [3, 4].map((n) => [2, k, a, n])),
-      ),
-      ...[1, 2, 3].flatMap((k) => [1, 2, 3].map((a) => [3, k, a, 0])),
-    ],
-    SHIFT_ENDS,
-    2,
-  ),
+  () =>
+    usable(
+      shiftPair,
+      [
+        ...[0, 1].flatMap((mode) =>
+          [1, 2, 3].flatMap((k) => [1, 2, 4].map((a) => [mode, k, a, 0])),
+        ),
+        ...[1, 2].flatMap((k) =>
+          nonzero(2).flatMap((a) => [3, 4].map((n) => [2, k, a, n])),
+        ),
+        ...[1, 2, 3].flatMap((k) => [1, 2, 3].map((a) => [3, k, a, 0])),
+      ],
+      SHIFT_ENDS,
+      2,
+    ),
   pairView(shiftPair),
 );
 
@@ -540,7 +541,7 @@ const logForm = definite(
   "calc2-definite-logarithm",
   "분자가 분모의 도함수 꼴인 정적분",
   "분자가 분모의 도함수의 꼴인지 살핍니다.",
-  [
+  () => [
     ...usable(
       substitutionPair,
       lead(
@@ -604,32 +605,33 @@ const partial = definite(
   "calc2-definite-partial-fraction",
   "부분분수로 나누는 정적분",
   "두 분수의 합이나 차로 나타내어 적분하고 하나의 로그로 정리합니다.",
-  usable(
-    partialPair,
-    [
-      ...range(-4, 5).flatMap((a) =>
-        range(a + 1, 5).flatMap((b) => [
-          [1, -1, a, b, 0],
-          [-2, 2, a, b, 0],
-        ]),
-      ),
-      ...range(0, 3).flatMap((a) =>
-        range(a + 1, 4).flatMap((b) =>
-          [1, 2, 3, -1].flatMap((p) =>
-            [1, 2, 3, -1].filter((r) => p !== -r).map((r) => [p, r, a, b, 0]),
+  () =>
+    usable(
+      partialPair,
+      [
+        ...range(-4, 5).flatMap((a) =>
+          range(a + 1, 5).flatMap((b) => [
+            [1, -1, a, b, 0],
+            [-2, 2, a, b, 0],
+          ]),
+        ),
+        ...range(0, 3).flatMap((a) =>
+          range(a + 1, 4).flatMap((b) =>
+            [1, 2, 3, -1].flatMap((p) =>
+              [1, 2, 3, -1].filter((r) => p !== -r).map((r) => [p, r, a, b, 0]),
+            ),
           ),
         ),
-      ),
-    ],
-    [
-      ...NUMBERS.slice(0, 3),
-      NUMBERS[4],
-      [0, 2, 1, 0, 3, 1],
-      [0, 3, 1, 0, 4, 1],
-    ],
-    2,
-    9,
-  ),
+      ],
+      [
+        ...NUMBERS.slice(0, 3),
+        NUMBERS[4],
+        [0, 2, 1, 0, 3, 1],
+        [0, 3, 1, 0, 4, 1],
+      ],
+      2,
+      9,
+    ),
   pairView(partialPair),
 );
 
@@ -637,15 +639,16 @@ const trigSubstitution = definite(
   "calc2-definite-trig-substitution",
   "삼각함수로 치환하는 정적분",
   "삼각함수 사이의 관계를 써서 근호나 분모를 정리합니다.",
-  [0, 1, 2].flatMap((mode) =>
-    [1, 2, 3, 4, 5, 6].flatMap((a) =>
-      [0, 1, 2, 3].flatMap((e) =>
-        [1, 2, 3]
-          .filter((k) => thin(mode === 2 ? 1 : 2, mode, a, e, k))
-          .map((k) => [mode, a, e, k]),
+  () =>
+    [0, 1, 2].flatMap((mode) =>
+      [1, 2, 3, 4, 5, 6].flatMap((a) =>
+        [0, 1, 2, 3].flatMap((e) =>
+          [1, 2, 3]
+            .filter((k) => thin(mode === 2 ? 1 : 2, mode, a, e, k))
+            .map((k) => [mode, a, e, k]),
+        ),
       ),
     ),
-  ),
   // 0: k√(a² − x²), 1: k/√(a² − x²), 2: k/(x² + a²)
   ([mode, a, e, k]) => {
     const inside = ordered(a * a, mul(-1, pow(X, 2)));
@@ -700,7 +703,7 @@ const parts = definite(
   "calc2-definite-parts",
   "부분적분법으로 구하는 정적분",
   "적분 기호 밖으로 나온 곱에도 위끝과 아래끝을 대입합니다.",
-  [
+  () => [
     ...usable(
       partsPair,
       [
@@ -739,7 +742,7 @@ const partsTwice = definite(
   "calc2-definite-parts-twice",
   "부분적분법을 두 번 쓰는 정적분",
   "남은 적분에 부분적분법을 한 번 더 쓰고, 같은 적분이 나오면 이항하여 풉니다.",
-  [
+  () => [
     ...usable(
       twicePair,
       [
@@ -776,17 +779,18 @@ const parity = definite(
   "calc2-definite-parity",
   "그래프의 대칭을 이용하는 정적분",
   "원점에 대하여 대칭인 구간에서 그래프가 원점에 대하여 대칭인 함수의 정적분은 0입니다.",
-  [
-    ...[0, 1, 2, 3, 4].flatMap((odd) =>
-      [1, 2, 3].flatMap((a) => [2, 3, 4, 6].map((d) => [0, odd, a, d])),
-    ),
-    ...[0, 1, 3, 4].flatMap((odd) =>
-      [1, 2, 3].flatMap((a) => [1, 2].map((h) => [1, odd, a, h])),
-    ),
-    ...[0, 1, 2, 3].flatMap((odd) =>
-      [1, 2, 3].flatMap((a) => [3, 4, 6].map((d) => [2, odd, a, d])),
-    ),
-  ].filter((v) => thin(1, ...v)),
+  () =>
+    [
+      ...[0, 1, 2, 3, 4].flatMap((odd) =>
+        [1, 2, 3].flatMap((a) => [2, 3, 4, 6].map((d) => [0, odd, a, d])),
+      ),
+      ...[0, 1, 3, 4].flatMap((odd) =>
+        [1, 2, 3].flatMap((a) => [1, 2].map((h) => [1, odd, a, h])),
+      ),
+      ...[0, 1, 2, 3].flatMap((odd) =>
+        [1, 2, 3].flatMap((a) => [3, 4, 6].map((d) => [2, odd, a, d])),
+      ),
+    ].filter((v) => thin(1, ...v)),
   ([mode, odd, a, d]) => {
     const o = [
       mul(pow(X, 2), S),
@@ -818,7 +822,7 @@ const defined = definite(
   "calc2-definite-differentiate",
   "정적분으로 정의된 함수의 미분",
   "양변을 미분해 함수를 구하고, 위끝과 아래끝이 같아지는 값을 대입해 상수를 구합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((p) =>
       [1, 2, 3, 4, 5, 6].flatMap((r) =>
         [1, 2].filter((b) => thin(1, 0, p, r, b)).map((b) => [0, p, r, b]),
@@ -895,7 +899,7 @@ const movingEnds = definite(
   "calc2-definite-moving-ends",
   "위끝과 아래끝이 모두 변하는 정적분의 도함수",
   "부정적분의 차로 나타낸 뒤 미분합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((k) => [1, 2, -1].map((a) => [0, k, a])),
     ...[1, 2, 3].flatMap((k) => [1, 2, 3].map((a) => [1, k, a])),
     ...[1, 2, 3].flatMap((k) => [1, 2, 3, -1].map((a) => [2, k, a])),
@@ -941,7 +945,7 @@ const withConstant = definite(
   "calc2-definite-constant-inside",
   "정적분이 들어 있는 등식으로 함수 구하기",
   "위끝과 아래끝이 상수인 정적분은 상수이므로 한 문자로 놓습니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((a) =>
       [-2, 0, 1, 3].filter((b) => a + b !== 0).map((b) => [0, a, b]),
     ),
@@ -1021,18 +1025,19 @@ const meanLimit = definite(
   "calc2-definite-limit",
   "정적분이 포함된 극한값",
   "부정적분의 미분계수로 고쳐 구합니다.",
-  [0, 1].flatMap((way) =>
-    range(0, 6).flatMap((f) =>
-      [1, 2, 3, 4].flatMap((a) =>
-        [1, 2, 3, -1]
-          .filter(
-            (m) =>
-              (way === 0 ? m === 1 : true) && thin(way ? 2 : 1, way, f, a, m),
-          )
-          .map((m) => [way, f, a, m]),
+  () =>
+    [0, 1].flatMap((way) =>
+      range(0, 6).flatMap((f) =>
+        [1, 2, 3, 4].flatMap((a) =>
+          [1, 2, 3, -1]
+            .filter(
+              (m) =>
+                (way === 0 ? m === 1 : true) && thin(way ? 2 : 1, way, f, a, m),
+            )
+            .map((m) => [way, f, a, m]),
+        ),
       ),
     ),
-  ),
   ([way, i, a, m]) => {
     // [피적분함수, 다가가는 자리, 그 자리의 값]
     const [f, c, y]: readonly [E, E, E] = [
@@ -1101,7 +1106,7 @@ const convolution = definite(
   "calc2-definite-x-minus-t",
   "피적분함수에 두 문자가 있는 정적분의 등식",
   "피적분함수를 전개하여 x를 적분 기호 밖으로 꺼낸 뒤 두 번 미분합니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((a) => [1, 2, 3, -1, -2].map((b) => [0, a, b])),
     ...nonzero(4).flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
     ...nonzero(4).flatMap((a) => nonzero(3).map((b) => [2, a, b])),
@@ -1149,33 +1154,34 @@ const riemann = uses(
   "calc2-riemann-sum",
   "정적분을 이용한 급수의 합",
   "구간을 나눈 폭과 함숫값을 찾아 정적분으로 고칩니다.",
-  [
-    ...[1, 2, 3].flatMap((c) =>
-      [0, 1, 2].flatMap((a) =>
-        [2, 3, 4]
-          .filter(
-            (p) =>
-              (a > 0 || c > 1) &&
-              thin(1, 0, c, a, p) &&
-              (a + c) ** (p + 1) < 700,
-          )
-          .map((p) => [0, c, a, p]),
+  () =>
+    [
+      ...[1, 2, 3].flatMap((c) =>
+        [0, 1, 2].flatMap((a) =>
+          [2, 3, 4]
+            .filter(
+              (p) =>
+                (a > 0 || c > 1) &&
+                thin(1, 0, c, a, p) &&
+                (a + c) ** (p + 1) < 700,
+            )
+            .map((p) => [0, c, a, p]),
+        ),
       ),
-    ),
-    ...[1, 2, 3, -1, -2].flatMap((c) => [1, 2, 3].map((m) => [1, c, m, 0])),
-    ...[2, 3, 4, 6, 1].flatMap((d) =>
-      [1, 2].flatMap((m) => [
-        [2, d, m, 0],
-        [3, d, m, 0],
+      ...[1, 2, 3, -1, -2].flatMap((c) => [1, 2, 3].map((m) => [1, c, m, 0])),
+      ...[2, 3, 4, 6, 1].flatMap((d) =>
+        [1, 2].flatMap((m) => [
+          [2, d, m, 0],
+          [3, d, m, 0],
+        ]),
+      ),
+      ...[1, 2, 3, 4].flatMap((c) => [1, 2, 3].map((m) => [4, c, m, 0])),
+      ...[3, 8].flatMap((c) => [1, 2, 3].map((m) => [5, c, m, 0])),
+      ...[1, 2, 3, 4].flatMap((m) => [
+        [6, 1, m, 0],
+        [7, 1, m, 0],
       ]),
-    ),
-    ...[1, 2, 3, 4].flatMap((c) => [1, 2, 3].map((m) => [4, c, m, 0])),
-    ...[3, 8].flatMap((c) => [1, 2, 3].map((m) => [5, c, m, 0])),
-    ...[1, 2, 3, 4].flatMap((m) => [
-      [6, 1, m, 0],
-      [7, 1, m, 0],
-    ]),
-  ].filter((v) => !(v[0] === 3 && v[1] === 1)),
+    ].filter((v) => !(v[0] === 3 && v[1] === 1)),
   ([mode, c, a, p]) => {
     const step = (n: number) => over(n, N);
     const [term, answer]: readonly [E, () => E] =
@@ -1358,7 +1364,7 @@ const underCurve = uses(
   "calc2-area-axis",
   "곡선과 x축으로 둘러싸인 도형의 넓이",
   "구간에서 함숫값의 부호를 확인하고, x축 아래인 부분은 부호를 바꾸어 적분합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [
         [0, 1],
@@ -1471,7 +1477,7 @@ const besideAxis = uses(
   "calc2-area-y-axis",
   "곡선과 y축으로 둘러싸인 도형의 넓이",
   "식을 x에 대하여 푼 뒤 y에 대하여 적분합니다.",
-  [
+  () => [
     ...[0, 1, 2].flatMap((b) =>
       [
         [0, 1],
@@ -1559,7 +1565,7 @@ const twoCurves = uses(
   "calc2-area-two-curves",
   "두 곡선으로 둘러싸인 도형의 넓이",
   "두 곡선의 위치 관계를 살펴 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((a) => [
       [0, a, 0],
       [1, a, 0],
@@ -1703,7 +1709,7 @@ const volume = uses(
   "calc2-volume-section",
   "단면의 넓이로 구하는 입체도형의 부피",
   "단면의 넓이를 구해 적분합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3].flatMap((h) =>
         [0, 1, 2]
@@ -1797,7 +1803,7 @@ const lineDistance = uses(
   "calc2-distance-line",
   "수직선 위에서의 위치의 변화량과 움직인 거리",
   "위치의 변화량은 속도를, 움직인 거리는 속도의 절댓값을 적분합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((a) =>
       [1, 2].flatMap((b) => [
         [0, a, b, 0],
@@ -1888,7 +1894,7 @@ const planeDistance = uses(
   "calc2-distance-plane",
   "평면 위를 움직인 거리",
   "속력을 구해 시각에 대하여 적분합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3].map((k) => [0, a, k])),
     ...[1, 2, 3].flatMap((a) => [1, 2, 3].map((k) => [1, a, k])),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((k) => [2, a, k])),
@@ -1970,21 +1976,22 @@ const curveLength = uses(
   "calc2-curve-length",
   "곡선의 길이",
   "도함수를 곡선의 길이 공식에 대입하고, 근호 안을 정리해 적분합니다.",
-  [
-    ...[1, 2, 3].flatMap((k) => [0, 1].map((side) => [0, k, side])),
-    ...[1, 2, 4].flatMap((m) => [3, 8, 15, 24].map((k) => [1, m, k])),
-    ...[2, 3, 4].flatMap((k) => [
-      [2, k, 0],
-      [3, k, 0],
-    ]),
-    [2, 100, 0],
-    [3, 100, 0],
-    ...[2, 3, 4].flatMap((k) => [
-      [4, k, 0],
-      [5, k, 0],
-    ]),
-    ...[1, 2, 3, 4, 6].map((k) => [6, k, 0]),
-  ].filter((v) => v[0] !== 1 || (v[2] / v[1]) % 1 === 0 || v[1] === 1),
+  () =>
+    [
+      ...[1, 2, 3].flatMap((k) => [0, 1].map((side) => [0, k, side])),
+      ...[1, 2, 4].flatMap((m) => [3, 8, 15, 24].map((k) => [1, m, k])),
+      ...[2, 3, 4].flatMap((k) => [
+        [2, k, 0],
+        [3, k, 0],
+      ]),
+      [2, 100, 0],
+      [3, 100, 0],
+      ...[2, 3, 4].flatMap((k) => [
+        [4, k, 0],
+        [5, k, 0],
+      ]),
+      ...[1, 2, 3, 4, 6].map((k) => [6, k, 0]),
+    ].filter((v) => v[0] !== 1 || (v[2] / v[1]) % 1 === 0 || v[1] === 1),
   ([mode, k, side]) => {
     const r = root(X);
     const last = k === 100 ? exp(1) : num(k);

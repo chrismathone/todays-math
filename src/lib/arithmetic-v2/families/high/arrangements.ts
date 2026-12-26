@@ -47,10 +47,11 @@ const repeatValue = repeat(
   "ps-repeat-permutation-value",
   "중복순열의 수 계산",
   "서로 다른 n개에서 r개를 택하는 중복순열의 수는 n을 r번 곱한 값입니다.",
-  rowsOf([range(2, 12), range(1, 8)], ([n, r]) => {
-    const v = n ** r;
-    return v <= 10000 && (r > 1 || n % 4 === 0);
-  }),
+  () =>
+    rowsOf([range(2, 12), range(1, 8)], ([n, r]) => {
+      const v = n ** r;
+      return v <= 10000 && (r > 1 || n % 4 === 0);
+    }),
   ([n, r]) =>
     view(
       VALUE,
@@ -68,10 +69,11 @@ const repeatEquation = repeat(
   "중복순열의 수를 알 때 전체 개수나 뽑는 개수 구하기",
   "중복순열의 수를 거듭제곱으로 나타내어 밑이나 지수를 비교합니다.",
   // [0, n, r]: n 을 구함 · [1, n, r]: r 을 구함
-  rowsOf(
-    [[0, 1], range(2, 15), range(2, 8)],
-    ([mode, n, r]) => n ** r <= 5000 && (mode === 0 || n < 11),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(2, 15), range(2, 8)],
+      ([mode, n, r]) => n ** r <= 5000 && (mode === 0 || n < 11),
+    ),
   ([mode, n, r]) =>
     view(
       `다음 등식을 만족시키는 자연수 $${mode ? "r" : "n"}$의 값을 구하시오.`,
@@ -91,17 +93,18 @@ const repeatMixed = repeat(
   "중복순열과 순열, 조합의 혼합 계산",
   "각각의 값을 구한 뒤 더하거나 빼거나 곱합니다.",
   // [연산(0 +, 1 −, 2 ×), 뒤의 종류(0 P, 1 C), n, r, m, s]
-  rowsOf(
-    [range(0, 2), [0, 1], range(2, 7), range(2, 5), range(4, 8), [2, 3]],
-    ([o, k, n, r, m, s]) => {
-      const [a, b] = [n ** r, k ? choose(m, s) : permutations(m, s)];
-      return (
-        a <= 1300 &&
-        (o === 0 || (o === 1 ? a > b : a * b <= 3000)) &&
-        thin(4, o, k, n, r, m, s)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(0, 2), [0, 1], range(2, 7), range(2, 5), range(4, 8), [2, 3]],
+      ([o, k, n, r, m, s]) => {
+        const [a, b] = [n ** r, k ? choose(m, s) : permutations(m, s)];
+        return (
+          a <= 1300 &&
+          (o === 0 || (o === 1 ? a > b : a * b <= 3000)) &&
+          thin(4, o, k, n, r, m, s)
+        );
+      },
+    ),
   ([o, k, n, r, m, s]) =>
     view(
       "계산하시오.",
@@ -124,16 +127,21 @@ const repeatDigits = repeat(
   "중복을 허용하여 만드는 자연수의 개수",
   "맨 앞자리에는 0이 올 수 없음에 주의하여 자리마다 올 수 있는 숫자의 개수를 곱합니다.",
   // [종류, 자릿수, 숫자…]
-  [3, 4, 5].flatMap((size) =>
-    rowsOf(
-      [range(0, 2), [3, 4], ...Array.from({ length: size }, () => range(0, 7))],
-      ([kind, len, ...d]) =>
-        d.every((x, i) => !i || x > d[i - 1]) &&
-        (kind === 0 || d.some((x) => x % 2 === kind % 2)) &&
-        (d[0] === 0 || thin(3, len, ...d)) &&
-        thin(2, kind, len, ...d),
+  () =>
+    [3, 4, 5].flatMap((size) =>
+      rowsOf(
+        [
+          range(0, 2),
+          [3, 4],
+          ...Array.from({ length: size }, () => range(0, 7)),
+        ],
+        ([kind, len, ...d]) =>
+          d.every((x, i) => !i || x > d[i - 1]) &&
+          (kind === 0 || d.some((x) => x % 2 === kind % 2)) &&
+          (d[0] === 0 || thin(3, len, ...d)) &&
+          thin(2, kind, len, ...d),
+      ),
     ),
-  ),
   ([kind, len, ...d]) =>
     view(
       `다음 숫자 중에서 중복을 허용하여 만들 수 있는 ${NUM[len]} 자리 ${PARITY[kind]}의 개수를 구하시오.`,
@@ -169,12 +177,15 @@ const repeatFunctions = repeat(
   "중복순열로 함수의 개수 구하기",
   "정의역의 원소마다 공역의 원소를 하나씩 중복을 허용하여 대응시킵니다.",
   // [X 의 크기, Y 의 크기, 정해진 자리(0 = 없음), 그 값]
-  rowsOf(
-    [range(2, 6), range(2, 7), range(0, 3), range(1, 7)],
-    ([m, n, at, c]) =>
-      n ** m <= 3200 &&
-      (at === 0 ? c === 1 : at <= m && c <= n && m > 2 && thin(3, m, n, at, c)),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 6), range(2, 7), range(0, 3), range(1, 7)],
+      ([m, n, at, c]) =>
+        n ** m <= 3200 &&
+        (at === 0
+          ? c === 1
+          : at <= m && c <= n && m > 2 && thin(3, m, n, at, c)),
+    ),
   ([m, n, at, c]) =>
     view(
       `다음 두 집합 ${it("X")}, ${it("Y")}에 대하여 ${it("X")}에서 ${it("Y")}로의 함수 $f$${at ? ` 중에서 $f(${at})=${c}$인 것` : ""}의 개수를 구하시오.`,
@@ -233,13 +244,14 @@ const multisetDigits = same(
   "같은 숫자가 있을 때 만들 수 있는 자연수의 개수",
   "전체 경우의 수에서 맨 앞자리가 0인 경우의 수를 뺍니다.",
   // [0 의 개수, 다른 숫자의 개수 셋, 첫 숫자]
-  rowsOf(
-    [range(1, 3), range(1, 4), range(1, 3), range(0, 2), range(1, 5)],
-    ([z, a, b, c, s]) => {
-      const n = z + a + b + c;
-      return n >= 4 && n <= 7 && z * a * b > 1 && thin(3, z, a, b, c, s);
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(1, 3), range(1, 4), range(1, 3), range(0, 2), range(1, 5)],
+      ([z, a, b, c, s]) => {
+        const n = z + a + b + c;
+        return n >= 4 && n <= 7 && z * a * b > 1 && thin(3, z, a, b, c, s);
+      },
+    ),
   ([z, a, b, c, s]) => {
     const counts = [z, a, b, c];
     const digits = [0, s, s + 1, s + 3];
@@ -266,15 +278,16 @@ const fixedOrder = same(
   "순서가 정해진 문자가 있는 순열",
   "순서가 정해진 문자를 모두 같은 문자로 생각하여 나열합니다.",
   // [문자의 개수, 순서가 정해진 문자의 자리 …]
-  [2, 3].flatMap((k) =>
-    rowsOf(
-      [range(4, 7), ...Array.from({ length: k }, () => range(0, 6))],
-      ([n, ...at]) =>
-        new Set(at).size === k &&
-        at.every((x) => x < n) &&
-        thin(k === 2 ? 1 : 4, n, ...at),
+  () =>
+    [2, 3].flatMap((k) =>
+      rowsOf(
+        [range(4, 7), ...Array.from({ length: k }, () => range(0, 6))],
+        ([n, ...at]) =>
+          new Set(at).size === k &&
+          at.every((x) => x < n) &&
+          thin(k === 2 ? 1 : 4, n, ...at),
+      ),
     ),
-  ),
   ([n, ...at]) => {
     const k = at.length;
     const names = at.map((i) => `$${LETTERS[i]}$`);
@@ -306,17 +319,18 @@ const gridPaths = same(
   "ps-grid-paths",
   "한 칸씩 이동하는 경로의 수",
   "두 방향의 이동을 각각 같은 문자로 생각하여 일렬로 나열합니다.",
-  rowsOf(
-    [range(-2, 2), range(-2, 2), range(2, 7), range(2, 6)],
-    ([, , dx, dy]) => dx + dy <= 10,
-    // 옮기기만 한 같은 문항이 겹치지 않게 이동량마다 출발점을 둘만 둔다.
-  ).filter(([x, y, dx, dy]) =>
-    [0, 1].some(
-      (k) =>
-        x === ((dx + 2 * dy + 3 * k) % 5) - 2 &&
-        y === ((2 * dx + dy + k) % 5) - 2,
+  () =>
+    rowsOf(
+      [range(-2, 2), range(-2, 2), range(2, 7), range(2, 6)],
+      ([, , dx, dy]) => dx + dy <= 10,
+      // 옮기기만 한 같은 문항이 겹치지 않게 이동량마다 출발점을 둘만 둔다.
+    ).filter(([x, y, dx, dy]) =>
+      [0, 1].some(
+        (k) =>
+          x === ((dx + 2 * dy + 3 * k) % 5) - 2 &&
+          y === ((2 * dx + dy + k) % 5) - 2,
+      ),
     ),
-  ),
   ([x, y, dx, dy]) =>
     view(
       `${MOVES} ${A} 점 $\\mathrm{B}$까지 가는 경우의 수를 구하시오.`,
@@ -331,11 +345,12 @@ const gridVia = same(
   "한 점을 지나거나 지나지 않는 경로의 수",
   "지나는 점까지의 경로의 수와 그 점부터의 경로의 수를 곱합니다. 지나지 않는 경로의 수는 전체에서 뺍니다.",
   // [A 에서 P 까지 가로 · 세로, P 에서 B 까지 가로 · 세로, 지나지 않는가]
-  rowsOf(
-    [range(1, 4), range(1, 4), range(1, 4), range(1, 4), [0, 1]],
-    ([a, b, c, d, not]) =>
-      a + b + c + d <= 9 && a + b + c + d >= 5 && thin(2, a, b, c, d, not),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 4), range(1, 4), range(1, 4), range(1, 4), [0, 1]],
+      ([a, b, c, d, not]) =>
+        a + b + c + d <= 9 && a + b + c + d >= 5 && thin(2, a, b, c, d, not),
+    ),
   ([a, b, c, d, not]) =>
     view(
       `${MOVES} ${A} 점 $\\mathrm{P}$를 ${not ? "지나지 않고" : "지나"} 점 $\\mathrm{B}$까지 가는 경우의 수를 구하시오.`,
@@ -379,10 +394,11 @@ const multiValue = multi(
   "ps-repeat-combination-value",
   "중복조합의 수 계산",
   "서로 다른 n개에서 r개를 택하는 중복조합의 수는 n+r-1개에서 r개를 택하는 조합의 수와 같습니다.",
-  rowsOf(
-    [range(2, 10), range(2, 10)],
-    ([n, r]) => chosen(n, r) <= 800 && (n > 2 || r % 3 === 0),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 10), range(2, 10)],
+      ([n, r]) => chosen(n, r) <= 800 && (n > 2 || r % 3 === 0),
+    ),
   ([n, r]) =>
     view(
       VALUE,
@@ -396,7 +412,7 @@ const multiEquation = multi(
   "중복조합의 수를 알 때 전체 개수나 뽑는 개수 구하기",
   "중복조합의 수를 조합의 수로 바꾸어 나타냅니다.",
   // [0, n, r] nHr = 값, n · [1, n, r] nHr = 값, r · [2, n, r] nHr = mCr, n
-  [
+  () => [
     ...rowsOf([[0], range(3, 14), [2, 3]], ([, n, r]) => chosen(n, r) <= 600),
     ...rowsOf([[1], [3, 4], range(2, 12)], ([, n, r]) => chosen(n, r) <= 500),
     ...rowsOf([[2], range(3, 9), range(2, 6)]),
@@ -426,11 +442,12 @@ const multiChoose = multi(
   "중복을 허용하여 택하는 경우의 수",
   "순서를 생각하지 않고 중복을 허용하여 택하므로 중복조합의 수입니다.",
   // [문자의 묶음, 문자의 개수, 택하는 개수]
-  rowsOf(
-    [range(0, 2), range(2, 5), range(2, 12)],
-    // 문자만 다른 같은 문항이 겹치지 않게 (개수, 택하는 수)마다 묶음을 하나만 쓴다.
-    ([s, n, r]) => s === (n > 4 ? 0 : (n + r) % 3) && chosen(n, r) <= 800,
-  ),
+  () =>
+    rowsOf(
+      [range(0, 2), range(2, 5), range(2, 12)],
+      // 문자만 다른 같은 문항이 겹치지 않게 (개수, 택하는 수)마다 묶음을 하나만 쓴다.
+      ([s, n, r]) => s === (n > 4 ? 0 : (n + r) % 3) && chosen(n, r) <= 800,
+    ),
   ([s, n, r]) =>
     view(
       `다음 문자 중에서 중복을 허용하여 $${r}$개를 택하는 경우의 수를 구하시오.`,
@@ -479,7 +496,7 @@ const equationType = (positive: boolean) =>
     positive
       ? "문자마다 1씩 먼저 나누어 준 뒤 남은 수로 중복조합을 이용합니다."
       : "서로 다른 문자에서 중복을 허용하여 합만큼 택하는 중복조합의 수와 같습니다. 부등식은 남는 수를 새 문자로 놓습니다.",
-    EQUATIONS(positive ? 1 : 0),
+    () => EQUATIONS(positive ? 1 : 0),
     ([k, n, upTo]) =>
       view(
         `다음 ${upTo ? "부등식" : "방정식"}을 만족시키는 ${positive ? "자연수" : "음이 아닌 정수"} ${named(k)}의 순서쌍 ${triple(k)}의 개수를 구하시오.`,
@@ -499,15 +516,16 @@ const equationBounds = multi(
   "문자마다 범위가 다른 방정식의 정수인 해의 개수",
   "문자마다 가장 작은 값을 먼저 빼어 음이 아닌 정수인 해의 개수로 바꿉니다.",
   // [합, x · y · z 의 하한]
-  rowsOf(
-    [range(5, 14), range(-1, 3), range(-1, 3), range(-1, 3)],
-    ([n, ...low]) => {
-      const rest = n - total(low);
-      return (
-        rest >= 2 && rest <= 9 && new Set(low).size > 1 && thin(5, n, ...low)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(5, 14), range(-1, 3), range(-1, 3), range(-1, 3)],
+      ([n, ...low]) => {
+        const rest = n - total(low);
+        return (
+          rest >= 2 && rest <= 9 && new Set(low).size > 1 && thin(5, n, ...low)
+        );
+      },
+    ),
   ([n, ...low]) =>
     view(
       `다음을 모두 만족시키는 정수 ${named(3)}의 순서쌍 ${triple(3)}의 개수를 구하시오.`,
@@ -542,19 +560,20 @@ const expansionTerms = multi(
   "전개식에서 서로 다른 항의 개수",
   "서로 다른 문자에서 중복을 허용하여 차수만큼 택하는 중복조합의 수와 같습니다. 서로 다른 문자의 식을 곱하면 항의 개수도 곱합니다.",
   // [앞의 식, 차수, 뒤의 식(-1 = 없음), 차수]
-  rowsOf(
-    [range(0, 5), range(2, 9), [-1, 0, 1, 2, 3], range(1, 4)],
-    ([p, m, s, n]) =>
-      s < 0
-        ? n === 1 && chosen(SUMS[p].length, m) <= 220
-        : p !== s &&
-          p < 4 &&
-          SUMS[p][0] !== SUMS[s][0] &&
-          m <= 5 &&
-          n > 1 &&
-          chosen(SUMS[p].length, m) * chosen(SUMS[s].length, n) <= 200 &&
-          thin(3, p, m, s, n),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 5), range(2, 9), [-1, 0, 1, 2, 3], range(1, 4)],
+      ([p, m, s, n]) =>
+        s < 0
+          ? n === 1 && chosen(SUMS[p].length, m) <= 220
+          : p !== s &&
+            p < 4 &&
+            SUMS[p][0] !== SUMS[s][0] &&
+            m <= 5 &&
+            n > 1 &&
+            chosen(SUMS[p].length, m) * chosen(SUMS[s].length, n) <= 200 &&
+            thin(3, p, m, s, n),
+    ),
   ([p, m, s, n]) =>
     view(
       "다음 식을 전개할 때 생기는 서로 다른 항의 개수를 구하시오.",
@@ -579,11 +598,12 @@ const monotone = multi(
   "함숫값의 크기 순서가 정해진 함수의 개수",
   "공역에서 중복을 허용하여 택한 수를 작은 것부터 차례로 대응시키면 됩니다.",
   // [X 의 크기, 순서가 정해진 원소의 개수, Y 의 크기]
-  rowsOf(
-    [range(3, 5), range(2, 5), range(2, 7)],
-    ([m, k, n]) =>
-      k <= m && n ** m <= 3200 && chosen(n, k) * n ** (m - k) <= 900,
-  ),
+  () =>
+    rowsOf(
+      [range(3, 5), range(2, 5), range(2, 7)],
+      ([m, k, n]) =>
+        k <= m && n ** m <= 3200 && chosen(n, k) * n ** (m - k) <= 900,
+    ),
   ([m, k, n]) =>
     view(
       `집합 $${setName("X", roster(range(1, m), true), true)}$에서 집합 $${setName("Y", roster(range(1, n), true), true)}$로의 함수 $f$ 중에서 다음을 만족시키는 것의 개수를 구하시오.`,
@@ -621,14 +641,15 @@ const expand = theorem(
   "이항정리를 이용한 식의 전개",
   "이항계수를 차례로 구하여 항마다 곱합니다.",
   // [문자가 둘인가, a, b, n]
-  rowsOf(
-    [[0, 1], range(1, 3), nonzero(3), [4, 5, 6]],
-    ([two, a, b, n]) =>
-      coprime(a, b) &&
-      (n < 6 || (a === 1 && Math.abs(b) < 3)) &&
-      (n < 5 || a * Math.abs(b) < 5) &&
-      (two === 0 || a * Math.abs(b) < 5),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(1, 3), nonzero(3), [4, 5, 6]],
+      ([two, a, b, n]) =>
+        coprime(a, b) &&
+        (n < 6 || (a === 1 && Math.abs(b) < 3)) &&
+        (n < 5 || a * Math.abs(b) < 5) &&
+        (two === 0 || a * Math.abs(b) < 5),
+    ),
   ([two, a, b, n]) =>
     view(
       "다음 식을 전개하시오.",
@@ -663,18 +684,19 @@ const coefficient = theorem(
   "ps-binomial-coefficient",
   "전개식에서 특정한 항의 계수 구하기",
   "일반항에서 문자의 차수가 구하는 항과 같은 항을 찾습니다.",
-  rowsOf(
-    [range(1, 3), nonzero(3), range(4, 9), range(1, 8)],
-    ([a, b, n, k]) => {
-      const v = choose(n, k) * a ** k * Math.abs(b) ** (n - k);
-      return (
-        k < n &&
-        a * Math.abs(b) > 1 - (n > 6 ? 1 : 0) &&
-        coprime(a, b) &&
-        v <= 3000
-      );
-    },
-  ).filter((v) => thin(2, ...v)),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(4, 9), range(1, 8)],
+      ([a, b, n, k]) => {
+        const v = choose(n, k) * a ** k * Math.abs(b) ** (n - k);
+        return (
+          k < n &&
+          a * Math.abs(b) > 1 - (n > 6 ? 1 : 0) &&
+          coprime(a, b) &&
+          v <= 3000
+        );
+      },
+    ).filter((v) => thin(2, ...v)),
   ([a, b, n, k]) =>
     view(
       `다음 식의 전개식에서 ${xPower(k)}를 구하시오.`,
@@ -689,13 +711,14 @@ const coefficientPair = theorem(
   "ps-binomial-coefficient-two-variables",
   "문자가 두 개인 전개식에서 계수 구하기",
   "일반항에서 두 문자의 차수가 각각 구하는 항과 같은 항을 찾습니다.",
-  rowsOf(
-    [range(1, 3), nonzero(3), range(4, 8), range(1, 7)],
-    ([a, b, n, k]) => {
-      const v = choose(n, k) * a ** k * Math.abs(b) ** (n - k);
-      return k < n && a * Math.abs(b) > 1 && coprime(a, b) && v <= 3000;
-    },
-  ).filter((v) => thin(2, 5, ...v)),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(4, 8), range(1, 7)],
+      ([a, b, n, k]) => {
+        const v = choose(n, k) * a ** k * Math.abs(b) ** (n - k);
+        return k < n && a * Math.abs(b) > 1 && coprime(a, b) && v <= 3000;
+      },
+    ).filter((v) => thin(2, 5, ...v)),
   ([a, b, n, k]) =>
     view(
       `다음 식의 전개식에서 $${pairPower(k, n - k)}$의 계수를 구하시오.`,
@@ -709,20 +732,21 @@ const laurent = theorem(
   "분모에 문자가 있는 전개식에서 계수 구하기",
   "일반항에서 문자의 지수를 식으로 나타내어 구하는 항의 지수와 비교합니다.",
   // [a, p, b, q, n, i]: (a x^p + b/x^q)^n 에서 앞의 항을 i 번
-  rowsOf(
-    [range(1, 3), [1, 2], nonzero(3), [1, 2], range(4, 8), range(1, 7)],
-    ([a, p, b, s, n, i]) => {
-      const v = choose(n, i) * a ** i * Math.abs(b) ** (n - i);
-      const e = p * i - s * (n - i);
-      return (
-        i < n &&
-        coprime(a, b) &&
-        v <= 1500 &&
-        Math.abs(e) <= 9 &&
-        thin(e === 0 ? 1 : 7, a, p, b, s, n, i)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(1, 3), [1, 2], nonzero(3), [1, 2], range(4, 8), range(1, 7)],
+      ([a, p, b, s, n, i]) => {
+        const v = choose(n, i) * a ** i * Math.abs(b) ** (n - i);
+        const e = p * i - s * (n - i);
+        return (
+          i < n &&
+          coprime(a, b) &&
+          v <= 1500 &&
+          Math.abs(e) <= 9 &&
+          thin(e === 0 ? 1 : 7, a, p, b, s, n, i)
+        );
+      },
+    ),
   ([a, p, b, s, n, i]) => {
     const e = p * i - s * (n - i);
     return view(
@@ -761,10 +785,14 @@ const findConstant = theorem(
   "전개식의 계수로 상수 구하기",
   "일반항으로 나타낸 계수를 주어진 값과 비교하여 방정식을 풉니다.",
   // [문자의 자리(0 = x+a, 1 = ax+1), a, n, k]
-  rowsOf([[0, 1], range(1, 5), range(4, 8), range(1, 7)], ([side, a, n, k]) => {
-    const e = side ? k : n - k;
-    return k < n && e <= 4 && a > 1 && choose(n, k) * a ** e <= 2500;
-  }),
+  () =>
+    rowsOf(
+      [[0, 1], range(1, 5), range(4, 8), range(1, 7)],
+      ([side, a, n, k]) => {
+        const e = side ? k : n - k;
+        return k < n && e <= 4 && a > 1 && choose(n, k) * a ** e <= 2500;
+      },
+    ),
   ([side, a, n, k]) => {
     const e = side ? k : n - k;
     return view(
@@ -789,15 +817,16 @@ const productCoefficient = theorem(
   "두 식의 곱의 전개식에서 계수 구하기",
   "두 전개식에서 차수의 합이 구하는 차수가 되는 항끼리 곱하여 더합니다.",
   // (x + a)^m (x + b)^n 의 x^k
-  rowsOf(
-    [nonzero(3), [2, 3, 4, 5], nonzero(3), [2, 3, 4, 5], [1, 2, 3, 4, 5, 6]],
-    ([a, m, b, n, k]) =>
-      a > b &&
-      m + n <= 7 &&
-      k < m + n &&
-      (k <= 2 || k >= m + n - 2) &&
-      thin(4, a, m, b, n, k),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(3), [2, 3, 4, 5], nonzero(3), [2, 3, 4, 5], [1, 2, 3, 4, 5, 6]],
+      ([a, m, b, n, k]) =>
+        a > b &&
+        m + n <= 7 &&
+        k < m + n &&
+        (k <= 2 || k >= m + n - 2) &&
+        thin(4, a, m, b, n, k),
+    ),
   ([a, m, b, n, k]) =>
     view(
       `다음 식의 전개식에서 ${xPower(k)}를 구하시오.`,
@@ -850,7 +879,11 @@ const coefficientSum = nature(
   "ps-binomial-coefficient-sum",
   "이항계수의 합",
   "이항정리의 두 문자에 1과 1, 또는 1과 -1을 대입한 식을 이용합니다.",
-  rowsOf([range(0, 5), range(6, 13)], ([mode, n]) => mode !== 1 || n % 3 === 0),
+  () =>
+    rowsOf(
+      [range(0, 5), range(6, 13)],
+      ([mode, n]) => mode !== 1 || n % 3 === 0,
+    ),
   ([mode, n]) => {
     const at = indexes(mode, n);
     return view(
@@ -884,7 +917,7 @@ const coefficientSumEquation = nature(
   "이항계수의 합으로 자연수 구하기",
   "이항계수의 합을 2의 거듭제곱으로 나타내어 지수를 비교합니다.",
   // [방식(0 전부, 4 첫 항을 뺌, 5 양 끝을 뺌), n]
-  rowsOf([[0, 4, 5], range(4, 12)]),
+  () => rowsOf([[0, 4, 5], range(4, 12)]),
   ([mode, n]) => {
     const first = mode ? 1 : 0;
     return view(
@@ -910,10 +943,11 @@ const powerSum = nature(
   "거듭제곱이 곱해진 이항계수의 합",
   "이항정리에 알맞은 수를 대입하여 하나의 거듭제곱으로 나타냅니다.",
   // Σ nCk aᵏ (부호 s)
-  rowsOf(
-    [range(2, 9), range(5, 9), [1, -1]],
-    ([a, n, s]) => Math.abs(1 + s * a) ** n <= 10000 && (s > 0 || a > 2),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 9), range(5, 9), [1, -1]],
+      ([a, n, s]) => Math.abs(1 + s * a) ** n <= 10000 && (s > 0 || a > 2),
+    ),
   ([a, n, s]) =>
     view(
       "다음 식의 값을 구하시오.",
@@ -941,10 +975,11 @@ const halfSum = nature(
   "이항계수의 대칭성을 이용한 합",
   "양 끝에서 같은 거리에 있는 이항계수가 서로 같음을 이용합니다.",
   // [n, 뒤쪽 절반인가, 가운데를 넣는가]
-  rowsOf(
-    [range(7, 14), [0, 1], [0, 1]],
-    ([n, , middle]) => n % 2 === 0 || middle === 0,
-  ),
+  () =>
+    rowsOf(
+      [range(7, 14), [0, 1], [0, 1]],
+      ([n, , middle]) => n % 2 === 0 || middle === 0,
+    ),
   ([n, back, middle]) => {
     // 짝수면 가운데 항을 넣거나 빼고, 홀수면 꼭 절반이다.
     const size = n % 2 ? (n + 1) / 2 : n / 2 + middle;
@@ -978,7 +1013,7 @@ const stick = nature(
   "이항계수를 대각선 방향으로 더하기",
   "파스칼의 삼각형에서 이웃한 두 이항계수의 합이 아래 줄의 이항계수가 됨을 되풀이하여 이용합니다.",
   // [방식(0 = 아래 수가 같음, 1 = 아래 수도 커짐), 시작, 끝]
-  [
+  () => [
     ...rowsOf(
       [[0], range(2, 5), range(6, 14)],
       ([, r, n]) => n - r >= 5 && choose(n + 1, r + 1) <= 1500,

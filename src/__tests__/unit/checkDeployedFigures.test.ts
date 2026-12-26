@@ -15,6 +15,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, it } from "vitest";
 
 import { APP_VISIBLE_PROBLEM_POOL } from "@/lib/problemVisibility";
@@ -22,6 +23,7 @@ import { APP_VISIBLE_PROBLEM_POOL } from "@/lib/problemVisibility";
 import {
   FIGURE_URL_COLUMNS,
   appVisible,
+  assertFigureColumns,
   brokenRows,
   figureRepoPath,
   presentFilesFromLsTree,
@@ -219,5 +221,48 @@ describe("격리된 문항은 이 검사의 대상이 아니다 (외벽)", () =>
     expect(src).toContain("appVisible(all)");
     // 「0건이면 아무것도 증명 못 했다」를 말하는 자리도 있어야 한다.
     expect(src).toContain("아무것도 증명하지 않았다");
+  });
+});
+
+describe("그림 칸 목록을 DB 에 되묻는 일", () => {
+  /** 실제 PostgreSQL 에 표 셋 — 문제 표는 글 칸 넷과 배열 칸 하나. */
+  async function database(rows: string) {
+    const pg = new PGlite();
+    await pg.exec(
+      `CREATE TABLE problem (id int, content text, solution text, figure_svg text, figure_urls text[]);
+       CREATE TABLE unit (id int, title text);
+       CREATE TABLE empty_table (memo text);
+       INSERT INTO unit VALUES (1, 'figures 이야기');
+       ${rows}`,
+    );
+    const asked: string[] = [];
+    const prisma = {
+      $queryRawUnsafe: async (sql: string) => {
+        asked.push(sql);
+        return (await pg.query(sql)).rows;
+      },
+    } as unknown as Parameters<typeof assertFigureColumns>[0];
+    return { prisma, asked };
+  }
+
+  it("문제 표를 한 번만 훑고, 아는 칸이면 지나간다", async () => {
+    const { prisma, asked } = await database(
+      `INSERT INTO problem VALUES
+        (1, '본문', NULL, '<svg/>', ARRAY['https://x/1.png', '/figures-svg/a.svg']),
+        (2, '본문', '풀이', NULL, NULL);`,
+    );
+    await expect(assertFigureColumns(prisma)).resolves.toBeUndefined();
+    expect(asked.filter((sql) => sql.includes('FROM "problem"'))).toHaveLength(
+      1,
+    );
+  });
+
+  it("모르는 칸에 그림 주소가 들면 그 이름을 대고 멈춘다", async () => {
+    const { prisma } = await database(
+      `INSERT INTO problem VALUES (1, '본문', '/figures/b.png', NULL, ARRAY['/figures/a.png']);`,
+    );
+    await expect(assertFigureColumns(prisma)).rejects.toThrow(
+      "problem.solution",
+    );
   });
 });

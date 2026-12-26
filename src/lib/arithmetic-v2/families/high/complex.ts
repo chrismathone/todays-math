@@ -58,13 +58,14 @@ const addSubtract = defineHigh({
   id: "h1-complex-add-subtract",
   title: "복소수의 덧셈과 뺄셈",
   description: "실수부분끼리, 허수부분끼리 계산합니다.",
-  domain: filtered(
-    cartesian([1, -1], nonzero(4), nonzero(4), nonzero(4), nonzero(4)),
-    ([s, a, b, c, d]) =>
-      (a + s * c !== 0 || b + s * d !== 0) &&
-      // 더하는 차례만 바꾼 문항은 하나만 둔다.
-      (s < 0 || a < c || (a === c && b <= d)),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1], nonzero(4), nonzero(4), nonzero(4), nonzero(4)),
+      ([s, a, b, c, d]) =>
+        (a + s * c !== 0 || b + s * d !== 0) &&
+        // 더하는 차례만 바꾼 문항은 하나만 둔다.
+        (s < 0 || a < c || (a === c && b <= d)),
+    ),
   prompt: ([s, a, b, c, d]) =>
     both(
       (t) => `${wrap(a, b, t)} ${s < 0 ? "-" : "+"} ${wrap(c, d, t)}`,
@@ -83,10 +84,11 @@ const multiplyComplex = defineHigh({
   id: "h1-complex-multiply",
   title: "복소수의 곱셈",
   description: "분배법칙으로 전개하고 i² = −1로 바꿉니다.",
-  domain: filtered(
-    cartesian(nonzero(4), nonzero(4), nonzero(4), nonzero(4)),
-    ([a, b, c, d]) => a < c || (a === c && b < d),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(4), nonzero(4), nonzero(4), nonzero(4)),
+      ([a, b, c, d]) => a < c || (a === c && b < d),
+    ),
   prompt: ([a, b, c, d]) =>
     both((t) => wrap(a, b, t) + wrap(c, d, t), "계산하시오."),
   solve: ([a, b, c, d]) => complexAnswer(complex(a * c - b * d, a * d + b * c)),
@@ -114,14 +116,15 @@ const divideComplex = defineHigh({
   id: "h1-complex-divide",
   title: "복소수의 나눗셈",
   description: "분자와 분모에 분모의 켤레복소수를 곱해 분모를 실수로 만듭니다.",
-  domain: filtered(
-    cartesian(range(-5, 5), nonzero(5), nonzero(3), nonzero(3)),
-    ([a, b, c, d]) =>
-      gcd(BigInt(c), BigInt(d)) === BigInt(1) &&
-      // 몫이 실수나 순허수인 것은 «a+bi 꼴» 발문과 맞지 않아 뺀다.
-      a * c + b * d !== 0 &&
-      b * c - a * d !== 0,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(-5, 5), nonzero(5), nonzero(3), nonzero(3)),
+      ([a, b, c, d]) =>
+        gcd(BigInt(c), BigInt(d)) === BigInt(1) &&
+        // 몫이 실수나 순허수인 것은 «a+bi 꼴» 발문과 맞지 않아 뺀다.
+        a * c + b * d !== 0 &&
+        b * c - a * d !== 0,
+    ),
   prompt: ([a, b, c, d]) =>
     math(
       `${wrap(a, b)}/${wrap(c, d)}`,
@@ -169,13 +172,14 @@ const powerOfISum = defineHigh({
   id: "h1-complex-power-of-i-sum",
   title: "허수단위의 거듭제곱의 합과 차",
   description: "거듭제곱을 각각 간단히 한 뒤 더하거나 뺍니다.",
-  domain: filtered(
-    cartesian([1, -1], range(5, 30), range(5, 30)),
-    ([s, m, n]) =>
-      m < n &&
-      // 답이 0 인 문항은 셋 가운데 하나만 둔다.
-      ((n - m) % 4 !== (s > 0 ? 2 : 0) || m % 3 === 0),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1], range(5, 30), range(5, 30)),
+      ([s, m, n]) =>
+        m < n &&
+        // 답이 0 인 문항은 셋 가운데 하나만 둔다.
+        ((n - m) % 4 !== (s > 0 ? 2 : 0) || m % 3 === 0),
+    ),
   prompt: ([s, m, n]) =>
     both(
       (t) =>
@@ -242,10 +246,11 @@ const powerOfDiagonal = defineHigh({
   title: "거듭제곱하여 간단해지는 복소수",
   description: "먼저 제곱하거나 분모를 실수로 만들어 간단히 합니다.",
   // [0, s, n] = (1 + si)ⁿ · [1, s, n] = ((1 + si)/(1 − si))ⁿ
-  domain: tuples([
-    ...[1, -1].flatMap((s) => range(4, 13).map((n) => [0, s, n])),
-    ...[1, -1].flatMap((s) => range(5, 44).map((n) => [1, s, n])),
-  ]),
+  domain: () =>
+    tuples([
+      ...[1, -1].flatMap((s) => range(4, 13).map((n) => [0, s, n])),
+      ...[1, -1].flatMap((s) => range(5, 44).map((n) => [1, s, n])),
+    ]),
   prompt: ([mode, s, n]) =>
     both((t) => {
       const [top, bottom] = [complex(1, s), complex(1, -s)].map((z) =>
@@ -327,14 +332,15 @@ const negativeRoots = defineHigh({
   title: "음수의 제곱근의 곱셈과 나눗셈",
   description: "a가 양수일 때 √−a = √a i로 먼저 바꾼 뒤 계산합니다.",
   // [앞이 음수, 뒤가 음수, 나눗셈, a, b]. 적어도 하나는 음수다.
-  domain: filtered(
-    cartesian([0, 1], [0, 1], [0, 1], RADICANDS, RADICANDS),
-    ([m, n, divides, a, b]) =>
-      a !== b &&
-      m + n > 0 &&
-      // 곱은 차례만 바꾼 문항(√−a×√b 와 √b×√−a)을 하나만 둔다.
-      (divides === 1 || a < b),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([0, 1], [0, 1], [0, 1], RADICANDS, RADICANDS),
+      ([m, n, divides, a, b]) =>
+        a !== b &&
+        m + n > 0 &&
+        // 곱은 차례만 바꾼 문항(√−a×√b 와 √b×√−a)을 하나만 둔다.
+        (divides === 1 || a < b),
+    ),
   prompt([m, n, divides, a, b]) {
     const [left, right] = [m ? -a : a, n ? -b : b];
     return divides
@@ -386,11 +392,12 @@ const negativeRootSum = defineHigh({
   title: "음수의 제곱근의 덧셈과 뺄셈",
   description:
     "a가 양수일 때 √−a를 √a i로 바꾸고 근호를 정리해 더하거나 뺍니다.",
-  domain: filtered(
-    cartesian([1, -1], [1, 2, 3, 5, 6], range(1, 5), range(1, 5)),
-    // 더하는 차례만 바꾼 문항은 하나만 둔다.
-    ([s, , m, n]) => (s > 0 ? m < n : m !== n),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1], [1, 2, 3, 5, 6], range(1, 5), range(1, 5)),
+      // 더하는 차례만 바꾼 문항은 하나만 둔다.
+      ([s, , m, n]) => (s > 0 ? m < n : m !== n),
+    ),
   prompt: ([s, r, m, n]) =>
     both(
       (t) =>
@@ -423,17 +430,18 @@ const equality = defineHigh({
   id: "h1-complex-equality",
   title: "복소수가 서로 같을 조건",
   description: "실수부분과 허수부분을 비교하여 실수 x, y의 값을 구합니다.",
-  domain: filtered(
-    cartesian(
-      [1, 2, 3],
-      nonzero(2),
-      [1, 2, 3],
-      nonzero(2),
-      nonzero(3),
-      nonzero(3),
+  domain: () =>
+    filtered(
+      cartesian(
+        [1, 2, 3],
+        nonzero(2),
+        [1, 2, 3],
+        nonzero(2),
+        nonzero(3),
+        nonzero(3),
+      ),
+      ([a, b, c, d]) => a * d !== b * c,
     ),
-    ([a, b, c, d]) => a * d !== b * c,
-  ),
   prompt: ([a, b, c, d, x, y]) =>
     both(
       (t) =>
@@ -463,11 +471,12 @@ const equalityLinear = defineHigh({
   title: "실수부분과 허수부분을 비교하기",
   description: "실수부분끼리, 허수부분끼리 같다고 놓고 x, y를 구합니다.",
   // (ax + by) + (cx + dy)i
-  domain: filtered(
-    cartesian([1, 2], nonzero(2), [1, 2], nonzero(2), nonzero(4), nonzero(4)),
-    ([a, b, c, d, x, y]) =>
-      a * d !== b * c && c * x + d * y !== 0 && a * x + b * y !== 0,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2], nonzero(2), [1, 2], nonzero(2), nonzero(4), nonzero(4)),
+      ([a, b, c, d, x, y]) =>
+        a * d !== b * c && c * x + d * y !== 0 && a * x + b * y !== 0,
+    ),
   prompt: ([a, b, c, d, x, y]) =>
     both(
       (t) =>

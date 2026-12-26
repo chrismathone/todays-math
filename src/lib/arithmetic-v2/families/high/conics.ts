@@ -2,7 +2,7 @@ import type { ArithmeticV2Definition } from "../../types";
 import { coprime, listed, surdText, surdValue, type Q } from "./algebraShared";
 import { thin } from "./calculusShared";
 import { lineAnswer, readLines, rowsOf, view } from "./common2Shared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { typesOf } from "./expression";
 import {
   answerOf,
@@ -92,7 +92,7 @@ const parabolaFocus = parabola(
   "geo-parabola-from-focus",
   "초점과 준선으로 포물선의 방정식 구하기",
   "초점이 (p, 0)이고 준선이 x=-p인 포물선은 y²=4px입니다.",
-  rowsOf([[0, 1], nonzero(48), [0], [0]], ([, k]) => k % 2 === 0),
+  () => rowsOf([[0, 1], nonzero(48), [0], [0]], ([, k]) => k % 2 === 0),
   givenFocus,
 );
 const FOCUS_LINE = answerOf(named("초점", POINT), named("준선", LEVEL));
@@ -100,7 +100,7 @@ const parabolaRead = parabola(
   "geo-parabola-read",
   "포물선의 초점과 준선 구하기",
   "y²=4px 꼴로 보고 p의 값을 찾습니다.",
-  rowsOf([[0, 1], nonzero(48), [0], [0]]),
+  () => rowsOf([[0, 1], nonzero(48), [0], [0]]),
   (v) =>
     view(
       "다음 포물선의 초점의 좌표와 준선의 방정식을 구하시오.",
@@ -117,7 +117,8 @@ const parabolaPoint = parabola(
   "한 점을 지나는 포물선의 방정식",
   "축이 x축이면 y²=4px, 축이 y축이면 x²=4py로 놓고 점의 좌표를 대입합니다.",
   // [축, 축 쪽 좌표, 다른 좌표]
-  rowsOf([[0, 1], nonzero(12), nonzero(12)], ([, a, b]) => (b * b) % a === 0),
+  () =>
+    rowsOf([[0, 1], nonzero(12), nonzero(12)], ([, a, b]) => (b * b) % a === 0),
   ([axis, a, b]) =>
     view(
       `꼭짓점이 원점이고 축이 ${axisName(axis)}축이며 다음 점을 지나는 포물선의 방정식을 구하시오.`,
@@ -140,10 +141,11 @@ const parabolaDistance = parabola(
   "초점까지의 거리로 점의 좌표 구하기",
   "포물선 위의 점에서 초점까지의 거리는 준선까지의 거리와 같습니다.",
   // [축, 4p, 거리]
-  rowsOf(
-    [[0, 1], nonzero(8), range(2, 20)],
-    ([, p, d]) => d > Math.abs(p) && d - Math.abs(p) <= 12,
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], nonzero(8), range(2, 20)],
+      ([, p, d]) => d > Math.abs(p) && d - Math.abs(p) <= 12,
+    ),
   ([axis, p, d]) =>
     view(
       `다음 포물선 위의 점 ${P}와 초점 사이의 거리가 $${d}$일 때, 점 ${P}의 ${axisName(axis)}좌표를 구하시오.`,
@@ -164,10 +166,11 @@ const parabolaChord = parabola(
   "초점을 지나는 현의 길이",
   "두 점에서 준선까지의 거리의 합이 현의 길이와 같습니다.",
   // [축, p, 좌표의 합]
-  rowsOf(
-    [[0, 1], range(1, 9), range(2, 40)],
-    ([axis, p, s]) => s > 2 * p && s <= 6 * p + 8 && thin(2, axis, p, s),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(1, 9), range(2, 40)],
+      ([axis, p, s]) => s > 2 * p && s <= 6 * p + 8 && thin(2, axis, p, s),
+    ),
   ([axis, p, s]) =>
     view(
       `다음 포물선의 초점을 지나는 직선이 포물선과 만나는 두 점의 ${axisName(axis)}좌표의 합이 $${s}$일 때, 두 점 사이의 거리를 구하시오.`,
@@ -194,7 +197,7 @@ const parabolaVertexFocus = parabola(
   "geo-parabola-vertex-focus",
   "꼭짓점과 초점으로 포물선의 방정식 구하기",
   "꼭짓점과 초점 사이의 거리와 방향으로 p의 값을 구한 다음, 꼭짓점이 원점에서 옮겨진 만큼 평행이동합니다.",
-  MOVED(3),
+  () => MOVED(3),
   (v) =>
     view(
       "꼭짓점과 초점의 좌표가 다음과 같은 포물선의 방정식을 구하시오.",
@@ -222,7 +225,7 @@ const parabolaMovedFocus = parabola(
   "geo-parabola-moved-from-focus",
   "꼭짓점이 원점이 아닌 포물선의 방정식",
   "초점에서 준선에 수선의 발을 내리면, 초점과 수선의 발을 이은 선분의 중점이 꼭짓점입니다.",
-  MOVED(3).filter((v) => v[v[0] ? 3 : 2] !== 0),
+  () => MOVED(3).filter((v) => v[v[0] ? 3 : 2] !== 0),
   givenFocus,
 );
 const PARTS = answerOf(
@@ -252,7 +255,7 @@ const parabolaReadMoved = parabola(
   "geo-parabola-read-moved",
   "평행이동한 포물선의 꼭짓점, 초점, 준선",
   "평행이동하기 전의 초점과 준선을 구한 다음 같은 만큼 옮깁니다.",
-  MOVED(3),
+  () => MOVED(3),
   readParts(parabolaText),
 );
 /** (y−q)²=k(x−p) 를 편 꼴 [축, D, E, F]. */
@@ -262,7 +265,7 @@ const parabolaReadGeneral = parabola(
   "geo-parabola-read-general",
   "이차방정식으로 주어진 포물선의 꼭짓점, 초점, 준선",
   "제곱이 있는 문자의 항을 모아 완전제곱식으로 고칩니다.",
-  MOVED(3).filter((v) => v[v[0] ? 2 : 3] !== 0),
+  () => MOVED(3).filter((v) => v[v[0] ? 2 : 3] !== 0),
   readParts((v, t) => generalParabola(spread(v), t)),
 );
 const parabolaMove = parabola(
@@ -270,7 +273,8 @@ const parabolaMove = parabola(
   "포물선의 평행이동",
   "x축의 방향으로 a만큼, y축의 방향으로 b만큼 평행이동하면 x 대신 x-a, y 대신 y-b를 대입합니다.",
   // [축, k, a, b]
-  rowsOf([[0, 1], nonzero(12), nonzero(6), nonzero(6)], (v) => thin(6, ...v)),
+  () =>
+    rowsOf([[0, 1], nonzero(12), nonzero(6), nonzero(6)], (v) => thin(6, ...v)),
   ([axis, k, a, b]) =>
     view(
       `다음 포물선을 $x$축의 방향으로 $${a}$만큼, $y$축의 방향으로 $${b}$만큼 평행이동한 포물선의 방정식을 구하시오.`,
@@ -312,13 +316,14 @@ const parabolaThree = parabola(
   "세 점을 지나는 포물선의 방정식",
   "축이 x축에 평행하면 y²+Ax+By+C=0, y축에 평행하면 x²+Ax+By+C=0으로 놓고 세 점의 좌표를 대입합니다.",
   // [축, k, 축 쪽 꼭짓점, 다른 쪽 꼭짓점, 세 점의 번호]
-  rowsOf(
-    [[0, 1], [1, -1, 2, -2, 4, -4], r(4), nonzero(3), range(0, 7)],
-    (v) =>
-      threeAt(v).every((p) =>
-        p.every((x) => Number.isInteger(x) && Math.abs(x) < 13),
-      ) && thin(3, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], [1, -1, 2, -2, 4, -4], r(4), nonzero(3), range(0, 7)],
+      (v) =>
+        threeAt(v).every((p) =>
+          p.every((x) => Number.isInteger(x) && Math.abs(x) < 13),
+        ) && thin(3, ...v),
+    ),
   (v) => {
     const [axis, k, p, q] = v;
     const points = threeAt(v);
@@ -396,10 +401,11 @@ const ellipseFoci = ellipse(
   "geo-ellipse-foci",
   "타원의 초점의 좌표",
   "분모가 큰 쪽의 축 위에 초점이 있고, 두 분모의 차가 초점까지의 거리의 제곱입니다.",
-  rowsOf(
-    [UNDER, UNDER],
-    ([a, b]) => a !== b && thin(isWhole(Math.abs(a - b)) ? 1 : 10, a, b),
-  ),
+  () =>
+    rowsOf(
+      [UNDER, UNDER],
+      ([a, b]) => a !== b && thin(isWhole(Math.abs(a - b)) ? 1 : 10, a, b),
+    ),
   ([a, b]) =>
     fociView(
       "다음 타원의 초점의 좌표를 구하시오.",
@@ -415,14 +421,15 @@ const ellipseAxes = ellipse(
   "geo-ellipse-axes",
   "타원의 장축과 단축의 길이",
   "분모의 양의 제곱근의 두 배가 각 축의 길이입니다.",
-  rowsOf(
-    [UNDER, UNDER],
-    ([a, b]) =>
-      a !== b &&
-      (isWhole(a) && isWhole(b)
-        ? true
-        : thin(isWhole(a) || isWhole(b) ? 6 : 30, a, b)),
-  ),
+  () =>
+    rowsOf(
+      [UNDER, UNDER],
+      ([a, b]) =>
+        a !== b &&
+        (isWhole(a) && isWhole(b)
+          ? true
+          : thin(isWhole(a) || isWhole(b) ? 6 : 30, a, b)),
+    ),
   ([a, b]) =>
     view(
       "다음 타원의 장축의 길이와 단축의 길이를 구하시오.",
@@ -449,16 +456,17 @@ const ellipseCoefficients = ellipse(
   "우변이 1이 아닌 타원의 초점",
   "양변을 우변의 수로 나누어 우변을 1로 만듭니다.",
   // [m, n, N]: mx² + ny² = N
-  rowsOf(
-    [range(1, 25), range(1, 25), range(2, 225)],
-    ([m, n, N]) =>
-      m !== n &&
-      N % m === 0 &&
-      N % n === 0 &&
-      coprime(m, n) &&
-      N / Math.min(m, n) <= 100 &&
-      thin(isWhole(Math.abs(N / m - N / n)) ? 1 : 6, m, n, N),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 25), range(1, 25), range(2, 225)],
+      ([m, n, N]) =>
+        m !== n &&
+        N % m === 0 &&
+        N % n === 0 &&
+        coprime(m, n) &&
+        N / Math.min(m, n) <= 100 &&
+        thin(isWhole(Math.abs(N / m - N / n)) ? 1 : 6, m, n, N),
+    ),
   ([m, n, N]) =>
     fociView(
       "다음 타원의 초점의 좌표를 구하시오.",
@@ -467,9 +475,11 @@ const ellipseCoefficients = ellipse(
     ),
 );
 /** [방향, 초점까지의 거리의 제곱, 긴 반지름]. 방향 0 이면 초점이 x축 위에 있다. */
-const FOCAL = rowsOf(
-  [[0, 1], range(1, 80), range(2, 10)],
-  ([s, w, a]) => w < a * a && thin(isWhole(w) ? 1 : 4, s, w, a),
+const FOCAL = once(() =>
+  rowsOf(
+    [[0, 1], range(1, 80), range(2, 10)],
+    ([s, w, a]) => w < a * a && thin(isWhole(w) ? 1 : 4, s, w, a),
+  ),
 );
 const ellipseOf = (s: number, w: number, a: number) =>
   s ? [0, a * a - w, a * a, 0, 0] : [0, a * a, a * a - w, 0, 0];
@@ -493,7 +503,7 @@ const ellipseFromAxes = ellipse(
   "장축과 단축의 길이로 타원의 방정식 구하기",
   "a²과 b² 중에서 큰 쪽이 장축, 작은 쪽이 단축을 정합니다. 두 축의 길이는 2a, 2b입니다.",
   // [방향, 장축의 길이의 반, 단축의 길이의 반]
-  rowsOf([[0, 1], range(2, 12), range(1, 11)], ([, a, b]) => a > b),
+  () => rowsOf([[0, 1], range(2, 12), range(1, 11)], ([, a, b]) => a > b),
   ([s, a, b]) => {
     const [A, B] = [a * a, b * b];
     return view(
@@ -526,9 +536,10 @@ const ellipseFociAxis = ellipse(
   "초점과 단축의 길이로 타원의 방정식 구하기",
   "단축의 길이는 2b이고, a²=b²+c²입니다.",
   // [방향, c², 짧은 반지름]
-  rowsOf([[0, 1], range(1, 64), range(1, 8)], ([s, w, b]) =>
-    thin(isWhole(w) ? 1 : 6, s, w, b),
-  ),
+  () =>
+    rowsOf([[0, 1], range(1, 64), range(1, 8)], ([s, w, b]) =>
+      thin(isWhole(w) ? 1 : 6, s, w, b),
+    ),
   ([s, w, b]) => {
     const [A, B] = [b * b + w, b * b];
     const curve = [0, ...(s ? [B, A] : [A, B]), 0, 0];
@@ -543,21 +554,26 @@ const ellipseFociAxis = ellipse(
   },
 );
 /** 좌표가 정수인 점이 있는 타원 [방향, A, B, x, y]. A 가 크다. */
-const ELLIPSE_POINTS = rowsOf(
-  [range(2, 100), range(1, 60), range(1, 9), range(1, 7)],
-  ([A, B, x, y]) => A > B && B * x * x + A * y * y === A * B,
+const ELLIPSE_POINTS = once(() =>
+  rowsOf(
+    [range(2, 100), range(1, 60), range(1, 9), range(1, 7)],
+    ([A, B, x, y]) => A > B && B * x * x + A * y * y === A * B,
+  ),
 );
 const ellipsePoint = ellipse(
   "geo-ellipse-foci-point",
   "초점과 지나는 점으로 타원의 방정식 구하기",
   "한 점에서 두 초점까지의 거리의 합이 장축의 길이입니다. 방정식을 세워 점의 좌표를 대입해도 됩니다.",
-  ELLIPSE_POINTS.filter(([A, B]) => isWhole(A - B)).flatMap(([A, B, x, y]) =>
-    rowsOf([
-      [0, 1],
-      [1, -1],
-      [1, -1],
-    ]).map(([s, u, w]) => [s, A, B, u * x, w * y]),
-  ),
+  () =>
+    ELLIPSE_POINTS()
+      .filter(([A, B]) => isWhole(A - B))
+      .flatMap(([A, B, x, y]) =>
+        rowsOf([
+          [0, 1],
+          [1, -1],
+          [1, -1],
+        ]).map(([s, u, w]) => [s, A, B, u * x, w * y]),
+      ),
   ([s, A, B, x, y]) => {
     const curve = [0, ...(s ? [B, A] : [A, B]), 0, 0];
     const at = s ? [y, x] : [x, y];
@@ -582,12 +598,16 @@ const ellipseOther = ellipse(
   "타원 위의 점에서 다른 초점까지의 거리",
   "두 초점까지의 거리의 합은 장축의 길이와 같습니다.",
   // [방향, a, B, PF]
-  rowsOf([[0, 1], range(2, 10), range(1, 99), range(1, 19)], ([s, a, B, d]) => {
-    const c = Math.sqrt(a * a - B);
-    return (
-      B < a * a && d !== a && d > a - c && d < a + c && thin(12, s, a, B, d)
-    );
-  }),
+  () =>
+    rowsOf(
+      [[0, 1], range(2, 10), range(1, 99), range(1, 19)],
+      ([s, a, B, d]) => {
+        const c = Math.sqrt(a * a - B);
+        return (
+          B < a * a && d !== a && d > a - c && d < a + c && thin(12, s, a, B, d)
+        );
+      },
+    ),
   ([s, a, B, d]) =>
     view(
       `다음 타원의 두 초점 ${F}, ${F2}과 타원 위의 점 ${P}에 대하여 $\\overline{\\mathrm{PF}}=${d}$일 때, $\\overline{\\mathrm{PF'}}$의 길이를 구하시오.`,
@@ -606,10 +626,11 @@ const ellipsePerimeter = ellipse(
   "geo-ellipse-perimeter",
   "초점을 지나는 직선이 만드는 삼각형의 둘레",
   "두 점에서 각각 두 초점까지의 거리의 합을 더합니다.",
-  rowsOf(
-    [[0, 1], range(2, 12), range(1, 143)],
-    ([s, a, B]) => B < a * a && thin(5, s, a, B),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(2, 12), range(1, 143)],
+      ([s, a, B]) => B < a * a && thin(5, s, a, B),
+    ),
   ([s, a, B]) =>
     view(
       `다음 타원의 두 초점을 ${F}, ${F2}이라 하자. 초점 ${F}를 지나는 직선이 타원과 만나는 두 점을 $\\mathrm{A}$, $\\mathrm{B}$라 할 때, 삼각형 $\\mathrm{ABF'}$의 둘레의 길이를 구하시오.`,
@@ -628,10 +649,11 @@ const ellipseRight = ellipse(
   "geo-ellipse-right-angle-area",
   "두 초점과 타원 위의 점이 만드는 직각삼각형의 넓이",
   "거리의 합과 피타고라스 정리로 두 거리의 곱을 구합니다.",
-  rowsOf(
-    [[0, 1], UNDER, range(1, 50)],
-    ([s, A, B]) => A > 2 * B && thin(isWhole(A) ? 2 : 6, s, A, B),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], UNDER, range(1, 50)],
+      ([s, A, B]) => A > 2 * B && thin(isWhole(A) ? 2 : 6, s, A, B),
+    ),
   ([s, A, B]) =>
     view(
       `다음 타원의 두 초점 ${F}, ${F2}과 타원 위의 점 ${P}에 대하여 ${ANGLE}일 때, 삼각형 $\\mathrm{PFF'}$의 넓이를 구하시오.`,
@@ -739,24 +761,25 @@ const ellipseMove = ellipse(
   "geo-ellipse-translate",
   "타원의 평행이동",
   "x축의 방향으로 a만큼, y축의 방향으로 b만큼 평행이동하면 x 대신 x-a, y 대신 y-b를 대입합니다.",
-  rowsOf(
-    [[0], SQUARES.slice(0, 7), range(1, 20), nonzero(5), nonzero(5)],
-    (v) => v[1] !== v[2] && thin(16, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[0], SQUARES.slice(0, 7), range(1, 20), nonzero(5), nonzero(5)],
+      (v) => v[1] !== v[2] && thin(16, ...v),
+    ),
   (v) => translateView(0, v),
 );
 const ellipseReadMoved = ellipse(
   "geo-ellipse-read-moved",
   "평행이동한 타원의 중심과 초점",
   "평행이동하기 전의 초점을 구한 다음 같은 만큼 옮깁니다.",
-  shiftedRows(0, 8),
+  () => shiftedRows(0, 8),
   (v) => centerView(0, v, (t) => conicText(v, t)),
 );
 const ellipseReadGeneral = ellipse(
   "geo-ellipse-read-general",
   "이차방정식으로 주어진 타원의 중심과 초점",
   "x와 y에 대한 완전제곱식을 각각 만들어 우변을 1로 고칩니다.",
-  generalRows(0, 2),
+  () => generalRows(0, 2),
   (v) => centerView(0, v, (t) => generalConic(spreadConic(v), t)),
 );
 
@@ -767,9 +790,10 @@ const hyperbolaFoci = hyperbola(
   "geo-hyperbola-foci",
   "쌍곡선의 초점의 좌표",
   "두 분모의 합이 초점까지의 거리의 제곱입니다. 우변이 1이면 x축, -1이면 y축 위에 초점이 있습니다.",
-  rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
-    thin(isWhole(a + b) ? 1 : 16, k, a, b),
-  ),
+  () =>
+    rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
+      thin(isWhole(a + b) ? 1 : 16, k, a, b),
+    ),
   ([k, a, b]) =>
     fociView(
       "다음 쌍곡선의 초점의 좌표를 구하시오.",
@@ -785,9 +809,10 @@ const hyperbolaVertices = hyperbola(
   "geo-hyperbola-vertices",
   "쌍곡선의 꼭짓점과 주축의 길이",
   "두 꼭짓점 사이의 거리가 주축의 길이입니다.",
-  rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
-    thin(isWhole(k === 1 ? a : b) ? 4 : 40, k, a, b),
-  ),
+  () =>
+    rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
+      thin(isWhole(k === 1 ? a : b) ? 4 : 40, k, a, b),
+    ),
   ([k, a, b]) => {
     const w = k === 1 ? a : b;
     return view(
@@ -830,9 +855,10 @@ const hyperbolaAsymptotes = hyperbola(
   "geo-hyperbola-asymptotes",
   "쌍곡선의 점근선의 방정식",
   "우변을 0으로 바꾼 식을 y에 대하여 풉니다.",
-  rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
-    thin(isWhole(a) && isWhole(b) ? 1 : isWhole(a * b) ? 3 : 24, k, a, b),
-  ),
+  () =>
+    rowsOf([[1, 2], UNDER, UNDER], ([k, a, b]) =>
+      thin(isWhole(a) && isWhole(b) ? 1 : isWhole(a * b) ? 3 : 24, k, a, b),
+    ),
   ([k, a, b]) =>
     view(
       "다음 쌍곡선의 점근선의 방정식을 구하시오.",
@@ -852,16 +878,17 @@ const hyperbolaCoefficients = hyperbola(
   "우변이 1 또는 -1이 아닌 쌍곡선의 초점",
   "양변을 우변의 수의 절댓값으로 나누어 우변을 1 또는 -1로 만듭니다.",
   // [m, n, N]: mx² − ny² = N
-  rowsOf(
-    [range(1, 25), range(1, 25), nonzero(144)],
-    ([m, n, N]) =>
-      Math.abs(N) > 1 &&
-      N % m === 0 &&
-      N % n === 0 &&
-      coprime(m, n) &&
-      Math.abs(N) / Math.min(m, n) <= 100 &&
-      thin(isWhole(Math.abs(N / m) + Math.abs(N / n)) ? 1 : 12, m, n, N),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 25), range(1, 25), nonzero(144)],
+      ([m, n, N]) =>
+        Math.abs(N) > 1 &&
+        N % m === 0 &&
+        N % n === 0 &&
+        coprime(m, n) &&
+        Math.abs(N) / Math.min(m, n) <= 100 &&
+        thin(isWhole(Math.abs(N / m) + Math.abs(N / n)) ? 1 : 12, m, n, N),
+    ),
   ([m, n, N]) =>
     fociView(
       "다음 쌍곡선의 초점의 좌표를 구하시오.",
@@ -876,10 +903,11 @@ const hyperbolaDifference = hyperbola(
   "geo-hyperbola-from-difference",
   "초점과 거리의 차로 쌍곡선의 방정식 구하기",
   "거리의 차가 주축의 길이 2a이고, b²=c²-a²입니다.",
-  rowsOf(
-    [[0, 1], range(2, 100), range(1, 9)],
-    ([s, w, a]) => w > a * a && thin(isWhole(w) ? 1 : 7, s, w, a),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(2, 100), range(1, 9)],
+      ([s, w, a]) => w > a * a && thin(isWhole(w) ? 1 : 7, s, w, a),
+    ),
   ([s, w, a]) => {
     const curve = hyperbolaOf(s, w, a);
     return view(
@@ -914,11 +942,12 @@ const hyperbolaAsymptoteFocus = hyperbola(
   "점근선과 초점으로 쌍곡선의 방정식 구하기",
   "점근선의 기울기로 a와 b의 비를, 초점으로 a²+b²의 값을 구합니다.",
   // [방향, 점근선, 배수]: a² = m²k, b² = n²k
-  rowsOf([[0, 1], range(0, 10), range(1, 40)], ([s, i, k]) => {
-    const [n, m] = SLOPE[i];
-    const w = k * (n * n + m * m);
-    return w <= 200 && thin(isWhole(w) ? 1 : 2, s, i, k);
-  }),
+  () =>
+    rowsOf([[0, 1], range(0, 10), range(1, 40)], ([s, i, k]) => {
+      const [n, m] = SLOPE[i];
+      const w = k * (n * n + m * m);
+      return w <= 200 && thin(isWhole(w) ? 1 : 2, s, i, k);
+    }),
   ([s, i, k]) => {
     const [n, m] = SLOPE[i];
     const curve = [s ? 2 : 1, m * m * k, n * n * k, 0, 0];
@@ -941,20 +970,21 @@ const hyperbolaAsymptotePoint = hyperbola(
   "점근선과 지나는 점으로 쌍곡선의 방정식 구하기",
   "점근선의 기울기로 a와 b의 비를 정하고 점의 좌표를 대입합니다.",
   // [점근선, x, y]
-  rowsOf([range(0, 8), r(9), r(9)], ([i, x, y]) => {
-    const [n, m] = SLOPE[i];
-    const d = n * n * x * x - m * m * y * y;
-    // x²/(d/n²) − y²/(d/m²) = 1 의 분모가 자연수가 되는 것만.
-    return (
-      x !== 0 &&
-      y !== 0 &&
-      d !== 0 &&
-      d % (n * n) === 0 &&
-      d % (m * m) === 0 &&
-      Math.abs(d) <= 150 * Math.min(n * n, m * m) &&
-      thin(3, i, x, y)
-    );
-  }),
+  () =>
+    rowsOf([range(0, 8), r(9), r(9)], ([i, x, y]) => {
+      const [n, m] = SLOPE[i];
+      const d = n * n * x * x - m * m * y * y;
+      // x²/(d/n²) − y²/(d/m²) = 1 의 분모가 자연수가 되는 것만.
+      return (
+        x !== 0 &&
+        y !== 0 &&
+        d !== 0 &&
+        d % (n * n) === 0 &&
+        d % (m * m) === 0 &&
+        Math.abs(d) <= 150 * Math.min(n * n, m * m) &&
+        thin(3, i, x, y)
+      );
+    }),
   ([i, x, y]) => {
     const [n, m] = SLOPE[i];
     const d = n * n * x * x - m * m * y * y;
@@ -986,10 +1016,14 @@ const hyperbolaOther = hyperbola(
   "쌍곡선 위의 점에서 다른 초점까지의 거리",
   "두 초점까지의 거리의 차는 주축의 길이와 같습니다.",
   // [방향, a, B, PF]. 가까운 쪽 가지의 점만 되도록 PF 를 좁힌다.
-  rowsOf([[0, 1], range(1, 8), range(1, 60), range(1, 16)], ([s, a, B, d]) => {
-    const c = Math.sqrt(a * a + B);
-    return d > c - a && d < c + a - 1e-9 && thin(12, s, a, B, d);
-  }),
+  () =>
+    rowsOf(
+      [[0, 1], range(1, 8), range(1, 60), range(1, 16)],
+      ([s, a, B, d]) => {
+        const c = Math.sqrt(a * a + B);
+        return d > c - a && d < c + a - 1e-9 && thin(12, s, a, B, d);
+      },
+    ),
   ([s, a, B, d]) =>
     view(
       `다음 쌍곡선의 두 초점 ${F}, ${F2}과 쌍곡선 위의 점 ${P}에 대하여 $\\overline{\\mathrm{PF}}=${d}$일 때, $\\overline{\\mathrm{PF'}}$의 길이를 구하시오.`,
@@ -1008,9 +1042,10 @@ const hyperbolaRight = hyperbola(
   "geo-hyperbola-right-angle-area",
   "두 초점과 쌍곡선 위의 점이 만드는 직각삼각형의 넓이",
   "거리의 차와 피타고라스 정리로 두 거리의 곱을 구합니다.",
-  rowsOf([[0, 1], UNDER, range(1, 50)], ([s, A, B]) =>
-    thin(isWhole(A) ? 4 : 14, s, A, B),
-  ),
+  () =>
+    rowsOf([[0, 1], UNDER, range(1, 50)], ([s, A, B]) =>
+      thin(isWhole(A) ? 4 : 14, s, A, B),
+    ),
   ([s, A, B]) =>
     view(
       `다음 쌍곡선의 두 초점 ${F}, ${F2}과 쌍곡선 위의 점 ${P}에 대하여 ${ANGLE}일 때, 삼각형 $\\mathrm{PFF'}$의 넓이를 구하시오.`,
@@ -1027,37 +1062,39 @@ const hyperbolaMove = hyperbola(
   "geo-hyperbola-translate",
   "쌍곡선의 평행이동",
   "x축의 방향으로 a만큼, y축의 방향으로 b만큼 평행이동하면 x 대신 x-a, y 대신 y-b를 대입합니다.",
-  rowsOf(
-    [[1, 2], SQUARES.slice(0, 7), range(1, 20), nonzero(5), nonzero(5)],
-    (v) => thin(32, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[1, 2], SQUARES.slice(0, 7), range(1, 20), nonzero(5), nonzero(5)],
+      (v) => thin(32, ...v),
+    ),
   (v) => translateView(1, v),
 );
 const hyperbolaReadMoved = hyperbola(
   "geo-hyperbola-read-moved",
   "평행이동한 쌍곡선의 중심과 초점",
   "평행이동하기 전의 초점을 구한 다음 같은 만큼 옮깁니다.",
-  shiftedRows(1, 14),
+  () => shiftedRows(1, 14),
   (v) => centerView(1, v, (t) => conicText(v, t)),
 );
 const hyperbolaReadGeneral = hyperbola(
   "geo-hyperbola-read-general",
   "이차방정식으로 주어진 쌍곡선의 중심과 초점",
   "x와 y에 대한 완전제곱식을 각각 만들어 우변을 1 또는 -1로 고칩니다.",
-  generalRows(1, 3),
+  () => generalRows(1, 3),
   (v) => centerView(1, v, (t) => generalConic(spreadConic(v), t)),
 );
 const hyperbolaMovedAsymptotes = hyperbola(
   "geo-hyperbola-moved-asymptotes",
   "평행이동한 쌍곡선의 점근선의 방정식",
   "평행이동하기 전의 점근선을 같은 만큼 옮깁니다. 두 점근선은 중심에서 만납니다.",
-  rowsOf([[1, 2], [1, 4, 9, 16, 25], [1, 4, 9, 16, 25], r(4), r(4)], (v) => {
-    const m = Math.sqrt(v[2] / v[1]);
-    return (
-      (v[3] !== 0 || v[4] !== 0) &&
-      thin(Number.isInteger(m * v[3]) ? 2 : 20, ...v)
-    );
-  }),
+  () =>
+    rowsOf([[1, 2], [1, 4, 9, 16, 25], [1, 4, 9, 16, 25], r(4), r(4)], (v) => {
+      const m = Math.sqrt(v[2] / v[1]);
+      return (
+        (v[3] !== 0 || v[4] !== 0) &&
+        thin(Number.isInteger(m * v[3]) ? 2 : 20, ...v)
+      );
+    }),
   (v) => {
     const [k, A, B, p, q] = v;
     const [a, b] = [Math.sqrt(A), Math.sqrt(B)];

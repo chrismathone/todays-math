@@ -123,6 +123,30 @@ describe("measureFlowInfo", () => {
         expect(cut.y > top && cut.y < bottom).toBe(false);
   });
 
+  it("안내문 상자는 줄 사이에서만 자르고, 위아래 테두리는 첫 줄 · 끝 줄에 붙어 다닌다", () => {
+    const info = measureFlowInfo(
+      mount(`
+<div data-measure-idx="0" data-top="0" data-h="200">
+  <p data-english-extract-prompt data-top="0" data-h="20"></p>
+  <div data-english-extract-passage>
+    <div data-english-notice data-top="30" data-h="100">
+      <p data-lines="40-56"></p>
+      <p data-lines="60-76,80-96"></p>
+      <p data-lines="100-116"></p>
+    </div>
+    <p data-lines="140-156"></p>
+  </div>
+  <ol data-english-extract-options="lines"><li data-top="170" data-h="20"></li></ol>
+</div>`),
+    )!;
+    const cuts = info.cuts.map((cut) => cut.y);
+    // 상자 안은 줄 사이 셋 — 끝 줄 밑(116)과 아래 테두리(130) 사이에는 선이 없다
+    expect(cuts.filter((y) => y > 30 && y < 130)).toEqual([58, 78, 98]);
+    expect(cuts).toContain(25);
+    expect(cuts).toContain(135);
+    expect(info.lines).toBe(4 + 1 + 1);
+  });
+
   it("보기 사이는 자를 수 있다 — 두 줄짜리 보기 ② 도 한 개로 센다", () => {
     const info = measureFlowInfo(mount(ITEM))!;
     const optionCuts = info.cuts.filter((c) => c.y > 490);

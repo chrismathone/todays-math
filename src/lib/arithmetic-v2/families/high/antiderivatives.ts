@@ -117,24 +117,25 @@ const powers = method(
   "calc2-integral-power",
   "지수가 정수나 유리수인 함수의 부정적분",
   "근호와 분수를 거듭제곱으로 고쳐 적분합니다.",
-  range(0, 7).flatMap((i) =>
-    range(i + 1, 10).flatMap((j) =>
-      nonzero(4).flatMap((a) =>
-        nonzero(4)
-          .filter(
-            (b) =>
-              thin(8, i, j, a, b) &&
-              // 분모가 다른 근호 둘은 함께 두지 않는다.
-              !(
-                EXPONENTS[i][1] > 1 &&
-                EXPONENTS[j][1] > 1 &&
-                EXPONENTS[i][1] !== EXPONENTS[j][1]
-              ),
-          )
-          .map((b) => [i, j, a, b]),
+  () =>
+    range(0, 7).flatMap((i) =>
+      range(i + 1, 10).flatMap((j) =>
+        nonzero(4).flatMap((a) =>
+          nonzero(4)
+            .filter(
+              (b) =>
+                thin(8, i, j, a, b) &&
+                // 분모가 다른 근호 둘은 함께 두지 않는다.
+                !(
+                  EXPONENTS[i][1] > 1 &&
+                  EXPONENTS[j][1] > 1 &&
+                  EXPONENTS[i][1] !== EXPONENTS[j][1]
+                ),
+            )
+            .map((b) => [i, j, a, b]),
+        ),
       ),
     ),
-  ),
   ([i, j, a, b]) => {
     const positive = EXPONENTS[i][1] === 2 || EXPONENTS[j][1] === 2;
     return primitiveView(
@@ -154,7 +155,7 @@ const expanded = method(
   "calc2-integral-expand",
   "식을 고쳐서 구하는 부정적분",
   "나누거나 전개해 항마다 적분할 수 있는 꼴로 만듭니다.",
-  [
+  () => [
     ...range(-5, 5).flatMap((a) =>
       nonzero(4)
         .filter((b) => thin(1, 0, a, b))
@@ -212,7 +213,7 @@ const exponentials = method(
   "calc2-integral-exponential",
   "지수함수의 부정적분",
   "밑이 e가 아니면 밑의 자연로그로 나눕니다.",
-  [
+  () => [
     ...nonzero(5).flatMap((a) =>
       nonzero(4).flatMap((b) =>
         [0, 1, 2].filter((n) => thin(3, 0, a, b, n)).map((n) => [0, a, b, n]),
@@ -267,17 +268,18 @@ const trigBasic = method(
   "calc2-integral-trig",
   "삼각함수의 부정적분",
   "미분해서 그 삼각함수가 되는 것을 찾습니다.",
-  range(0, 5).flatMap((i) =>
-    range(0, 5)
-      .filter((j) => (i < 2 && j > 1) || (i === 0 && j === 1))
-      .flatMap((j) =>
-        nonzero(4).flatMap((a) =>
-          nonzero(4)
-            .filter((b) => thin(i === 0 && j === 1 ? 1 : 4, i, j, a, b))
-            .map((b) => [i, j, a, b]),
+  () =>
+    range(0, 5).flatMap((i) =>
+      range(0, 5)
+        .filter((j) => (i < 2 && j > 1) || (i === 0 && j === 1))
+        .flatMap((j) =>
+          nonzero(4).flatMap((a) =>
+            nonzero(4)
+              .filter((b) => thin(i === 0 && j === 1 ? 1 : 4, i, j, a, b))
+              .map((b) => [i, j, a, b]),
+          ),
         ),
-      ),
-  ),
+    ),
   ([i, j, a, b]) =>
     primitiveView(
       [
@@ -292,7 +294,7 @@ const trigIdentity = method(
   "calc2-integral-trig-identity",
   "삼각함수 사이의 관계를 이용한 부정적분",
   "삼각함수 사이의 관계나 덧셈정리로 적분할 수 있는 꼴을 만듭니다.",
-  range(0, 10).flatMap((mode) => nonzero(3).map((k) => [mode, k])),
+  () => range(0, 10).flatMap((mode) => nonzero(3).map((k) => [mode, k])),
   ([mode, k]) => {
     const [S2, K2] = [sin(X, 2), cos(X, 2)];
     const twice = sin(mul(2, X));
@@ -345,7 +347,7 @@ const linear = method(
   "calc2-integral-linear",
   "일차식을 치환하는 부정적분",
   "일차항의 계수로 나누는 것을 빠뜨리지 않습니다.",
-  [
+  () => [
     ...[2, 3, 4, 5, -1, -2].flatMap((a) =>
       nonzero(3).flatMap((b) =>
         [3, 4, 5]
@@ -412,7 +414,7 @@ const byPower = method(
   "calc2-integral-substitution-power",
   "거듭제곱이나 근호 안의 식을 치환하는 부정적분",
   "치환할 식의 도함수가 곱해져 있는지 살핍니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 6].flatMap((k) =>
       nonzero(3).flatMap((c) =>
         [2, 3, 4, 5]
@@ -511,7 +513,7 @@ const byShift = method(
   "calc2-integral-substitution-shift",
   "남은 식까지 고쳐 쓰는 치환적분",
   "치환한 뒤 남은 문자도 새 문자로 고칩니다.",
-  [
+  () => [
     ...[0, 1].flatMap((mode) =>
       [1, 2, 3, -1].flatMap((k) => [1, 2, 3, 4, 5].map((a) => [mode, k, a, 0])),
     ),
@@ -533,7 +535,7 @@ const byExpLog = method(
   "calc2-integral-substitution-exp-log",
   "지수함수나 로그함수를 치환하는 부정적분",
   "치환할 식의 도함수가 곱해져 있는지 살핍니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((k) =>
       [1, 2, 3, -1, -2].filter((c) => thin(1, 0, k, c)).map((c) => [0, k, c]),
     ),
@@ -577,7 +579,7 @@ const byTrig = method(
   "calc2-integral-substitution-trig",
   "삼각함수를 치환하는 부정적분",
   "사인의 도함수는 코사인이고, 코사인의 도함수는 사인에 음의 부호를 붙인 것입니다.",
-  [
+  () => [
     ...[0, 1, 6, 7].flatMap((mode) =>
       [1, 2, 3, 4, -1].flatMap((k) =>
         [2, 3, 4].filter((n) => thin(1, mode, k, n)).map((n) => [mode, k, n]),
@@ -621,7 +623,7 @@ const byQuotient = method(
   "calc2-integral-log-derivative",
   "분자가 분모의 도함수인 부정적분",
   "분모의 절댓값을 진수로 하는 자연로그가 됩니다.",
-  [
+  () => [
     ...[1, 2, 3, -1].flatMap((k) =>
       range(-3, 3).flatMap((b) =>
         [1, 2, 3, 4, 5]
@@ -761,7 +763,7 @@ const byParts = method(
   "calc2-integral-parts",
   "부분적분법으로 구하는 부정적분",
   "미분하면 간단해지는 쪽을 먼저 정합니다.",
-  [
+  () => [
     ...[2, 3, -1, -2, 4].flatMap((a) => range(-2, 3).map((b) => [0, a, b])),
     ...[1, 2].flatMap((mode) =>
       [1, 2, 3, 4].flatMap((a) => range(-2, 2).map((b) => [mode, a, b])),
@@ -820,7 +822,7 @@ const byPartsTwice = method(
   "calc2-integral-parts-twice",
   "부분적분법을 두 번 쓰는 부정적분",
   "한 번 쓴 뒤 남은 적분에 다시 부분적분법을 씁니다.",
-  [
+  () => [
     ...[1, 2, 3, -1].flatMap((a) =>
       range(-3, 4)
         .filter((b) => coprime(a, b) && b !== 2 * a && thin(1, a, b))
@@ -837,7 +839,7 @@ const fromDerivative = method(
   "calc2-integral-condition",
   "도함수와 함숫값으로 함수 구하기",
   "부정적분을 구한 뒤 주어진 함숫값으로 적분상수를 정합니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((a) =>
       [1, 2, -1, -3].flatMap((b) =>
         [0, 1, 2, 5]

@@ -101,6 +101,26 @@ const color = (value: string) => {
           .join("")
     : undefined;
 };
+type Span = { y: number; h: number };
+/**
+ * 이어 싣기로 잘린 조각의 창(`PieceClip` — `[data-flow-piece]` 바로 아래 상자). 조각이 아니면 undefined.
+ * 문항은 조각마다 통째로 그려지고 창이 나머지를 가린다 — 창 밖을 실으면 같은 글이 조각 수만큼 되풀이된다.
+ */
+const pieceWindow = (el: Element) =>
+  el.closest("[data-flow-piece]")?.firstElementChild?.getBoundingClientRect();
+/** 한 줄 · 수식 · 그림이 창에 보이나 — 자르는 선은 글줄 사이라 가운데만 보면 된다. */
+const inWindow = (rect: DOMRect, window: DOMRect | undefined) => {
+  if (!window) return true;
+  const middle = rect.y + rect.height / 2;
+  return middle >= window.top && middle <= window.bottom;
+};
+/** 도형을 창까지만 남긴다 — 얇은 줄은 절반 넘게 보일 때만. */
+const cutToWindow = <T extends Span>(bounds: T, window: Span | undefined) => {
+  if (!window) return bounds;
+  const y = Math.max(bounds.y, window.y);
+  const h = Math.min(bounds.y + bounds.h, window.y + window.h) - y;
+  return h > Math.min(0.5, bounds.h / 2) ? { ...bounds, y, h } : undefined;
+};
 const fontName = (value: string) =>
   value.split(",")[0].trim().replace(/["']/g, "");
 async function png(
@@ -230,8 +250,14 @@ export async function collectHwpxLayout(
         const rect = el.getBoundingClientRect(),
           s = getComputedStyle(el),
           background = color(s.backgroundColor);
+        const pieceRect = pieceWindow(el);
+        const shown = pieceRect && box(pieceRect);
+        const decorate = (bounds: Omit<HwpxObject, "type">) => {
+          const cut = cutToWindow(bounds, shown);
+          if (cut) decorations.push({ type: "rect", ...cut });
+        };
         if (background && el !== page && !coversPage(rect))
-          decorations.push({ type: "rect", ...box(rect), color: background });
+          decorate({ ...box(rect), color: background });
         if (s.backgroundImage.includes("linear-gradient")) {
           const gridInk = color(
             s.backgroundImage.match(/rgba?\([^)]+\)/)?.[0] ??
@@ -248,8 +274,7 @@ export async function collectHwpxLayout(
             y < bounds.h;
             y += stepY
           )
-            decorations.push({
-              type: "rect",
+            decorate({
               x: bounds.x,
               y: bounds.y + y,
               w: bounds.w,
@@ -258,8 +283,7 @@ export async function collectHwpxLayout(
             });
           if (s.backgroundImage.includes("90deg"))
             for (let x = 0; x < bounds.w; x += stepX)
-              decorations.push({
-                type: "rect",
+              decorate({
                 x: bounds.x + x,
                 y: bounds.y,
                 w: 0.7,
@@ -286,15 +310,14 @@ export async function collectHwpxLayout(
               length = horizontal ? bounds.w : bounds.h;
             const dash = thickness * (borderStyle === "dotted" ? 1 : 3);
             for (let pos = 0; pos < length; pos += dash * 2)
-              decorations.push({
-                type: "rect",
+              decorate({
                 ...bounds,
                 ...(horizontal
                   ? { x: bounds.x + pos, w: Math.min(dash, length - pos) }
                   : { y: bounds.y + pos, h: Math.min(dash, length - pos) }),
                 color: ink,
               });
-          } else decorations.push({ type: "rect", ...bounds, color: ink });
+          } else decorate({ ...bounds, color: ink });
         }
       }
       for (const el of page.querySelectorAll<HTMLElement | SVGSVGElement>(
@@ -303,6 +326,7 @@ export async function collectHwpxLayout(
         if (!visible(el)) continue;
         if (el.parentElement?.closest(".katex, svg")) continue;
         let rect = el.getBoundingClientRect();
+        if (!inWindow(rect, pieceWindow(el))) continue;
         if (el.classList.contains("katex")) {
           // 좁은 칸에서 KaTeX 가 줄바꿈되면 외곽 상자의 x 는 **둘째 줄의 왼쪽 끝**이라 writer 가 수식을
           // 앞말보다 앞에 세웠다(3열 〈보기〉: «$y=3x^2$ (가)»). 기준선은 아래에서 첫 줄(첫 strut)로
@@ -364,7 +388,8 @@ export async function collectHwpxLayout(
         )
           continue;
         const range = document.createRange(),
-          style = styleFor(parent);
+          style = styleFor(parent),
+          shown = pieceWindow(parent);
         let start = -1,
           end = 0,
           lineTop = 0;
@@ -383,7 +408,7 @@ export async function collectHwpxLayout(
                   : /\s+/g,
                 " ",
               );
-          if (value.trim() && rect.width > 0)
+          if (value.trim() && rect.width > 0 && inWindow(rect, shown))
             contents.push({
               type: "text",
               ...box(rect),

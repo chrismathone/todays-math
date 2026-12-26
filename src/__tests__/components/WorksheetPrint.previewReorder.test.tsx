@@ -305,9 +305,14 @@ describe("미리보기에서 끌어 옮기기 — 서식 설정 탭(onMove 없�
     drag(buttons[0], [100, 100], [500, 250]);
     expect(document.querySelector("[data-reorder-dragging]")).toBeNull();
     expect(dropMark()).toBeNull();
-    expect(
-      screen.getByText("옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요."),
-    ).toBeInTheDocument();
+    const hint = screen.getByText(
+      "옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요.",
+    );
+    expect(hint).toBeInTheDocument();
+    // «미리보기 · A4 · …»와 안내가 한 줄에(원장님 2026-12-26 «이거 1행으로 해서 행절약»)
+    expect(hint.closest("[data-paper-strip-head]")).toHaveTextContent(
+      /미리보기 · A4 · 1단 · 4문항 · 2쪽/,
+    );
   });
 
   it("탭을 닫으면 끌 수 있던 단추를 되돌린다", () => {

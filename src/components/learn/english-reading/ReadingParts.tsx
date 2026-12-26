@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
+import { NoticeBox } from "@/components/notice-box/NoticeBox";
 import type {
   EnglishReadingStudentQuestion,
   EnglishReadingStudentView,
@@ -70,30 +71,44 @@ function Prompt({ parts }: { parts: NonNullable<Shown["prompt"]> }) {
   );
 }
 
-/** 보일 지문 — 은행 지문은 서버가 밑줄을 가른 조각과 도표가 같이 온다 */
+/** 보일 지문 — 은행 지문은 서버가 밑줄을 가른 조각과 도표가, 안내문은 상자에 그릴 줄이 같이 온다 */
 export type ShownPassage = Pick<
   EnglishReadingStudentView["sets"][number]["bundles"][number],
-  "passage" | "marked" | "figure"
+  "passage" | "marked" | "figure" | "notice"
 >;
 
-function PassageText({ passage, marked: parts, figure }: ShownPassage) {
+type Parts = NonNullable<ShownPassage["marked"]>;
+const drawParts = (parts: Parts) =>
+  parts.map((part, order) =>
+    part.underline ? (
+      <u key={order}>{part.text}</u>
+    ) : (
+      <span key={order}>{marked(part.text)}</span>
+    ),
+  );
+const drawn = (parts: Parts) => (parts.length ? drawParts(parts) : null);
+
+function PassageText({ passage, marked: parts, figure, notice }: ShownPassage) {
   return (
     <>
       {figure ? (
         // eslint-disable-next-line @next/next/no-img-element -- 지문에 딸린 도표(SVG 데이터 주소)다. 최적화 길을 타지 않는다
         <img className={s.figure} src={svgDataUrl(figure)} alt="도표" />
       ) : null}
-      <p className={s.passageText}>
-        {parts
-          ? parts.map((part, order) =>
-              part.underline ? (
-                <u key={order}>{part.text}</u>
-              ) : (
-                <span key={order}>{marked(part.text)}</span>
-              ),
-            )
-          : passage}
-      </p>
+      {notice ? (
+        <div className={s.passageText}>
+          <NoticeBox
+            lines={notice.lines.map((line) => ({
+              ...line,
+              name: drawn(line.name),
+              text: drawn(line.text),
+            }))}
+            after={drawn(notice.after)}
+          />
+        </div>
+      ) : (
+        <p className={s.passageText}>{parts ? drawParts(parts) : passage}</p>
+      )}
     </>
   );
 }

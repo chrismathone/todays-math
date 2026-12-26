@@ -102,6 +102,26 @@ describe("지면 띠", () => {
     expect(within(strip).getByTestId("paper-2")).toBeVisible();
   });
 
+  it("머리글을 주면 안내와 한 줄에 나란히 놓고, 안내는 쪽 단추의 풀이에도 남긴다", () => {
+    const hint = "옆으로 넘겨 봅니다.";
+    const { rerender } = render(
+      <PaperStrip pages={[page(1)]} heading="미리보기 · 1쪽" hint={hint} />,
+    );
+    const heading = screen.getByText("미리보기 · 1쪽");
+    const row = heading.closest("[data-paper-strip-head]")!;
+    expect(row).toContainElement(screen.getByText(hint));
+    // 폭이 모자라 안내가 숨어도 쪽 단추가 이름과 안내를 같이 갖는다
+    const enlarge = screen.getByRole("button", { name: "1쪽 확대" });
+    expect(enlarge).toHaveAccessibleDescription(hint);
+    // 머리글이 없는 띠는 지금 그대로 — 안내 한 줄뿐이다
+    rerender(<PaperStrip pages={[page(1)]} hint={hint} />);
+    expect(document.querySelector("[data-paper-strip-head]")).toBeNull();
+    expect(screen.getByText(hint).tagName).toBe("P");
+    expect(
+      screen.getByRole("button", { name: "1쪽 확대" }),
+    ).not.toHaveAttribute("title");
+  });
+
   it("배율을 CSS 변수로 내려 준다 — 부르는 쪽이 이름을 더할 수 있다(개념 백지의 지면이 읽는 이름)", () => {
     render(
       <PaperStrip pages={[page(1)]} hint="" scaleVars={["--cb-paper-scale"]} />,

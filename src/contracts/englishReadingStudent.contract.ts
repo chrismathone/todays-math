@@ -49,6 +49,10 @@ export type EnglishReadingStudentQuestion = z.infer<
   typeof englishReadingStudentQuestionSchema
 >;
 
+const passagePartsSchema = z.array(
+  z.strictObject({ text: z.string(), underline: z.boolean() }),
+);
+
 export const englishReadingStudentBundleSchema = z.strictObject({
   /** 푸는 차례(0부터) — 과제 전체에서 센다 */
   step: z.number().int().min(0),
@@ -59,9 +63,24 @@ export const englishReadingStudentBundleSchema = z.strictObject({
   /** 원 지문 — 독해 묶음에 닿았을 때만 */
   passage: z.string().nullable(),
   /** 은행 지문의 밑줄 — `passage` 를 조각으로 가른 것. 세트의 지문에는 없다 */
-  marked: z
-    .array(z.strictObject({ text: z.string(), underline: z.boolean() }))
-    .min(1)
+  marked: passagePartsSchema.min(1).optional(),
+  /** 지문이 안내문이면 상자에 그릴 줄 — `passage` 를 가른 것(`lib/english/notice.ts`) */
+  notice: z
+    .strictObject({
+      lines: z
+        .array(
+          z.strictObject({
+            kind: z.enum(["title", "text", "item", "sub", "heading"]),
+            mark: z.string(),
+            name: passagePartsSchema,
+            text: passagePartsSchema,
+            paragraph: z.number().int().min(0),
+          }),
+        )
+        .min(1),
+      /** 상자 밖에 두는 끝 문단(낱말 뜻) */
+      after: passagePartsSchema,
+    })
     .optional(),
   /** 은행 지문의 도표 그림(SVG) */
   figure: z.string().min(1).max(200_000).optional(),

@@ -12,7 +12,7 @@ import {
   shown,
 } from "./algebraShared";
 import { baseText, root } from "./exponent";
-import { defineHigh, nonzero, range, tuples } from "./core";
+import { defineHigh, nonzero, range, tuples, once } from "./core";
 import {
   agreesOnLine,
   intersect,
@@ -50,31 +50,32 @@ const logDefinition = defineHigh({
   title: "로그의 정의로 미지수 구하기",
   description: "로그를 지수로 고쳐 진수나 밑을 구합니다.",
   // [0, c, i, n, d] = log_(cⁱ) x = n/d · [1, c, j, n, d] = log_x cʲ = n/d
-  domain: tuples(
-    [2, 3, 5, 6, 7, 10].flatMap((c) =>
-      nonzero(4).flatMap((i) =>
-        nonzero(4).flatMap((n) =>
-          [1, 2, 3].flatMap((d) => {
-            if (!coprime(n, d) || c ** Math.abs(i) > 1000) return [];
-            // 정의를 한 번 읽으면 끝나는 것(값이 1)은 뺀다.
-            if (n === d) return [];
-            const rows: number[][] = [];
-            const x = (i * n) / d;
-            if (
-              Number.isInteger(x) &&
-              c ** Math.abs(x) <= 1000 &&
-              c ** Math.abs(i) <= 100
-            )
-              rows.push([0, c, i, n, d]);
-            const b = (i * d) / n;
-            if (Number.isInteger(b) && c ** Math.abs(b) <= 125)
-              rows.push([1, c, i, n, d]);
-            return rows;
-          }),
+  domain: () =>
+    tuples(
+      [2, 3, 5, 6, 7, 10].flatMap((c) =>
+        nonzero(4).flatMap((i) =>
+          nonzero(4).flatMap((n) =>
+            [1, 2, 3].flatMap((d) => {
+              if (!coprime(n, d) || c ** Math.abs(i) > 1000) return [];
+              // 정의를 한 번 읽으면 끝나는 것(값이 1)은 뺀다.
+              if (n === d) return [];
+              const rows: number[][] = [];
+              const x = (i * n) / d;
+              if (
+                Number.isInteger(x) &&
+                c ** Math.abs(x) <= 1000 &&
+                c ** Math.abs(i) <= 100
+              )
+                rows.push([0, c, i, n, d]);
+              const b = (i * d) / n;
+              if (Number.isInteger(b) && c ** Math.abs(b) <= 125)
+                rows.push([1, c, i, n, d]);
+              return rows;
+            }),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, c, i, n, d]) =>
     both((t) => {
       const known = powerText(c, i, 1, t);
@@ -105,29 +106,30 @@ const logValue = defineHigh({
   title: "로그의 값",
   description: "밑과 진수를 같은 수의 거듭제곱으로 나타냅니다.",
   // log_(c^(i/s)) c^(j/r)
-  domain: tuples(
-    [2, 3, 5, 6, 7].flatMap((c) =>
-      nonzero(4).flatMap((i) =>
-        [1, 2].flatMap((s) =>
-          nonzero(6).flatMap((j) =>
-            [1, 2, 3]
-              .filter(
-                (r) =>
-                  coprime(i, s) &&
-                  coprime(j, r) &&
-                  c ** Math.abs(i) <= 36 &&
-                  c ** Math.abs(j) <= 256 &&
-                  (s === 1 || i > 0) &&
-                  !(i === j && s === r) &&
-                  // 근호가 두 곳에 있는 것과 싱거운 것은 줄인다.
-                  (s === 1 || r === 1 || oneIn(3, c, i, j, r)),
-              )
-              .map((r) => [c, i, s, j, r]),
+  domain: () =>
+    tuples(
+      [2, 3, 5, 6, 7].flatMap((c) =>
+        nonzero(4).flatMap((i) =>
+          [1, 2].flatMap((s) =>
+            nonzero(6).flatMap((j) =>
+              [1, 2, 3]
+                .filter(
+                  (r) =>
+                    coprime(i, s) &&
+                    coprime(j, r) &&
+                    c ** Math.abs(i) <= 36 &&
+                    c ** Math.abs(j) <= 256 &&
+                    (s === 1 || i > 0) &&
+                    !(i === j && s === r) &&
+                    // 근호가 두 곳에 있는 것과 싱거운 것은 줄인다.
+                    (s === 1 || r === 1 || oneIn(3, c, i, j, r)),
+                )
+                .map((r) => [c, i, s, j, r]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([c, i, s, j, r]) =>
     both(
       (t) =>
@@ -147,29 +149,30 @@ const logDomain = defineHigh({
   title: "로그가 정의될 조건",
   description: "밑은 1이 아닌 양수, 진수는 양수입니다.",
   // [0, c, p, q] = log_c (x−p)(x−q) · [1, a, p, q] = log_(x−a) (x−p)(q−x) · [2, a, q, 0] = log_(x−a) (q−x)
-  domain: tuples([
-    ...[2, 3, 5].flatMap((c) =>
-      range(-6, 5).flatMap((p) =>
-        range(p + 1, 7)
-          .filter((r) => oneIn(3, c, p, r))
-          .map((r) => [0, c, p, r]),
+  domain: () =>
+    tuples([
+      ...[2, 3, 5].flatMap((c) =>
+        range(-6, 5).flatMap((p) =>
+          range(p + 1, 7)
+            .filter((r) => oneIn(3, c, p, r))
+            .map((r) => [0, c, p, r]),
+        ),
       ),
-    ),
-    ...range(-4, 5).flatMap((a) => [
-      ...range(-5, 5).flatMap((p) =>
-        range(p + 2, 8)
-          .filter(
-            (r) =>
-              r > a + 1 &&
-              r - p <= 7 &&
-              // 밑의 조건이 답을 바꾸는 것을 앞세운다.
-              (a > p || a + 1 > p || oneIn(5, a, p, r)),
-          )
-          .map((r) => [1, a, p, r]),
-      ),
-      ...range(a + 2, 9).map((r) => [2, a, r, 0]),
+      ...range(-4, 5).flatMap((a) => [
+        ...range(-5, 5).flatMap((p) =>
+          range(p + 2, 8)
+            .filter(
+              (r) =>
+                r > a + 1 &&
+                r - p <= 7 &&
+                // 밑의 조건이 답을 바꾸는 것을 앞세운다.
+                (a > p || a + 1 > p || oneIn(5, a, p, r)),
+            )
+            .map((r) => [1, a, p, r]),
+        ),
+        ...range(a + 2, 9).map((r) => [2, a, r, 0]),
+      ]),
     ]),
-  ]),
   prompt: ([mode, a, p, r]) =>
     both((t) => {
       const write = (b: string, x: string) =>
@@ -221,47 +224,54 @@ function lawExponent(b: number, terms: readonly number[]): number | null {
   const e = Math.round(Math.log(v) / Math.log(b));
   return Math.abs(v / b ** e - 1) < 1e-9 ? e : null;
 }
-const LAW_ROWS: number[][] = [2, 3, 5, 6, 10].flatMap((b) => {
-  const rows: number[][] = [];
-  const numbers = range(2, 100).filter((n) => !isPowerOf(n, b));
-  for (const [i, shape] of LAW_SHAPES.entries())
-    for (const x of numbers)
-      for (const y of numbers) {
-        if (x === y || (shape[0] === shape[1] && x > y)) continue;
-        if (shape[0] === 3 && x > 12) continue;
-        if (Math.abs(shape[0]) === 2 && x > 20) continue;
-        const terms = [twice(shape[0]), x, twice(shape[1]), y];
-        const e = lawExponent(b, terms);
-        if (e === null || e < -4 || !oneIn(2, b, i, x, y)) continue;
-        rows.push([b, ...terms]);
-      }
-  const small = numbers.filter((n) => n <= 60);
-  for (const x of small)
-    for (const y of small)
-      for (const z of small)
-        for (const shape of [
-          [1, 1, -1],
-          [1, -1, 1],
-          [1, 1, -2],
-          [2, 1, -1],
-          [1, -2, 1],
-        ]) {
-          if (x === y || y === z || x === z || !oneIn(9, b, x, y, z, shape[1]))
-            continue;
-          if (shape.some((k, i) => Math.abs(k) === 2 && [x, y, z][i] > 12))
-            continue;
-          const terms = [x, y, z].flatMap((n, i) => [twice(shape[i]), n]);
+const LAW_ROWS: () => number[][] = once(() =>
+  [2, 3, 5, 6, 10].flatMap((b) => {
+    const rows: number[][] = [];
+    const numbers = range(2, 100).filter((n) => !isPowerOf(n, b));
+    for (const [i, shape] of LAW_SHAPES.entries())
+      for (const x of numbers)
+        for (const y of numbers) {
+          if (x === y || (shape[0] === shape[1] && x > y)) continue;
+          if (shape[0] === 3 && x > 12) continue;
+          if (Math.abs(shape[0]) === 2 && x > 20) continue;
+          const terms = [twice(shape[0]), x, twice(shape[1]), y];
           const e = lawExponent(b, terms);
-          if (e !== null && e >= -4) rows.push([b, ...terms]);
+          if (e === null || e < -4 || !oneIn(2, b, i, x, y)) continue;
+          rows.push([b, ...terms]);
         }
-  return rows;
-});
+    const small = numbers.filter((n) => n <= 60);
+    for (const x of small)
+      for (const y of small)
+        for (const z of small)
+          for (const shape of [
+            [1, 1, -1],
+            [1, -1, 1],
+            [1, 1, -2],
+            [2, 1, -1],
+            [1, -2, 1],
+          ]) {
+            if (
+              x === y ||
+              y === z ||
+              x === z ||
+              !oneIn(9, b, x, y, z, shape[1])
+            )
+              continue;
+            if (shape.some((k, i) => Math.abs(k) === 2 && [x, y, z][i] > 12))
+              continue;
+            const terms = [x, y, z].flatMap((n, i) => [twice(shape[i]), n]);
+            const e = lawExponent(b, terms);
+            if (e !== null && e >= -4) rows.push([b, ...terms]);
+          }
+    return rows;
+  }),
+);
 const logLaws = defineHigh({
   ...base,
   id: "alg-log-laws",
   title: "로그의 성질을 이용한 계산",
   description: "계수를 진수의 지수로 옮기고 하나의 로그로 모읍니다.",
-  domain: tuples(LAW_ROWS),
+  domain: () => tuples(LAW_ROWS()),
   prompt: ([b, ...terms]) =>
     both((t) => {
       let out = "";
@@ -303,60 +313,61 @@ const baseChange = defineHigh({
   description: "밑을 같게 고치면 분자와 분모가 약분됩니다.",
   // [0, p, i, j, r, k, l] = log_(pⁱ) rʲ · log_(rᵏ) pˡ
   // [1, p, r, s, i, j, k] = log_p rⁱ · log_r sʲ · log_s pᵏ · [2, p, i, j, b, 0, 0] = log_b pⁱ / log_b pʲ
-  domain: tuples([
-    ...PRIMES.flatMap((p) =>
-      PRIMES.flatMap((r) =>
-        [1, 2, 3].flatMap((i) =>
-          [1, 2, 3].flatMap((j) =>
-            [1, 2, 3].flatMap((k) =>
-              [1, 2, 3, 4]
-                .filter(
-                  (l) =>
-                    p !== r &&
-                    [p ** i, r ** j, r ** k, p ** l].every((n) => n <= 81) &&
-                    j * l !== i * k &&
-                    oneIn(2, p, r, i, j, k, l),
-                )
-                .map((l) => [0, p, i, j, r, k, l]),
-            ),
-          ),
-        ),
-      ),
-    ),
-    ...PRIMES.flatMap((p) =>
-      PRIMES.flatMap((r) =>
-        PRIMES.flatMap((s) =>
+  domain: () =>
+    tuples([
+      ...PRIMES.flatMap((p) =>
+        PRIMES.flatMap((r) =>
           [1, 2, 3].flatMap((i) =>
             [1, 2, 3].flatMap((j) =>
-              [1, 2, 3, 4]
-                .filter(
-                  (k) =>
-                    new Set([p, r, s]).size === 3 &&
-                    [r ** i, s ** j, p ** k].every((n) => n <= 64) &&
-                    i * j * k > 1 &&
-                    oneIn(2, p, r, s, i, j, k),
-                )
-                .map((k) => [1, p, r, s, i, j, k]),
+              [1, 2, 3].flatMap((k) =>
+                [1, 2, 3, 4]
+                  .filter(
+                    (l) =>
+                      p !== r &&
+                      [p ** i, r ** j, r ** k, p ** l].every((n) => n <= 81) &&
+                      j * l !== i * k &&
+                      oneIn(2, p, r, i, j, k, l),
+                  )
+                  .map((l) => [0, p, i, j, r, k, l]),
+              ),
             ),
           ),
         ),
       ),
-    ),
-    ...PRIMES.flatMap((p) =>
-      range(1, 6).flatMap((i) =>
-        range(1, 4).flatMap((j) =>
-          PRIMES.filter(
-            (b) =>
-              b !== p &&
-              i !== j &&
-              p ** i <= 128 &&
-              p ** j <= 64 &&
-              oneIn(2, p, i, j, b),
-          ).map((b) => [2, p, i, j, b, 0, 0]),
+      ...PRIMES.flatMap((p) =>
+        PRIMES.flatMap((r) =>
+          PRIMES.flatMap((s) =>
+            [1, 2, 3].flatMap((i) =>
+              [1, 2, 3].flatMap((j) =>
+                [1, 2, 3, 4]
+                  .filter(
+                    (k) =>
+                      new Set([p, r, s]).size === 3 &&
+                      [r ** i, s ** j, p ** k].every((n) => n <= 64) &&
+                      i * j * k > 1 &&
+                      oneIn(2, p, r, s, i, j, k),
+                  )
+                  .map((k) => [1, p, r, s, i, j, k]),
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  ]),
+      ...PRIMES.flatMap((p) =>
+        range(1, 6).flatMap((i) =>
+          range(1, 4).flatMap((j) =>
+            PRIMES.filter(
+              (b) =>
+                b !== p &&
+                i !== j &&
+                p ** i <= 128 &&
+                p ** j <= 64 &&
+                oneIn(2, p, i, j, b),
+            ).map((b) => [2, p, i, j, b, 0, 0]),
+          ),
+        ),
+      ),
+    ]),
   prompt: ([mode, ...v]) =>
     both((t) => {
       const mul = t ? " \\times " : "×";
@@ -400,38 +411,40 @@ const logMixed = defineHigh({
   title: "밑이 다른 로그의 합과 곱",
   description: "밑의 지수를 앞으로 꺼내 같은 로그로 모읍니다.",
   // (log_p rᵃ ± log_(pᵐ) rᵇ)(log_r pᶜ ± log_(rⁿ) pᵈ)
-  domain: tuples(
-    [
-      [2, 3],
-      [3, 2],
-      [2, 5],
-      [5, 2],
-      [3, 5],
-      [2, 7],
-    ].flatMap(([p, r]) =>
-      [1, 2].flatMap((a) =>
-        [2, 3].flatMap((m) =>
-          [1, -1].flatMap((s) =>
-            [1, 2, 3].flatMap((b) =>
-              [1, 2, 3].flatMap((c) =>
-                [2, 3].flatMap((n) =>
-                  [1, -1].flatMap((u) =>
-                    [1, 2, 3]
-                      .filter(
-                        (d) =>
-                          [
-                            r ** a,
-                            p ** m,
-                            r ** b,
-                            p ** c,
-                            r ** n,
-                            p ** d,
-                          ].every((x) => x <= 32) &&
-                          a * m + s * b !== 0 &&
-                          c * n + u * d !== 0 &&
-                          oneIn(2, p, a, m, s, b, c, n, u, d),
-                      )
-                      .map((d) => [p, r, a, m, s, b, c, n, u, d]),
+  domain: () =>
+    tuples(
+      [
+        [2, 3],
+        [3, 2],
+        [2, 5],
+        [5, 2],
+        [3, 5],
+        [2, 7],
+      ].flatMap(([p, r]) =>
+        [1, 2].flatMap((a) =>
+          [2, 3].flatMap((m) =>
+            [1, -1].flatMap((s) =>
+              [1, 2, 3].flatMap((b) =>
+                [1, 2, 3].flatMap((c) =>
+                  [2, 3].flatMap((n) =>
+                    [1, -1].flatMap((u) =>
+                      [1, 2, 3]
+                        .filter(
+                          (d) =>
+                            [
+                              r ** a,
+                              p ** m,
+                              r ** b,
+                              p ** c,
+                              r ** n,
+                              p ** d,
+                            ].every((x) => x <= 32) &&
+                            a * m + s * b !== 0 &&
+                            c * n + u * d !== 0 &&
+                            oneIn(2, p, a, m, s, b, c, n, u, d),
+                        )
+                        .map((d) => [p, r, a, m, s, b, c, n, u, d]),
+                    ),
                   ),
                 ),
               ),
@@ -440,7 +453,6 @@ const logMixed = defineHigh({
         ),
       ),
     ),
-  ),
   prompt: ([p, r, a, m, s, b, c, n, u, d]) =>
     both((t) => {
       const pair = (x: string, sign: number, y: string) => {
@@ -472,50 +484,51 @@ const logInExponent = defineHigh({
   description: "밑과 로그의 밑을 같게 고칩니다.",
   // [0, c, i, j, k] = (cⁱ)^(log_(cʲ) k) · [1, c, m, k, 0] = c^(m log_c k)
   // [2, c, n, k, 0] = c^(n + log_c k) · [3, c, s, x, y] = c^(log_c x ± log_c y)
-  domain: tuples(
-    [2, 3, 5, 7].flatMap((c) => [
-      ...[1, 2, 3].flatMap((i) =>
-        [1, 2, 3].flatMap((j) =>
-          range(2, 27)
-            .filter((k) => {
-              const v = k ** (i / j);
-              return (
-                !(i === 1 && j === 1) &&
-                !(i === j && k > 7) &&
-                Math.abs(v - Math.round(v)) < 1e-9 &&
-                v <= 125 &&
-                c ** Math.max(i, j) <= 64 &&
-                k % c !== 0
-              );
-            })
-            .map((k) => [0, c, i, j, k]),
+  domain: () =>
+    tuples(
+      [2, 3, 5, 7].flatMap((c) => [
+        ...[1, 2, 3].flatMap((i) =>
+          [1, 2, 3].flatMap((j) =>
+            range(2, 27)
+              .filter((k) => {
+                const v = k ** (i / j);
+                return (
+                  !(i === 1 && j === 1) &&
+                  !(i === j && k > 7) &&
+                  Math.abs(v - Math.round(v)) < 1e-9 &&
+                  v <= 125 &&
+                  c ** Math.max(i, j) <= 64 &&
+                  k % c !== 0
+                );
+              })
+              .map((k) => [0, c, i, j, k]),
+          ),
         ),
-      ),
-      ...[-2, -1, 2, 3].flatMap((m) =>
-        [2, 3, 4, 5, 6, 7]
-          .filter((k) => k % c !== 0 && k ** Math.abs(m) <= 125)
-          .map((k) => [1, c, m, k, 0]),
-      ),
-      ...[1, 2, 3, -1].flatMap((n) =>
-        [2, 3, 5, 7, 11]
-          .filter((k) => k !== c && c ** Math.abs(n) * k <= 100)
-          .map((k) => [2, c, n, k, 0]),
-      ),
-      ...[1, -1].flatMap((s) =>
-        range(2, 12).flatMap((x) =>
-          range(2, 6)
-            .filter(
-              (y) =>
-                x !== y &&
-                // 진수가 밑의 거듭제곱이면 로그가 바로 정수가 된다.
-                ![x, y].some((n) => [c, c * c, c ** 3].includes(n)) &&
-                oneIn(3, c, s, x, y),
-            )
-            .map((y) => [3, c, s, x, y]),
+        ...[-2, -1, 2, 3].flatMap((m) =>
+          [2, 3, 4, 5, 6, 7]
+            .filter((k) => k % c !== 0 && k ** Math.abs(m) <= 125)
+            .map((k) => [1, c, m, k, 0]),
         ),
-      ),
-    ]),
-  ),
+        ...[1, 2, 3, -1].flatMap((n) =>
+          [2, 3, 5, 7, 11]
+            .filter((k) => k !== c && c ** Math.abs(n) * k <= 100)
+            .map((k) => [2, c, n, k, 0]),
+        ),
+        ...[1, -1].flatMap((s) =>
+          range(2, 12).flatMap((x) =>
+            range(2, 6)
+              .filter(
+                (y) =>
+                  x !== y &&
+                  // 진수가 밑의 거듭제곱이면 로그가 바로 정수가 된다.
+                  ![x, y].some((n) => [c, c * c, c ** 3].includes(n)) &&
+                  oneIn(3, c, s, x, y),
+              )
+              .map((y) => [3, c, s, x, y]),
+          ),
+        ),
+      ]),
+    ),
   prompt: ([mode, c, a, b, k]) =>
     both((t) => {
       const e =
@@ -595,19 +608,20 @@ const logInTerms = defineHigh({
   title: "상용로그를 문자로 나타내기",
   description: "진수를 소인수분해하고, 5는 10을 2로 나눈 것으로 봅니다.",
   // log (n/d)
-  domain: tuples(
-    range(2, 200).flatMap((n) =>
-      range(1, 25)
-        .filter((d) => {
-          const [x, y] = [smooth(n), smooth(d)];
-          if (!x || !y || !coprime(n, d) || n === d) return false;
-          if (d > 1 && !oneIn(3, n, d)) return false;
-          const v = x.map((e, i) => e - y[i]);
-          return v.filter((e) => e !== 0).length >= 2;
-        })
-        .map((d) => [n, d]),
+  domain: () =>
+    tuples(
+      range(2, 200).flatMap((n) =>
+        range(1, 25)
+          .filter((d) => {
+            const [x, y] = [smooth(n), smooth(d)];
+            if (!x || !y || !coprime(n, d) || n === d) return false;
+            if (d > 1 && !oneIn(3, n, d)) return false;
+            const v = x.map((e, i) => e - y[i]);
+            return v.filter((e) => e !== 0).length >= 2;
+          })
+          .map((d) => [n, d]),
+      ),
     ),
-  ),
   prompt: ([n, d]) =>
     both(
       (t) => log("10", frac(n, d, t), t),
@@ -643,21 +657,22 @@ const logQuotient = defineHigh({
   id: "alg-log-in-terms-quotient",
   title: "밑을 바꾸어 로그를 문자로 나타내기",
   description: "밑을 10으로 바꾼 뒤 분자와 분모를 문자로 나타냅니다.",
-  domain: tuples(
-    range(2, 60).flatMap((b) =>
-      range(2, 100)
-        .filter((x) => {
-          const [u, v] = [smooth(b), smooth(x)];
-          if (!u || !v || b === x || b % 10 === 0 || b > 25) return false;
-          // 분자와 분모가 비례하면 수가 된다.
-          const parallel = [0, 1, 2].every((i) =>
-            [0, 1, 2].every((j) => u[i] * v[j] === u[j] * v[i]),
-          );
-          return !parallel && oneIn(2, b, x);
-        })
-        .map((x) => [b, x]),
+  domain: () =>
+    tuples(
+      range(2, 60).flatMap((b) =>
+        range(2, 100)
+          .filter((x) => {
+            const [u, v] = [smooth(b), smooth(x)];
+            if (!u || !v || b === x || b % 10 === 0 || b > 25) return false;
+            // 분자와 분모가 비례하면 수가 된다.
+            const parallel = [0, 1, 2].every((i) =>
+              [0, 1, 2].every((j) => u[i] * v[j] === u[j] * v[i]),
+            );
+            return !parallel && oneIn(2, b, x);
+          })
+          .map((x) => [b, x]),
+      ),
     ),
-  ),
   prompt: ([b, x]) =>
     both(
       (t) => plainLog(b, x, t),
@@ -690,20 +705,21 @@ const commonLog = defineHigh({
   title: "상용로그의 값",
   description: "진수를 10의 거듭제곱으로 나타냅니다.",
   // [w, n, d, 꼴] = 10^(w + n/d) — 꼴 0: 수 · 분수, 1: 소수
-  domain: tuples([
-    ...[1, 2, 3, 4, 5].map((w) => [w, 0, 1, 0]),
-    ...[-1, -2, -3, -4, -5].flatMap((w) => [
-      [w, 0, 1, 0],
-      [w, 0, 1, 1],
-    ]),
-    ...range(-3, 3).flatMap((w) =>
-      [2, 3, 4, 5].flatMap((d) =>
-        range(1, d - 1)
-          .filter((n) => coprime(n, d))
-          .map((n) => [w, n, d, 0]),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3, 4, 5].map((w) => [w, 0, 1, 0]),
+      ...[-1, -2, -3, -4, -5].flatMap((w) => [
+        [w, 0, 1, 0],
+        [w, 0, 1, 1],
+      ]),
+      ...range(-3, 3).flatMap((w) =>
+        [2, 3, 4, 5].flatMap((d) =>
+          range(1, d - 1)
+            .filter((n) => coprime(n, d))
+            .map((n) => [w, n, d, 0]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([w, n, d, style]) =>
     both((t) => {
       const zeros = "0".repeat(Math.abs(w));
@@ -742,17 +758,20 @@ const logTable = defineHigh({
   title: "상용로그표의 값을 이용한 계산",
   description: "진수를 주어진 수와 10의 거듭제곱의 곱으로 나타냅니다.",
   // [0, v, m] = log(v/100) 로 log(v/100 · 10ᵐ) · [1, v, m] = 거꾸로 진수
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      range(101, 999)
-        .filter((v) => v % 10 !== 0 && table(v) % 10 !== 0 && oneIn(7, mode, v))
-        .flatMap((v) =>
-          [-3, -2, -1, 1, 2, 3, 4]
-            .filter((m) => oneIn(3, v, m, mode))
-            .map((m) => [mode, v, m]),
-        ),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        range(101, 999)
+          .filter(
+            (v) => v % 10 !== 0 && table(v) % 10 !== 0 && oneIn(7, mode, v),
+          )
+          .flatMap((v) =>
+            [-3, -2, -1, 1, 2, 3, 4]
+              .filter((m) => oneIn(3, v, m, mode))
+              .map((m) => [mode, v, m]),
+          ),
+      ),
     ),
-  ),
   prompt: ([mode, v, m]) =>
     both(
       (t) => {
@@ -805,21 +824,25 @@ const digits = defineHigh({
   title: "상용로그로 자릿수 구하기",
   description: "상용로그의 값에서 자릿수를 읽습니다.",
   // [0, b, n] = bⁿ 의 자릿수 · [1, b, n] = (1/b)ⁿ 의 처음으로 0 이 아닌 자리
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      [2, 3, 5, 6, 12, 15, 18].flatMap((b) =>
-        range(10, 60)
-          .filter((n) => {
-            const rough = Math.floor((roughLog(b) * n) / 10000) + 1;
-            const real = String(BigInt(b) ** BigInt(n)).length;
-            return (
-              rough === real && real >= 7 && real <= 40 && oneIn(2, mode, b, n)
-            );
-          })
-          .map((n) => [mode, b, n]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        [2, 3, 5, 6, 12, 15, 18].flatMap((b) =>
+          range(10, 60)
+            .filter((n) => {
+              const rough = Math.floor((roughLog(b) * n) / 10000) + 1;
+              const real = String(BigInt(b) ** BigInt(n)).length;
+              return (
+                rough === real &&
+                real >= 7 &&
+                real <= 40 &&
+                oneIn(2, mode, b, n)
+              );
+            })
+            .map((n) => [mode, b, n]),
+        ),
       ),
     ),
-  ),
   prompt: ([mode, b, n]) =>
     both(
       (t) => {
@@ -850,23 +873,24 @@ const logRoots = defineHigh({
   title: "이차방정식의 근이 로그일 때의 식의 값",
   description: "근과 계수의 관계로 로그의 합과 곱을 구합니다.",
   // x² − px + r = 0 의 두 근이 log_c α, log_c β
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      [2, 3, 5, 10].flatMap((c) =>
-        range(mode ? -7 : 1, 7).flatMap((p) =>
-          nonzero(7)
-            .filter(
-              (r) =>
-                p !== 0 &&
-                p * p > 4 * r &&
-                (mode ? c === 10 : c ** p <= 1000) &&
-                (mode || oneIn(5, c, p, r)),
-            )
-            .map((r) => [mode, c, p, r]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        [2, 3, 5, 10].flatMap((c) =>
+          range(mode ? -7 : 1, 7).flatMap((p) =>
+            nonzero(7)
+              .filter(
+                (r) =>
+                  p !== 0 &&
+                  p * p > 4 * r &&
+                  (mode ? c === 10 : c ** p <= 1000) &&
+                  (mode || oneIn(5, c, p, r)),
+              )
+              .map((r) => [mode, c, p, r]),
+          ),
         ),
       ),
     ),
-  ),
   prompt([mode, c, p, r]) {
     const name = (x: string) => `$${log(String(c), `\\${x}`, true)}$`;
     return both(

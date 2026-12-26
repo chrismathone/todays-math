@@ -17,6 +17,7 @@ import {
 } from "react";
 
 import type { DocumentVisibility } from "@/contracts/privateWorkspace.contract";
+import type { SheetTag } from "@/contracts/sheetTag.contract";
 import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contract";
 import {
   cloudError,
@@ -34,6 +35,13 @@ import {
 /** 수학 시험지 · 영어 ④ 자동 저장과 같은 간격 */
 const AUTOSAVE_MS = 600;
 export type EnglishExamSheetSaveStatus = "idle" | "saving" | "saved" | "error";
+/** 세트 하나로 시작하는 새 시험지 — 범위에 그 세트가 미리 골라져 있다. 저장하지 않는다(담은 문항이 그 뒤를 말한다). */
+export type EnglishExamSheetStart = {
+  scopeId: string;
+  /** 그 세트의 학년 */
+  group: string;
+  count: number;
+};
 
 const fresh = (
   source: EnglishExamSheetSource = "bank",
@@ -51,6 +59,7 @@ export function useEnglishExamSheet(storageScope?: string) {
   const [documentId, setDocumentId] = useState(privateDocumentId);
   /** 화면을 새로 세우는 차례 — 열거나 비울 때마다 늘어 시험지 만들기가 그 단계에서 다시 선다 */
   const [version, setVersion] = useState(0);
+  const [start, setStart] = useState<EnglishExamSheetStart>();
   const [saveStatus, setSaveStatus] =
     useState<EnglishExamSheetSaveStatus>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -147,6 +156,7 @@ export function useEnglishExamSheet(storageScope?: string) {
       revisions.current.set(id, opened.revision);
       sent.current = next;
       setContent(next);
+      setStart(undefined);
       setDocumentId(id);
       setVisibility(opened.visibility);
       setSaveError(null);
@@ -166,6 +176,7 @@ export function useEnglishExamSheet(storageScope?: string) {
     const empty = fresh();
     sent.current = empty;
     setContent(empty);
+    setStart(undefined);
     setDocumentId(privateDocumentId());
     setVisibility("private");
     setSaveError(null);
@@ -175,14 +186,15 @@ export function useEnglishExamSheet(storageScope?: string) {
 
   /**
    * 영어 «내 시험지»의 [새 시험지] — 지금 시험지의 남은 저장을 보낸 뒤 빈 새 시험지로(지금 것은 계정에 남는다).
-   * 출처를 바꿀 때도 이 길이다 — 한 시험지는 한 출처에서만 담는다.
+   * 출처를 바꿀 때도 이 길이다 — 한 시험지는 한 출처에서만 담는다. 세트에서 시작하면 그 세트를 미리 고른다(`from`).
    */
   const reset = useCallback(
-    async (source?: EnglishExamSheetSource) => {
+    async (source?: EnglishExamSheetSource, from?: EnglishExamSheetStart) => {
       await saveNow();
       const empty = fresh(source);
       sent.current = empty;
       setContent(empty);
+      setStart(from);
       setDocumentId(privateDocumentId());
       setVisibility("private");
       setSaveError(null);
@@ -225,6 +237,15 @@ export function useEnglishExamSheet(storageScope?: string) {
       })),
     [],
   );
+  const setTag = useCallback(
+    (tag: SheetTag | null) =>
+      setContent((current) =>
+        (current.tag ?? null) === tag
+          ? current
+          : { ...current, tag: tag ?? undefined },
+      ),
+    [],
+  );
   const setStep = useCallback(
     (step: WorkspaceWorkflowStep) =>
       setContent((current) =>
@@ -237,6 +258,7 @@ export function useEnglishExamSheet(storageScope?: string) {
     content,
     documentId,
     version,
+    start,
     saveStatus,
     saveError,
     visibility,
@@ -249,6 +271,7 @@ export function useEnglishExamSheet(storageScope?: string) {
     setTitle,
     setOptions,
     setMeta,
+    setTag,
     setStep,
   };
 }

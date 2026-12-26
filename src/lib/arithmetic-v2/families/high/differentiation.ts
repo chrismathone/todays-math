@@ -67,21 +67,22 @@ const quotientLinear = method(
   "calc2-derivative-quotient-linear",
   "일차식끼리의 몫의 도함수",
   "분모를 제곱하고, 분자는 몫의 미분법의 차례를 지켜 뺍니다.",
-  [1, 2, 3, 4, 5].flatMap((a) =>
-    range(-5, 5).flatMap((b) =>
-      [1, 2, 3].flatMap((c) =>
-        nonzero(5)
-          .filter(
-            (d) =>
-              a * d !== b * c &&
-              coprime(c, d) &&
-              coprime(a, b) &&
-              thin(5, a, b, c, d),
-          )
-          .map((d) => [a, b, c, d]),
+  () =>
+    [1, 2, 3, 4, 5].flatMap((a) =>
+      range(-5, 5).flatMap((b) =>
+        [1, 2, 3].flatMap((c) =>
+          nonzero(5)
+            .filter(
+              (d) =>
+                a * d !== b * c &&
+                coprime(c, d) &&
+                coprime(a, b) &&
+                thin(5, a, b, c, d),
+            )
+            .map((d) => [a, b, c, d]),
+        ),
       ),
     ),
-  ),
   ([a, b, c, d]) =>
     derivativeView(over(line(a, b), line(c, d)), () =>
       over(a * d - b * c, pow(line(c, d), 2)),
@@ -92,7 +93,7 @@ const quotientQuadratic = method(
   "calc2-derivative-quotient-quadratic",
   "이차식이 있는 몫의 도함수",
   "분자를 전개해 동류항끼리 모읍니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((a) =>
       range(-4, 4).flatMap((b) =>
         [1, 2, 3, 4, 5]
@@ -117,7 +118,7 @@ const reciprocal = method(
   "calc2-derivative-reciprocal",
   "분자가 상수인 몫의 도함수",
   "분모의 도함수에 분자를 곱해 음의 부호를 붙이고, 분모의 제곱으로 나눕니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
         nonzero(4)
@@ -147,7 +148,7 @@ const quotientMixed = method(
   "calc2-derivative-quotient-transcendental",
   "지수·로그·삼각함수가 있는 몫의 도함수",
   "분자를 묶거나 약분해 간단히 합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((n) => nonzero(3).map((a) => [0, a, n])),
     ...[1, 2, 3].flatMap((n) => nonzero(3).map((a) => [1, a, n])),
     ...nonzero(3).flatMap((a) =>
@@ -215,21 +216,22 @@ const negativePower = method(
   "calc2-derivative-negative-power",
   "지수가 음의 정수인 함수의 도함수",
   "분수를 음의 지수의 거듭제곱으로 고쳐 미분합니다.",
-  nonzero(6).flatMap((a) =>
-    [1, 2, 3, 4].flatMap((n) =>
-      range(-4, 4).flatMap((b) =>
-        [1, 2, 3]
-          .filter(
-            (m) =>
-              m < n + 1 &&
-              !(m === n) &&
-              (b !== 0 || m === 1) &&
-              thin(b ? 3 : 1, a, n, b, m),
-          )
-          .map((m) => [a, n, b, m]),
+  () =>
+    nonzero(6).flatMap((a) =>
+      [1, 2, 3, 4].flatMap((n) =>
+        range(-4, 4).flatMap((b) =>
+          [1, 2, 3]
+            .filter(
+              (m) =>
+                m < n + 1 &&
+                !(m === n) &&
+                (b !== 0 || m === 1) &&
+                thin(b ? 3 : 1, a, n, b, m),
+            )
+            .map((m) => [a, n, b, m]),
+        ),
       ),
     ),
-  ),
   ([a, n, b, m]) =>
     derivativeView(add(b ? over(b, pow(X, m)) : 0, over(a, pow(X, n))), () =>
       add(b ? over(-b * m, pow(X, m + 1)) : 0, over(-a * n, pow(X, n + 1))),
@@ -249,15 +251,16 @@ const sixTrig = method(
   "calc2-derivative-six-trig",
   "여러 가지 삼각함수의 도함수",
   "탄젠트, 시컨트, 코시컨트, 코탄젠트의 도함수를 씁니다.",
-  [2, 3, 4, 5].flatMap((f) =>
-    [0, 1, 2, 3, 4, 5].flatMap((g) =>
-      nonzero(3).flatMap((a) =>
-        nonzero(3)
-          .filter((b) => (g < 2 || g < f) && g !== f && thin(4, f, g, a, b))
-          .map((b) => [f, g, a, b]),
+  () =>
+    [2, 3, 4, 5].flatMap((f) =>
+      [0, 1, 2, 3, 4, 5].flatMap((g) =>
+        nonzero(3).flatMap((a) =>
+          nonzero(3)
+            .filter((b) => (g < 2 || g < f) && g !== f && thin(4, f, g, a, b))
+            .map((b) => [f, g, a, b]),
+        ),
       ),
     ),
-  ),
   ([f, g, a, b]) =>
     derivativeView(
       add(mul(a, TRIG[f](X)), mul(b, TRIG[g](X))),
@@ -270,10 +273,11 @@ const trigTimes = method(
   "calc2-derivative-six-trig-product",
   "탄젠트와 시컨트가 있는 곱의 도함수",
   "곱의 미분법과 삼각함수의 도함수를 함께 씁니다.",
-  [2, 3, 4, 5].flatMap((f) => [
-    ...[1, 2, 3].flatMap((n) => [1, 2, 3, -1].map((a) => [0, f, a, n])),
-    ...[1, 2, 3, -1].map((a) => [1, f, a, 1]),
-  ]),
+  () =>
+    [2, 3, 4, 5].flatMap((f) => [
+      ...[1, 2, 3].flatMap((n) => [1, 2, 3, -1].map((a) => [0, f, a, n])),
+      ...[1, 2, 3, -1].map((a) => [1, f, a, 1]),
+    ]),
   ([mode, f, a, n]) => {
     const g = TRIG[f](X);
     if (mode === 0)
@@ -296,7 +300,7 @@ const chainPower = method(
   "calc2-derivative-chain-power",
   "거듭제곱으로 된 합성함수의 도함수",
   "바깥쪽 함수를 먼저 미분하고 안쪽 함수의 도함수를 곱합니다.",
-  [
+  () => [
     ...[2, 3, 4, 5, -1, -2].flatMap((a) =>
       nonzero(3).flatMap((b) =>
         [3, 4, 5, 6]
@@ -333,7 +337,7 @@ const chainReciprocal = method(
   "calc2-derivative-chain-reciprocal",
   "거듭제곱이 분모에 있는 함수의 도함수",
   "음의 지수로 고친 뒤 합성함수의 미분법을 씁니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5].flatMap((a) =>
       nonzero(3).flatMap((b) =>
         [2, 3, 4]
@@ -359,7 +363,7 @@ const chainExponential = method(
   "calc2-derivative-chain-exponential",
   "지수함수로 된 합성함수의 도함수",
   "지수의 도함수를 앞에 곱합니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((a) =>
       range(-3, 4)
         .filter((b) => thin(1, a, b))
@@ -402,7 +406,7 @@ const chainTrig = method(
   "calc2-derivative-chain-trig",
   "삼각함수로 된 합성함수의 도함수",
   "각의 도함수나 거듭제곱을 놓치지 않습니다.",
-  [
+  () => [
     ...[0, 1, 2].flatMap((f) =>
       [2, 3, 4, 5].flatMap((a) =>
         range(-3, 3)
@@ -455,7 +459,7 @@ const chainLog = method(
   "calc2-derivative-chain-log",
   "로그함수로 된 합성함수의 도함수",
   "절댓값 안의 식을 분모에, 그 식의 도함수를 분자에 둡니다.",
-  [
+  () => [
     ...[2, 3, 4, 5].flatMap((a) =>
       nonzero(5)
         .filter((b) => coprime(a, b) && thin(1, a, b))
@@ -503,7 +507,7 @@ const chainRadical = method(
   "calc2-derivative-chain-radical",
   "근호가 있는 함수의 도함수",
   "근호를 지수 1/2로 고쳐 합성함수의 미분법을 씁니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5, 6, -1, -2].flatMap((a) =>
       range(1, 7)
         .filter((b) => thin(1, a, b))
@@ -534,7 +538,7 @@ const rationalPower = method(
   "calc2-derivative-rational-power",
   "지수가 유리수인 함수의 도함수",
   "근호를 유리수 지수로 고쳐 미분합니다.",
-  [
+  () => [
     ...[2, 3, 4].flatMap((d) =>
       [1, 2, 3, 4, 5, 7]
         .filter((n) => coprime(n, d) && n !== d)
@@ -568,7 +572,7 @@ const chainProduct = method(
   "calc2-derivative-chain-product",
   "합성함수가 있는 곱의 도함수",
   "곱의 미분법과 합성함수의 미분법을 함께 씁니다.",
-  [
+  () => [
     ...[2, 3, -1, -2].flatMap((a) =>
       [2, 3, 4, 5].flatMap((b) => [
         [0, a, b],
@@ -618,7 +622,7 @@ const chainQuotient = method(
   "calc2-derivative-chain-quotient",
   "합성함수가 있는 몫의 도함수",
   "몫의 미분법과 합성함수의 미분법을 함께 쓰고 식을 정리합니다.",
-  [
+  () => [
     ...[2, 3, 4, -1, -2, -3].flatMap((a) =>
       [1, 2, 3].flatMap((n) => [0, 1].map((mode) => [mode, a, n])),
     ),
@@ -671,7 +675,7 @@ const chainGiven = method(
   "calc2-derivative-chain-given",
   "함숫값과 미분계수로 구하는 합성함수의 미분계수",
   "합성함수의 미분법으로 나타낸 뒤 함숫값과 미분계수를 대입합니다.",
-  [
+  () => [
     ...nonzero(4).flatMap((m) =>
       nonzero(4).flatMap((c) =>
         [1, 2, 3].flatMap((k) =>
@@ -780,7 +784,7 @@ const parametricValue = method(
   "calc2-derivative-parametric",
   "매개변수로 나타낸 함수의 미분계수",
   "x와 y를 각각 매개변수에 대하여 미분한 뒤, y를 미분한 값을 x를 미분한 값으로 나눕니다.",
-  [
+  () => [
     ...[1, 2, -1].flatMap((a) =>
       [-3, 1, 2].flatMap((b) =>
         [1, 2].flatMap((c) =>
@@ -857,7 +861,7 @@ const parametricExpression = method(
   "calc2-derivative-parametric-expression",
   "매개변수로 나타낸 함수의 도함수",
   "두 함수를 매개변수에 대하여 미분해 나누고 매개변수의 식으로 적습니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [-2, 0, 1, 3].flatMap((b) =>
         [1, 2, -1].flatMap((c) =>
@@ -913,7 +917,7 @@ const implicitExpression = method(
   "calc2-derivative-implicit",
   "음함수의 도함수",
   "양변을 x에 대하여 미분한 뒤 도함수에 대하여 정리합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 9].flatMap((a) =>
       [1, 2, 3, 4, -1, -2, -3].flatMap((b) =>
         [4, 5, 7, 12]
@@ -1075,7 +1079,7 @@ const inverseSlope = method(
   "calc2-derivative-inverse",
   "역함수의 미분계수",
   "함숫값이 주어진 수가 되는 x의 값을 찾아 미분계수의 역수를 구합니다.",
-  [
+  () => [
     ...[1, 2].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
         range(-4, 4).flatMap((c) =>
@@ -1164,13 +1168,14 @@ const inverseGiven = method(
   "calc2-derivative-inverse-given",
   "함숫값과 미분계수로 구하는 역함수의 미분계수",
   "대응하는 점에서의 원래 함수의 미분계수의 역수를 구합니다.",
-  range(-3, 4).flatMap((a) =>
-    range(-4, 5).flatMap((b) =>
-      [2, 3, 4, 5, 6, -2, -3, -4]
-        .flatMap((m) => [0, 1].map((mode) => [mode, a, b, m]))
-        .filter((v) => a !== b && thin(6, ...v)),
+  () =>
+    range(-3, 4).flatMap((a) =>
+      range(-4, 5).flatMap((b) =>
+        [2, 3, 4, 5, 6, -2, -3, -4]
+          .flatMap((m) => [0, 1].map((mode) => [mode, a, b, m]))
+          .filter((v) => a !== b && thin(6, ...v)),
+      ),
     ),
-  ),
   ([mode, a, b, m]) => ({
     ask: `미분가능한 함수 $f(x)$의 역함수 $g(x)$가 미분가능하고 다음이 성립할 때, $g'(${b})$의 값을 구하시오.`,
     body: (t) =>
@@ -1192,7 +1197,7 @@ const inYAnswer = method(
   "calc2-derivative-inverse-expression",
   "역함수의 미분법",
   "주어진 식을 y에 대하여 미분한 뒤 역수를 취합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
         [-2, 0, 1, 4].filter((c) => thin(2, a, b, c)).map((c) => [0, a, b, c]),
@@ -1246,7 +1251,7 @@ const logarithmic = method(
   "calc2-derivative-logarithmic",
   "로그미분법으로 구하는 미분계수",
   "양변에 자연로그를 취한 뒤 미분합니다.",
-  [
+  () => [
     ...[0, 1, 2, 3].flatMap((a) =>
       [-1, 1, 2].flatMap((b) =>
         [1, 2, 3].flatMap((c) =>
@@ -1400,26 +1405,28 @@ const secondValue = method(
   "calc2-second-derivative-value",
   "이계도함수의 값",
   "이계도함수를 구해 주어진 수를 대입합니다.",
-  SECOND_ROWS.flatMap((v) => {
-    const [mode, , b] = v;
-    const places =
-      mode === 4
-        ? [1, 2, 3]
-        : mode === 2 || mode === 3
-          ? b === 0
-            ? [0]
-            : []
-          : mode === 9 || mode === 10 || mode === 6 || mode === 7
-            ? [0, 100]
-            : [0, 1, -1];
-    // 100 은 π. 답이 0 이거나 정리되지 않는 자리는 뺀다.
-    return places
-      .filter(
-        (k) => !(mode === 8 && k + b === 0) && !(mode === 4 && b > 2 && k > 1),
-      )
-      .map((k) => [...v, k])
-      .filter((w) => Math.abs(value(secondOf(w)[1](), k0(w[3]))) > 1e-9);
-  }),
+  () =>
+    SECOND_ROWS.flatMap((v) => {
+      const [mode, , b] = v;
+      const places =
+        mode === 4
+          ? [1, 2, 3]
+          : mode === 2 || mode === 3
+            ? b === 0
+              ? [0]
+              : []
+            : mode === 9 || mode === 10 || mode === 6 || mode === 7
+              ? [0, 100]
+              : [0, 1, -1];
+      // 100 은 π. 답이 0 이거나 정리되지 않는 자리는 뺀다.
+      return places
+        .filter(
+          (k) =>
+            !(mode === 8 && k + b === 0) && !(mode === 4 && b > 2 && k > 1),
+        )
+        .map((k) => [...v, k])
+        .filter((w) => Math.abs(value(secondOf(w)[1](), k0(w[3]))) > 1e-9);
+    }),
   (v) => {
     const k = v[3];
     const [f] = secondOf(v);
@@ -1477,7 +1484,7 @@ const secondConstants = method(
   "calc2-second-derivative-constants",
   "이계도함수로 미지수 구하기",
   "도함수와 이계도함수를 구해 주어진 조건에 대입합니다.",
-  [
+  () => [
     ...range(-4, 5).flatMap((p) =>
       range(p + 1, 6)
         .filter((q) => thin(1, p, q) && p * q !== 0 && p + q !== 0)
@@ -1536,20 +1543,21 @@ const byDefinition = method(
   "calc2-derivative-definition-limit",
   "미분계수의 정의를 이용한 극한값",
   "극한을 미분계수로 고친 뒤 도함수의 값을 구합니다.",
-  [0, 1, 2, 3, 4].flatMap((mode) =>
-    [1, 2, 3, 4].flatMap((a) =>
-      [1, 2, 3, -1, -2].flatMap((m) =>
-        [0, 1, 2]
-          .filter(
-            (k) =>
-              (mode === 1 || mode === 4 ? k > 0 : true) &&
-              !(mode === 2 && k > 0) &&
-              thin(2, mode, a, m, k),
-          )
-          .map((k) => [mode, a, m, k]),
+  () =>
+    [0, 1, 2, 3, 4].flatMap((mode) =>
+      [1, 2, 3, 4].flatMap((a) =>
+        [1, 2, 3, -1, -2].flatMap((m) =>
+          [0, 1, 2]
+            .filter(
+              (k) =>
+                (mode === 1 || mode === 4 ? k > 0 : true) &&
+                !(mode === 2 && k > 0) &&
+                thin(2, mode, a, m, k),
+            )
+            .map((k) => [mode, a, m, k]),
+        ),
       ),
     ),
-  ),
   ([mode, a, m, k]) => {
     // f 와 f'(k)
     const [f, slope]: readonly [E, E] =

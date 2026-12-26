@@ -6,6 +6,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import type { StudioProblem } from "@/components/unified/types";
 import { englishExtractSheetProblems } from "@/components/english/englishExtractSheet";
 import { ENGLISH_PRINT_RENDERER } from "@/components/english/print/englishPrintRenderer";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
@@ -26,9 +27,33 @@ import {
   englishExtractSample,
 } from "../fixtures/englishExtractSheet";
 
+/** 안내문 — 지문이 테두리 상자 하나에 줄마다 문단으로 든다 */
+const NOTICE_PROBLEM: StudioProblem = {
+  ...englishExtractSample()[0]!,
+  id: "notice",
+  englishExtract: {
+    mode: "text",
+    label: "",
+    heads: [],
+    question: {
+      prompt: "다음 안내문의 내용과 일치하지 않는 것은?",
+      points: null,
+      given: "",
+      passage:
+        "Kite Day\nFly a kite with us!\n• When: May 5\n• Place: Hill Park\n• Fee: $3",
+      notes: [],
+      options: ["언덕에서 연다.", "무료이다."],
+      optionHeader: null,
+      figure: null,
+      warnings: [],
+    },
+  },
+};
+
 function measureDom(template: PrintTemplate) {
   const Template = TEMPLATE_COMPONENTS[template];
   const problems = englishExtractSheetProblems([
+    NOTICE_PROBLEM,
     ...englishExtractSample(),
     ...englishExtractFigureSample(),
     ...englishExtractDescriptiveSample(),
@@ -118,11 +143,16 @@ describe.each(["jeongtong", "workbook"] as PrintTemplate[])(
       }
     });
 
-    it("지문 문단은 <p> 이고 지문 묶음의 직계 자식이다 — 글줄을 문단 단위로 읽는다", () => {
+    it("지문의 글은 모두 <p> 안에 있고 <p> 끼리 겹치지 않는다 — 글줄을 문단 단위로 읽는다", () => {
       const dom = measureDom(template);
-      for (const passage of dom.querySelectorAll(FLOW_PASSAGE))
-        for (const child of Array.from(passage.children))
-          expect(child.tagName, passage.getAttribute("aria-label")!).toBe("P");
+      expect(dom.querySelector("[data-english-notice]")).not.toBeNull();
+      for (const passage of dom.querySelectorAll(FLOW_PASSAGE)) {
+        const paragraphs = [...passage.querySelectorAll("p")];
+        expect(paragraphs.map((p) => p.textContent).join("")).toBe(
+          passage.textContent,
+        );
+        expect(passage.querySelector("p p")).toBeNull();
+      }
     });
   },
 );

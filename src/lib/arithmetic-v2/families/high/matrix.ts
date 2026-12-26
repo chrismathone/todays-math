@@ -185,18 +185,19 @@ const entries = defineHigh({
   title: "성분의 식으로 행렬 쓰기",
   description: "행과 열의 번호를 차례로 넣어 성분을 구합니다.",
   // a_ij = pi + qj + r (꼴 0) 또는 pij + r (꼴 1, q = 0)
-  domain: tuples(
-    [0, 1, 2].flatMap((s) => [
-      ...nonzero(3).flatMap((p) =>
-        nonzero(3).flatMap((q) =>
-          range(-2, 2)
-            .filter((r) => p + q !== 0 || r !== 0)
-            .map((r) => [0, s, p, q, r]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((s) => [
+        ...nonzero(3).flatMap((p) =>
+          nonzero(3).flatMap((q) =>
+            range(-2, 2)
+              .filter((r) => p + q !== 0 || r !== 0)
+              .map((r) => [0, s, p, q, r]),
+          ),
         ),
-      ),
-      ...nonzero(2).flatMap((p) => range(-3, 3).map((r) => [1, s, p, 0, r])),
-    ]),
-  ),
+        ...nonzero(2).flatMap((p) => range(-3, 3).map((r) => [1, s, p, 0, r])),
+      ]),
+    ),
   prompt: ([mode, s, p, q, r]) =>
     both((t) => {
       const [rows, columns] = SHAPES[s];
@@ -259,18 +260,19 @@ const equalMatrices = defineHigh({
   title: "서로 같은 행렬",
   description: "서로 대응하는 성분이 같다고 놓고 x, y의 값을 구합니다.",
   // ax + by 와 cx + dy 가 놓이는 자리는 layout
-  domain: filtered(
-    cartesian(
-      [0, 1, 2, 3],
-      [1, 2],
-      nonzero(2),
-      [1, 2, 3],
-      nonzero(2),
-      nonzero(4),
-      nonzero(4),
+  domain: () =>
+    filtered(
+      cartesian(
+        [0, 1, 2, 3],
+        [1, 2],
+        nonzero(2),
+        [1, 2, 3],
+        nonzero(2),
+        nonzero(4),
+        nonzero(4),
+      ),
+      ([, a, b, c, d]) => a * d !== b * c,
     ),
-    ([, a, b, c, d]) => a * d !== b * c,
-  ),
   prompt: ([layout, a, b, c, d, x, y]) =>
     both((t) => {
       const fixed = [
@@ -599,18 +601,19 @@ const matrixPower = defineHigh({
   id: "h1-matrix-power",
   title: "행렬의 거듭제곱",
   description: "제곱, 세제곱을 구해 규칙을 찾습니다.",
-  domain: tuples([
-    ...[0, 1].flatMap((mode) =>
-      nonzero(5).flatMap((a) =>
-        [3, 4, 5, 6, 8, 10, 12, 15, 20].map((n) => [mode, a, 0, n]),
+  domain: () =>
+    tuples([
+      ...[0, 1].flatMap((mode) =>
+        nonzero(5).flatMap((a) =>
+          [3, 4, 5, 6, 8, 10, 12, 15, 20].map((n) => [mode, a, 0, n]),
+        ),
       ),
-    ),
-    ...nonzero(3).flatMap((a) =>
-      nonzero(3)
-        .filter((b) => a !== b && !(Math.abs(a) === 1 && Math.abs(b) === 1))
-        .flatMap((b) => [3, 4, 5].map((n) => [2, a, b, n])),
-    ),
-  ]),
+      ...nonzero(3).flatMap((a) =>
+        nonzero(3)
+          .filter((b) => a !== b && !(Math.abs(a) === 1 && Math.abs(b) === 1))
+          .flatMap((b) => [3, 4, 5].map((n) => [2, a, b, n])),
+      ),
+    ]),
   prompt: (v) =>
     both(
       (t) => `${cells(powerBase(v), t)}${t ? `^{${v[3]}}` : `^${v[3]}`}`,

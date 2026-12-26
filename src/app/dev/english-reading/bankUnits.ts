@@ -1,5 +1,5 @@
 /**
- * 시연과 시험이 같이 쓰는 은행 지문 열 편 — 운영 은행의 글이 아니라 `bankFixture.json`(도구 `scripts/english-reading-bank/fixture.ts` 가 만든다)이다.
+ * 시연과 시험이 같이 쓰는 은행 지문 열한 편 — 운영 은행의 글이 아니라 `bankFixture.json`(도구 `scripts/english-reading-bank/fixture.ts` 가 만든다)이다.
  * 브라우저에서도 부르므로 번호는 이름으로 셈하지 않고 차례로 매긴다.
  */
 import type { StoredReadingUnit } from "@/lib/english/reading-bank/store";

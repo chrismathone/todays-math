@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
 import { ENGLISH_PRINT_RENDERER } from "./print/englishPrintRenderer";
+import SheetTagPicker from "@/components/unified/print/SheetTagPicker";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
 import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { ExamBuilderOutputProps } from "@/components/exam-builder/types";
 import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
+import type { SheetTag } from "@/contracts/sheetTag.contract";
 import {
   assertEnglishSheetPrintable,
   englishOutputSheets,
@@ -22,6 +24,7 @@ export interface EnglishExamWork {
   title: string;
   options: PrintOptions;
   meta: PrintMeta;
+  tag?: SheetTag;
 }
 export default function EnglishExamOutput({
   questions,
@@ -31,8 +34,10 @@ export default function EnglishExamOutput({
   onStep,
   options,
   meta,
+  tag,
   setOptions,
   setMeta,
+  setTag,
   saved,
   onSave,
   onRestore,
@@ -41,8 +46,11 @@ export default function EnglishExamOutput({
 }: ExamBuilderOutputProps<EnglishBankQuestion> & {
   options: PrintOptions;
   meta: PrintMeta;
+  /** «시험 종류» — 수학과 같은 부품 · 같은 목록 */
+  tag: SheetTag | null;
   setOptions: (patch: Partial<PrintOptions>) => void;
   setMeta: (patch: Partial<PrintMeta>) => void;
+  setTag: (tag: SheetTag | null) => void;
   saved: boolean;
   onSave: () => void;
   /** 계정 저장이면 «저장한 작업 불러오기»(영어 내 시험지로), 아니면 이 화면에 임시 보관한 작업 복원 */
@@ -86,7 +94,13 @@ export default function EnglishExamOutput({
     if (next !== selected) reorderVisible(next);
   }
   function download() {
-    const work: EnglishExamWork = { questions, title, options, meta };
+    const work: EnglishExamWork = {
+      questions,
+      title,
+      options,
+      meta,
+      tag: tag ?? undefined,
+    };
     const blob = new Blob(
       [
         JSON.stringify(
@@ -108,6 +122,10 @@ export default function EnglishExamOutput({
     <EnglishPrintRendererProvider value={ENGLISH_PRINT_RENDERER}>
       <WorksheetEditor
         headerTitle="시험지 만들기"
+        sheetTag={tag}
+        settingsSlots={{
+          metaTop: <SheetTagPicker value={tag} onChange={setTag} />,
+        }}
         stepNavigation={{
           label: "시험지 만들기 단계 이동",
           items: [

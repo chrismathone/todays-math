@@ -49,6 +49,7 @@ import {
 import EnglishDialog from "./EnglishDialog";
 import EnglishEditor, { type EnglishEditorHandle } from "./EnglishEditor";
 import EnglishExamBuilder, {
+  type EnglishExamSetRequest,
   type EnglishExamSheetRequest,
 } from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
@@ -519,8 +520,10 @@ export default function EnglishStudio({
 
   /**
    * «내 시험지»의 AI 제작 세트 줄 — 따로 카드 · 학교 칩 · 시험 고르기로 두지 않고 같은 목록의 한 종류로 싣는다.
-   * 학교 · 시험으로 좁히는 일은 거르기 줄의 «시험» 칸이 한다. 누르면 지금처럼 세트 편집 화면을 연다.
+   * 학교 · 시험으로 좁히는 일은 거르기 줄의 «시험» 칸이 한다. 누르면 지금처럼 세트 편집 화면을 연다. [시험지 만들기]는 그 세트를
+   * 미리 고른 새 시험지다(원장님 2026-12-26 — «시험지 만들기»의 «저장된 문제 세트» 탭이 하던 일).
    */
+  const [setRequest, setSetRequest] = useState<EnglishExamSetRequest>();
   const setSource = useMemo<LibraryExtraSource>(() => {
     const examRows = exams.status === "ready" ? exams.data : [];
     const rows = examRows.flatMap((item) => {
@@ -536,6 +539,18 @@ export default function EnglishStudio({
         context: `${item.school} · ${examLabel(item)} · ${SOURCE_LABEL[set.source]}`,
         group: item.id,
         onOpen: () => requestEditor({ id: set.id, examId: item.id }),
+        action: {
+          label: "시험지 만들기",
+          onClick: () => {
+            setSetRequest({
+              scopeId: set.id,
+              group: item.grade,
+              count: set.questionCount,
+              version: Date.now(),
+            });
+            callbacks.current.onNavigate("english-questions");
+          },
+        },
       }));
     });
     const failed = examRows
@@ -693,6 +708,8 @@ export default function EnglishStudio({
             openRequest={openSheetRequest}
             forgottenId={forgottenSheet}
             newRequest={newSheetRequest}
+            setRequest={setRequest}
+            onNotice={onNotice}
             onOpened={(version) => {
               onSheetOpened?.(version);
               onNotice("저장한 시험지를 불러왔습니다.");

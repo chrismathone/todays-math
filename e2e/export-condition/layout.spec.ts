@@ -9,7 +9,7 @@ const templates = [
   "jaseup",
   "yuhyung",
 ];
-test("long metadata remains one line and sidebar action labels fit", async ({
+test("long metadata remains one line and the removed sidebar actions stay gone", async ({
   page,
 }) => {
   await page.goto("/?long");
@@ -29,15 +29,9 @@ test("long metadata remains one line and sidebar action labels fit", async ({
   await expect(metadata).toContainText("기본");
   for (const width of [1440, 1100, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    // «작업 파일 내보내기»는 걷었다(원장님 2026-12-13) — 수학 작업실은 계정에 저장된다
-    const add = page.getByRole("button", { name: "문제 더 담기" });
-    await expect(
-      page.getByRole("button", { name: "작업 파일 내보내기" }),
-    ).toHaveCount(0);
-    for (const button of [add])
-      expect(
-        await button.evaluate((el) => el.scrollWidth <= el.clientWidth),
-      ).toBe(true);
+    // «작업 파일 내보내기»(원장님 2026-12-13 — 수학 작업실은 계정에 저장된다) · «문제 더 담기»(2026-12-26)는 걷었다
+    for (const name of ["작업 파일 내보내기", "문제 더 담기"])
+      await expect(page.getByRole("button", { name })).toHaveCount(0);
   }
 });
 for (const template of templates)
@@ -115,9 +109,7 @@ for (const template of templates)
         expect(item.rect.y).toBeGreaterThanOrEqual(screen.heading.bottom);
         expect(item.rect.right).toBeLessThanOrEqual(screen.box.right);
       }
-      expect(
-        await page.getByRole("button", { name: "문제 더 담기" }).boundingBox(),
-      ).not.toBeNull();
+
       await paper.screenshot({ path: testInfo.outputPath("preview.png") });
       await page.emulateMedia({ media: "print" });
       const print = await measure();

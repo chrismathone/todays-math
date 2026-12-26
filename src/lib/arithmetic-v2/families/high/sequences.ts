@@ -21,7 +21,7 @@ import {
   tail,
   times,
 } from "./algebraShared";
-import { defineHigh, nonzero, range, tuples } from "./core";
+import { defineHigh, nonzero, range, tuples, once } from "./core";
 import { baseText } from "./exponent";
 import { log } from "./logarithm";
 import {
@@ -106,7 +106,8 @@ const arithmeticGeneral = defineHigh({
   id: "alg-arithmetic-general",
   title: "등차수열의 일반항",
   description: "첫째항과 공차를 찾아 일반항을 세웁니다.",
-  domain: tuples(range(-15, 20).flatMap((a) => nonzero(9).map((d) => [a, d]))),
+  domain: () =>
+    tuples(range(-15, 20).flatMap((a) => nonzero(9).map((d) => [a, d]))),
   prompt: ([a, d]) =>
     both(
       (t) =>
@@ -130,12 +131,14 @@ const arithmeticGeneral = defineHigh({
 });
 
 /** [a, d, p, m]: 제p항과 제m항을 준다. */
-const ARITHMETIC_PAIRS = range(-12, 15).flatMap((a) =>
-  nonzero(6).flatMap((d) =>
-    range(2, 8).flatMap((p) =>
-      range(p + 2, 14)
-        .filter((m) => oneIn(6, a, d, p, m))
-        .map((m) => [a, d, p, m]),
+const ARITHMETIC_PAIRS = once(() =>
+  range(-12, 15).flatMap((a) =>
+    nonzero(6).flatMap((d) =>
+      range(2, 8).flatMap((p) =>
+        range(p + 2, 14)
+          .filter((m) => oneIn(6, a, d, p, m))
+          .map((m) => [a, d, p, m]),
+      ),
     ),
   ),
 );
@@ -150,7 +153,7 @@ const arithmeticPair = defineHigh({
   title: "두 항으로 첫째항과 공차 구하기",
   description:
     "두 항의 차를 항의 번호의 차로 나누어 공차를 구한 뒤 첫째항을 구합니다.",
-  domain: tuples(ARITHMETIC_PAIRS),
+  domain: () => tuples(ARITHMETIC_PAIRS()),
   prompt: (v) =>
     both(
       (t) => listed(givenPair(v, t), t),
@@ -173,13 +176,14 @@ const arithmeticTerm = defineHigh({
   id: "alg-arithmetic-term",
   title: "두 항으로 등차수열의 다른 항 구하기",
   description: "공차를 먼저 구해 묻는 항의 값을 계산합니다.",
-  domain: tuples(
-    ARITHMETIC_PAIRS.flatMap((v) =>
-      [10, 12, 15, 18, 20, 25, 30]
-        .filter((k) => k > v[3] && oneIn(4, k, ...v))
-        .map((k) => [...v, k]),
+  domain: () =>
+    tuples(
+      ARITHMETIC_PAIRS().flatMap((v) =>
+        [10, 12, 15, 18, 20, 25, 30]
+          .filter((k) => k > v[3] && oneIn(4, k, ...v))
+          .map((k) => [...v, k]),
+      ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => listed(givenPair(v, t), t),
@@ -199,29 +203,30 @@ const arithmeticMean = defineHigh({
   id: "alg-arithmetic-mean",
   title: "등차중항",
   description: "가운데 항의 2배가 양 끝 항의 합과 같음을 이용합니다.",
-  domain: tuples(
-    [1, 2, 3].flatMap((a) =>
-      [1, 2, 3].flatMap((c) =>
-        [1, 2, 3, 4, 5].flatMap((e) =>
-          range(-4, 4).flatMap((b) =>
-            range(-4, 5).flatMap((d) =>
-              range(-5, 9)
-                .filter((f) => {
-                  const m = 2 * c - a - e;
-                  const n = b + f - 2 * d;
-                  if (m === 0 || n % m !== 0 || Math.abs(n / m) > 9)
-                    return false;
-                  if (!oneIn(12, a, b, c, d, e, f)) return false;
-                  // 공차가 0 인 것은 뺀다.
-                  return (c - a) * (n / m) + d - b !== 0;
-                })
-                .map((f) => [a, b, c, d, e, f]),
+  domain: () =>
+    tuples(
+      [1, 2, 3].flatMap((a) =>
+        [1, 2, 3].flatMap((c) =>
+          [1, 2, 3, 4, 5].flatMap((e) =>
+            range(-4, 4).flatMap((b) =>
+              range(-4, 5).flatMap((d) =>
+                range(-5, 9)
+                  .filter((f) => {
+                    const m = 2 * c - a - e;
+                    const n = b + f - 2 * d;
+                    if (m === 0 || n % m !== 0 || Math.abs(n / m) > 9)
+                      return false;
+                    if (!oneIn(12, a, b, c, d, e, f)) return false;
+                    // 공차가 0 인 것은 뺀다.
+                    return (c - a) * (n / m) + d - b !== 0;
+                  })
+                  .map((f) => [a, b, c, d, e, f]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, d, e, f]) =>
     both(
       (t) =>
@@ -241,17 +246,18 @@ const arithmeticSum = defineHigh({
   title: "등차수열의 합",
   description: "첫째항과 공차 또는 끝항으로 합을 구합니다.",
   // [0, a, d, n] 첫째항 · 공차 · [1, a, d, n] 첫째항 · 끝항
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      range(-10, 15).flatMap((a) =>
-        nonzero(6).flatMap((d) =>
-          [8, 9, 10, 11, 12, 15, 16, 20]
-            .filter((n) => a !== 0 && oneIn(3, mode, a, d, n))
-            .map((n) => [mode, a, d, n]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        range(-10, 15).flatMap((a) =>
+          nonzero(6).flatMap((d) =>
+            [8, 9, 10, 11, 12, 15, 16, 20]
+              .filter((n) => a !== 0 && oneIn(3, mode, a, d, n))
+              .map((n) => [mode, a, d, n]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, a, d, n]) =>
     both(
       (t) =>
@@ -277,7 +283,8 @@ const sumToGeneral = defineHigh({
   title: "합으로 일반항 구하기",
   description:
     "제n항까지의 합에서 제(n−1)항까지의 합을 빼고, 첫째항도 그 식에 맞는지 확인합니다.",
-  domain: tuples(nonzero(6).flatMap((a) => range(-12, 12).map((b) => [a, b]))),
+  domain: () =>
+    tuples(nonzero(6).flatMap((a) => range(-12, 12).map((b) => [a, b]))),
   prompt: ([a, b]) =>
     both(
       (t) => `${at("S", "n", t)}=${poly([a, b, 0], t, "n")}`,
@@ -303,15 +310,16 @@ const sumExtremum = defineHigh({
   title: "등차수열의 합의 최댓값과 최솟값",
   description: "항의 부호가 바뀌는 곳을 찾아 그 앞까지 더합니다.",
   // 첫째항의 부호 s, 크기 a, 공차의 크기 d (부호는 반대)
-  domain: tuples(
-    [1, -1].flatMap((s) =>
-      range(8, 60).flatMap((a) =>
-        range(2, 9)
-          .filter((d) => a / d >= 2 && a / d <= 14 && oneIn(2, s, a, d))
-          .map((d) => [s, a, d]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((s) =>
+        range(8, 60).flatMap((a) =>
+          range(2, 9)
+            .filter((d) => a / d >= 2 && a / d <= 14 && oneIn(2, s, a, d))
+            .map((d) => [s, a, d]),
+        ),
       ),
     ),
-  ),
   prompt: ([s, a, d]) =>
     both(
       (t) => listed([`${at("a", 1, t)}=${s * a}`, `d=${-s * d}`], t),
@@ -339,22 +347,23 @@ const whichTerm = defineHigh({
   title: "등차수열에서 제몇 항인지 구하기",
   description: "일반항으로 방정식이나 부등식을 세웁니다.",
   // [0, a, d, k] 제k항의 값이 주어짐 · [1, a, d, 0] 처음으로 부호가 바뀌는 항
-  domain: tuples([
-    ...range(-20, 20).flatMap((a) =>
-      nonzero(7).flatMap((d) =>
-        range(8, 40)
-          .filter((k) => oneIn(14, a, d, k))
-          .map((k) => [0, a, d, k]),
+  domain: () =>
+    tuples([
+      ...range(-20, 20).flatMap((a) =>
+        nonzero(7).flatMap((d) =>
+          range(8, 40)
+            .filter((k) => oneIn(14, a, d, k))
+            .map((k) => [0, a, d, k]),
+        ),
       ),
-    ),
-    ...[1, -1].flatMap((s) =>
-      range(15, 100).flatMap((a) =>
-        range(2, 9)
-          .filter((d) => a / d >= 5 && a / d <= 30 && oneIn(2, s, a, d))
-          .map((d) => [1, s * a, -s * d, 0]),
+      ...[1, -1].flatMap((s) =>
+        range(15, 100).flatMap((a) =>
+          range(2, 9)
+            .filter((d) => a / d >= 5 && a / d <= 30 && oneIn(2, s, a, d))
+            .map((d) => [1, s * a, -s * d, 0]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, a, d, k]) =>
     both(
       (t) =>
@@ -413,14 +422,15 @@ const geometricGeneralType = defineHigh({
   id: "alg-geometric-general",
   title: "등비수열의 일반항",
   description: "첫째항과 공비를 찾아 일반항을 세웁니다.",
-  domain: tuples(
-    RATIOS.flatMap(([rn, rd]) =>
-      FIRSTS.filter(
-        (a) =>
-          tidy(termOf(a, rn, rd, 4), 700, rd === 1 ? 1 : 9) && a % rd === 0,
-      ).map((a) => [a, rn, rd]),
+  domain: () =>
+    tuples(
+      RATIOS.flatMap(([rn, rd]) =>
+        FIRSTS.filter(
+          (a) =>
+            tidy(termOf(a, rn, rd, 4), 700, rd === 1 ? 1 : 9) && a % rd === 0,
+        ).map((a) => [a, rn, rd]),
+      ),
     ),
-  ),
   prompt: ([a, rn, rd]) =>
     both(
       (t) =>
@@ -444,17 +454,19 @@ const geometricGeneralType = defineHigh({
 });
 
 /** [a, rn, rd, p, m]: 제p항과 제m항. 번호의 차가 짝수면 공비가 양수라는 조건을 붙인다. */
-const GEOMETRIC_PAIRS = RATIOS.flatMap(([rn, rd]) =>
-  FIRSTS.flatMap((a) =>
-    range(2, 5).flatMap((p) =>
-      [2, 3, 4]
-        .filter(
-          (gap) =>
-            (gap === 3 || rn > 0) &&
-            [p, p + gap].every((n) => tidy(termOf(a, rn, rd, n), 1000, 1)) &&
-            oneIn(2, a, rn, rd, p, gap),
-        )
-        .map((gap) => [a, rn, rd, p, p + gap]),
+const GEOMETRIC_PAIRS = once(() =>
+  RATIOS.flatMap(([rn, rd]) =>
+    FIRSTS.flatMap((a) =>
+      range(2, 5).flatMap((p) =>
+        [2, 3, 4]
+          .filter(
+            (gap) =>
+              (gap === 3 || rn > 0) &&
+              [p, p + gap].every((n) => tidy(termOf(a, rn, rd, n), 1000, 1)) &&
+              oneIn(2, a, rn, rd, p, gap),
+          )
+          .map((gap) => [a, rn, rd, p, p + gap]),
+      ),
     ),
   ),
 );
@@ -468,7 +480,7 @@ const geometricPair = defineHigh({
   id: "alg-geometric-two-terms",
   title: "두 항으로 첫째항과 공비 구하기",
   description: "두 항을 나누어 공비를 구한 뒤 첫째항을 구합니다.",
-  domain: tuples(GEOMETRIC_PAIRS),
+  domain: () => tuples(GEOMETRIC_PAIRS()),
   prompt: (v) =>
     both(
       (t) => listed(geometricGiven(v, t), t),
@@ -493,18 +505,19 @@ const geometricTerm = defineHigh({
   id: "alg-geometric-term",
   title: "두 항으로 등비수열의 다른 항 구하기",
   description: "공비를 먼저 구해 묻는 항의 값을 계산합니다.",
-  domain: tuples(
-    GEOMETRIC_PAIRS.flatMap((v) =>
-      range(1, 9)
-        .filter(
-          (k) =>
-            k !== v[3] &&
-            k !== v[4] &&
-            tidy(termOf(v[0], v[1], v[2], k), 3000, 32),
-        )
-        .map((k) => [...v, k]),
+  domain: () =>
+    tuples(
+      GEOMETRIC_PAIRS().flatMap((v) =>
+        range(1, 9)
+          .filter(
+            (k) =>
+              k !== v[3] &&
+              k !== v[4] &&
+              tidy(termOf(v[0], v[1], v[2], k), 3000, 32),
+          )
+          .map((k) => [...v, k]),
+      ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => listed(geometricGiven(v, t), t),
@@ -525,37 +538,38 @@ const geometricMean = defineHigh({
   title: "등비중항",
   description: "가운데 항의 제곱이 양 끝 항의 곱과 같음을 이용합니다.",
   // [0, a, b, 0] a, x, b · [1, a, b, c] x+a, x+b, x+c
-  domain: tuples([
-    ...range(1, 18).flatMap((a) =>
-      range(a + 1, 50)
-        .filter((b) => {
-          const [, free] = squareFree(a * b);
-          return free <= 6 && a * b <= 900 && (free === 1 || oneIn(4, a, b));
-        })
-        .flatMap((b) => [
-          [0, a, b, 0],
-          [0, -a, -b, 0],
-        ]),
-    ),
-    ...range(-9, 9).flatMap((a) =>
-      range(-9, 9).flatMap((b) =>
-        range(-9, 12)
-          .filter((c) => {
-            const m = 2 * b - a - c;
-            if (a === b || b === c || a === c || m === 0) return false;
-            const x = (a * c - b * b) / m;
-            return (
-              Number.isInteger(x) &&
-              Math.abs(x) <= 20 &&
-              [a, b, c].every((n) => x + n !== 0) &&
-              // x 하나만 쓰인 항이 있는 것을 앞세운다.
-              (a * b * c === 0 || oneIn(4, a, b, c))
-            );
+  domain: () =>
+    tuples([
+      ...range(1, 18).flatMap((a) =>
+        range(a + 1, 50)
+          .filter((b) => {
+            const [, free] = squareFree(a * b);
+            return free <= 6 && a * b <= 900 && (free === 1 || oneIn(4, a, b));
           })
-          .map((c) => [1, a, b, c]),
+          .flatMap((b) => [
+            [0, a, b, 0],
+            [0, -a, -b, 0],
+          ]),
       ),
-    ),
-  ]),
+      ...range(-9, 9).flatMap((a) =>
+        range(-9, 9).flatMap((b) =>
+          range(-9, 12)
+            .filter((c) => {
+              const m = 2 * b - a - c;
+              if (a === b || b === c || a === c || m === 0) return false;
+              const x = (a * c - b * b) / m;
+              return (
+                Number.isInteger(x) &&
+                Math.abs(x) <= 20 &&
+                [a, b, c].every((n) => x + n !== 0) &&
+                // x 하나만 쓰인 항이 있는 것을 앞세운다.
+                (a * b * c === 0 || oneIn(4, a, b, c))
+              );
+            })
+            .map((c) => [1, a, b, c]),
+        ),
+      ),
+    ]),
   prompt: ([mode, a, b, c]) =>
     both(
       (t) =>
@@ -594,19 +608,20 @@ const geometricSum = defineHigh({
   id: "alg-geometric-sum",
   title: "등비수열의 합",
   description: "첫째항과 공비로 합의 공식을 씁니다.",
-  domain: tuples(
-    RATIOS.flatMap(([rn, rd]) =>
-      FIRSTS.flatMap((a) =>
-        range(4, 10)
-          .filter(
-            (n) =>
-              tidy(geometricSumValue(a, rn, rd, n), 6000, 32) &&
-              (rd === 1 || a > 0),
-          )
-          .map((n) => [a, rn, rd, n]),
+  domain: () =>
+    tuples(
+      RATIOS.flatMap(([rn, rd]) =>
+        FIRSTS.flatMap((a) =>
+          range(4, 10)
+            .filter(
+              (n) =>
+                tidy(geometricSumValue(a, rn, rd, n), 6000, 32) &&
+                (rd === 1 || a > 0),
+            )
+            .map((n) => [a, rn, rd, n]),
+        ),
       ),
     ),
-  ),
   prompt: ([a, rn, rd, n]) =>
     both(
       (t) => listed([`${at("a", 1, t)}=${a}`, `r=${frac(rn, rd, t)}`], t),
@@ -633,23 +648,24 @@ const blockSum = defineHigh({
   title: "일정한 개수씩 묶은 합으로 합 구하기",
   description: "같은 개수씩 묶은 합이 이루는 수열을 이용합니다.",
   // [0, n, u, e] 등차: 묶음의 합 u, u+e, u+2e · [1, n, u, R] 등비: u, uR, uR²
-  domain: tuples([
-    ...[4, 5, 6, 8, 10].flatMap((n) =>
-      nonzero(12).flatMap((k) =>
-        range(-6, 6)
-          .filter((d) => d !== 0 && oneIn(2, n, k, d))
-          // 공차 d 인 수열의 묶음 합의 차는 n²d 이다.
-          .map((d) => [0, n, k * n + ((n * (n - 1)) / 2) * d, n * n * d]),
+  domain: () =>
+    tuples([
+      ...[4, 5, 6, 8, 10].flatMap((n) =>
+        nonzero(12).flatMap((k) =>
+          range(-6, 6)
+            .filter((d) => d !== 0 && oneIn(2, n, k, d))
+            // 공차 d 인 수열의 묶음 합의 차는 n²d 이다.
+            .map((d) => [0, n, k * n + ((n * (n - 1)) / 2) * d, n * n * d]),
+        ),
       ),
-    ),
-    ...[2, 3, 4, 5, 10].flatMap((n) =>
-      range(1, 24).flatMap((u) =>
-        [2, 3, 4, 5, 6, 8, 9]
-          .filter((R) => u * (1 + R + R * R) <= 1500 && oneIn(3, n, u, R))
-          .map((R) => [1, n, u, R]),
+      ...[2, 3, 4, 5, 10].flatMap((n) =>
+        range(1, 24).flatMap((u) =>
+          [2, 3, 4, 5, 6, 8, 9]
+            .filter((R) => u * (1 + R + R * R) <= 1500 && oneIn(3, n, u, R))
+            .map((R) => [1, n, u, R]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, n, u, e]) =>
     both(
       (t) =>
@@ -696,15 +712,16 @@ const sigmaLinear = defineHigh({
   id: "alg-sigma-linear",
   title: "합의 기호로 나타낸 일차식의 합",
   description: "자연수의 합의 공식을 이용합니다.",
-  domain: tuples(
-    nonzero(6).flatMap((a) =>
-      range(-9, 9).flatMap((b) =>
-        [5, 6, 8, 9, 10, 12, 15, 20]
-          .filter((n) => oneIn(2, a, b, n) && !(a < 0 && b < 0))
-          .map((n) => [a, b, n]),
+  domain: () =>
+    tuples(
+      nonzero(6).flatMap((a) =>
+        range(-9, 9).flatMap((b) =>
+          [5, 6, 8, 9, 10, 12, 15, 20]
+            .filter((n) => oneIn(2, a, b, n) && !(a < 0 && b < 0))
+            .map((n) => [a, b, n]),
+        ),
       ),
     ),
-  ),
   prompt: ([a, b, n]) => both((t) => sigma(n, inK([a, b], t), t), VALUE),
   solve: ([a, b, n]) => numberAnswer((a * n * (n + 1)) / 2 + b * n),
   check: ([a, b, n], answer) =>
@@ -717,26 +734,35 @@ const sigmaPowers = defineHigh({
   title: "자연수의 거듭제곱의 합",
   description: "자연수의 거듭제곱의 합의 공식을 이용합니다.",
   // 계수 [k³, k², k, 상수] 와 n
-  domain: tuples(
-    [
-      ...[1, 2, 3].flatMap((a) =>
-        range(-4, 4).flatMap((b) =>
-          range(-4, 5).flatMap((c) =>
-            range(4, 12)
-              .filter((n) => oneIn(4, a, b, c, n))
-              .map((n) => [0, a, b, c, n]),
+  domain: () =>
+    tuples(
+      [
+        ...[1, 2, 3].flatMap((a) =>
+          range(-4, 4).flatMap((b) =>
+            range(-4, 5).flatMap((c) =>
+              range(4, 12)
+                .filter((n) => oneIn(4, a, b, c, n))
+                .map((n) => [0, a, b, c, n]),
+            ),
           ),
         ),
-      ),
-      ...[1, 2].flatMap((a) =>
-        [-1, 0, 1].flatMap((b) =>
-          range(-3, 3).flatMap((c) =>
-            range(4, 8).map((n) => [a, 0, b * Math.abs(c) || 0, b ? 0 : c, n]),
+        ...[1, 2].flatMap((a) =>
+          [-1, 0, 1].flatMap((b) =>
+            range(-3, 3).flatMap((c) =>
+              range(4, 8).map((n) => [
+                a,
+                0,
+                b * Math.abs(c) || 0,
+                b ? 0 : c,
+                n,
+              ]),
+            ),
           ),
         ),
+      ].filter(
+        (v, i, all) => all.findIndex((w) => w.join() === v.join()) === i,
       ),
-    ].filter((v, i, all) => all.findIndex((w) => w.join() === v.join()) === i),
-  ),
+    ),
   prompt: ([a, b, c, d, n]) =>
     both((t) => sigma(n, inK(a ? [a, b, c, d] : [b, c, d], t), t), VALUE),
   solve: ([a, b, c, d, n]) =>
@@ -756,30 +782,31 @@ const sigmaProperties = defineHigh({
   title: "합의 기호의 성질",
   description: "합을 나누고 상수를 앞으로 꺼냅니다.",
   // [0, n, A, B, x, y, c]: Σ(xa+yb+c) · [1, n, P, Q, c, 0, 0]: Σa²=P, Σa=Q, Σ(a+c)²
-  domain: tuples([
-    ...[5, 8, 10, 12, 15, 20].flatMap((n) =>
-      nonzero(12).flatMap((A) =>
-        nonzero(12).flatMap((B) =>
-          [1, 2, 3].flatMap((x) =>
-            [1, 2, -1, -2, -3].flatMap((y) =>
-              range(-3, 4)
-                .filter((c) => oneIn(90, n, A, B, x, y, c))
-                .map((c) => [0, n, A, B, x, y, c]),
+  domain: () =>
+    tuples([
+      ...[5, 8, 10, 12, 15, 20].flatMap((n) =>
+        nonzero(12).flatMap((A) =>
+          nonzero(12).flatMap((B) =>
+            [1, 2, 3].flatMap((x) =>
+              [1, 2, -1, -2, -3].flatMap((y) =>
+                range(-3, 4)
+                  .filter((c) => oneIn(90, n, A, B, x, y, c))
+                  .map((c) => [0, n, A, B, x, y, c]),
+              ),
             ),
           ),
         ),
       ),
-    ),
-    ...[5, 8, 10, 12, 15, 20].flatMap((n) =>
-      range(6, 40).flatMap((P) =>
-        nonzero(8).flatMap((Q) =>
-          nonzero(4)
-            .filter((c) => 2 * P >= Q * Q && oneIn(20, n, P, Q, c))
-            .map((c) => [1, n, P, Q, c, 0, 0]),
+      ...[5, 8, 10, 12, 15, 20].flatMap((n) =>
+        range(6, 40).flatMap((P) =>
+          nonzero(8).flatMap((Q) =>
+            nonzero(4)
+              .filter((c) => 2 * P >= Q * Q && oneIn(20, n, P, Q, c))
+              .map((c) => [1, n, P, Q, c, 0, 0]),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt([mode, n, A, B, x, y, c]) {
     const square = (body: string, t: boolean) =>
       t ? `${body}^{2}` : `${body}^2`;
@@ -824,16 +851,17 @@ const sigmaGeneral = defineHigh({
   title: "합을 문자로 된 식으로 나타내기",
   description: "합의 공식을 쓰고 전개하여 정리합니다.",
   // Σ(ak² + bk + c), 답이 정수 계수가 되는 것만
-  domain: tuples([
-    ...nonzero(5).flatMap((b) => range(-9, 9).map((c) => [0, 2 * b, c])),
-    ...[3, 6].flatMap((a) =>
-      range(-8, 9).flatMap((b) =>
-        range(-6, 6)
-          .filter((c) => (a + b) % 2 === 0 && oneIn(a === 3 ? 2 : 4, a, b, c))
-          .map((c) => [a, b, c]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((b) => range(-9, 9).map((c) => [0, 2 * b, c])),
+      ...[3, 6].flatMap((a) =>
+        range(-8, 9).flatMap((b) =>
+          range(-6, 6)
+            .filter((c) => (a + b) % 2 === 0 && oneIn(a === 3 ? 2 : 4, a, b, c))
+            .map((c) => [a, b, c]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([a, b, c]) =>
     both(
       (t) => sigma("n", inK([a, b, c], t), t),
@@ -860,31 +888,32 @@ const partialFraction = defineHigh({
   title: "분수로 된 수열의 합",
   description: "한 분수를 두 분수의 차로 나타내어 이웃한 항을 소거합니다.",
   // [0, p, r, c, n] c/((pk+r)(pk+r+p)) · [1, 1, r, c, n] c/((k+r)(k+r+2))
-  domain: tuples([
-    ...[1, 2, 3, 4].flatMap((p) =>
-      range(1 - p, 4).flatMap((r) =>
-        [1, 2, 3, 4]
-          .filter((c) => c === 1 || c === p || c === 2)
-          .flatMap((c) =>
-            range(5, 20)
-              .filter(
-                (n) =>
-                  coprime(p, r) &&
-                  oneIn(p === 1 ? 1 : 2, p, r, c, n) &&
-                  q(c * n, (p + r) * (p * n + p + r))[1] <= 120,
-              )
-              .map((n) => [0, p, r, c, n]),
-          ),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3, 4].flatMap((p) =>
+        range(1 - p, 4).flatMap((r) =>
+          [1, 2, 3, 4]
+            .filter((c) => c === 1 || c === p || c === 2)
+            .flatMap((c) =>
+              range(5, 20)
+                .filter(
+                  (n) =>
+                    coprime(p, r) &&
+                    oneIn(p === 1 ? 1 : 2, p, r, c, n) &&
+                    q(c * n, (p + r) * (p * n + p + r))[1] <= 120,
+                )
+                .map((n) => [0, p, r, c, n]),
+            ),
+        ),
       ),
-    ),
-    ...[0, 1, 2].flatMap((r) =>
-      [1, 2, 4].flatMap((c) =>
-        range(5, 12)
-          .filter((n) => (n + r + 1) * (n + r + 2) <= 200)
-          .map((n) => [1, 1, r, c, n]),
+      ...[0, 1, 2].flatMap((r) =>
+        [1, 2, 4].flatMap((c) =>
+          range(5, 12)
+            .filter((n) => (n + r + 1) * (n + r + 2) <= 200)
+            .map((n) => [1, 1, r, c, n]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, p, r, c, n]) =>
     both((t) => {
       const [x, y] = [inK([p, r], t), inK([p, r + (mode ? 2 : p)], t)];
@@ -913,28 +942,29 @@ const sigmaRadical = defineHigh({
   title: "근호가 있는 수열의 합",
   description: "분모를 유리화하여 이웃한 항을 소거합니다.",
   // 1/(√(pk+r) + √(pk+r+p)) → (√(pn+p+r) − √(p+r))/p. 순서가 바뀐 꼴은 s = 1
-  domain: tuples(
-    [0, 1].flatMap((s) =>
-      [1, 2, 3, 4].flatMap((p) =>
-        range(1 - p, 8).flatMap((r) =>
-          range(5, 60)
-            .filter((n) => {
-              const [low, high] = [
-                squareFree(p + r),
-                squareFree(p * n + p + r),
-              ];
-              return (
-                coprime(p, r) &&
-                (low[1] === 1 || high[1] === 1 || low[1] === high[1]) &&
-                high[1] <= 13 &&
-                oneIn(3, s, p, r, n)
-              );
-            })
-            .map((n) => [s, p, r, n]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((s) =>
+        [1, 2, 3, 4].flatMap((p) =>
+          range(1 - p, 8).flatMap((r) =>
+            range(5, 60)
+              .filter((n) => {
+                const [low, high] = [
+                  squareFree(p + r),
+                  squareFree(p * n + p + r),
+                ];
+                return (
+                  coprime(p, r) &&
+                  (low[1] === 1 || high[1] === 1 || low[1] === high[1]) &&
+                  high[1] <= 13 &&
+                  oneIn(3, s, p, r, n)
+                );
+              })
+              .map((n) => [s, p, r, n]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([s, p, r, n]) =>
     both((t) => {
       const one = (e: number) => {
@@ -969,36 +999,37 @@ const sigmaGeometric = defineHigh({
   title: "등비수열이 포함된 합",
   description: "합을 나눈 뒤 첫째항과 공비를 찾아 등비수열의 합을 구합니다.",
   // Σ (a·r^(k+e) + c)
-  domain: tuples(
-    [
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [-2, 1],
-      [1, 2],
-      [1, 3],
-    ].flatMap(([rn, rd]) =>
-      [1, 2, 3, 5].flatMap((a) =>
-        [-1, 0, 1].flatMap((e) =>
-          range(-3, 3).flatMap((c) =>
-            range(4, 9)
-              .filter((n) => {
-                const v = geometricSumValue(1, rn, rd, n);
-                return (
-                  a !== Math.abs(rn) &&
-                  Math.abs(v[0] / v[1]) * a * Math.abs(rn / rd) ** (e + 1) <=
-                    4000 &&
-                  rd ** (n + e) <= 256 &&
-                  (rd === 1 || c === 0) &&
-                  oneIn(3, rn, rd, a, e, c, n)
-                );
-              })
-              .map((n) => [rn, rd, a, e, c, n]),
+  domain: () =>
+    tuples(
+      [
+        [2, 1],
+        [3, 1],
+        [4, 1],
+        [-2, 1],
+        [1, 2],
+        [1, 3],
+      ].flatMap(([rn, rd]) =>
+        [1, 2, 3, 5].flatMap((a) =>
+          [-1, 0, 1].flatMap((e) =>
+            range(-3, 3).flatMap((c) =>
+              range(4, 9)
+                .filter((n) => {
+                  const v = geometricSumValue(1, rn, rd, n);
+                  return (
+                    a !== Math.abs(rn) &&
+                    Math.abs(v[0] / v[1]) * a * Math.abs(rn / rd) ** (e + 1) <=
+                      4000 &&
+                    rd ** (n + e) <= 256 &&
+                    (rd === 1 || c === 0) &&
+                    oneIn(3, rn, rd, a, e, c, n)
+                  );
+                })
+                .map((n) => [rn, rd, a, e, c, n]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([rn, rd, a, e, c, n]) =>
     both((t) => {
       const body = `${a === 1 ? "" : `${a}${by(t)}`}${raised(baseText(rn, rd, t), poly([1, e], t, "k"), t)}${tail(c)}`;
@@ -1025,21 +1056,24 @@ const sigmaMixed = defineHigh({
   title: "등차수열과 등비수열의 곱으로 된 수열의 합",
   description: "공비를 곱한 식을 빼서 등비수열의 합으로 고칩니다.",
   // Σ (ak + b)·r^(k−1+e)
-  domain: tuples(
-    [2, 3, -2].flatMap((r) =>
-      [1, 2, 3].flatMap((a) =>
-        range(-2, 2)
-          .filter((b) => coprime(a, b) && a + b !== 0)
-          .flatMap((b) =>
-            [0, 1].flatMap((e) =>
-              range(4, 9)
-                .filter((n) => (a * n + b) * Math.abs(r) ** (n - 1 + e) <= 4000)
-                .map((n) => [r, a, b, e, n]),
+  domain: () =>
+    tuples(
+      [2, 3, -2].flatMap((r) =>
+        [1, 2, 3].flatMap((a) =>
+          range(-2, 2)
+            .filter((b) => coprime(a, b) && a + b !== 0)
+            .flatMap((b) =>
+              [0, 1].flatMap((e) =>
+                range(4, 9)
+                  .filter(
+                    (n) => (a * n + b) * Math.abs(r) ** (n - 1 + e) <= 4000,
+                  )
+                  .map((n) => [r, a, b, e, n]),
+              ),
             ),
-          ),
+        ),
       ),
     ),
-  ),
   prompt: ([r, a, b, e, n]) =>
     both(
       (t) =>
@@ -1066,24 +1100,25 @@ const sigmaLog = defineHigh({
   title: "로그로 된 수열의 합",
   description: "로그의 합을 진수의 곱으로 고쳐 약분합니다.",
   // [꼴, c, r, n]: 꼴 0 log_c (1 + 1/(k+r)), 1 log_c ((k+r+1)/(k+r)), 2 log_c ((k+r)/(k+r+1))
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      [2, 3, 4, 5, 6, 7, 10].flatMap((c) =>
-        range(0, 9).flatMap((r) =>
-          range(4, 250)
-            .filter((n) => {
-              const k = Math.log((n + r + 1) / (r + 1)) / Math.log(c);
-              // 밑의 거듭제곱 또는 (밑이 4 일 때) 2 의 거듭제곱까지
-              return close(
-                k * (c === 4 ? 2 : 1),
-                Math.round(k * (c === 4 ? 2 : 1)),
-              );
-            })
-            .map((n) => [mode, c, r, n]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        [2, 3, 4, 5, 6, 7, 10].flatMap((c) =>
+          range(0, 9).flatMap((r) =>
+            range(4, 250)
+              .filter((n) => {
+                const k = Math.log((n + r + 1) / (r + 1)) / Math.log(c);
+                // 밑의 거듭제곱 또는 (밑이 4 일 때) 2 의 거듭제곱까지
+                return close(
+                  k * (c === 4 ? 2 : 1),
+                  Math.round(k * (c === 4 ? 2 : 1)),
+                );
+              })
+              .map((n) => [mode, c, r, n]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, c, r, n]) =>
     both((t) => {
       const [x, y] = [poly([1, r], t, "k"), poly([1, r + 1], t, "k")];
@@ -1148,16 +1183,17 @@ const inductiveBasic = defineHigh({
   title: "귀납적으로 정의된 등차수열과 등비수열",
   description: "이웃하는 두 항의 관계에서 공차나 공비를 읽습니다.",
   // [0, a, d, 1] aₙ₊₁ = aₙ + d · [1, a, d, 1] aₙ₊₁ − aₙ = d · [2, a, rn, rd] aₙ₊₁ = r aₙ
-  domain: tuples([
-    ...[0, 1].flatMap((mode) =>
-      range(-9, 10).flatMap((a) =>
-        nonzero(6)
-          .filter((d) => oneIn(2, mode, a, d))
-          .map((d) => [mode, a, d, 1]),
+  domain: () =>
+    tuples([
+      ...[0, 1].flatMap((mode) =>
+        range(-9, 10).flatMap((a) =>
+          nonzero(6)
+            .filter((d) => oneIn(2, mode, a, d))
+            .map((d) => [mode, a, d, 1]),
+        ),
       ),
-    ),
-    ...nonzero(9).flatMap((a) => RATIOS.map((r) => [2, a, ...r])),
-  ]),
+      ...nonzero(9).flatMap((a) => RATIOS.map((r) => [2, a, ...r])),
+    ]),
   prompt: ([mode, a, x, y]) =>
     both((t) => {
       if (mode === 0) return relation(a, `${now(t)}${tail(x)}`, t);
@@ -1191,26 +1227,27 @@ const inductiveTerms = defineHigh({
   title: "차례로 대입하여 항의 값 구하기",
   description: "n에 1, 2, 3, …을 차례로 대입하여 계산합니다.",
   // [0, a, p, s, k] aₙ₊₁ = p aₙ + s n · [1, a, b, s, k] aₙ₊₂ = aₙ₊₁ + s aₙ
-  domain: tuples([
-    ...nonzero(5).flatMap((a) =>
-      [2, 3, -1, -2].flatMap((p) =>
-        nonzero(3).flatMap((s) =>
-          [4, 5, 6]
-            .filter((k) => oneIn(2, a, p, s, k))
-            .map((k) => [0, a, p, s, k]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((a) =>
+        [2, 3, -1, -2].flatMap((p) =>
+          nonzero(3).flatMap((s) =>
+            [4, 5, 6]
+              .filter((k) => oneIn(2, a, p, s, k))
+              .map((k) => [0, a, p, s, k]),
+          ),
         ),
       ),
-    ),
-    ...nonzero(5).flatMap((a) =>
-      nonzero(5).flatMap((b) =>
-        [1, -1, 2, -2, 3].flatMap((s) =>
-          [5, 6, 7]
-            .filter((k) => oneIn(4, a, b, s, k))
-            .map((k) => [1, a, b, s, k]),
+      ...nonzero(5).flatMap((a) =>
+        nonzero(5).flatMap((b) =>
+          [1, -1, 2, -2, 3].flatMap((s) =>
+            [5, 6, 7]
+              .filter((k) => oneIn(4, a, b, s, k))
+              .map((k) => [1, a, b, s, k]),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, a, b, s, k]) =>
     both((t) => {
       const one = (c: number, body: string) =>
@@ -1262,22 +1299,23 @@ const inductiveAdd = defineHigh({
   title: "더해지는 수가 변하는 귀납적 정의",
   description: "n에 1, 2, 3, …을 차례로 대입한 식을 변끼리 더합니다.",
   // [0, a, p, r, k] f(n) = pn + r · [1, a, c, 0, k] f(n) = cⁿ
-  domain: tuples([
-    ...range(-5, 6).flatMap((a) =>
-      [1, 2, 3, 4, -1, -2].flatMap((p) =>
-        range(-3, 4).flatMap((r) =>
-          [8, 10, 11, 12, 15, 16, 20, 21]
-            .filter((k) => oneIn(6, a, p, r, k))
-            .map((k) => [0, a, p, r, k]),
+  domain: () =>
+    tuples([
+      ...range(-5, 6).flatMap((a) =>
+        [1, 2, 3, 4, -1, -2].flatMap((p) =>
+          range(-3, 4).flatMap((r) =>
+            [8, 10, 11, 12, 15, 16, 20, 21]
+              .filter((k) => oneIn(6, a, p, r, k))
+              .map((k) => [0, a, p, r, k]),
+          ),
         ),
       ),
-    ),
-    ...range(-5, 6).flatMap((a) =>
-      [2, 3, 4].flatMap((c) =>
-        range(5, c === 2 ? 10 : 6).map((k) => [1, a, c, 0, k]),
+      ...range(-5, 6).flatMap((a) =>
+        [2, 3, 4].flatMap((c) =>
+          range(5, c === 2 ? 10 : 6).map((k) => [1, a, c, 0, k]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, a, p, r, k]) =>
     both((t) => {
       if (mode)
@@ -1306,24 +1344,25 @@ const inductiveMultiply = defineHigh({
   title: "곱해지는 수가 변하는 귀납적 정의",
   description: "n에 1, 2, 3, …을 차례로 대입한 식을 변끼리 곱합니다.",
   // [0, a, r, e, k] aₙ₊₁ = (n+r)/(n+r+e) aₙ (e = ±1, 2) · [1, a, c, 0, k] aₙ₊₁ = cⁿ aₙ
-  domain: tuples([
-    ...nonzero(12).flatMap((a) =>
-      [0, 1, 2, 3].flatMap((r) =>
-        [1, -1, 2]
-          .filter((e) => r + e >= 0)
-          .flatMap((e) =>
-            [8, 9, 10, 12, 15, 20]
-              .filter((k) => {
-                const v = productTerm(a, r, e, k);
-                return tidy(v, 400, 60) && oneIn(3, a, r, e, k);
-              })
-              .map((k) => [0, a, r, e, k]),
-          ),
+  domain: () =>
+    tuples([
+      ...nonzero(12).flatMap((a) =>
+        [0, 1, 2, 3].flatMap((r) =>
+          [1, -1, 2]
+            .filter((e) => r + e >= 0)
+            .flatMap((e) =>
+              [8, 9, 10, 12, 15, 20]
+                .filter((k) => {
+                  const v = productTerm(a, r, e, k);
+                  return tidy(v, 400, 60) && oneIn(3, a, r, e, k);
+                })
+                .map((k) => [0, a, r, e, k]),
+            ),
+        ),
       ),
-    ),
-    ...[1, -1, 3, 5].flatMap((a) => [4, 5, 6].map((k) => [1, a, 2, 0, k])),
-    ...[1, -1, 2].flatMap((a) => [4].map((k) => [1, a, 3, 0, k])),
-  ]),
+      ...[1, -1, 3, 5].flatMap((a) => [4, 5, 6].map((k) => [1, a, 2, 0, k])),
+      ...[1, -1, 2].flatMap((a) => [4].map((k) => [1, a, 3, 0, k])),
+    ]),
   prompt: ([mode, a, r, e, k]) =>
     both((t) => {
       if (mode)
@@ -1373,31 +1412,32 @@ const inductiveLinear = defineHigh({
   title: "같은 수를 더하거나 빼서 등비수열로 고치기",
   description: "양변에 같은 수를 더하거나 빼서 등비수열을 만듭니다.",
   // aₙ₊₁ − c = r(aₙ − c), a₁ = A + c
-  domain: tuples(
-    [
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [5, 1],
-      [-2, 1],
-      [-3, 1],
-      [1, 2],
-      [1, 3],
-      [2, 3],
-    ].flatMap(([rn, rd]) =>
-      nonzero(9).flatMap((A) =>
-        nonzero(9)
-          .filter(
-            (c) =>
-              (c * (rd - rn)) % rd === 0 &&
-              Math.abs((c * (rd - rn)) / rd) <= 20 &&
-              Math.abs(A + c) <= 10 &&
-              oneIn(rd === 1 ? 2 : 1, rn, rd, A, c),
-          )
-          .map((c) => [A, rn, rd, c]),
+  domain: () =>
+    tuples(
+      [
+        [2, 1],
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [-2, 1],
+        [-3, 1],
+        [1, 2],
+        [1, 3],
+        [2, 3],
+      ].flatMap(([rn, rd]) =>
+        nonzero(9).flatMap((A) =>
+          nonzero(9)
+            .filter(
+              (c) =>
+                (c * (rd - rn)) % rd === 0 &&
+                Math.abs((c * (rd - rn)) / rd) <= 20 &&
+                Math.abs(A + c) <= 10 &&
+                oneIn(rd === 1 ? 2 : 1, rn, rd, A, c),
+            )
+            .map((c) => [A, rn, rd, c]),
+        ),
       ),
     ),
-  ),
   prompt: ([A, rn, rd, c]) =>
     both(
       (t) =>
@@ -1429,25 +1469,26 @@ const inductiveFraction = defineHigh({
   title: "분수식으로 된 귀납적 정의",
   description: "양변의 역수를 취하여 등차수열로 고칩니다.",
   // a₁ = x/y, aₙ₊₁ = aₙ/(p aₙ + 1): 1/aₙ 은 공차 p 인 등차수열
-  domain: tuples(
-    [
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [1, 2],
-      [1, 3],
-      [2, 3],
-      [1, 4],
-      [1, 5],
-      [3, 2],
-    ].flatMap(([x, y]) =>
-      range(1, 6).flatMap((p) =>
-        [5, 6, 8, 10, 11, 12, 15, 20]
-          .filter((k) => oneIn(2, x, y, p, k))
-          .map((k) => [x, y, p, k]),
+  domain: () =>
+    tuples(
+      [
+        [1, 1],
+        [2, 1],
+        [3, 1],
+        [1, 2],
+        [1, 3],
+        [2, 3],
+        [1, 4],
+        [1, 5],
+        [3, 2],
+      ].flatMap(([x, y]) =>
+        range(1, 6).flatMap((p) =>
+          [5, 6, 8, 10, 11, 12, 15, 20]
+            .filter((k) => oneIn(2, x, y, p, k))
+            .map((k) => [x, y, p, k]),
+        ),
       ),
     ),
-  ),
   prompt: ([x, y, p, k]) =>
     both((t) => {
       const a = now(t);

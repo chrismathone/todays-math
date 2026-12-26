@@ -40,6 +40,8 @@ export default function QuickConditions({
   const [manual, setManual] = useState(false);
   const count = value.total ?? total;
   const step = matchingStep(value.ladder, count, ladder);
+  /** 여섯 단계는 수학 난이도에만 있다 — 없는 과목(영어 하 · 중 · 상)은 접지 않고 난이도별 칸을 바로 보인다. */
+  const steps = stepsSupported(ladder);
   const formatSummary = formatText(value);
   const number = (
     label: string,
@@ -127,16 +129,16 @@ export default function QuickConditions({
         <legend>
           난이도{" "}
           <small>
-            {stepsSupported(ladder)
+            {steps
               ? step === null
                 ? "직접"
                 : `${step + 1}단계`
-              : ladder.some((tier) => value.ladder[tier])
+              : ladder.some((tier) => value.ladder[tier] != null)
                 ? "직접"
                 : "지정 없음"}
           </small>
         </legend>
-        {stepsSupported(ladder) && (
+        {steps && (
           <div className={s.quickSteps} aria-label="난이도 단계">
             {[0, 1, 2, 3, 4, 5].map((index) => (
               <button
@@ -156,15 +158,17 @@ export default function QuickConditions({
             ))}
           </div>
         )}
-        <button
-          type="button"
-          className={s.textButton}
-          aria-expanded={manual}
-          onClick={() => setManual(!manual)}
-        >
-          직접 · 난이도별 수 {manual ? "접기" : "펼치기"}
-        </button>
-        {manual && (
+        {steps && (
+          <button
+            type="button"
+            className={s.textButton}
+            aria-expanded={manual}
+            onClick={() => setManual(!manual)}
+          >
+            직접 · 난이도별 수 {manual ? "접기" : "펼치기"}
+          </button>
+        )}
+        {(manual || !steps) && (
           <div className={s.quickNumbers}>
             {ladder.map((tier) => (
               <div key={tier}>
@@ -178,6 +182,7 @@ export default function QuickConditions({
             ))}
           </div>
         )}
+        {!steps && <small>‘–’는 지정 없음 · 0은 내지 않음</small>}
       </fieldset>
       <details className={s.quickDisclosure}>
         <summary>

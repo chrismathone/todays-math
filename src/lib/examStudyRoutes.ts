@@ -11,9 +11,7 @@ import { authorizeAccount } from "@/lib/accountAccess";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { routeAccessFor } from "@/lib/routeAccess";
 import { readStrictJson } from "@/lib/textbook/strictJson";
-import { loadStudyCatalog } from "@/lib/examStudy/runtime";
-import { attachStudyConcepts } from "@/lib/examStudy/textbookConcepts";
-import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
+import { examStudyCatalogFor } from "@/lib/examStudy/catalogCache";
 
 const headers = {
   "Cache-Control": "private, no-store",
@@ -61,14 +59,10 @@ export async function examStudyCatalog(request: Request) {
     course === null ? null : examStudyCourseSchema.safeParse(course);
   if (parsed && !parsed.success)
     return error("지원하지 않는 학년·과목입니다.", 400);
-  const catalog = await loadStudyCatalog(
-    parsed?.success ? parsed.data : undefined,
-  );
   return Response.json(
     {
-      data: attachStudyConcepts(
-        catalog,
-        (grade) => getConceptBlankCoreGradeBank(grade).concepts,
+      data: await examStudyCatalogFor(
+        parsed?.success ? parsed.data : undefined,
       ),
     },
     { headers },

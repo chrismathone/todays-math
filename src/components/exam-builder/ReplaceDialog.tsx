@@ -11,7 +11,8 @@ import {
 import r from "./ReplaceDialog.module.css";
 
 /**
- * «문항 교체»(W3 · Hi-fi 1 — 원장님 2026-10-16). 왼쪽에 바꿀 문항(위)과 대조할 후보(아래), 오른쪽에 후보 줄(두 줄까지).
+ * «문항 교체»(W3 · Hi-fi 1 — 원장님 2026-10-16). 넓은 화면은 «바꿀 문항 | 대조할 후보 | 후보 줄(두 줄까지)» 세 칸이
+ * 나란히 서고 칸마다 따로 스크롤한다(원장님 2026-12-26 «대조할때 상하가 아니고 좌우로»). 좁으면 앞의 둘을 위아래로 쌓는다.
  * 후보는 두 층 — «같은 문항류»(같은 `(unitId, familyKey)` 의 다른 문항 · `familyOf`)와 «같은 차시의 다른 문항»
  * (범위 + 난이도 — 난이도는 바꿀 문항의 것에서 시작).
  *
@@ -233,7 +234,7 @@ export default function ReplaceDialog<T>({
     <PickerDialog
       title={`문항 교체 · ${slot}번`}
       doneTone="plain"
-      size="fit"
+      width="full"
       returnFocus={returnFocus}
       onClose={onClose}
       footer={
@@ -253,7 +254,7 @@ export default function ReplaceDialog<T>({
       }
     >
       <div className={`${r.root} ${r.split}`}>
-        <div className={r.left}>
+        <div className={r.left} data-compare-panes="">
           <section className={r.pane} aria-label="바꿀 문항">
             <div className={r.paneHead}>
               <strong>바꿀 문항 · {slot}번</strong>
@@ -275,7 +276,10 @@ export default function ReplaceDialog<T>({
                     )}
                   </small>
                 </div>
-                <div className={r.body}>{renderQuestion(compare)}</div>
+                {/* 후보를 바꾸면 새 문항의 첫 줄부터 — 앞 후보에서 내린 자리를 물려받지 않는다 */}
+                <div key={compareInfo.id} className={r.body}>
+                  {renderQuestion(compare)}
+                </div>
                 <div className={r.paneFoot}>
                   <button
                     type="button"
@@ -303,7 +307,7 @@ export default function ReplaceDialog<T>({
             )}
           </section>
         </div>
-        <div className={r.right}>
+        <section className={r.right} aria-label="후보 목록">
           <div className={r.tools}>
             <div className={r.seg} role="group" aria-label="후보 층">
               <button
@@ -412,7 +416,7 @@ export default function ReplaceDialog<T>({
                 </button>
               </div>
             )}
-        </div>
+        </section>
       </div>
     </PickerDialog>
   );

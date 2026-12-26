@@ -12,7 +12,7 @@ import {
 } from "./algebraShared";
 import { near, thin } from "./calculusShared";
 import { rowsOf, view } from "./common2Shared";
-import { namedAnswer, range, rational, readNamed } from "./core";
+import { namedAnswer, range, rational, readNamed, once } from "./core";
 import {
   B,
   BAR,
@@ -65,7 +65,7 @@ const standardProbability = normal(
   "ps-standard-normal-probability",
   "표준정규분포에서 확률 구하기",
   "표준정규분포의 그래프가 세로축에 대하여 대칭임을 이용하여 주어진 확률을 더하거나 뺍니다.",
-  SLICES.filter(([kind, a]) => kind > 0 || a !== 0).map((v) => [...v]),
+  () => SLICES.filter(([kind, a]) => kind > 0 || a !== 0).map((v) => [...v]),
   ([kind, a, b]) =>
     view(
       `다음 확률을 구하시오. ${tableNote(...ends(kind, a, b))}`,
@@ -75,19 +75,23 @@ const standardProbability = normal(
     ),
 );
 /** [평균, 표준편차] */
-const SETTINGS = rowsOf(
-  [
-    [10, 12, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100, 120],
-    [1, 2, 3, 4, 5, 6, 8, 10, 12],
-  ],
-  ([m, s]) => m >= 3 * s + 1,
+const SETTINGS = once(() =>
+  rowsOf(
+    [
+      [10, 12, 20, 25, 30, 40, 50, 60, 70, 75, 80, 100, 120],
+      [1, 2, 3, 4, 5, 6, 8, 10, 12],
+    ],
+    ([m, s]) => m >= 3 * s + 1,
+  ),
 );
-const NORMALS = SETTINGS.flatMap(([m, s]) =>
-  SLICES.filter(
-    (v) =>
-      ends(v[0], v[1], v[2]).every((u) => (u * s) % 2 === 0) &&
-      thin(9, m, s, ...v),
-  ).map((v) => [m, s, ...v]),
+const NORMALS = once(() =>
+  SETTINGS().flatMap(([m, s]) =>
+    SLICES.filter(
+      (v) =>
+        ends(v[0], v[1], v[2]).every((u) => (u * s) % 2 === 0) &&
+        thin(9, m, s, ...v),
+    ).map((v) => [m, s, ...v]),
+  ),
 );
 const inX = (
   [m, s, kind, a, b]: readonly number[],
@@ -98,7 +102,7 @@ const standardize = normal(
   "ps-normal-standardize",
   "정규분포의 확률을 표준정규분포의 확률로 바꾸기",
   "확률변수의 값에서 평균을 뺀 뒤 표준편차로 나눕니다.",
-  NORMALS.filter((v) => v[2] === 0 && thin(3, 1, ...v)),
+  () => NORMALS().filter((v) => v[2] === 0 && thin(3, 1, ...v)),
   (v) => {
     const [m, s, , a, b] = v;
     const names = ["a", "b"];
@@ -125,7 +129,7 @@ const normalProbability = normal(
   "ps-normal-probability",
   "정규분포에서 확률 구하기",
   "표준화하여 표준정규분포의 확률로 바꾼 뒤 주어진 확률을 이용합니다.",
-  NORMALS,
+  () => NORMALS(),
   (v) => {
     const [m, s, kind, a, b] = v;
     return view(
@@ -149,10 +153,11 @@ const symmetryMean = normal(
   "정규분포의 대칭성으로 평균 구하기",
   "두 확률이 같으면 두 값의 한가운데가 평균입니다.",
   // [작은 값, 큰 값, 부등호의 방향]
-  rowsOf(
-    [range(2, 40), range(4, 80), [0, 1]],
-    ([a, b, o]) => b > a + 2 && b - a < 41 && thin(16, a, b, o),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 40), range(4, 80), [0, 1]],
+      ([a, b, o]) => b > a + 2 && b - a < 41 && thin(16, a, b, o),
+    ),
   ([a, b, o]) =>
     view(
       `정규분포를 따르는 확률변수 ${X}에 대하여 다음이 성립할 때, ${X}의 평균을 구하시오.`,
@@ -181,15 +186,16 @@ const symmetryProbability = normal(
   "정규분포의 대칭성으로 확률 구하기",
   "평균을 기준으로 양쪽의 확률이 각각 0.5임을 이용합니다.",
   // [평균, 떨어진 거리, 주어진 확률 × 100, 묻는 범위]
-  rowsOf(
-    [
-      [10, 20, 30, 40, 50, 60, 80, 100],
-      [2, 3, 4, 5, 6, 8],
-      [60, 65, 70, 72, 75, 78, 80, 84, 85, 88, 90, 92, 95, 96, 98],
-      range(0, 3),
-    ],
-    ([m, d, p, o]) => thin(15, m, d, p, o),
-  ),
+  () =>
+    rowsOf(
+      [
+        [10, 20, 30, 40, 50, 60, 80, 100],
+        [2, 3, 4, 5, 6, 8],
+        [60, 65, 70, 72, 75, 78, 80, 84, 85, 88, 90, 92, 95, 96, 98],
+        range(0, 3),
+      ],
+      ([m, d, p, o]) => thin(15, m, d, p, o),
+    ),
   ([m, d, p, o]) => {
     const asked = (t: boolean) =>
       o === 0
@@ -228,14 +234,15 @@ const boundary = normal(
   "확률이 주어질 때 확률변수의 값 구하기",
   "주어진 확률에 맞는 표준정규분포의 값을 찾아 표준화한 식과 비교합니다.",
   // [평균, 표준편차, 종류(1 이상, 2 이하), u]
-  SETTINGS.flatMap(([m, s]) =>
-    rowsOf([
-      [1, 2],
-      [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6],
-    ])
-      .filter(([kind, u]) => (u * s) % 2 === 0 && thin(6, m, s, kind, u))
-      .map((v) => [m, s, ...v]),
-  ),
+  () =>
+    SETTINGS().flatMap(([m, s]) =>
+      rowsOf([
+        [1, 2],
+        [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6],
+      ])
+        .filter(([kind, u]) => (u * s) % 2 === 0 && thin(6, m, s, kind, u))
+        .map((v) => [m, s, ...v]),
+    ),
   ([m, s, kind, u]) =>
     view(
       `확률변수 ${X}가 정규분포 $${N(m, s, true)}$을 따를 때, 다음 등식을 만족시키는 상수 $k$의 값을 구하시오. ${tableNote(u)}`,
@@ -251,20 +258,19 @@ const boundary = normal(
     ),
 );
 /** 평균과 표준편차가 정수인 이항분포 [n, 분자, 분모, 평균, 표준편차]. */
-const APPROX = rowsOf(
-  [range(36, 1200), range(1, 9), [2, 3, 4, 5, 6, 10]],
-  ([n, a, b]) => {
+const APPROX = once(() =>
+  rowsOf([range(36, 1200), range(1, 9), [2, 3, 4, 5, 6, 10]], ([n, a, b]) => {
     if (a >= b || q(a, b)[1] !== b || (n * a) % b) return false;
     const s = Math.sqrt((n * a * (b - a)) / (b * b));
     return Number.isInteger(s) && s > 1 && (n * a) / b >= 5 && s < 16;
-  },
-).map(([n, a, b]) => [
-  n,
-  a,
-  b,
-  (n * a) / b,
-  Math.sqrt((n * a * (b - a)) / (b * b)),
-]);
+  }).map(([n, a, b]) => [
+    n,
+    a,
+    b,
+    (n * a) / b,
+    Math.sqrt((n * a * (b - a)) / (b * b)),
+  ]),
+);
 const lawOf = ([n, a, b]: readonly number[], t: boolean) =>
   B(n, fr([a, b], t), t);
 /** 정규분포를 적는 답 [평균, 표준편차의 분자, 분모]. */
@@ -287,7 +293,7 @@ const approximation = normal(
   "ps-binomial-to-normal",
   "이항분포를 정규분포로 근사하기",
   "이항분포의 평균과 분산을 구하여 같은 평균과 분산을 갖는 정규분포로 나타냅니다.",
-  APPROX,
+  () => APPROX(),
   (v) =>
     view(
       `확률변수 ${X}가 다음 이항분포를 따를 때, ${X}가 근사적으로 따르는 정규분포를 $${N("m", "\\sigma", true)}$ 꼴로 나타내시오.`,
@@ -310,13 +316,14 @@ const approximateProbability = normal(
   "ps-binomial-normal-probability",
   "이항분포의 확률을 정규분포로 구하기",
   "근사하는 정규분포를 구한 뒤 표준화합니다.",
-  APPROX.flatMap((v) =>
-    SLICES.filter(
-      (w) =>
-        ends(w[0], w[1], w[2]).every((u) => (u * v[4]) % 2 === 0) &&
-        thin(22, v[0], v[1], v[2], ...w),
-    ).map((w) => [...v, ...w]),
-  ),
+  () =>
+    APPROX().flatMap((v) =>
+      SLICES.filter(
+        (w) =>
+          ends(w[0], w[1], w[2]).every((u) => (u * v[4]) % 2 === 0) &&
+          thin(22, v[0], v[1], v[2], ...w),
+      ).map((w) => [...v, ...w]),
+    ),
   ([n, a, b, m, s, kind, u, w]) =>
     view(
       `확률변수 ${X}가 이항분포 $${lawOf([n, a, b], true)}$${withEul(a)} 따를 때, 정규분포를 이용하여 다음 확률을 구하시오. ${tableNote(...ends(kind, u, w))}`,
@@ -355,15 +362,16 @@ const sampleMoments = sample(
   "표본평균의 평균, 분산, 표준편차 구하기",
   "표본평균의 평균은 모평균과 같고, 분산은 모분산을 표본의 크기로 나눈 값, 표준편차는 분산의 양의 제곱근입니다.",
   // [종류, 모평균, 모표준편차, 표본의 크기]
-  rowsOf(
-    [
-      range(0, 2),
-      [10, 20, 35, 50, 60, 80, 100],
-      [2, 3, 4, 5, 6, 8, 10, 12],
-      [4, 8, 9, 12, 16, 18, 25, 32, 36, 49, 50, 64, 81, 100],
-    ],
-    (v) => thin(12, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(0, 2),
+        [10, 20, 35, 50, 60, 80, 100],
+        [2, 3, 4, 5, 6, 8, 10, 12],
+        [4, 8, 9, 12, 16, 18, 25, 32, 36, 49, 50, 64, 81, 100],
+      ],
+      (v) => thin(12, ...v),
+    ),
   ([kind, m, s, n]) =>
     view(
       `${SAMPLE} ${MEAN}라 하자. 다음과 같을 때, $${MOMENT[kind](BAR(true), true)}$의 값을 구하시오.`,
@@ -393,19 +401,21 @@ const sampleMoments = sample(
     ),
 );
 /** [모평균, 모표준편차, √n] */
-const SAMPLES = rowsOf(
-  [
-    [20, 30, 45, 50, 60, 75, 80, 100, 120],
-    [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 18, 20],
-    [2, 3, 4, 5, 6, 7, 8, 10],
-  ],
-  ([m, s, r]) => m >= 2 * s && q(s, r)[1] < 4,
+const SAMPLES = once(() =>
+  rowsOf(
+    [
+      [20, 30, 45, 50, 60, 75, 80, 100, 120],
+      [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 18, 20],
+      [2, 3, 4, 5, 6, 7, 8, 10],
+    ],
+    ([m, s, r]) => m >= 2 * s && q(s, r)[1] < 4,
+  ),
 );
 const sampleLaw = sample(
   "ps-sample-mean-distribution",
   "표본평균이 따르는 정규분포 구하기",
   "평균은 그대로이고 표준편차는 표본의 크기의 양의 제곱근으로 나눕니다.",
-  SAMPLES.filter((v) => thin(4, 3, ...v)),
+  () => SAMPLES().filter((v) => thin(4, 3, ...v)),
   ([m, s, r]) =>
     view(
       `다음 정규분포를 따르는 모집단에서 크기가 $${r * r}$인 표본을 임의추출할 때, 표본평균 ${MEAN}가 따르는 정규분포를 구하시오.`,
@@ -423,13 +433,16 @@ const sampleProbability = sample(
   "ps-sample-mean-probability",
   "표본평균의 확률 구하기",
   "표본평균이 따르는 정규분포를 구한 뒤 표준화합니다.",
-  SAMPLES.filter(([, s, r]) => s % r === 0).flatMap(([m, s, r]) =>
-    SLICES.filter(
-      (w) =>
-        ends(w[0], w[1], w[2]).every((u) => (u * (s / r)) % 2 === 0) &&
-        thin(13, m, s, r, ...w),
-    ).map((w) => [m, s, r, ...w]),
-  ),
+  () =>
+    SAMPLES()
+      .filter(([, s, r]) => s % r === 0)
+      .flatMap(([m, s, r]) =>
+        SLICES.filter(
+          (w) =>
+            ends(w[0], w[1], w[2]).every((u) => (u * (s / r)) % 2 === 0) &&
+            thin(13, m, s, r, ...w),
+        ).map((w) => [m, s, r, ...w]),
+      ),
   ([m, s, r, kind, a, b]) =>
     view(
       `정규분포 $${N(m, s, true)}$을 따르는 모집단에서 크기가 $${r * r}$인 표본을 임의추출할 때, 표본평균 ${MEAN}에 대하여 다음 확률을 구하시오. ${tableNote(...ends(kind, a, b))}`,
@@ -461,25 +474,26 @@ const sampleTable = sample(
   "모집단의 확률분포표에서 표본평균의 평균, 분산 구하기",
   "모집단의 평균과 분산을 먼저 구한 뒤 표본의 크기를 이용합니다.",
   // [모집단, 종류, n, 무게 …]
-  POPULATIONS.flatMap((xs, i) =>
-    [4, 5, 6, 8, 10].flatMap((D) =>
-      rowsOf(
-        [
-          [0, 1],
-          [2, 3, 4, 5, 6, 8, 9, 10],
-          ...xs.map(() => range(1, D - xs.length + 1)),
-        ],
-        ([kind, n, ...w]) =>
-          w.reduce((s, k) => s + k, 0) === D &&
-          w.some((k) => q(k, D)[1] === D) &&
-          meanOf(xs, w)[1] < 3 &&
-          // 평균은 표본의 크기와 상관없으므로 표마다 크기를 하나만 쓴다.
-          (kind
-            ? thin(7, i, kind, n, ...w)
-            : n === 2 + ((i + 3 * w[0] + w[1]) % 5)),
-      ).map((v) => [i, ...v]),
+  () =>
+    POPULATIONS.flatMap((xs, i) =>
+      [4, 5, 6, 8, 10].flatMap((D) =>
+        rowsOf(
+          [
+            [0, 1],
+            [2, 3, 4, 5, 6, 8, 9, 10],
+            ...xs.map(() => range(1, D - xs.length + 1)),
+          ],
+          ([kind, n, ...w]) =>
+            w.reduce((s, k) => s + k, 0) === D &&
+            w.some((k) => q(k, D)[1] === D) &&
+            meanOf(xs, w)[1] < 3 &&
+            // 평균은 표본의 크기와 상관없으므로 표마다 크기를 하나만 쓴다.
+            (kind
+              ? thin(7, i, kind, n, ...w)
+              : n === 2 + ((i + 3 * w[0] + w[1]) % 5)),
+        ).map((v) => [i, ...v]),
+      ),
     ),
-  ),
   ([i, kind, n, ...w]) => {
     const xs = POPULATIONS[i];
     const D = w.reduce((s, k) => s + k, 0);
@@ -523,35 +537,36 @@ const sampleChance = sample(
   "복원추출한 표본평균의 확률 구하기",
   "표본평균이 주어진 값이 되는 순서쌍을 모두 찾습니다.",
   // [n, 합, 수 …]
-  [2, 3].flatMap((n) =>
-    [
-      [1, 2, 3],
-      [1, 3, 5],
-      [2, 4, 6],
-      [0, 1, 2],
-      [1, 2, 3, 4],
-      [1, 3, 5, 7],
-      [2, 4, 6, 8],
-      [1, 1, 2],
-      [1, 2, 2, 3],
-      [1, 1, 3, 5],
-      [2, 2, 4, 6],
-      [1, 2, 3, 4, 5],
-      [1, 1, 2, 3],
-      [2, 4, 4, 6],
-    ].flatMap((xs) =>
-      range(n * Math.min(...xs), n * Math.max(...xs))
-        .filter(
-          (sum) =>
-            countWords(
-              xs.length,
-              n,
-              (v) => v.reduce((s, i) => s + xs[i], 0) === sum,
-            ) > 1 && (n === 2 ? true : sum % 3 === 0),
-        )
-        .map((sum) => [n, sum, ...xs]),
+  () =>
+    [2, 3].flatMap((n) =>
+      [
+        [1, 2, 3],
+        [1, 3, 5],
+        [2, 4, 6],
+        [0, 1, 2],
+        [1, 2, 3, 4],
+        [1, 3, 5, 7],
+        [2, 4, 6, 8],
+        [1, 1, 2],
+        [1, 2, 2, 3],
+        [1, 1, 3, 5],
+        [2, 2, 4, 6],
+        [1, 2, 3, 4, 5],
+        [1, 1, 2, 3],
+        [2, 4, 4, 6],
+      ].flatMap((xs) =>
+        range(n * Math.min(...xs), n * Math.max(...xs))
+          .filter(
+            (sum) =>
+              countWords(
+                xs.length,
+                n,
+                (v) => v.reduce((s, i) => s + xs[i], 0) === sum,
+              ) > 1 && (n === 2 ? true : sum % 3 === 0),
+          )
+          .map((sum) => [n, sum, ...xs]),
+      ),
     ),
-  ),
   ([n, sum, ...xs]) =>
     view(
       `다음 수가 하나씩 적힌 공 $${xs.length}$개가 들어 있는 주머니에서 임의로 공을 한 개씩 $${n}$번 복원추출할 때, 꺼낸 공에 적힌 수의 평균을 ${MEAN}라 하자. $${Pr(`${BAR(true)}=${fr(q(sum, n), true)}`, true)}$의 값을 구하시오.`,
@@ -582,17 +597,18 @@ const sampleSize = sample(
   "표본평균의 분산이나 표준편차로 표본의 크기 구하기",
   "표본평균의 분산이나 표준편차를 표본의 크기에 대한 식으로 나타냅니다.",
   // [종류(1 분산, 2 표준편차), σ, n]
-  rowsOf(
-    [
-      [1, 2],
-      [2, 3, 4, 5, 6, 8, 10, 12, 15, 20],
-      [4, 9, 16, 25, 36, 49, 64, 100, 8, 12, 20, 50],
-    ],
-    ([kind, s, n]) =>
-      kind === 1
-        ? q(s * s, n)[1] < 5
-        : Number.isInteger(Math.sqrt(n)) && q(s, Math.sqrt(n))[1] < 6,
-  ),
+  () =>
+    rowsOf(
+      [
+        [1, 2],
+        [2, 3, 4, 5, 6, 8, 10, 12, 15, 20],
+        [4, 9, 16, 25, 36, 49, 64, 100, 8, 12, 20, 50],
+      ],
+      ([kind, s, n]) =>
+        kind === 1
+          ? q(s * s, n)[1] < 5
+          : Number.isInteger(Math.sqrt(n)) && q(s, Math.sqrt(n))[1] < 6,
+    ),
   ([kind, s, n]) =>
     view(
       `모표준편차가 $${s}$인 모집단에서 크기가 $n$인 표본을 임의추출할 때, 표본평균 ${MEAN}에 대하여 다음이 성립한다. 자연수 $n$의 값을 구하시오.`,
@@ -637,20 +653,22 @@ const interval = (name: string) => {
 const forMean = interval("m");
 const forRatio = interval("p");
 /** [신뢰도, 표본평균, 표준편차, √n]. 표준편차 ÷ √n 이 0.1 의 배수다. */
-const GUESSES = rowsOf(
-  [
-    [0, 1],
-    [20, 35, 48, 50, 64, 70, 82, 100, 120, 165, 200, 250],
-    [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30],
-    [4, 5, 6, 7, 8, 9, 10, 12, 15, 20],
-  ],
-  ([, m, s, r]) => (10 * s) % r === 0 && m >= 4 * s,
+const GUESSES = once(() =>
+  rowsOf(
+    [
+      [0, 1],
+      [20, 35, 48, 50, 64, 70, 82, 100, 120, 165, 200, 250],
+      [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30],
+      [4, 5, 6, 7, 8, 9, 10, 12, 15, 20],
+    ],
+    ([, m, s, r]) => (10 * s) % r === 0 && m >= 4 * s,
+  ),
 );
 const meanInterval = meanGuess(
   "ps-confidence-interval-mean",
   "모평균의 신뢰구간 구하기",
   "표본평균에서 신뢰도에 알맞은 수와 표본평균의 표준편차의 곱을 빼고 더합니다.",
-  GUESSES.filter((v) => thin(4, ...v)),
+  () => GUESSES().filter((v) => thin(4, ...v)),
   ([l, m, s, r]) =>
     view(
       `정규분포를 따르고 모표준편차가 $\\sigma$인 모집단에서 크기가 $n$인 표본을 임의추출하여 구한 표본평균이 $\\overline{x}$이다. 다음과 같을 때, 모평균 $m$에 대한 신뢰도 $${LEVELS[l][0]}\\%$의 신뢰구간을 구하시오. ${levelNote(l)}`,
@@ -681,7 +699,10 @@ const meanLength = meanGuess(
   "ps-confidence-interval-length",
   "모평균의 신뢰구간의 길이 구하기",
   "신뢰구간의 길이는 신뢰도에 알맞은 수와 표본평균의 표준편차의 곱의 2배입니다.",
-  GUESSES.filter((v) => v[1] === 120).map(([l, , s, r]) => [l, s, r]),
+  () =>
+    GUESSES()
+      .filter((v) => v[1] === 120)
+      .map(([l, , s, r]) => [l, s, r]),
   ([l, s, r]) =>
     view(
       `정규분포를 따르고 모표준편차가 $\\sigma$인 모집단에서 크기가 $n$인 표본을 임의추출하여 모평균을 신뢰도 $${LEVELS[l][0]}\\%$로 추정한다. 다음과 같을 때, 신뢰구간의 길이를 구하시오. ${levelNote(l)}`,
@@ -704,7 +725,10 @@ const meanSize = meanGuess(
   "ps-confidence-interval-find-size",
   "신뢰구간의 길이로 표본의 크기 구하기",
   "신뢰구간의 길이를 표본의 크기에 대한 식으로 나타내어 방정식을 풉니다.",
-  GUESSES.filter((v) => v[1] === 250).map(([l, , s, r]) => [l, s, r]),
+  () =>
+    GUESSES()
+      .filter((v) => v[1] === 250)
+      .map(([l, , s, r]) => [l, s, r]),
   ([l, s, r]) =>
     view(
       `정규분포를 따르고 모표준편차가 $${s}$인 모집단에서 크기가 $n$인 표본을 임의추출하여 구한 모평균에 대한 신뢰도 $${LEVELS[l][0]}\\%$의 신뢰구간의 길이가 다음과 같다. 자연수 $n$의 값을 구하시오. ${levelNote(l)}`,
@@ -727,7 +751,7 @@ const meanBack = meanGuess(
   "ps-confidence-interval-find-mean",
   "신뢰구간에서 표본평균과 모표준편차 구하기",
   "신뢰구간의 한가운데가 표본평균이고, 길이에서 모표준편차를 구합니다.",
-  GUESSES.filter((v) => thin(5, 3, ...v)),
+  () => GUESSES().filter((v) => thin(5, 3, ...v)),
   ([l, m, s, r]) => {
     return view(
       `정규분포를 따르고 모표준편차가 $\\sigma$인 모집단에서 크기가 $${r * r}$인 표본을 임의추출하여 구한 표본평균이 $\\overline{x}$이다. 모평균 $m$에 대한 신뢰도 $${LEVELS[l][0]}\\%$의 신뢰구간이 다음과 같을 때, $\\overline{x}$, $\\sigma$의 값을 각각 구하시오. ${levelNote(l)}`,
@@ -759,35 +783,38 @@ const centreAnswer = shown(
 // ───────────────────────── 모비율 ─────────────────────────
 
 /** [모비율 × 100, 표본의 크기, 표준편차 × 10000] */
-const RATIOS = rowsOf(
-  [
-    [10, 20, 36, 50, 64, 80, 90],
-    [64, 100, 144, 196, 225, 256, 400, 625, 900, 1600, 2500, 3600],
-  ],
-  ([p, n]) => {
-    const s = (Math.sqrt(p * (100 - p)) * 100) / Math.sqrt(n);
-    return (
-      Math.abs(s - Math.round(s)) < 1e-9 &&
-      Math.round(s) % 5 === 0 &&
-      // 표본비율이 실제로 나올 수 있어야 한다.
-      (p * n) % 100 === 0 &&
-      (p * n) / 100 >= 5 &&
-      ((100 - p) * n) / 100 >= 5
-    );
-  },
-).map(([p, n]) => [
-  p,
-  n,
-  Math.round((Math.sqrt(p * (100 - p)) * 100) / Math.sqrt(n)),
-]);
+const RATIOS = once(() =>
+  rowsOf(
+    [
+      [10, 20, 36, 50, 64, 80, 90],
+      [64, 100, 144, 196, 225, 256, 400, 625, 900, 1600, 2500, 3600],
+    ],
+    ([p, n]) => {
+      const s = (Math.sqrt(p * (100 - p)) * 100) / Math.sqrt(n);
+      return (
+        Math.abs(s - Math.round(s)) < 1e-9 &&
+        Math.round(s) % 5 === 0 &&
+        // 표본비율이 실제로 나올 수 있어야 한다.
+        (p * n) % 100 === 0 &&
+        (p * n) / 100 >= 5 &&
+        ((100 - p) * n) / 100 >= 5
+      );
+    },
+  ).map(([p, n]) => [
+    p,
+    n,
+    Math.round((Math.sqrt(p * (100 - p)) * 100) / Math.sqrt(n)),
+  ]),
+);
 const ratioValue = ratioGuess(
   "ps-sample-proportion-value",
   "표본비율 구하기",
   "표본의 크기에 대한 사건이 일어난 횟수의 비율을 구합니다.",
-  rowsOf(
-    [[50, 80, 100, 120, 150, 200, 250, 300, 400, 500], range(1, 19)],
-    ([n, k]) => (n * k) % 20 === 0,
-  ),
+  () =>
+    rowsOf(
+      [[50, 80, 100, 120, 150, 200, 250, 300, 400, 500], range(1, 19)],
+      ([n, k]) => (n * k) % 20 === 0,
+    ),
   ([n, k]) =>
     view(
       `어떤 모집단에서 크기가 $n$인 표본을 임의추출하였더니 어떤 사건이 일어난 횟수가 ${X}였다. 다음과 같을 때, 표본비율 ${RATIO}의 값을 구하시오.`,
@@ -803,27 +830,29 @@ const ratioValue = ratioGuess(
       (answer) => is(answer, (n * k) / 20 / n),
     ),
 );
-const RATIO_MOMENTS = rowsOf(
-  [
-    range(0, 2),
-    [2, 3, 4, 5, 10],
-    range(1, 9),
+const RATIO_MOMENTS = once(() =>
+  rowsOf(
     [
-      20, 24, 25, 32, 36, 48, 50, 54, 60, 64, 72, 80, 96, 100, 144, 150, 200,
-      300, 400,
+      range(0, 2),
+      [2, 3, 4, 5, 10],
+      range(1, 9),
+      [
+        20, 24, 25, 32, 36, 48, 50, 54, 60, 64, 72, 80, 96, 100, 144, 150, 200,
+        300, 400,
+      ],
     ],
-  ],
-  ([kind, b, a, n]) => {
-    if (a >= b || q(a, b)[1] !== b || (kind === 0 && n % 25)) return false;
-    const [x, y] = q(a * (b - a), b * b * n);
-    return surd(0, 1, x * y, y)[2] < 11 && thin(3, kind, b, a, n);
-  },
+    ([kind, b, a, n]) => {
+      if (a >= b || q(a, b)[1] !== b || (kind === 0 && n % 25)) return false;
+      const [x, y] = q(a * (b - a), b * b * n);
+      return surd(0, 1, x * y, y)[2] < 11 && thin(3, kind, b, a, n);
+    },
+  ),
 );
 const ratioMoments = ratioGuess(
   "ps-sample-proportion-moments",
   "표본비율의 평균, 분산, 표준편차 구하기",
   "표본비율의 평균은 모비율과 같고, 분산은 모비율과 1에서 모비율을 뺀 수의 곱을 표본의 크기로 나눈 값, 표준편차는 분산의 양의 제곱근입니다.",
-  RATIO_MOMENTS,
+  () => RATIO_MOMENTS(),
   ([kind, b, a, n]) =>
     view(
       `모비율이 $p$인 모집단에서 크기가 $n$인 표본을 임의추출할 때, 표본비율을 ${RATIO}이라 하자. 다음과 같을 때, $${MOMENT[kind](HAT(true), true)}$의 값을 구하시오.`,
@@ -847,15 +876,16 @@ const ratioProbability = ratioGuess(
   "ps-sample-proportion-probability",
   "표본비율의 확률 구하기",
   "표본의 크기가 충분히 크므로 표본비율이 정규분포를 따르는 것으로 보고 표준화합니다.",
-  RATIOS.flatMap((v) =>
-    SLICES.filter(
-      (w) =>
-        ends(w[0], w[1], w[2]).every((u) => {
-          const x = v[0] * 100 + (u * v[2]) / 2;
-          return Number.isInteger(x) && x > 0 && x < 10000;
-        }) && thin(9, ...v, ...w),
-    ).map((w) => [...v, ...w]),
-  ),
+  () =>
+    RATIOS().flatMap((v) =>
+      SLICES.filter(
+        (w) =>
+          ends(w[0], w[1], w[2]).every((u) => {
+            const x = v[0] * 100 + (u * v[2]) / 2;
+            return Number.isInteger(x) && x > 0 && x < 10000;
+          }) && thin(9, ...v, ...w),
+      ).map((w) => [...v, ...w]),
+    ),
   ([p, n, s, kind, a, b]) => {
     const at = (u: number) => decimal(p * 100 + (u * s) / 2, 4);
     return view(
@@ -875,17 +905,21 @@ const ratioProbability = ratioGuess(
     );
   },
 );
-const RATIO_ROWS = rowsOf([[0, 1], range(0, RATIOS.length - 1)]).map(
-  ([l, i]) => [l, ...RATIOS[i]],
+const RATIO_ROWS = once(() =>
+  rowsOf([[0, 1], range(0, RATIOS().length - 1)]).map(([l, i]) => [
+    l,
+    ...RATIOS()[i],
+  ]),
 );
 const ratioInterval = ratioGuess(
   "ps-confidence-interval-proportion",
   "모비율의 신뢰구간 구하기",
   "표본비율에서 신뢰도에 알맞은 수와 표본비율로 구한 표준편차의 곱을 빼고 더합니다.",
-  RATIO_ROWS.filter(([l, p, , s]) => {
-    const half = LEVELS[l][1] * s;
-    return p * 10000 - half > 0 && p * 10000 + half < 1000000;
-  }),
+  () =>
+    RATIO_ROWS().filter(([l, p, , s]) => {
+      const half = LEVELS[l][1] * s;
+      return p * 10000 - half > 0 && p * 10000 + half < 1000000;
+    }),
   ([l, p, n, s]) =>
     view(
       `어떤 모집단에서 크기가 $n$인 표본을 임의추출하여 구한 표본비율이 ${RATIO}이다. 다음과 같을 때, 모비율 $p$에 대한 신뢰도 $${LEVELS[l][0]}\\%$의 신뢰구간을 구하시오. ${levelNote(l)}`,
@@ -918,7 +952,7 @@ const ratioSize = ratioGuess(
   "ps-confidence-interval-proportion-find-size",
   "모비율의 신뢰구간의 길이로 표본의 크기 구하기",
   "신뢰구간의 길이를 표본의 크기에 대한 식으로 나타내어 방정식을 풉니다.",
-  RATIO_ROWS,
+  () => RATIO_ROWS(),
   ([l, p, n, s]) =>
     view(
       `어떤 모집단에서 크기가 $n$인 표본을 임의추출하여 구한 표본비율이 $${decimal(p, 2)}$이고, 모비율에 대한 신뢰도 $${LEVELS[l][0]}\\%$의 신뢰구간의 길이가 다음과 같다. 자연수 $n$의 값을 구하시오. ${levelNote(l)}`,
