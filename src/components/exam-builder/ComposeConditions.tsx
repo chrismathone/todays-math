@@ -3,11 +3,11 @@
 import { useState, type RefObject } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
-  DIFFICULTY_STEPS,
   QUESTION_FORMATS,
   matchingStep,
   stepsSupported,
   planComposition,
+  stepLabels,
   stepLadder,
   summarizeConditions,
   type AppliedConditions,
@@ -144,6 +144,7 @@ function Issues({ plan }: { plan: Plan }) {
 
 export function ComposeConditionsDialog({
   applied,
+  initialStep = null,
   rows,
   ladder,
   recentDays,
@@ -155,6 +156,8 @@ export function ComposeConditionsDialog({
   onCancel,
 }: {
   applied: AppliedConditions;
+  /** 열기 전에 고른 난이도 단계(없으면 null — 칸을 보고 짐작한다). */
+  initialStep?: number | null;
   rows: readonly ConditionRow[];
   ladder: readonly string[];
   recentDays: number;
@@ -167,6 +170,7 @@ export function ComposeConditionsDialog({
   onApply: (
     next: AppliedConditions,
     rows: { scopeId: string; count: number; fixed: boolean }[],
+    step: number | null,
   ) => void;
   onCancel: () => void;
 }) {
@@ -192,7 +196,7 @@ export function ComposeConditionsDialog({
   // 단계를 고른 동안은 칸이 «그 단계 × 지금 구성할 수»다(총 문항 · 행이 바뀌면 따라 바뀐다).
   const [step, setStep] = useState<number | null>(() =>
     planned && stepsSupported(ladder)
-      ? matchingStep(applied.ladder, planned, ladder)
+      ? (initialStep ?? matchingStep(applied.ladder, planned, ladder))
       : null,
   );
   const ladderNow =
@@ -248,6 +252,7 @@ export function ComposeConditionsDialog({
             count: row.next,
             fixed: !!draft.fixed[row.scopeId],
           })),
+          step,
         );
       }}
     >
@@ -287,9 +292,9 @@ export function ComposeConditionsDialog({
             <h3>난이도</h3>
             {stepsSupported(ladder) && (
               <div className={c.steps} role="group" aria-label="난이도 단계">
-                {DIFFICULTY_STEPS.map((_, index) => (
+                {stepLabels(ladder).map((label, index) => (
                   <button
-                    key={index}
+                    key={label}
                     type="button"
                     aria-pressed={step === index}
                     disabled={!planned}
@@ -298,10 +303,13 @@ export function ComposeConditionsDialog({
                       set({ ladder: stepLadder(index, planned, ladder) });
                     }}
                   >
-                    {index + 1}단계
+                    {label}
                   </button>
                 ))}
-                {step === null && <span className={c.stepDirect}>직접</span>}
+                {step === null &&
+                  ladder.some((tier) => ladderNow[tier] != null) && (
+                    <span className={c.stepDirect}>직접</span>
+                  )}
               </div>
             )}
             <div

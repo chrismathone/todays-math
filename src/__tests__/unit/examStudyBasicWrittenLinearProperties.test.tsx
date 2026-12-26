@@ -340,7 +340,7 @@ describe("J20404 basic written linear graph properties", () => {
         onOutput={() => {}}
       />,
     );
-    expect(getByRole("heading", { name: "만든 연습 2문항" })).toBeTruthy();
+    expect(getByRole("heading", { name: "대비 문제 2" })).toBeTruthy();
     for (const item of result.questions) {
       const card = getByRole("heading", { name: item.title }).closest("li")!;
       const answerPanel = within(card)

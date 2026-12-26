@@ -160,7 +160,7 @@ test("production workspace keyboard and hash navigation protect dirty state", as
   await dashboard(page, "?view=shell#srs");
   await plan(page);
   await page.getByLabel("하루 학습량").selectOption("20");
-  const home = page.getByRole("button", { name: "오늘의 작업", exact: true });
+  const home = page.getByRole("button", { name: "오늘 수업", exact: true });
   await home.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();

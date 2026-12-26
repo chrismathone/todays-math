@@ -57,6 +57,13 @@ beforeAll(() => {
   });
 });
 beforeEach(() => {
+  // jsdom 에는 창을 여닫는 기능이 없다
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
   blockedFetch.mockClear();
   vi.stubGlobal("fetch", blockedFetch);
   vi.stubGlobal(
@@ -805,7 +812,41 @@ describe("H2 빠른 구성 조건", () => {
     ).toBeChecked();
   });
 
-  it("단계가 없는 난이도(영어 하·중·상)는 접지 않고 세 칸을 바로 보인다 — 비우면 지정 없음, 0은 내지 않음", () => {
+  it("영어 난이도는 쉽게·보통·어렵게 단추로 한 번에 정하고, 손으로 고치면 직접이 된다", () => {
+    render(<QuickHarness ladder={["하", "중", "상"]} />);
+    const counts = () =>
+      ["하", "중", "상"].map((tier) =>
+        Number(
+          (screen.getByRole("spinbutton", { name: tier }) as HTMLInputElement)
+            .value,
+        ),
+      );
+    for (const [label, want] of [
+      ["쉽게", [15, 12, 3]],
+      ["보통", [9, 12, 9]],
+      ["어렵게", [3, 12, 15]],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect(screen.getByRole("button", { name: label })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(counts()).toEqual(want);
+      expect(
+        screen.getByRole("group", { name: new RegExp(`난이도 ${label}`) }),
+      ).toBeInTheDocument();
+    }
+    changeNumber(screen.getByRole("spinbutton", { name: "상" }), "14");
+    expect(
+      screen.getByRole("group", { name: /난이도 직접/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "어렵게" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("영어 난이도(하·중·상)는 접지 않고 세 칸을 바로 보인다 — 비우면 지정 없음, 0은 내지 않음", () => {
     render(<QuickHarness ladder={["하", "중", "상"]} />);
     // 처음부터 난이도가 보인다(원장님 2026-12-26 «영어는 난이도 지정이 없나?») — 펼치는 단추가 따로 없다
     expect(
@@ -828,6 +869,160 @@ describe("H2 빠른 구성 조건", () => {
     );
     changeNumber(within(group).getByRole("spinbutton", { name: "상" }), "");
     expect(screen.getByRole("group", { name: /난이도 지정 없음/ })).toBe(group);
+  });
+
+  describe("고른 난이도 단계는 문항 수를 따라간다 (원장님 2026-12-26)", () => {
+    const english = ["하", "중", "상"];
+    async function open(
+      ladder: readonly string[],
+      counts: readonly number[] = [30, 30],
+    ) {
+      const scopes = counts.map((count, i) => ({ ...catalog[i], count }));
+      const adapter = source({
+        conditions: { ladder, recentDays: 14 },
+        initialScopes: scopes,
+        loadScopes: vi.fn(async () => scopes),
+      });
+      render(
+        <Harness
+          adapter={adapter}
+          initial={scopes.map((scope, i) => question(i + 1, scope.id))}
+        />,
+      );
+      await waitFor(() => expect(adapter.loadScopes).toHaveBeenCalled());
+    }
+    const total = () =>
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" });
+    const tiers = (ladder: readonly string[]) =>
+      ladder.map((tier) =>
+        Number(
+          (
+            conditionCard().getByRole("spinbutton", {
+              name: tier,
+            }) as HTMLInputElement
+          ).value,
+        ),
+      );
+    const pressed = (name: string) =>
+      expect(conditionCard().getByRole("button", { name })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    const rows = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        Number(
+          (
+            allocations().getByRole("spinbutton", {
+              name: `${catalog[i].label} 구성 수`,
+            }) as HTMLInputElement
+          ).value,
+        ),
+      );
+    const review = () =>
+      conditionCard().getByRole("button", { name: "문항 검토로" });
+
+    it("총 문항 수를 고쳐 치는 동안에도 고른 단계가 그대로고, 난이도와 범위가 새 수로 다시 나뉜다", async () => {
+      await open(english);
+      fireEvent.click(conditionCard().getByRole("button", { name: "25" }));
+      fireEvent.click(conditionCard().getByRole("button", { name: "보통" }));
+      expect(tiers(english)).toEqual([8, 10, 7]);
+      // «2» 까지 쳤을 때는 쉽게 · 보통의 칸이 똑같다 — 칸만 보고 짐작하면 단계가 바뀐다
+      changeNumber(total(), "2");
+      pressed("보통");
+      expect(tiers(english)).toEqual([1, 1, 0]);
+      changeNumber(total(), "");
+      pressed("보통");
+      changeNumber(total(), "50");
+      pressed("보통");
+      expect(tiers(english)).toEqual([15, 20, 15]);
+      expect(rows(2)).toEqual([25, 25]);
+      expect(conditionCard().queryByText(/문항 부족/)).toBeNull();
+      expect(review()).toBeEnabled();
+    });
+
+    it("수학의 여섯 단계도 따라가고, 범위의 수를 고쳐도 그 합에 맞춘다", async () => {
+      await open(DIFFICULTY_LADDER);
+      fireEvent.click(conditionCard().getByRole("button", { name: "25" }));
+      fireEvent.click(conditionCard().getByRole("button", { name: "4단계" }));
+      fireEvent.click(conditionCard().getByRole("button", { name: "50" }));
+      pressed("4단계");
+      fireEvent.click(
+        conditionCard().getByRole("button", { name: /난이도별 수 펼치기/ }),
+      );
+      const sum = () => tiers(DIFFICULTY_LADDER).reduce((a, b) => a + b, 0);
+      expect(sum()).toBe(50);
+      expect(review()).toBeEnabled();
+      changeNumber(total(), "");
+      changeNumber(
+        allocations().getByRole("spinbutton", {
+          name: `${catalog[0].label} 구성 수`,
+        }),
+        "11",
+      );
+      pressed("4단계");
+      expect(sum()).toBe(36);
+      expect(review()).toBeEnabled();
+    });
+
+    it("범위에 문항이 모자라면 구성할 수 있는 수에 맞춘다", async () => {
+      await open(english, [20, 14, 21]);
+      fireEvent.click(conditionCard().getByRole("button", { name: "쉽게" }));
+      fireEvent.click(conditionCard().getByRole("button", { name: "100" }));
+      pressed("쉽게");
+      expect(tiers(english)).toEqual([28, 22, 5]);
+      expect(
+        conditionCard().getByText("100문항 요청 · 55문항 배정 · 45문항 부족"),
+      ).toBeVisible();
+    });
+
+    it("손으로 고친 난이도는 그대로 두고 어긋남을 알린다 — 범위는 새 수로 나눈다", async () => {
+      await open(english);
+      fireEvent.click(conditionCard().getByRole("button", { name: "25" }));
+      fireEvent.click(conditionCard().getByRole("button", { name: "보통" }));
+      changeNumber(
+        conditionCard().getByRole("spinbutton", { name: "상" }),
+        "6",
+      );
+      changeNumber(
+        conditionCard().getByRole("spinbutton", { name: "하" }),
+        "9",
+      );
+      fireEvent.click(conditionCard().getByRole("button", { name: "50" }));
+      expect(tiers(english)).toEqual([9, 10, 6]);
+      expect(
+        conditionCard().getByRole("group", { name: /난이도 직접/ }),
+      ).toBeInTheDocument();
+      expect(rows(2)).toEqual([25, 25]);
+      expect(conditionCard().queryByText(/문항 부족/)).toBeNull();
+      expect(
+        conditionCard().getAllByText(
+          /난이도 합\(25\)이 총 문항\(50\)과 다릅니다/,
+        ).length,
+      ).toBeGreaterThan(0);
+      expect(review()).toBeDisabled();
+    });
+
+    it("전체 조건 창을 열었다 적용해도 고른 단계가 이어진다", async () => {
+      await open(english);
+      changeNumber(total(), "2");
+      fireEvent.click(conditionCard().getByRole("button", { name: "보통" }));
+      fireEvent.click(
+        conditionCard().getByRole("button", { name: /전체 조건/ }),
+      );
+      const dialog = within(
+        await screen.findByRole("dialog", { name: "구성 조건" }),
+      );
+      expect(dialog.getByRole("button", { name: "보통" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      fireEvent.click(dialog.getByRole("button", { name: "적용" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      pressed("보통");
+      changeNumber(total(), "50");
+      pressed("보통");
+      expect(tiers(english)).toEqual([15, 20, 15]);
+    });
   });
 
   it("작업 중에는 총수·난이도 단계·최근 제외 입력을 비활성화한다", () => {

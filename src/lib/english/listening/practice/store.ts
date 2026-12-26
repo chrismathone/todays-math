@@ -140,7 +140,7 @@ export interface HomeworkScope {
   isSuperAdmin?: boolean;
   branchId?: string | null;
 }
-function homeworkScope(viewer: HomeworkScope, first: number) {
+export function homeworkScope(viewer: HomeworkScope, first: number) {
   if (viewer.isSuperAdmin === true) return { sql: "TRUE", values: [] };
   if (viewer.isAdmin === true && viewer.branchId)
     return { sql: `h.branch_id = $${first}::uuid`, values: [viewer.branchId] };

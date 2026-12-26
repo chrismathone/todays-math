@@ -723,7 +723,7 @@ async function main() {
       }
       await create.click();
       const result = page.getByRole("heading", {
-        name: `만든 연습 ${expected}문항`,
+        name: `대비 문제 ${expected}`,
         exact: true,
       });
       await result.waitFor();
@@ -775,7 +775,7 @@ async function main() {
         .getByRole("button", { name: "다른 조건으로 다시 만들기", exact: true })
         .click();
       await page
-        .locator('[aria-labelledby="study-result-title"][aria-busy="false"]')
+        .locator('section[aria-label="대비 문제"][aria-busy="false"]')
         .waitFor();
       const next = generated.at(-1)!;
       assert.equal(next.length, expected);

@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { onWindowReturn } from "../../onWindowReturn";
+import type { TaskOpenRequest } from "../../views";
 import type { PracticeTemplate } from "@/contracts/listeningPracticeHttp.contract";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
@@ -46,10 +47,13 @@ const TABS: readonly (readonly [Tab, string])[] = [
 export function PracticeTeacher({
   source,
   active = true,
+  openRequest,
   onEditInMaker,
 }: {
   source: TeacherPracticeSource;
   active?: boolean;
+  /** 홈 «오늘 수업»에서 왔다 — 그 과제의 검사표 · «과제 출제» · 출제한 과제로 연다 */
+  openRequest?: TaskOpenRequest;
   /** 내가 만든 듣기 자료를 문제 제작에서 연다 */
   onEditInMaker?: (setId: string) => void;
 }) {
@@ -154,7 +158,8 @@ export function PracticeTeacher({
           .sort((a, b) =>
             a.settings.startDate.localeCompare(b.settings.startDate),
           )[0];
-        setCheckId((first ?? list[0])?.homeworkId ?? null);
+        // 홈에서 고른 과제가 있으면 그것이 먼저다
+        setCheckId((id) => id ?? (first ?? list[0])?.homeworkId ?? null);
       } catch (e) {
         setError(practiceErrorText(e));
         setHomeworks([]);
@@ -215,6 +220,22 @@ export function PracticeTeacher({
     setStatus("");
     setView("form");
     setTab("homework");
+  }
+
+  const [seenRequest, setSeenRequest] = useState<number>();
+  if (openRequest && openRequest.version !== seenRequest) {
+    setSeenRequest(openRequest.version);
+    const { open } = openRequest;
+    if (open && "taskId" in open) {
+      setCheckId(open.taskId);
+      setTab("check");
+    } else if (!open) {
+      setTab("homework");
+      setView("list");
+    } else if (view === "form")
+      // 쓰던 «과제 출제»를 다시 부르면 쓰던 그대로 둔다
+      setTab("homework");
+    else openForm(null);
   }
 
   return (

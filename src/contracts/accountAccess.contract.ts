@@ -11,7 +11,7 @@ export const WORKSPACE_PRODUCTS = [
 export type WorkspaceProduct = (typeof WORKSPACE_PRODUCTS)[number]["id"];
 
 export const WORKSPACE_MENUS = [
-  { id: "home", label: "오늘의 작업" },
+  { id: "home", label: "오늘 수업" },
   { id: "bank", label: "시험지 만들기" },
   { id: "studio", label: "문제 추출" },
   // 2026-12-07 — mathlab 기출분석 이식. 원장님: 옆 메뉴 금 위(두 과목 공용 — 영어에도 생길 메뉴) ·

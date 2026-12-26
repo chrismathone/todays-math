@@ -1,7 +1,9 @@
 import type { ExamStudyGeneration } from "@/contracts/examStudy.contract";
 import UnifiedProblem from "@/components/unified/UnifiedProblem";
 import { MathText, SolutionText } from "@/components/math/MathText";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
+import { PrepPanel } from "@/components/exam-prep/ExamPrep";
+import w from "@/components/unified/Workroom.module.css";
 import { adoptReasoningForReview, studyProblem } from "./examStudyClient";
 import s from "./ExamPracticeWorkspace.module.css";
 
@@ -17,10 +19,12 @@ export function ExamStudyResults({
   busy,
   onRegenerate,
   onOutput,
+  panelRef,
   allowBankReview = false,
   adopting = false,
   setAdopting,
 }: {
+  panelRef?: RefObject<HTMLElement | null>;
   allowBankReview?: boolean;
   adopting?: boolean;
   setAdopting?: (value: boolean) => void;
@@ -109,38 +113,34 @@ export function ExamStudyResults({
     {},
   );
   return (
-    <section
-      className={s.results}
-      aria-labelledby="study-result-title"
-      aria-busy={busy || adopting}
-    >
-      <header className={s.resultHeader}>
-        <div>
-          <h2 id="study-result-title">만든 연습 {result.deliveredCount}문항</h2>
-          <p className={s.muted}>
-            {result.status === "complete"
-              ? "선택한 연습 범위를 채웠습니다."
-              : result.status === "partial"
-                ? "현재 제공할 수 있는 범위의 연습입니다."
-                : "선택한 조건으로 제공할 문항이 없습니다."}
-          </p>
-          {result.deliveredCount > 0 && (
-            <p className={s.muted}>
-              {Object.entries(formats)
-                .map(([name, n]) => `${name} ${n}`)
-                .join(" · ")}
-            </p>
-          )}
-        </div>
+    <PrepPanel
+      ref={panelRef}
+      title="대비 문제"
+      count={result.deliveredCount}
+      busy={busy || adopting}
+      description={[
+        result.status === "complete"
+          ? "선택한 연습 범위를 채웠습니다."
+          : result.status === "partial"
+            ? "현재 제공할 수 있는 범위의 연습입니다."
+            : "선택한 조건으로 제공할 문항이 없습니다.",
+        Object.entries(formats)
+          .map(([name, n]) => `${name} ${n}`)
+          .join(" · "),
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      action={
         <button
           type="button"
-          className={s.secondary}
+          className={w.outlineButton}
           onClick={onRegenerate}
           disabled={busy || adopting}
         >
           이어서 새 문항 만들기
         </button>
-      </header>
+      }
+    >
       {scope && (
         <p className={s.notice}>
           검토 자료: {scope.sourceYear}년 {scope.semester}학기 {scope.round} ·{" "}
@@ -186,7 +186,7 @@ export function ExamStudyResults({
             <div className={s.actions}>
               <button
                 type="button"
-                className={s.secondary}
+                className={w.outlineButton}
                 disabled={busy || adopting}
                 onClick={() =>
                   changeChoice(
@@ -200,7 +200,7 @@ export function ExamStudyResults({
               </button>
               <button
                 type="button"
-                className={s.primary}
+                className={w.primaryButton}
                 disabled={busy || adopting || !chosen.length}
                 onClick={() => void save()}
               >
@@ -332,7 +332,7 @@ export function ExamStudyResults({
         <div className={s.outputAction}>
           <button
             type="button"
-            className={s.primary}
+            className={w.primaryButton}
             disabled={busy || adopting}
             onClick={onOutput}
           >
@@ -345,6 +345,6 @@ export function ExamStudyResults({
           )}
         </div>
       )}
-    </section>
+    </PrepPanel>
   );
 }

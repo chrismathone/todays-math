@@ -30,6 +30,7 @@ import {
   type ReadingTeacherWorld,
 } from "../helpers/readingTeacherWorld";
 import { installDialogShim } from "./EnglishStudio.harness";
+import type { TaskOpen } from "@/components/english/views";
 
 const TODAY = "2026-12-23";
 let w: ReadingTeacherWorld;
@@ -89,6 +90,39 @@ function pickClass(name: string) {
   );
   fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
 }
+
+describe("홈 «오늘 수업»에서 바로 연다", () => {
+  it("고른 과제 · «과제 내기» · 목록으로 열고, 같은 요청은 한 번만 듣는다", async () => {
+    const task = await w.give();
+    const source = { ...createHttpReadingTaskSource(), today: () => TODAY };
+    const screenFor = (version: number, target?: TaskOpen) => (
+      <ReadingTaskTeacher
+        source={source}
+        openRequest={{ open: target, version }}
+      />
+    );
+    const { rerender } = render(screenFor(1, { taskId: task.id }));
+    expect(
+      await screen.findByRole("table", { name: "반별 결과" }),
+    ).toBeVisible();
+    // 목록으로 나온 뒤 다시 그려도 옛 요청이 과제로 되돌리지 않는다
+    rerender(screenFor(2));
+    await screen.findByRole("table", { name: "낸 과제" });
+    rerender(screenFor(2, { taskId: task.id }));
+    expect(screen.getByRole("table", { name: "낸 과제" })).toBeVisible();
+    rerender(screenFor(3, { form: true }));
+    expect(
+      await screen.findByRole("heading", { name: "과제 내기" }),
+    ).toBeVisible();
+    // 쓰던 «과제 내기»를 다시 부르면 쓰던 글이 남는다
+    const title = screen.getByRole("textbox", { name: "제목" });
+    fireEvent.change(title, { target: { value: "쓰던 이름" } });
+    rerender(screenFor(4, { form: true }));
+    expect(screen.getByRole("textbox", { name: "제목" })).toHaveValue(
+      "쓰던 이름",
+    );
+  });
+});
 
 describe("낸 과제 목록", () => {
   it("줄마다 기간 · 문항 · 받는 학생 · 제출 · 판정 대기 · 상태를 보인다", async () => {
