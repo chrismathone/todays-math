@@ -206,6 +206,7 @@ export function AutoCreatePanel({
     RECOMMENDED_COMPONENTS,
   );
   const [chosenLectureQr, setInsertLectureQr] = useState(false);
+  const [linkDailyTests, setLinkDailyTests] = useState(false);
   const [cast, setCast] = useState({ ...DEFAULT_TEXTBOOK_CAST });
   const [step, setStep] = useState<Step>("scope");
   const [rangeOpen, setRangeOpen] = useState<"start" | "end" | null>(null);
@@ -376,6 +377,7 @@ export function AutoCreatePanel({
     problemCountPerUnit: problemComponents ? problemCount : 8,
     ...quickCreateSelectionInput(components),
     ...(insertLectureQr ? { insertLectureQr: true } : {}),
+    ...(linkDailyTests ? { linkDailyTests: true } : {}),
   };
   /**
    * The creation request: the plan, then what step 2 decided. An untouched order or colour sends
@@ -767,6 +769,23 @@ export function AutoCreatePanel({
                   {high
                     ? "준비 중"
                     : "자유 개념 백지에 게시된 강의 QR을 넣습니다."}
+                </small>
+              </span>
+              <span className={styles.switchTrack} aria-hidden="true">
+                <span />
+              </span>
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={linkDailyTests}
+              className={styles.toggle}
+              onClick={() => setLinkDailyTests((current) => !current)}
+            >
+              <span>
+                <strong>일일테스트 연계</strong>
+                <small>
+                  차시마다 일일테스트와 같은 유형을 담고, 시험지 문항은 뺍니다.
                 </small>
               </span>
               <span className={styles.switchTrack} aria-hidden="true">

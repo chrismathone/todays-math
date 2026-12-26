@@ -1,5 +1,6 @@
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
+import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import { familyIdOf, type FamilyIdentifiable } from "@/lib/generator/familyKey";
 import { checkChoiceFigureIndex } from "@/lib/problem/choiceFigureIndex";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
@@ -469,20 +470,106 @@ export function* additionalLessonGroups<T extends LessonProblem>(
   }
 }
 
+/** 일일테스트 연계 — 한 자리(난이도 단계)의 유형과 그 자리의 은행 난이도. */
+export type RequiredFamily = { familyKey: string; difficulty: string };
+
+const ladderIndex = (difficulty: string) =>
+  (DIFFICULTY_LADDER as readonly string[]).indexOf(difficulty);
+
+/**
+ * 일일테스트 연계 — 유형마다 한 문항을 먼저 앉힌다. 자리 차례(1→5)로 앞에서부터, 대표예제 짝이 아닌
+ * 활동의 몫 안에서만(교재 문항 수를 늘리지 않는다). 난이도는 그 자리의 난이도에 가장 가까운 것 —
+ * 같으면 교재가 고른 난이도 안의 것, 그다음 은행 차례.
+ * 앉힌 자리는 뒤의 고르기가 옮기지 않는다(`fit` 의 fixed).
+ */
+function seedRequiredFamilies<T extends LessonProblem>(
+  rows: readonly T[],
+  activities: readonly TextbookActivity[],
+  quota: readonly number[],
+  difficulties: readonly string[],
+  required: readonly RequiredFamily[],
+) {
+  const seats = activities.map((activity, i) =>
+    activity === "workedExamples" ? 0 : quota[i],
+  );
+  const total = seats.reduce((a, b) => a + b, 0);
+  const used = activities.map(() => 0);
+  const picks: PickGroup<T>[] = [];
+  const families = new Set<string>(),
+    stems = new Set<string>();
+  const seen = new Set<string>();
+  const members: Candidate<T>[] = rows.flatMap((row) => {
+    if (seen.has(row.id)) return [];
+    seen.add(row.id);
+    return [
+      { row, ...textbookVarietyKeys(row), concepts: approvedConcepts(row) },
+    ];
+  });
+  const fits = (activity: TextbookActivity, row: T) =>
+    activity === "written"
+      ? classifyFormat(row) === "descriptive"
+      : activity === "reasoning"
+        ? classifyFormat(row) === "descriptive" || row.problemType === "활용"
+        : true;
+  const wanted = required.slice(0, total);
+  let placed = 0;
+  for (const want of wanted) {
+    const target = ladderIndex(want.difficulty);
+    const candidates = members
+      .filter(
+        (member) =>
+          member.row.familyKey?.trim() &&
+          member.familyId ===
+            familyIdOf({
+              id: member.row.id,
+              unitId: member.row.unitId,
+              familyKey: want.familyKey,
+            }) &&
+          !families.has(member.familyId) &&
+          !stems.has(member.stemKey),
+      )
+      .map((member, order) => ({ member, order }))
+      .sort(
+        (a, b) =>
+          Math.abs(ladderIndex(a.member.row.difficulty) - target) -
+            Math.abs(ladderIndex(b.member.row.difficulty) - target) ||
+          Number(!difficulties.includes(a.member.row.difficulty)) -
+            Number(!difficulties.includes(b.member.row.difficulty)) ||
+          a.order - b.order,
+      );
+    for (const { member } of candidates) {
+      const index = activities.findIndex(
+        (activity, i) => used[i] < seats[i] && fits(activity, member.row),
+      );
+      if (index < 0) continue;
+      used[index]++;
+      families.add(member.familyId);
+      stems.add(member.stemKey);
+      picks.push({ index, members: [member] });
+      placed++;
+      break;
+    }
+  }
+  return { picks, used, wanted: wanted.length, placed };
+}
+
 /** Pass one lesson's eligible rows in stable bank order and tiers from low
  * to high. The caller owns approval and snapshot checks. Each result array
  * follows activities order. A blocked shortage has a repeated family or stem
- * among its unused candidates. A search limit never relaxes either rule. */
+ * among its unused candidates. A search limit never relaxes either rule.
+ * `required`(일일테스트 연계)가 있으면 그 유형을 먼저 앉히고, 그 행은 난이도 밖이어도 쓴다. */
 export function selectLessonProblems<T extends LessonProblem>({
   rows,
   activities,
   problemCountPerUnit,
   difficulties,
+  required = [],
 }: {
   rows: readonly T[];
   activities: readonly TextbookActivity[];
   problemCountPerUnit: number;
   difficulties: readonly string[];
+  required?: readonly RequiredFamily[];
 }) {
   const quota = stageQuotas(activities, problemCountPerUnit);
   const { pools, firstPools, singles } = poolsFor(
@@ -496,11 +583,24 @@ export function selectLessonProblems<T extends LessonProblem>({
       new Set(groups.flatMap((group) => group.map((member) => member.stemKey)))
         .size,
     );
-  const limit = capacity(singles);
+  const seeded = seedRequiredFamilies(
+    rows,
+    activities,
+    quota,
+    difficulties,
+    required,
+  );
+  const seeds = seeded.picks;
+  const seedSet = new Set(seeds);
+  // 같은 quota 안에서 먼저 앉힌 몫을 뺀 나머지를 지금 규칙대로 채운다
+  const open = quota.map((n, i) => n - seeded.used[i]);
+  const limit = seeds.length
+    ? capacity([...singles, ...seeds.map(({ members }) => members)])
+    : capacity(singles);
   const capacities = pools.map((pool) =>
     pool === singles ? limit : capacity(pool),
   );
-  let picks: PickGroup<T>[] = [];
+  let picks: PickGroup<T>[] = [...seeds];
   let searchLimited = false;
   // Bound only conflict repair, never the pool or the ordinary first pass.
   let repairBudget = 50_000;
@@ -530,7 +630,7 @@ export function selectLessonProblems<T extends LessonProblem>({
         taken,
         activity === "workedExamples",
       )) {
-        if ((move || fixed.length) && --repairBudget < 0) {
+        if ((move || fixed.length > seeds.length) && --repairBudget < 0) {
           searchLimited = true;
           return;
         }
@@ -573,13 +673,17 @@ export function selectLessonProblems<T extends LessonProblem>({
           activities[pick.index] === "written"),
     );
     if (used.length >= capacities[index]) return false;
-    const result = fit([index], [], picks);
+    const result = fit(
+      [index],
+      seeds,
+      picks.filter((pick) => !seedSet.has(pick)),
+    );
     if (!result) return false;
     picks = result;
     return true;
   };
 
-  let remaining = problemCountPerUnit;
+  let remaining = problemCountPerUnit - seeds.length;
   // Secure the first constrained seat in each activity, then all outstanding
   // pairs before a single can split them. Spread singles one round at a time.
   const worked = activities.indexOf("workedExamples");
@@ -596,13 +700,13 @@ export function selectLessonProblems<T extends LessonProblem>({
     if (take(index)) remaining -= cost;
     else exhausted.add(index);
   };
-  if (worked >= 0 && quota[worked] >= 2) allocate(worked, 2);
-  for (const index of special) if (quota[index]) allocate(index, 1);
+  if (worked >= 0 && open[worked] >= 2) allocate(worked, 2);
+  for (const index of special) if (open[index]) allocate(index, 1);
   if (worked >= 0)
-    for (let n = 4; n <= quota[worked]; n += 2) allocate(worked, 2);
-  for (let round = 1; round <= Math.max(...quota); round++)
+    for (let n = 4; n <= open[worked]; n += 2) allocate(worked, 2);
+  for (let round = 1; round <= Math.max(...open); round++)
     for (const index of round === 1 ? ordinary : [...special, ...ordinary])
-      if (round <= quota[index]) allocate(index, 1);
+      if (round <= open[index]) allocate(index, 1);
   // Preserve the existing shortfall policy: redistribute only to enabled
   // non-pair activities, round-robin, without ever relaxing a constraint.
   while (remaining > 0) {
@@ -638,5 +742,13 @@ export function selectLessonProblems<T extends LessonProblem>({
         ),
       ),
   );
-  return { quota, selected, remaining, blocked, searchLimited };
+  return {
+    quota,
+    selected,
+    remaining,
+    blocked,
+    searchLimited,
+    /** 일일테스트 연계 — 앉히려 한 유형 수(자리 차례 앞에서부터, 몫까지)와 앉힌 수 */
+    required: { wanted: seeded.wanted, placed: seeded.placed },
+  };
 }

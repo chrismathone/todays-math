@@ -131,11 +131,13 @@ function chooseCast(choose: () => void) {
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
 }
 const LECTURE_QR_SWITCH = /^강의 QR 삽입/;
+const DAILY_LINK_SWITCH = /^일일테스트 연계/;
 function componentSwitches() {
   const lectureQr = screen.getByRole("switch", { name: LECTURE_QR_SWITCH });
+  const dailyLink = screen.getByRole("switch", { name: DAILY_LINK_SWITCH });
   return screen
     .getAllByRole("switch")
-    .filter((control) => control !== lectureQr);
+    .filter((control) => control !== lectureQr && control !== dailyLink);
 }
 function enableAllComponents() {
   const controls = componentSwitches();
@@ -181,10 +183,43 @@ describe("simple textbook creation", () => {
       }),
     );
     // An untouched order and colour send nothing: the request is today's.
-    for (const field of ["title", "componentOrder", "theme", "conceptFormat"])
+    for (const field of [
+      "title",
+      "componentOrder",
+      "theme",
+      "conceptFormat",
+      "linkDailyTests",
+    ])
       expect(vi.mocked(client.create).mock.calls[0]![0]).not.toHaveProperty(
         field,
       );
+  });
+
+  it("일일테스트 연계 — 강의 QR 아래 스위치, 켜면 요청에 linkDailyTests 를 싣는다", async () => {
+    const client = api();
+    render(<AutoCreatePanel api={client} onCreated={async () => {}} />);
+    await loaded();
+    const link = screen.getByRole("switch", { name: DAILY_LINK_SWITCH });
+    expect(link).toHaveAttribute("aria-checked", "false");
+    expect(link).toHaveTextContent(
+      "차시마다 일일테스트와 같은 유형을 담고, 시험지 문항은 뺍니다.",
+    );
+    // 강의 QR 스위치 바로 다음 자리
+    const switches = screen.getAllByRole("switch");
+    expect(
+      switches.indexOf(link) -
+        switches.indexOf(
+          screen.getByRole("switch", { name: LECTURE_QR_SWITCH }),
+        ),
+    ).toBe(1);
+    fireEvent.click(link);
+    expect(link).toHaveAttribute("aria-checked", "true");
+    pickEnd("지수법칙");
+    await reviewAndStart();
+    await waitFor(() => expect(client.create).toHaveBeenCalled());
+    const sent = vi.mocked(client.create).mock.calls[0]![0];
+    expect(quickCreateInputSchema.safeParse(sent).success).toBe(true);
+    expect(sent.linkDailyTests).toBe(true);
   });
 
   it("submits component switches and the selected character", async () => {
