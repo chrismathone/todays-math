@@ -268,6 +268,7 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
     const half2 = (len(p, "BC") + len(p, "DC") - len(p, "DB")) / 2;
     expect(len(p, "MN")).toBeCloseTo(Math.abs(half1 - half2), 4);
     if (c.includes("선분 $KL$")) {
+      expect(c).not.toContain("AB}=100");
       line(p, "AKD", "DLB");
       for (const key of ["IKD", "JLD"])
         expect(angle(p, key)).toBeCloseTo(90, 4);
@@ -280,6 +281,7 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
 
 it("수선의 발이 변 안에 있고 좌표에서 잰 길이가 주어진 조건과 맞는다", () =>
   verify(5, (c, p) => {
+    expect(c).toContain("네 수선의 발은 모두 각 변 위에 있다.");
     for (const [edge, v] of [
       ["AB", "E"],
       ["BC", "F"],
