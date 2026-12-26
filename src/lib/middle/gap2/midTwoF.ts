@@ -107,7 +107,7 @@ const quarter = fixedCatalog(
               "삼각형 $ADE$의 넓이는 $4x$이므로 사각형 $AGFE$의 넓이는 $4x-x=3x$이다.",
             ]
           : []),
-        `${parts[from] === 1 ? "" : parts[from]}x=${known}$이므로 $x=${u}$이다.`,
+        `$${parts[from] === 1 ? "" : parts[from]}x=${known}$이므로 $x=${u}$이다.`,
         `따라서 구하는 넓이는 $${parts[to]}\\times${u}=${answer}$이다.`,
       ],
       [
@@ -229,12 +229,12 @@ const price = fixedCatalog(
       a + ":" + b,
       "이익과 원가",
       ans,
-      `서로 닮은 직사각형 액자 덮개 두 종류 ‘가’와 ‘나’의 대각선 길이는 각각 $${a}\\,\\mathrm{cm}$, $${b}\\,\\mathrm{cm}$이다. 한 장의 원가는 넓이에 정비례한다. ‘가’ 한 장을 원가의 $${r}\\%$만큼 이익을 붙여 $${retail}$원에 팔았다. ‘나’ 한 장의 원가는 몇 원인지 구하시오.`,
+      `서로 닮은 직사각형 액자 덮개 두 종류 ‘가’와 ‘나’의 대각선 길이는 각각 $${a}\\,\\mathrm{cm}$, $${b}\\,\\mathrm{cm}$이다. 한 장의 원가는 넓이에 정비례한다. ‘가’ 한 장에 원가의 $${r}\\%$만큼 이익을 붙여 $${retail}$원에 팔았다. ‘나’ 한 장의 원가는 몇 원인지 구하시오.`,
       [
-        `덮개 가의 원가를 $x$원이라 하면 $x+\\dfrac{${r}}{100}x=${retail}$이다.`,
+        `덮개 ‘가’의 원가를 $x$원이라 하면 $x+\\dfrac{${r}}{100}x=${retail}$이다.`,
         `$x=${retail}\\times\\dfrac{100}{${100 + r}}=${cost}$이다.`,
         `대각선은 대응하는 선분이므로 두 덮개의 닮음비는 $${a}:${b}$이고 넓이의 비는 $${a * a}:${b * b}$이다.`,
-        `원가의 비도 넓이의 비와 같으므로 덮개 나의 원가는 $${cost}\\times\\dfrac{${b * b}}{${a * a}}=${ans}$원이다.`,
+        `원가의 비도 넓이의 비와 같으므로 덮개 ‘나’의 원가는 $${cost}\\times\\dfrac{${b * b}}{${a * a}}=${ans}$원이다.`,
       ],
       [
         ["대각선 길이에 원가를 비례시킴", a * b * k],
@@ -311,7 +311,104 @@ const travel = fixedCatalog(
   },
 );
 
-export const catalogs = [quarter, solid, price, travel];
+function semicircles(ds: readonly number[]) {
+  const n = ds.reduce((s, t) => s + t),
+    names = "ABCDEF".slice(0, ds.length + 1),
+    last = names.at(-1)!;
+  let x = 0;
+  const pts: Record<string, XY> = {
+    A: [0, 0],
+    O: [n / 2, 0],
+    Z: [n / 2, n / 2],
+  };
+  ds.forEach((d, i) => {
+    pts["U" + i] = [x + d / 2, 0];
+    x += d;
+    pts[names[i + 1]!] = [x, 0];
+  });
+  const image = marked({
+    pts,
+    names,
+    segs: ["A" + last],
+    size: 292,
+    sides: Object.fromEntries([...names].map((k) => [k, 270])),
+  });
+  const circles: Record<string, unknown> = {},
+    arcs: Record<string, unknown> = {};
+  function half(key: string, center: string, start: string, end: string) {
+    circles[key] = {
+      center,
+      radius: (146 * (pts[end]![0] - pts[start]![0])) / n,
+      draw: false,
+    };
+    arcs["arc" + key] = { circle: key, from: end, to: start, dir: "ccw" };
+    return { arc: { circle: key, from: end, to: start, dir: "ccw" } };
+  }
+  half("big", "O", "A", last);
+  const small = ds.map((_, i) =>
+    half("inner" + i, "U" + i, names[i]!, names[i + 1]!),
+  );
+  Object.assign(image, {
+    circles,
+    arcs,
+    regions: {
+      rest: {
+        fill: "#dbe8f4",
+        boundary: [
+          { arc: { circle: "big", from: "A", to: last, dir: "cw" } },
+          ...small.reverse(),
+        ],
+      },
+    },
+  });
+  return image;
+}
+const crescents = fixedCatalog(
+  [
+    { ds: [2, 5, 3, 6], k: 2, tag: "전체에서 빼기" },
+    { ds: [3, 2, 6, 4], k: 1, tag: "작은 반원 기준" },
+    { ds: [4, 2, 5, 7], k: 3, tag: "덜어 낸 넓이" },
+    { ds: [3, 6, 2, 5, 4], k: 2, tag: "다섯 조각" },
+  ],
+  ({ ds, k, tag }) => {
+    const names = "ABCDEF".slice(0, ds.length + 1),
+      last = names.at(-1)!,
+      n = ds.reduce((s, t) => s + t),
+      sq = ds.map((d) => d * d),
+      cut = sq.reduce((s, t) => s + t),
+      left = n * n - cut;
+    const part = tag === "작은 반원 기준",
+      all = tag === "덜어 낸 넓이",
+      base = part ? sq[0]! : all ? cut : n * n;
+    const data = part
+      ? "선분 $AB$를 지름으로 하는 작은 반원 하나의 넓이가"
+      : all
+        ? "작은 반원들의 넓이의 합이"
+        : "큰 반원의 넓이가";
+    const keys = ds.map((_, i) => names.slice(i, i + 2));
+    return numeric(
+      ds.join(":"),
+      "반원 여러 개",
+      left * k,
+      `선분 $A${last}$를 점 $${names.slice(1, -1).split("").join(",")}$에서 차례로 나누었다. $${keys.map(ol).join(":")}=${ds.join(":")}$이다. 선분 $A${last}$ 및 각 조각을 지름으로 하는 반원을 모두 같은 쪽에 그렸다. ${data} $${base * k}$일 때 큰 반원에서 작은 반원들을 모두 뺀 부분의 넓이를 구하시오.`,
+      [
+        `작은 반원들의 지름의 비가 $${ds.join(":")}$이므로 큰 반원의 지름은 같은 단위로 $${ds.join("+")}=${n}$에 해당한다.`,
+        `반원은 서로 닮았으므로 넓이의 비는 지름의 비를 제곱한 것과 같다. 작은 반원들과 큰 반원의 넓이의 비는 $${sq.join(":")}:${n * n}$이다.`,
+        `작은 반원들의 넓이의 합에 해당하는 수는 $${sq.join("+")}=${cut}$이고 남은 부분은 $${n * n}-${cut}=${left}$에 해당한다.`,
+        `따라서 남은 넓이는 $${base * k}\\times\\dfrac{${left}}{${base}}=${left * k}$이다.`,
+      ],
+      [
+        ["가장 작은 조각 하나를 빼지 않음", k * (left + Math.min(...sq))],
+        ["가장 큰 조각을 빼지 않음", k * (left + Math.max(...sq))],
+        ["두 번째 조각을 두 번 뺌", k * (left - sq[1]!)],
+        ["작은 반원들을 빼는 대신 두 번 뺌", k * (n * n - 2 * cut)],
+      ],
+      semicircles(ds),
+    );
+  },
+);
+
+export const catalogs = [quarter, solid, price, travel, crescents];
 export const GAP2_MID_TWO_F: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -340,5 +437,12 @@ export const GAP2_MID_TWO_F: TypeEntry[] = [
     "M2-161",
     "축척으로 읽은 경로와 속력으로 소요 시간 구하기",
     travel.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "닮은 도형의 넓이의 비와 부피의 비",
+    "M2-162",
+    "서로 다른 지름의 반원들을 덜어 낸 나머지 넓이",
+    crescents.pick,
   ),
 ];

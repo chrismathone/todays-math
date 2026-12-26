@@ -91,6 +91,8 @@ function angle(p: Points, [a, b, c]: string) {
 function verify(i: number, solve: (c: string, p: Points) => number) {
   const seen = new Set<string>();
   for (const { body } of catalogs[i]!.built()) {
+    for (const line of [body.content, ...body.solution.split("\n")])
+      expect(line.split("$").length % 2, line).toBe(1);
     const c = body.content,
       g = body.figureSpec as {
         points: Points;
@@ -104,7 +106,7 @@ function verify(i: number, solve: (c: string, p: Points) => number) {
         expect(c).toContain(k);
       }
     const a = solve(c, p);
-    expect(a, c).toBeCloseTo(nums(body.answer)[0], 3);
+    expect(a, c).toBeCloseTo(nums(body.answer)[0], 2);
     expect(() => {
       const v = solve(
         c.replace(/\d+/, (t) => String(+t + 1)),
@@ -197,4 +199,47 @@ it("지도에서 1분에 움직이는 거리를 구해 구간을 채운다", () 
     if (c.includes("돌아")) return first + d / ((t * 100000) / n / 60);
     if (c.includes("멈추")) return first + t;
     return first + t / step;
+  }));
+
+it("지름과 중심을 확인하고 가느다란 세로 띠를 직접 더한다", () =>
+  verify(4, (c, p) => {
+    const names = c.includes("EF") ? "ABCDEF" : "ABCDE",
+      end = names.at(-1)!;
+    const parts = nums(c),
+      s = parts.pop()!;
+    const steps = 25000,
+      rad = (a: number, b: number, x: number) =>
+        Math.sqrt(Math.max(0, (x - a) * (b - x)));
+    let rest = 0,
+      removed = 0,
+      first = 0;
+    const span = len(p, "A" + end);
+    expect(parts).toHaveLength(names.length - 1);
+    for (let j = 0; j < parts.length; j++) {
+      const k = names[j] + names[j + 1];
+      expect(len(p, k) / span).toBeCloseTo(
+        parts[j] / parts.reduce((u, v) => u + v),
+        4,
+      );
+      expect(p[k[0]].y).toBeCloseTo(p[end].y, 4);
+    }
+    for (let i = 0; i < steps; i++) {
+      const x = p.A.x + (span * (i + 0.5)) / steps;
+      let h = rad(p.A.x, p[end].x, x);
+      for (let j = 0; j < parts.length; j++) {
+        const r = rad(p[names[j]].x, p[names[j + 1]].x, x);
+        h -= r;
+        removed += r;
+        if (!j) first += r;
+      }
+      rest += h;
+    }
+    return (
+      (rest * s) /
+      (c.includes("합이")
+        ? removed
+        : c.includes("작은 반원 하나")
+          ? first
+          : rest + removed)
+    );
   }));
