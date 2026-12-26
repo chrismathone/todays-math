@@ -123,6 +123,11 @@ export interface ExamStudyDraft {
   difficultyBasis: readonly string[];
   parameters: CanonicalParams;
   figureSpec: Record<string, unknown> | null;
+  /**
+   * 보기마다 그림인 객관식만 — 보기 차례대로의 그림 사양(보기 글은 «[그림]»). 그리는 쪽이 보기 그림 SVG 를 만들어
+   * 문항의 `figureUrls` · `choiceFigureIndex` 로 낸다. 없는 문항에는 이 칸이 없다.
+   */
+  choiceFigureSpecs?: readonly Record<string, unknown>[];
   rubric?: NativeRubric;
   /** Used only by the established numeric MC derivation, never to derive written tasks. */
   distractors?: readonly string[];
@@ -263,6 +268,12 @@ export interface ExamStudyItem extends ExamStudyDraft {
   variant: number;
   requirements: readonly StudyRequirementId[];
   figureSvg: string | null;
+  /**
+   * 보기마다 그림인 객관식만(`choiceFigureSpecs`). 보기 그림 SVG 의 데이터 주소와 그 짝(보기 번호 1 ~ 5) —
+   * 문제은행의 `figure_urls` · `choice_figure_index` 그대로다(D-156). 없는 문항에는 두 칸이 없다.
+   */
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
   /** Added to generated output without changing the mathematical replay identity. */
   metadata?: ProblemMetadata;
 }

@@ -33,6 +33,11 @@ export type Marked = readonly [
    * 않는 기준은 `[]`(HC10104 검토 83~91: 겉넓이 식은 모서리의 합을 쓰지 않는다).
    */
   after?: readonly number[],
+  /**
+   * 선택 칸(맨 끝). `points` 는 이 기준의 배점(1 · 2 · 3, 없으면 2 — 1점이면 부분 점수 없음), `evidence` 는 채점
+   * 기준표의 «근거» 글(없으면 «풀이 근거 n»). `after` 를 안 쓰면 그 자리에 `undefined` 를 둔다.
+   */
+  extra?: { points?: 1 | 2 | 3; evidence?: string },
 ];
 export type HighCase = {
   /** 풀이가 갈라지는 조건. 수만 다른 것은 같은 갈래이다. */
@@ -43,6 +48,8 @@ export type HighCase = {
   answer: string;
   /** 문단형 해설. 서술형에서 배열인 줄은 채점 기준이 된다. */
   steps: readonly (string | Marked)[];
+  /** 서술형만. 답 기준의 흔한 오류(없으면 공통 글). 답 기준의 배점 1점은 그대로. */
+  answerError?: string;
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
   /**
@@ -52,6 +59,13 @@ export type HighCase = {
   roots?: boolean;
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
+  /**
+   * 객관식만 · 보기마다 그림인 문항(«그래프 다섯 가운데 함수의 그래프인 것은?»). 그림 사양 다섯 — 0번은 정답
+   * (`answer`)의 그림, 1 ~ 4번은 `wrong` 의 차례대로의 그림이다. 보기 글은 «[그림]»으로 찍혀 지면이 그림을 번호 칸
+   * 안에 넣고(D-156), 보기를 섞으면 그림과 정답 번호가 함께 움직인다. 이때 `answer` · `wrong` 의 값은 지면에 찍히지
+   * 않는 그림의 이름이다(서로 달라야 한다). 이 칸을 쓰는 유형은 `HighSpec.choiceFigure` 로 그림마다 조건을 다시 판정한다.
+   */
+  choiceFigures?: readonly GraphSpec[];
   /**
    * 이 문항의 난도 근거. 같은 유형 안에서 갈래에 따라 판단할 것이 다를 때만 쓴다
    * (예: 종목이 두 개뿐이라 생기지 않는 경우). 없으면 유형의 `why`. 객관식 · 단답형만.
@@ -77,6 +91,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   plan: string;
   /** 난도 근거 */
   why: string;
+  /** 공통수학2에서 별책 한 쪽을 채우는 유형만 해설의 분수와 괄호를 저작한 대로 둔다. */
+  keepSolutionFractions?: boolean;
   /** 차시 안의 핵심 개념 번호 */
   concepts: readonly number[];
   /** 선수 개념의 전체 번호 */
@@ -100,6 +116,13 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   args: readonly A[];
   /** 확장 판의 새 구조만. `args`를 비우고 이 칸으로 조건을 고른다(`more.ts`). */
   more?: More<A>;
+  /**
+   * 공통수학2 부터. 결정적인 판단이 같은 유형들의 묶음 이름(차시 안에서). 한 묶음은 문항 마흔까지이고(과목의
+   * `perBundle` — 공용 시험 `highCourseItems`), 묶음 안의 유형은 주어진 것 · 묻는 것 · 더해지는 판단 가운데 하나가
+   * 실제로 달라야 한다. 더해지는 판단이 있으면 `more.drop`으로 그 판단을 뺀 풀이가 정답과 달라짐을 보인다.
+   * 묶음에 들지 않는 유형은 이 칸이 없다.
+   */
+  bundle?: string;
   make(...args: A): HighCase;
   check(
     slots: readonly string[],
@@ -110,6 +133,17 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     /** 인쇄되는 그림 스펙 그대로. 점을 잇는 길처럼 `graph`가 담지 않는 것을 읽는 유형만 쓴다. */
     figure?: unknown,
   ): Checked;
+  /**
+   * 보기마다 그림인 유형만(`HighCase.choiceFigures`). 보기 그림 하나를 인쇄되는 스펙에서 다시 읽어 발문의 조건을
+   * 만족하는지(`meets`)와, 그 그림에 있어야 하는 것(`drawn` — 그림 검사 `graphFaults` 가 견준다)을 돌려준다.
+   * 저작한 이름이나 정답 번호는 받지 않는다 — 다섯 가운데 `meets` 가 하나뿐이고 그것이 정답 번호여야 한다.
+   */
+  choiceFigure?(
+    slots: readonly string[],
+    form: number,
+    graph: Graph,
+    figure: unknown,
+  ): { meets: boolean; drawn: Drawn };
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
 export const spec = <A extends readonly [unknown] | readonly unknown[]>(
@@ -178,6 +212,14 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    */
   patch?(item: HighCase, ...args: A): HighCase;
   /**
+   * 공개한 유형을 늘린 판에서만. 확장 판의 발문 틀을 바꾼다(공개한 판의 발문은 그대로 — 칸 `@`의 수와 차례는 같아야
+   * 한다 — 검산은 공개한 판의 `check`가 칸만 읽는다). 검토가 «풀이가 쓰는 조건이 발문에 없다»(HC10403 검토 117~121 —
+   * «x, y는 자연수»)거나 «쓰이지 않는 조건»(HC10304 검토 112 ~ 116)이라 한 말을 고칠 때 쓴다.
+   */
+  prompt?: string | readonly string[];
+  /** 공개한 유형을 늘린 판에서만. 확장 판의 난이도 근거(`why`)를 바꾼다(HC10304 검토 139 ~ 143). */
+  why?: string;
+  /**
    * 답에 쓰이는 값의 열쇠. 같은 유형(공개한 판 포함)에서 열쇠가 같은 두 조건은 한 문항으로 본다 — 답에 쓰이지
    * 않는 수만 바꾼 것, 두 식의 이름만 바꾼 것이 같은 열쇠가 되게 쓴다.
    */
@@ -204,6 +246,11 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 새 해설의 중간값을 다시 구한다. 공개한 판의 검산은 그대로다.
    */
   recheck?(slots: readonly string[]): Checked;
+  /**
+   * 공통수학2 부터, 묶음(`HighSpec.bundle`)에 든 유형만. 이 유형이 묶음에 더하는 판단을 빼고 푼 답. 공용 시험이
+   * 모든 문항에서 이 값이 정답과 다른지 본다 — 같으면 그 판단이 답을 가르지 않으므로 다른 유형과 합친다.
+   */
+  drop?(...args: A): string | number;
   /**
    * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
    * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을
@@ -243,14 +290,6 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 뒤에 고르는 유형이 바뀌지 않게 한다. 낸 문항에는 없다. 없으면 지금과 같다(HC10211 마감 5).
    */
   keepMarks?: readonly string[];
-  /**
-   * 공개한 유형을 늘린 판에서만. 확장 판의 발문 틀(공개한 판의 틀은 그대로 — 칸 `@`의 수와 차례는 같아야 한다).
-   * 검토가 «쓰이지 않는 조건»이라 한 말을 빼거나(HC10304 검토 112 ~ 116) «풀이가 쓰는 조건이 발문에 없다»고 한 것을
-   * 더할 때 쓴다(HC10403 검토 117 ~ 121).
-   */
-  prompt?: HighSpec["prompt"];
-  /** 공개한 유형을 늘린 판에서만. 확장 판의 난이도 근거(`why`)를 바꾼다(HC10304 검토 139 ~ 143). */
-  why?: string;
 };
 export const marked = (m: Marked): MethodMark => ({
   full: m[0],
@@ -258,6 +297,8 @@ export const marked = (m: Marked): MethodMark => ({
   alternative: m[2],
   error: m[3],
   ...(m[4] ? { after: m[4] } : {}),
+  ...(m[5]?.points !== undefined && { points: m[5].points }),
+  ...(m[5]?.evidence !== undefined && { evidence: m[5].evidence }),
 });
 
 /* ── 조사 ─────────────────────────────────────────────────────────────── */
@@ -274,6 +315,7 @@ export function lastSound(tex: string): 0 | 1 | 8 | null {
   const fraction =
     /\\d?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}$/.exec(t);
   if (fraction) return lastSound(fraction[1]);
+  if (/\\(?:varnothing|emptyset)$/.test(t)) return 1; // 공집합
   const m = /(\^)?\{?([0-9]+|[a-zA-Z])[)}\]|]*$/.exec(t);
   if (!m) return null;
   if (m[1]) return 1; // 제곱, 세제곱, 네제곱

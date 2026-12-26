@@ -5156,6 +5156,29 @@ export const ITEMS: PrintCheckItem[] = [
       "문항을 은행에 실은 뒤 세 차시의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 인쇄한다. 싣기 전에는 별책 조판 PDF 로 본다.",
   },
   {
+    id: "high-engine-choice-figures-20261224",
+    changedOn: "2026-12-24",
+    title:
+      "고등 자체 문항 — 보기마다 엔진이 그린 그래프(«다음 중 함수의 그래프인 것은?»)",
+    changed:
+      "보기 다섯이 모두 엔진이 그린 좌표평면 그래프인 객관식이 생겼다. 보기 글은 «[그림]»이고, 그림은 은행의 보기 그림 칸에 " +
+      "SVG(data URL)로 실려 번호 칸 안에 두 열로 선다(스캔 그림 보기와 같은 조판 — bank-choice-figures). 그림 하나는 칸 폭에 맞춘다.",
+    look: "①~⑤ 번호가 각 그래프의 왼쪽 위에 있고 그림과 겹치지 않는지, 다섯 그래프의 곡선 · 선분 · 원 · 축 글자가 칸 폭에서도 또렷한지, 다섯째가 홀로 남는 행과 쪽 끝에서 번호와 그림이 갈라지지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/__tests__/helpers/highChoiceFigureSample.ts",
+      "scripts/qa/high-items/choice-figure-sample.tsx",
+      "src/__tests__/unit/highChoiceFigures.test.ts",
+      "src/__tests__/api/highChoiceFiguresPglite.test.ts",
+      "src/components/math/ProblemContent.tsx",
+    ],
+    scale:
+      "본보기 문항 하나(시험용) — 보기 그림 유형을 저작해 실은 뒤 그 문항들",
+    status: "대기",
+    needs:
+      "보기 그림 유형의 문항을 은행에 실은 뒤 학습지 · 시험지 · 교사용으로 인쇄한다. 싣기 전에는 본보기 지면(choice-figure-sample.tsx paper)으로 본다 — 화면 탐침으로는 통과(2026-12-24, 겹침 0).",
+  },
+  {
     id: "english-reading-result-sheet",
     changedOn: "2026-12-23",
     title: "영어 지문 과제 — 반별 결과 A4",
@@ -5665,6 +5688,24 @@ export const ITEMS: PrintCheckItem[] = [
     status: "대기",
     needs:
       "중3 삼각비의 활용의 새 유형에서 원 · 이등분선 · 겹친 직각삼각형 · 직육면체를 두 문항씩 담아 문제지와 정답지를 인쇄한다.",
+  },
+  {
+    id: "high-common2-items-20261226",
+    changedOn: "2026-12-26",
+    title: "공통수학2 자체 문항 — 도형의 방정식 · 집합과 명제 · 함수와 그래프 49차시",
+    changed:
+      "공통수학2 전 차시에 자체 문항 4,906개가 생겼다. 좌표평면 그림 · 벤 다이어그램 · 유리함수와 무리함수의 그래프 그림이 있고, 분수는 큰 분수와 그 높이의 괄호로 맞췄다.",
+    look: "그래프의 좌표 이름표가 곡선과 점선에 붙지 않는지, 벤 다이어그램의 수가 칸 안에 있는지, 큰 분수가 든 괄호가 단 안에서 잘리지 않는지, 서술형의 정답과 해설이 한 쪽 안에 들어가는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/examStudy/families/high/common2/index.ts",
+      "src/lib/examStudy/families/high/fractions.ts",
+    ],
+    scale:
+      "객관식 · 단답형 · 서술형 4,906문항(공통수학2) — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "점과 직선 · 원 · 집합 · 유리함수 · 무리함수에서 그림이 있는 문항을 셋씩, 서술형을 둘씩 담아 문제지와 정답지를 인쇄한다.",
   },
   {
     id: "high-common1-six-20261226",

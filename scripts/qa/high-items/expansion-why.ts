@@ -10,7 +10,7 @@ import { verifyDraft } from "@/lib/examStudy/evidence";
 const [lesson, key, many] = process.argv.slice(2);
 const x = HIGH_EXPANSIONS.find((e) => e.lesson === lesson)!;
 const base = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)!.specs.find((s) => s.key === key);
-const s = base ? widen(base, x.more[key]!) : x.extra.find((e) => e.key === key)!;
+const s = base ? widen(base, x.more[key]!) : [...x.extra, ...(x.second ?? [])].find((e) => e.key === key)!;
 const more = s.more!;
 let shown = 0;
 const tally = new Map<string, number>();

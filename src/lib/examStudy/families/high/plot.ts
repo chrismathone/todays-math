@@ -4,13 +4,25 @@
  * 그리는 일은 `renderFigureSpec`만 한다. 검산(`graph.ts`)은 이 파일을 가져오지 않는다.
  */
 export type Pt = readonly [x: number, y: number];
-export type Curve = {
-  /** 높은 차수부터의 계수. 둘이면 직선이다. */
-  c: readonly number[];
-  /** 그리는 범위. 없으면 지면 끝까지 그린다. */
-  on?: readonly [number, number];
+type Analytic = {
+  on: Pt;
   name?: string;
-};
+  xShift?: number;
+  yShift?: number;
+} & (
+  | { type: "radical"; amplitude?: number; xScale?: number }
+  | { type: "inverse"; k: number }
+);
+export type Curve =
+  | Analytic
+  | {
+      type?: never;
+      /** 높은 차수부터의 계수. 둘이면 직선이다. */
+      c: readonly number[];
+      /** 그리는 범위. 없으면 지면 끝까지 그린다. */
+      on?: readonly [number, number];
+      name?: string;
+    };
 export type Dot = {
   at: Pt;
   open?: boolean;
@@ -39,7 +51,31 @@ export type Plot = {
     dy: number,
     anchor: "start" | "middle" | "end",
   ])[];
+  /**
+   * 좌표축이 있어도 가로와 세로 한 칸의 길이를 같게 그린다(G1). 원 · 직각 · 각 · 같은 길이 표시는 이것을 켜야 쓴다.
+   * 아래 칸은 모두 고를 때만 쓰인다. 쓰지 않은 그림의 스펙은 이 칸들이 생기기 전과 글자 하나 다르지 않다.
+   */
+  equal?: true;
+  /** 점선 선분(G2). 좌표를 읽는 점선은 `Dot.guide`가 긋는다. */
+  dashed?: readonly (readonly [Pt, Pt])[];
+  /** 데이터 단위의 원 */
+  circles?: readonly { center: Pt; r: number }[];
+  /** 직각 표시(G5). [꼭짓점, 한 반직선 위의 점, 다른 반직선 위의 점] */
+  right?: readonly (readonly [Pt, Pt, Pt])[];
+  /** 각 표시(G4). 꼭짓점에서 from 쪽 반직선부터 반시계로 to 쪽 반직선까지. 같은 각은 arcs 를 같게 둔다. */
+  angles?: readonly Mark[];
+  /** 같은 길이 표시(G6). 선분의 가운데에 빗금 count 개. 같은 길이는 count 를 같게 둔다. */
+  ticks?: readonly Tick[];
 };
+export type Mark = { at: Pt; from: Pt; to: Pt; arcs?: 1 | 2 };
+export type Tick = { on: readonly [Pt, Pt]; count?: 1 | 2 | 3 };
+/** 같은 길이 빗금의 굵기. 검산은 이 굵기로 빗금을 선분과 가른다. */
+export const TICK_WIDTH = 1.2;
+/** 빗금의 반길이와 빗금 사이(화면 단위) */
+const [TICK_HALF, TICK_GAP] = [5, 4];
+/** 각 표시의 반지름(화면 단위). 둘째 호는 바깥에 */
+const ARC_RADII = [16, 21] as const;
+const RIGHT_SIZE = 7;
 export type GraphSpec = Record<string, unknown> & { version: "graph-1" };
 
 /** 폭 320은 지면에서 64mm가 되고, 글자 17은 본문보다 작지 않다. */
@@ -69,6 +105,49 @@ const AROUND: readonly Spot[] = [
 ];
 const value = (c: readonly number[], x: number) =>
   c.reduce((s, k) => s * x + k, 0);
+/** 무리함수는 근호 안이 0인 끝점을 포함한다. 쌍곡선은 한 가지씩 그린다. */
+function ordinate(curve: Curve, x: number): number {
+  if (!curve.type) return value(curve.c, x);
+  const dx = x - (curve.xShift ?? 0);
+  const y =
+    curve.type === "inverse"
+      ? curve.k / dx
+      : (curve.amplitude ?? 1) * Math.sqrt((curve.xScale ?? 1) * dx);
+  return y + (curve.yShift ?? 0);
+}
+function checkInterval(curve: Analytic) {
+  const [a, b] = curve.on,
+    h = curve.xShift ?? 0;
+  const params =
+    curve.type === "inverse"
+      ? [curve.k]
+      : [curve.amplitude ?? 1, curve.xScale ?? 1];
+  if (
+    ![a, b, h, curve.yShift ?? 0, ...params].every(
+      (v) => Number.isFinite(v) && Math.abs(v) <= 10000,
+    ) ||
+    a >= b ||
+    params.includes(0)
+  )
+    throw Error("곡선의 계수나 구간이 올바르지 않습니다.");
+  if (
+    curve.type === "inverse" &&
+    ((a <= h && h <= b) || Math.min(Math.abs(a - h), Math.abs(b - h)) <= 1e-8)
+  )
+    throw Error("반비례 곡선은 점근선의 한쪽씩 그립니다.");
+  if (curve.type === "radical" && ((curve.xScale ?? 1) > 0 ? a < h : b > h))
+    throw Error("곡선의 범위에서 근호 안이 음수입니다.");
+  if (![a, b].every((x) => Number.isFinite(ordinate(curve, x))))
+    throw Error("곡선의 끝값을 읽을 수 없습니다.");
+}
+function xIntercepts(curve: Curve): number[] {
+  if (!curve.type) return solveFor(curve.c, 0);
+  const h = curve.xShift ?? 0,
+    k = curve.yShift ?? 0;
+  if (curve.type === "inverse") return k ? [h - curve.k / k] : [];
+  const r = -k / (curve.amplitude ?? 1);
+  return r < 0 ? [] : [h + (r * r) / (curve.xScale ?? 1)];
+}
 /** 글자마다의 폭(em). 조판기가 그린 이름표의 폭을 재어 그보다 조금 넓게 잡았다. */
 const EM: readonly (readonly [RegExp, number])[] = [
   [/=/, 1.34],
@@ -100,6 +179,29 @@ const GAPS: readonly (readonly [low: number, high: number])[] = [
   [0.35, 0.35],
 ];
 export function plot(p: Plot): GraphSpec {
+  if (
+    !p.equal &&
+    (p.circles?.length ||
+      p.right?.length ||
+      p.angles?.length ||
+      p.ticks?.length)
+  )
+    throw Error(
+      "원 · 직각 · 각 · 같은 길이 표시는 같은 축척(equal)에서만 그린다.",
+    );
+  for (const [v, a, b] of p.right ?? []) {
+    const [u, w] = [
+      [a[0] - v[0], a[1] - v[1]],
+      [b[0] - v[0], b[1] - v[1]],
+    ];
+    if (
+      Math.abs(u[0] * w[0] + u[1] * w[1]) >
+      1e-9 * Math.hypot(...u) * Math.hypot(...w)
+    )
+      throw Error("직각 표시의 두 반직선이 수직이 아니다.");
+  }
+  for (const { r } of p.circles ?? [])
+    if (!(r > 0)) throw Error("원의 반지름은 양수여야 한다.");
   let last: unknown;
   for (const gap of GAPS)
     try {
@@ -113,7 +215,12 @@ export function plot(p: Plot): GraphSpec {
 function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   const axes = p.axes !== false;
   const curves = p.curves ?? [];
-  const vertices = curves.flatMap(({ c, on }): Pt[] => {
+  const vertices = curves.flatMap((curve): Pt[] => {
+    if (curve.type) {
+      checkInterval(curve);
+      return [];
+    }
+    const { c, on } = curve;
     const at = c.length === 3 ? -c[1] / (2 * c[0]) : NaN;
     return on && !(at >= on[0] && at <= on[1]) ? [] : [[at, value(c, at)]];
   });
@@ -125,9 +232,17 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     ...(p.lines ?? []).flat(),
     ...(p.polygons ?? []).flat(),
     ...(p.reach ?? []),
+    ...(p.dashed ?? []).flat(),
+    ...(p.circles ?? []).flatMap(({ center: [x, y], r }): Pt[] => [
+      [x - r, y - r],
+      [x + r, y + r],
+    ]),
+    ...(p.right ?? []).flat(),
+    ...(p.angles ?? []).map((m) => m.at),
+    ...(p.ticks ?? []).flatMap((t) => t.on),
     ...vertices.filter((v) => !Number.isNaN(v[0])),
-    ...curves.flatMap(({ c, on }) =>
-      on ? on.map((x) => [x, value(c, x)] as const) : [],
+    ...curves.flatMap(
+      (curve) => curve.on?.map((x) => [x, ordinate(curve, x)] as const) ?? [],
     ),
   ];
   const span = (vs: readonly number[]): [number, number] => {
@@ -138,8 +253,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     ) as [number, number];
   };
   let [xr, yr] = [span(keys.map((k) => k[0])), span(keys.map((k) => k[1]))];
-  if (!axes) {
-    // 도형은 가로와 세로의 축척이 같아야 한다.
+  if (!axes || p.equal) {
+    // 도형은 가로와 세로의 축척이 같아야 한다. 좌표축이 있어도 equal 이면 같게 한다(G1).
     const unit = Math.max(
       (xr[1] - xr[0]) / (W - 96),
       (yr[1] - yr[0]) / (H - 96),
@@ -155,8 +270,10 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     H - PAD - ((y - yr[0]) / (yr[1] - yr[0])) * (H - 2 * PAD),
   ];
 
-  const drawn = curves.map(({ c, on }) => {
-    if (on) return on;
+  const drawn = curves.map((curve) => {
+    if (curve.type) return curve.on;
+    if (curve.on) return curve.on;
+    const { c } = curve;
     // y축의 이름과 붙지 않도록 그래프는 y축의 끝보다 조금 아래에서 멈춘다.
     const [bottom, ceiling] = [yr[0], yr[1] - 0.08 * (yr[1] - yr[0])];
     const cuts = [
@@ -202,12 +319,12 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         s[1] + ((t[1] - s[1]) * i) / n,
       ]);
   };
-  const traces = curves.map(({ c }, i) => {
+  const traces = curves.map((curve, i) => {
     const [a, b] = drawn[i];
     const own: Pt[] = [];
     for (let k = 0; k < 160; k++) {
       const [u, v] = [k, k + 1].map((j) => a + ((b - a) * j) / 160);
-      stroke([u, value(c, u)], [v, value(c, v)], own);
+      stroke([u, ordinate(curve, u)], [v, ordinate(curve, v)], own);
     }
     return own;
   });
@@ -223,6 +340,63 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   for (const [a, b] of p.lines ?? []) stroke(a, b);
   for (const poly of p.polygons ?? [])
     poly.forEach((a, i) => stroke(a, poly[(i + 1) % poly.length]));
+  /* 공통수학2 의 표시. 쓰지 않으면 아무것도 더하지 않는다. */
+  const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+  const back = ([u, v]: Pt): Pt => [
+    r4(xr[0] + ((u - PAD) / (W - 2 * PAD)) * (xr[1] - xr[0])),
+    r4(yr[0] + ((H - PAD - v) / (H - 2 * PAD)) * (yr[1] - yr[0])),
+  ];
+  for (const [a, b] of p.dashed ?? []) stroke(a, b);
+  for (const {
+    center: [x, y],
+    r,
+  } of p.circles ?? []) {
+    const at = (k: number): Pt => [
+      x + r * Math.cos((k * Math.PI) / 48),
+      y + r * Math.sin((k * Math.PI) / 48),
+    ];
+    for (let k = 0; k < 96; k++) stroke(at(k), at(k + 1));
+  }
+  const ticks = (p.ticks ?? []).flatMap(({ on: [a, b], count = 1 }) => {
+    const [s, t] = [px(a), px(b)];
+    const len = Math.hypot(t[0] - s[0], t[1] - s[1]);
+    const [dx, dy] = [(t[0] - s[0]) / len, (t[1] - s[1]) / len];
+    const [mx, my] = [(s[0] + t[0]) / 2, (s[1] + t[1]) / 2];
+    return Array.from({ length: count }, (_, i) => {
+      const o = (i - (count - 1) / 2) * TICK_GAP;
+      const [cx, cy] = [mx + dx * o, my + dy * o];
+      return [
+        back([cx + dy * TICK_HALF, cy - dx * TICK_HALF]),
+        back([cx - dy * TICK_HALF, cy + dx * TICK_HALF]),
+      ] as const;
+    });
+  });
+  for (const [a, b] of ticks) stroke(a, b);
+  const toward = (from: Pt, to: Pt, size: number): Pt => {
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return [((to[0] - from[0]) / len) * size, ((to[1] - from[1]) / len) * size];
+  };
+  for (const [v, a, b] of p.right ?? []) {
+    const c = px(v);
+    const [u, w] = [toward(c, px(a), RIGHT_SIZE), toward(c, px(b), RIGHT_SIZE)];
+    for (let k = 0; k <= 6; k++)
+      ink.push(
+        [c[0] + u[0] + (w[0] * k) / 6, c[1] + u[1] + (w[1] * k) / 6],
+        [c[0] + w[0] + (u[0] * k) / 6, c[1] + w[1] + (u[1] * k) / 6],
+      );
+  }
+  for (const { at, from, to, arcs = 1 } of p.angles ?? []) {
+    const c = px(at);
+    const [a0, a1] = [px(from), px(to)].map((q) =>
+      Math.atan2(c[1] - q[1], q[0] - c[0]),
+    );
+    const sweep = (((a1 - a0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    for (const r of ARC_RADII.slice(0, arcs))
+      for (let k = 0; k <= 24; k++) {
+        const t = a0 + (sweep * k) / 24;
+        ink.push([c[0] + r * Math.cos(t), c[1] - r * Math.sin(t)]);
+      }
+  }
   const boxes: Box[] = axes
     ? [
         [
@@ -280,8 +454,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   const near = (at: Pt, spots: readonly Spot[]) =>
     spots.map((s) => [at, s] as const);
   // 다른 곳에서 x축과 만나는 그래프가 있으면 그 점보다 제 점에 가까워야 한다.
-  const cuts = curves.flatMap(({ c }, i) =>
-    solveFor(c, 0).filter((r) => r >= drawn[i][0] && r <= drawn[i][1]),
+  const cuts = curves.flatMap((curve, i) =>
+    xIntercepts(curve).filter((r) => r >= drawn[i][0] && r <= drawn[i][1]),
   );
   for (const x of p.x ?? []) {
     const foot = px([x, 0])[0];
@@ -312,7 +486,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       ),
     );
   for (const d of p.dots ?? []) if (d.name) put(d.name, near(d.at, AROUND));
-  curves.forEach(({ c, name }, i) => {
+  curves.forEach((curve, i) => {
+    const { name } = curve;
     if (!name) return;
     const [a, b] = drawn[i];
     const own = traces[i];
@@ -328,7 +503,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       !(axes && box[1] < 46 && box[0] < top + 26 && box[2] > top - 48);
     /** 포물선이 볼록한 쪽의 바깥 */
     const outside = (box: Box) => {
-      if (c.length !== 3) return true;
+      if (curve.type || curve.c.length !== 3) return true;
+      const c = curve.c;
       const [u, v] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
       const up = c[0] > 0;
       const tips = [own[0], own[own.length - 1]];
@@ -360,7 +536,7 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       .flatMap((t) => {
         const x = a + (b - a) * t;
         return near(
-          [x, value(c, x)],
+          [x, ordinate(curve, x)],
           [...AROUND, [-24, -10, "middle"], [24, -10, "middle"]],
         );
       });
@@ -391,15 +567,39 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     yRange: yr,
     ...(!axes && { axes: false }),
     ...(curves.length && {
-      curves: curves.map(({ c }, i) => ({
-        coefficients: [...c],
-        domain: [...drawn[i]],
-      })),
+      curves: curves.map((curve, i) => {
+        const domain = [...drawn[i]];
+        if (!curve.type) return { coefficients: [...curve.c], domain };
+        const { type, xShift = 0, yShift = 0 } = curve;
+        if (type === "inverse")
+          return { type, k: curve.k, xShift, yShift, domain };
+        return {
+          type,
+          amplitude: curve.amplitude ?? 1,
+          xScale: curve.xScale ?? 1,
+          xShift,
+          yShift,
+          domain,
+        };
+      }),
     }),
-    ...((dashes.length || p.lines?.length) && {
+    ...((dashes.length ||
+      p.lines?.length ||
+      p.dashed?.length ||
+      ticks.length) && {
       segments: [
         ...dashes.map(([a, b]) => ({ from: [...a], to: [...b], dashed: true })),
         ...(p.lines ?? []).map(([a, b]) => ({ from: [...a], to: [...b] })),
+        ...(p.dashed ?? []).map(([a, b]) => ({
+          from: [...a],
+          to: [...b],
+          dashed: true,
+        })),
+        ...ticks.map(([a, b]) => ({
+          from: [...a],
+          to: [...b],
+          strokeWidth: TICK_WIDTH,
+        })),
       ],
     }),
     ...(p.polygons?.length && {
@@ -412,6 +612,29 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         at: [...at],
         ...(open && { open }),
       })),
+    }),
+    ...(p.circles?.length && {
+      circles: p.circles.map(({ center, r }) => ({
+        center: [...center],
+        radius: r,
+      })),
+    }),
+    ...(p.right?.length && {
+      rightAngles: p.right.map(([v, a, b]) => ({
+        vertex: [...v],
+        points: [[...a], [...b]],
+        size: RIGHT_SIZE,
+      })),
+    }),
+    ...(p.angles?.length && {
+      angleArcs: p.angles.flatMap(({ at, from, to, arcs = 1 }) =>
+        ARC_RADII.slice(0, arcs).map((radius) => ({
+          vertex: [...at],
+          from: [...from],
+          to: [...to],
+          radius,
+        })),
+      ),
     }),
     labels,
   };

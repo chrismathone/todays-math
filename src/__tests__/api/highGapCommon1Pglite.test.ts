@@ -124,8 +124,10 @@ it("형식 채우기와 승인 표 넣기를 두 번씩 돌려도 각각 260행�
   expect(before.todo).toHaveLength(260);
   expect(await fill()).toBe(260);
   expect(await fill()).toBe(0);
-  expect(log).toHaveLength(1);
-  expect((log[0] as { entries: unknown[] }).entries).toHaveLength(260);
+  // 200행씩 나누어 쓰므로 기록은 두 줄이다. 260행이 한 번씩만 적힌다.
+  const logged = (log as { entries: { id: string }[] }[]).map((l) => l.entries);
+  expect(logged.map((e) => e.length)).toEqual([200, 60]);
+  expect(new Set(logged.flat().map((e) => e.id)).size).toBe(260);
   expect(await count()).toBe(0);
   const now = await plan(host, wanted);
   expect(now.faults).toEqual([]);

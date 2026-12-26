@@ -98,11 +98,17 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
       JOIN public.problem p ON p.id = m.problem_id
       WHERE p.external_id = ANY(${ids}::text[]) ORDER BY m.problem_id FOR UPDATE OF m`);
   }
-  const rows = await tx.$queryRaw<Omit<Row, "plain">[]>(Prisma.sql`
+  const rows = await tx.$queryRaw<
+    (Omit<Row, "plain" | "figureUrls" | "choiceFigureIndex"> & {
+      figureUrls: string[];
+      choiceFigureIndex: number[];
+    })[]
+  >(Prisma.sql`
     SELECT p.id::text AS id, p.external_id AS "externalId", p.family_key AS "familyKey",
       u.grade, u.chapter, u.section, p.difficulty::text AS difficulty,
       p.problem_type AS "problemType", p.question_type AS "questionType",
       p.content, p.answer, p.solution, p.figure_svg AS "figureSvg",
+      p.figure_urls AS "figureUrls", p.choice_figure_index AS "choiceFigureIndex",
       p.actual_format AS "actualFormat", p.actual_format_digest AS "actualFormatDigest",
       p.review_status::text AS status, p.direct_use_allowed AS direct,
       (p.unit_id = ${b.unitId}::uuid
@@ -111,9 +117,12 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
         AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
         AND p.source_file IS NULL AND p.exam_id IS NULL
         AND p.figure_source IS NOT DISTINCT FROM
-          CASE WHEN p.figure_svg IS NOT NULL THEN 'engine' END
-        AND cardinality(p.figure_urls) = 0
-        AND cardinality(p.choice_figure_index) = 0) AS shape,
+          CASE WHEN p.figure_svg IS NOT NULL OR cardinality(p.figure_urls) > 0 THEN 'engine' END
+        AND ((cardinality(p.figure_urls) = 0
+          AND cardinality(p.choice_figure_index) = 0)
+          -- 보기마다 그림인 객관식: 발문 그림 없이 보기 그림과 그 짝만
+          OR (p.figure_svg IS NULL AND cardinality(p.figure_urls) > 0
+            AND cardinality(p.choice_figure_index) = cardinality(p.figure_urls)))) AS shape,
       CASE WHEN m.problem_id IS NOT NULL THEN jsonb_build_object(
         'schemaVersion', m.schema_version, 'contentDomain', m.content_domain,
         'abilityDomain', m.ability_domain, 'typeKey', m.type_key,
@@ -121,7 +130,12 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
     FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
     LEFT JOIN public.problem_metadata m ON m.problem_id = p.id
     WHERE p.external_id = ANY(${ids}::text[]) ORDER BY p.id`);
-  return rows.map((r) => ({ ...r, plain: r.shape && r.direct }));
+  // 보기 그림의 두 칸은 있는 행에만 둔다 — 없는 행은 전과 같은 꼴이라 행 지문이 그대로다.
+  return rows.map(({ figureUrls, choiceFigureIndex, ...r }) => ({
+    ...r,
+    ...(figureUrls.length ? { figureUrls, choiceFigureIndex } : {}),
+    plain: r.shape && r.direct,
+  }));
 }
 
 /** 행 하나를 명부와 견준 상태. `look` 과 달리 멈추지 않는다. */
@@ -216,7 +230,7 @@ const others = (tx: Read, m: ItemManifest) =>
     SELECT p.id::text AS id, p.problem_code AS code, p.content,
       p.external_id AS "externalId", p.family_key AS "familyKey"
     FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
-    WHERE u.grade = ${COURSE} AND (p.external_id IS NULL OR NOT p.external_id = ANY(
+    WHERE u.grade = ${m.course ?? COURSE} AND (p.external_id IS NULL OR NOT p.external_id = ANY(
       ${m.batches.flatMap((b) => b.rows.map((r) => r.externalId))}::text[]))`);
 export async function assertNoTwin(
   tx: Read,

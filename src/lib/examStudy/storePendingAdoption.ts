@@ -29,6 +29,12 @@ export type PendingAdoptionItem = {
   answer: string;
   solution: string;
   figureSvg: string | null;
+  /**
+   * 보기마다 그림인 객관식만 — 보기 그림의 SVG 데이터 주소와 짝(보기 번호). `figure_urls` · `choice_figure_index` 로
+   * 들어간다(D-156). 없는 문항은 두 칸이 빈 배열로 들어가 전과 같은 행이다.
+   */
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
   actualFormat: "multiple_choice" | "short_answer" | "descriptive";
   actualFormatDigest: string;
   metadata: ProblemMetadata;
@@ -106,11 +112,12 @@ export async function storePendingAdoption(
         "externalId" text, "familyKey" text, "unitId" uuid, difficulty text,
         "problemType" text, "questionType" text, content text, answer text,
         solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text,
-        replaces text)`;
+        replaces text, "figureUrls" text[], "choiceFigureIndex" int[])`;
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
       // Verified reasoning variants in one family may share instructions while
-      // their original diagrams carry different mathematical conditions.
+      // their original diagrams carry different mathematical conditions. The same
+      // holds for the high-school engine families in every format (`high:` IDs).
       // A corrected published item gets a new external ID while the earlier
       // row stays (printed tests still read it). Only the caller-named earlier
       // row of the same family is no collision for it (`replacing`).
@@ -119,9 +126,14 @@ export async function storePendingAdoption(
           p.unit_id = c."unitId" AND p.content = c.content
           AND (
             p.family_key = c."familyKey"
-            AND c."familyKey" LIKE 'reasoning:%'
+            AND (c."familyKey" LIKE 'reasoning:%' OR c."externalId" LIKE 'high:%')
             AND p.figure_source = 'engine'
             AND p.figure_svg <> c."figureSvg"
+          ) IS NOT TRUE
+          AND (
+            c."figureUrls" IS NOT NULL
+            AND cardinality(p.figure_urls) > 0
+            AND p.figure_urls <> c."figureUrls"
           ) IS NOT TRUE
           AND (p.external_id = c.replaces AND p.family_key = c."familyKey") IS NOT TRUE
         ))`;
@@ -134,14 +146,16 @@ export async function storePendingAdoption(
           id, user_id, unit_id, external_id, family_key, source, difficulty,
           problem_type, question_type, content, answer, solution, solution_source,
           figure_svg, figure_source, actual_format, actual_format_version,
-          actual_format_digest, pool, review_status, direct_use_allowed, updated_at
+          actual_format_digest, pool, review_status, direct_use_allowed, updated_at,
+          figure_urls, choice_figure_index
         )
         SELECT gen_random_uuid(), ${teacherId}::uuid, c."unitId", c."externalId", c."familyKey",
           'manual', c.difficulty::difficulty, c."problemType", c."questionType",
           c.content, c.answer, c.solution, 'original', c."figureSvg",
-          CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END,
+          CASE WHEN c."figureSvg" IS NOT NULL OR c."figureUrls" IS NOT NULL THEN 'engine' END,
           c."actualFormat", ${ACTUAL_FORMAT_VERSION}, c."actualFormatDigest",
-          ${DEFAULT_PROBLEM_POOL}::problem_pool, 'pending', true, now() AT TIME ZONE 'UTC'
+          ${DEFAULT_PROBLEM_POOL}::problem_pool, 'pending', true, now() AT TIME ZONE 'UTC',
+          COALESCE(c."figureUrls", '{}'::text[]), COALESCE(c."choiceFigureIndex", '{}'::int[])
         FROM ${candidates}
         WHERE NOT EXISTS (SELECT 1 FROM public.problem p WHERE ${collision})
         ORDER BY c."unitId", c."familyKey"
@@ -163,9 +177,10 @@ export async function storePendingAdoption(
            AND p.problem_type = c."problemType" AND p.question_type = c."questionType"
            AND p.content = c.content AND p.answer = c.answer AND p.solution = c.solution
            AND p.figure_svg IS NOT DISTINCT FROM c."figureSvg"
-           AND p.figure_source IS NOT DISTINCT FROM CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END
-           AND cardinality(p.figure_urls) = 0 AND cardinality(p.figure_dims) = 0
-           AND cardinality(p.figure_source_mm) = 0 AND cardinality(p.choice_figure_index) = 0
+           AND p.figure_source IS NOT DISTINCT FROM CASE WHEN c."figureSvg" IS NOT NULL OR c."figureUrls" IS NOT NULL THEN 'engine' END
+           AND p.figure_urls = COALESCE(c."figureUrls", '{}'::text[]) AND cardinality(p.figure_dims) = 0
+           AND cardinality(p.figure_source_mm) = 0
+           AND p.choice_figure_index = COALESCE(c."choiceFigureIndex", '{}'::int[])
            AND (p.actual_format IS NULL OR (p.actual_format = c."actualFormat"
              AND p.actual_format_digest = c."actualFormatDigest"))) AS same
         FROM ${candidates} JOIN public.problem p ON ${collision}

@@ -3,6 +3,7 @@ import { mutations } from "../../../scripts/qa/high-items/mutations";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { normalizeTaskText } from "@/lib/examStudy/identity";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { stemWithFigure } from "@/lib/examStudy/families/high/figureKey";
 import {
   answerKey,
   E,
@@ -30,6 +31,9 @@ describe("고등 원작의 발문 틀과 표기", () => {
     expect(fitJosa("$11x$, $x^{1}$, $\\dfrac{1}{2}x$")).toBe(
       "$11x$, $x^{1}$, $\\dfrac{1}{2}x$",
     );
+    expect(
+      fitJosa("$\\varnothing$를 $A\\cap B=\\varnothing$와 $\\emptyset$로"),
+    ).toBe("$\\varnothing$을 $A\\cap B=\\varnothing$과 $\\emptyset$으로");
   });
   it("지운 계수 1을 발문에서 다시 읽는다", () => {
     const t = template("$@A@B=@$을 만족한다.");
@@ -126,7 +130,11 @@ describe("공통수학1 원작", () => {
     const seen = new Set<string>();
     for (const { items } of drafts)
       for (const item of items) {
-        const text = normalizeTaskText(item.content);
+        const text = stemWithFigure(
+          normalizeTaskText(item.content),
+          item.figureSpec,
+          item.choiceFigureSpecs,
+        );
         expect(seen.has(text), item.content).toBe(false);
         seen.add(text);
       }

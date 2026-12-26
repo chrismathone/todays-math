@@ -232,6 +232,7 @@ export function lastSound(tex: string): Sound | null {
   if (numerator !== null) return lastSound(numerator);
   if (/\^\{[^{}]*\}$|\^\d$/.test(s)) return "consonant";
   const inner = s.replace(/[)}\]\s]+$/, "");
+  if (/\\(?:varnothing|emptyset)$/.test(inner)) return "consonant"; // 공집합
   const digits = /(\d+)$/.exec(inner);
   if (digits) {
     const n = digits[1]!;

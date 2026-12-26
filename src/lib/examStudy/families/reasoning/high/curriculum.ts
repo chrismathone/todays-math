@@ -5,19 +5,28 @@
  * 차시 이름과 코드는 교육과정 시드를 따르고 `highReasoningRegistry.test.ts`가 시드와 대조한다.
  * 이 파일에 차시가 있다는 것은 문항이 있다거나 교사에게 공개한다는 뜻이 아니다.
  */
-export type HighCourse = "공통수학1";
-/** 연결 후보와 범위 정밀검토. 유형을 등록하는 차시는 linked여야 한다. */
-export type HighScope = "linked" | "review";
+import { COURSE_TERMS } from "../../high/courseTerms";
+import { COURSE_ROWS, type CourseChapters } from "./courses/rows";
+import { highCourse, type HighCourseInfo } from "./courses";
+
+/** 과목의 줄은 `courses.ts`의 표에 있다. 새 과목은 그 표와 이 꼴에 함께 더한다. */
+export type HighCourse = "공통수학1" | "공통수학2";
+/**
+ * 연결 후보 · 범위 정밀검토 · 정규 출제 제외(시드의 «교육과정 외»). 유형을 등록하는 차시는 linked여야 한다.
+ */
+export type HighScope = "linked" | "review" | "closed";
 export type HighLesson = {
   code: string;
   course: HighCourse;
   chapter: string;
   section: string;
-  /** 교육부 고시 제2022-33호 별책 8의 코드. 문장은 저장소에 옮기지 않는다. */
+  /** 교육부 고시 제2022-33호 별책 8의 코드. 문장은 저장소에 옮기지 않는다. `closed` 차시는 비어 있다. */
   standards: readonly string[];
   scope: HighScope;
   /** 성취기준의 직접 범위가 아니라 확장인 차시만. 확장이라는 사실과 연 근거를 문항의 메타데이터에도 남긴다. */
   extension?: string;
+  /** `review` · `closed` 차시의 근거(공통수학2 부터 적는다). */
+  reason?: string;
 };
 export type HighConcept = { id: string; section: string; term: string };
 
@@ -127,7 +136,7 @@ const chapters: readonly (readonly [string, readonly Row[]])[] = [
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
-export const HIGH_LESSONS: readonly HighLesson[] = chapters.flatMap(
+const COMMON1_LESSONS: readonly HighLesson[] = chapters.flatMap(
   ([chapter, rows], c) =>
     rows.map(([section, standards, scope], i) => ({
       code: `HC1${pad(c + 1)}${pad(i + 1)}`,
@@ -139,6 +148,29 @@ export const HIGH_LESSONS: readonly HighLesson[] = chapters.flatMap(
       ...(typeof scope === "object" && scope),
     })),
 );
+/** 공통수학2 부터의 차시 표(`courses/<과목>.ts`)를 차시로 편다. 코드 · 성취기준의 머리는 과목의 표에서 온다. */
+function lessonsOf(info: HighCourseInfo, rows: CourseChapters): HighLesson[] {
+  return rows.flatMap(([chapter, list], c) =>
+    list.map(([section, standards, scope], i) => ({
+      code: `${info.code}${pad(c + 1)}${pad(i + 1)}`,
+      course: info.course as HighCourse,
+      chapter,
+      section,
+      standards: standards ? standards.split(" ").map((s) => `${info.standard}-${s}`) : [],
+      scope:
+        scope && "review" in scope ? ("review" as const) : scope && "closed" in scope ? ("closed" as const) : ("linked" as const),
+      ...(scope && "review" in scope && { reason: scope.review }),
+      ...(scope && "closed" in scope && { reason: scope.closed }),
+      ...(scope && "extension" in scope && { extension: scope.extension }),
+    })),
+  );
+}
+export const HIGH_LESSONS: readonly HighLesson[] = [
+  ...COMMON1_LESSONS,
+  ...Object.entries(COURSE_ROWS).flatMap(([course, rows]) =>
+    lessonsOf(highCourse(course), rows),
+  ),
+];
 const byCode = new Map(HIGH_LESSONS.map((l) => [l.code, l]));
 export function highLesson(code: string): HighLesson {
   const lesson = byCode.get(code);
@@ -488,11 +520,16 @@ const terms: Readonly<Record<string, readonly string[]>> = {
     "행렬의 곱셈의 결합법칙과 분배법칙",
   ],
 };
-export const HIGH_CONCEPTS: readonly HighConcept[] = Object.entries(
-  terms,
-).flatMap(([code, names]) =>
+/**
+ * 개념 ID 는 과목의 머리(`h1` · `h2` …) + 대단원 두 자리 + 차시 두 자리 + 차례다. 공통수학2 부터는 차시 폴더의
+ * `terms.ts`에 적는다(`high/<과목>/terms.ts`가 모은다 — 차시를 맡은 사람이 다른 줄을 고치지 않는다).
+ */
+export const HIGH_CONCEPTS: readonly HighConcept[] = [
+  ...Object.entries(terms),
+  ...Object.values(COURSE_TERMS).flatMap((t) => Object.entries(t)),
+].flatMap(([code, names]) =>
   names.map((term, i) => ({
-    id: `h1-${code.slice(3, 5)}-${code.slice(5)}-c${i + 1}`,
+    id: `${highCourse(highLesson(code).course).id}-${code.slice(3, 5)}-${code.slice(5)}-c${i + 1}`,
     section: highLessonKey(highLesson(code)),
     term,
   })),
@@ -501,5 +538,7 @@ export const HIGH_CONCEPTS: readonly HighConcept[] = Object.entries(
 export function highConceptsOfCourse(
   course: string,
 ): readonly HighConcept[] | undefined {
-  return course === "공통수학1" ? HIGH_CONCEPTS : undefined;
+  if (!HIGH_LESSONS.some((l) => l.course === course)) return undefined;
+  // 공통수학1 의 결과는 과목이 하나이던 때의 `HIGH_CONCEPTS`와 차례까지 같다.
+  return HIGH_CONCEPTS.filter((c) => c.section.startsWith(`${course}::`));
 }

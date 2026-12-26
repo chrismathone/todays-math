@@ -26,6 +26,8 @@ import {
   type QuickCreateStage,
 } from "./context";
 import { additionalLessonGroups, selectLessonProblems } from "./variety";
+import { loadDailyTestLink } from "./dailyTestLink";
+import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import textbookLayout from "../../../../../scripts/import/lectureChecks/textbook-layout.json";
 
 const lectureWorkLines: Readonly<Record<string, number>> = textbookLayout;
@@ -204,6 +206,10 @@ export async function appendProblemStages(
   } = ctx;
   const { unit, section } = lesson;
   if (!stages.length) return;
+  // 일일테스트 연계 — 세트가 있는 차시만. 그 유형의 행은 교재 난이도 밖이어도 읽는다(고르기가 가린다).
+  const link = input.linkDailyTests
+    ? await loadDailyTestLink(tx, unit.id)
+    : null;
   const ids = await tx.query<{ id: string }>(
     `SELECT "id" FROM "problem" p WHERE "unit_id" = $1::uuid AND "difficulty"::text IN
      (SELECT value FROM jsonb_array_elements_text($2::jsonb)) AND "pool"::text = $3::text
@@ -212,7 +218,11 @@ export async function appendProblemStages(
      ORDER BY "problem_code", "id"`,
     [
       unit.id,
-      JSON.stringify(QUICK_CREATE_DIFFICULTIES[input.difficulty]),
+      JSON.stringify(
+        link?.slots.length
+          ? DIFFICULTY_LADDER
+          : QUICK_CREATE_DIFFICULTIES[input.difficulty],
+      ),
       DEFAULT_PROBLEM_POOL,
       MISSING_ANSWER,
     ],
@@ -224,10 +234,17 @@ export async function appendProblemStages(
   );
   const ordered = ids.flatMap(({ id }) => {
     const row = byId.get(id);
-    return row && row.unitId === unit.id && !problemIneligibleReason(row)
+    return row &&
+      row.unitId === unit.id &&
+      !problemIneligibleReason(row) &&
+      !link?.excludedIds.has(id)
       ? [row]
       : [];
   });
+  const required = link?.slots.map(({ familyKey, difficulty }) => ({
+    familyKey,
+    difficulty,
+  }));
   const activities = stages.map(({ activity }) => activity);
   const captures = new Map<string, CapturedSnapshot>();
   const failed = new Set<string>();
@@ -239,6 +256,7 @@ export async function appendProblemStages(
       activities,
       problemCountPerUnit: input.problemCountPerUnit,
       difficulties: QUICK_CREATE_DIFFICULTIES[input.difficulty],
+      ...(required ? { required } : {}),
     });
   let plan = select();
   for (;;) {
@@ -287,6 +305,13 @@ export async function appendProblemStages(
     warnings.push(
       `${unit.section}: 요청한 최대 ${input.problemCountPerUnit}문항 중 출제 가능한 서로 다른 ${input.problemCountPerUnit - remaining}문항을 넣었습니다.`,
     );
+  if (link) {
+    const expected = Math.min(link.slots.length, input.problemCountPerUnit);
+    if (plan.required.placed < expected)
+      warnings.push(
+        `${unit.section}: 일일테스트 유형 ${expected}개 중 ${plan.required.placed}개를 담았습니다. 시험지 문항은 빼고, 같은 유형의 다른 문항이 남아 있는 것만 담습니다.`,
+      );
+  }
   if (searchLimited)
     warnings.push(
       `${unit.section}: 문항 조합 탐색 한도에 도달해 일부 활동은 다른 조합으로 더 채울 수 있습니다.`,

@@ -19,13 +19,16 @@ import {
   highLesson,
   highLessonKey,
 } from "../reasoning/high/curriculum";
+import { courseOfLesson, HIGH_COURSE_TABLE } from "../reasoning/high/courses";
 import {
   assertPrintableReasoning,
   prepareReasoningText,
 } from "../reasoning/proofread";
 import type { MethodMark, ReasoningFamily } from "../reasoning/types";
 import { pointsAtFigure } from "@/lib/middle/figureReference";
+import { FIGURE_MARKER } from "@/lib/problem/figureMarker";
 import { answerKey, matches, pieceOf } from "./check";
+import { choiceFigureKey, figureKey, stemWithFigure } from "./figureKey";
 import { graphFaults, readGraph, type Graph } from "./graph";
 import {
   fitJosa,
@@ -119,21 +122,34 @@ export function inspectSpec(
   return checked;
 }
 
-/** `HC10102` → `h1-p02` */
+/**
+ * `HC10102` → `h1-short-0102-<키>` · `reasoning-h1-0102-<키>`. 머리(`h1` · `h2` …)는 과목의 표(`courses.ts`)에서 온다 —
+ * 차시 코드 뒤 네 자리는 과목마다 겹치기 때문이다(HC10103 · HC20103). 공통수학1 의 ID 는 표가 생기기 전과 같다.
+ */
 export const highFamilyId = (
   lesson: string,
   s: Pick<HighSpec, "format" | "key">,
-) =>
-  s.format === "서술형"
-    ? `reasoning-h1-${lesson.slice(3)}-${s.key}`
-    : `h1-${TAG[s.format]}-${lesson.slice(3)}-${s.key}`;
+) => {
+  const h = courseOfLesson(lesson).id;
+  return s.format === "서술형"
+    ? `reasoning-${h}-${lesson.slice(3)}-${s.key}`
+    : `${h}-${TAG[s.format]}-${lesson.slice(3)}-${s.key}`;
+};
+/** 유형 ID 의 과목. ID 의 머리로 찾는다(`highFamilyId`). */
+const courseOfId = (id: string) => {
+  const c = HIGH_COURSE_TABLE.find(
+    (c) => id.startsWith(`${c.id}-`) || id.startsWith(`reasoning-${c.id}-`),
+  );
+  if (!c) throw Error(`고등 유형 ID 가 아닙니다. ${id}`);
+  return c.course;
+};
 export function highFamilyKey(id: string, format: ExamStudyFormat): string {
   return format === "서술형"
     ? `reasoning:${id}`
-    : `${TAG[format]}:공통수학1:${id}`;
+    : `${TAG[format]}:${courseOfId(id)}:${id}`;
 }
 export const conceptId = (lesson: string, i: number) =>
-  `h1-${lesson.slice(3, 5)}-${lesson.slice(5)}-c${i}`;
+  `${courseOfLesson(lesson).id}-${lesson.slice(3, 5)}-${lesson.slice(5)}-c${i}`;
 
 const numeric = (choice: string) => {
   const m = /^\$(-?)(?:(\d+)|\\dfrac\{(\d+)\}\{(\d+)\})\$$/.exec(choice);
@@ -166,10 +182,67 @@ function arrange(
     return [...all].sort(
       (a, b) => a[0].length - b[0].length || (a[0] < b[0] ? -1 : 1),
     );
-  const at = (Number.parseInt(sha256(id).slice(0, 6), 16) + index) % 5;
   const out = [...wrong];
-  out.splice(at, 0, all[0]);
+  out.splice(answerAt(id, index), 0, all[0]);
   return out;
+}
+/** 수로 줄 세우지 않는 보기에서 정답이 서는 자리(유형 ID 와 조건의 차례로 정한다) */
+const answerAt = (id: string, index: number) =>
+  (Number.parseInt(sha256(id).slice(0, 6), 16) + index) % 5;
+
+/**
+ * 보기마다 그림인 문항의 보기(`HighCase.choiceFigures`). 보기 글은 모두 «[그림]»이고, 그림은 정답이 선 자리에 맞추어
+ * 함께 놓는다 — 0번 그림(정답)이 `answerAt` 자리에, 나머지는 오답의 차례대로. 오답의 이름은 지면에 찍히지 않는다.
+ */
+function arrangeFigures(
+  id: string,
+  index: number,
+  item: HighCase,
+  wrong: readonly (readonly [string, string])[],
+) {
+  const figures = item.choiceFigures!;
+  if (figures.length !== 5 || wrong.length !== 4 || item.wrong?.length !== 4)
+    throw Error(`${id} 보기 그림은 다섯(정답 하나 · 오답 넷)이어야 합니다.`);
+  const order = [1, 2, 3, 4];
+  order.splice(answerAt(id, index), 0, 0);
+  return {
+    list: order.map((k) => [FIGURE_MARKER, k ? wrong[k - 1]![1] : ""] as const),
+    figures: order.map((k) => figures[k]!),
+  };
+}
+
+/**
+ * 보기 그림 다섯을 인쇄되는 스펙에서 다시 읽어 판정한다(저작한 이름 · 정답 번호는 보지 않는다). 그림마다 그림 검사를
+ * 지나야 하고, 다섯이 서로 달라야 하며, 조건을 만족하는 그림이 하나뿐이고 그것이 정답 번호여야 한다.
+ */
+export function checkChoiceFigures(
+  s: HighSpec,
+  slots: readonly string[],
+  form: number,
+  choices: readonly string[],
+  figures: readonly unknown[],
+  mark: string,
+) {
+  if (!s.choiceFigure) throw Error("보기 그림을 판정하지 않는 유형입니다.");
+  if (figures.length !== 5 || choices.some((c) => c !== FIGURE_MARKER))
+    throw Error("보기 그림 다섯과 보기 글이 맞지 않습니다.");
+  const keys = figures.map(choiceFigureKey);
+  if (keys.some((k) => !k) || new Set(keys).size !== 5)
+    throw Error("보기 그림 가운데 같은 것이 있습니다.");
+  const meets = figures.map((f, i) => {
+    const { meets, drawn } = s.choiceFigure!(slots, form, readGraph(f), f);
+    const faults = graphFaults(f, drawn);
+    if (faults.length)
+      throw Error(
+        `${CHOICE_MARKS[i]} 보기 그림이 조건과 다릅니다. ${faults[0]}`,
+      );
+    return meets;
+  });
+  const right = meets.flatMap((m, i) => (m ? [i] : []));
+  if (right.length !== 1)
+    throw Error(`조건을 만족하는 보기 그림이 ${right.length}개입니다.`);
+  if (CHOICE_MARKS[right[0]!] !== mark)
+    throw Error("정답 번호와 조건을 만족하는 보기 그림이 다릅니다.");
 }
 
 function pickWrong(id: string, right: string, item: HighCase) {
@@ -233,21 +306,49 @@ export function createHighItemFamily(
   };
   const caseDigests: string[] = [];
 
+  // 발문이 그림만 가리키는 문항은 발문의 자리(slots)가 겹칠 수 있다(벤 · 대응 그림 — 자리는 집합 이름 하나).
+  // 그때만, 앞에서 이미 나온 자리를 다시 쓰는 그림 문항의 조건값에 그림 열쇠(`figureKey`)의 지문을 붙인다.
+  // 처음 나온 문항과 자리가 겹치지 않는 문항은 조건값이 전과 같다 — 오늘 서는 문항(공개 · 채택한 것)은 하나도
+  // 자리가 겹치지 않으므로(겹치면 아래 중복 검사에서 멈췄다) 조건값 · 외부 ID · 행 지문이 그대로다.
+  // 뒤에 더한 문항만 지문을 얻도록 «처음 나온 것은 그대로»로 정했다 — 경우를 끝에 더하면 앞의 것은 안 바뀐다.
+  const seenSlots = new Set<string>();
   const cases = s.args.map((args, index) => {
     const item = s.make(...args);
     const form = item.form ?? 0;
     const answer = fitJosa(item.answer);
-    const parameters = { form, slots: item.slots.map(String) };
+    const slotKey = stableStringify({ form, slots: item.slots.map(String) });
+    const repeated = seenSlots.has(slotKey);
+    seenSlots.add(slotKey);
+    const parameters = {
+      form,
+      slots: item.slots.map(String),
+      ...(repeated &&
+        item.figure && {
+          figure: sha256(figureKey(item.figure)).slice(0, 16),
+        }),
+      // 보기마다 그림인 문항은 발문의 자리가 같아도 보기 그림이 다르면 다른 조건이다(없는 문항은 전과 같다).
+      ...(item.choiceFigures && {
+        figures: sha256(item.choiceFigures.map(choiceFigureKey)).slice(0, 16),
+      }),
+    };
     const methods = item.steps.flatMap((line) =>
       typeof line === "string"
         ? []
         : [
-            marked(
-              [
-                ...line.slice(0, 4).map((t) => fitJosa(t as string)),
-                ...line.slice(4),
-              ] as unknown as Parameters<typeof marked>[0],
-            ),
+            marked([
+              ...line.slice(0, 4).map((t) => fitJosa(t as string)),
+              ...line.slice(4, 5),
+              ...(line[5]
+                ? [
+                    {
+                      ...line[5],
+                      ...(line[5].evidence !== undefined && {
+                        evidence: fitJosa(line[5].evidence),
+                      }),
+                    },
+                  ]
+                : []),
+            ] as unknown as Parameters<typeof marked>[0]),
           ],
     );
     const steps = item.steps.map((line) =>
@@ -256,8 +357,22 @@ export function createHighItemFamily(
     let content = forms[form].print(item.slots);
     let right = answer;
     let distractors: string[] = [];
+    let choiceFigures: readonly Record<string, unknown>[] | undefined;
+    if (!!item.choiceFigures !== !!s.choiceFigure)
+      throw Error(
+        `${id} 보기마다 그림인 유형은 문항마다 보기 그림과 그 판정(choiceFigure)이 있어야 합니다.`,
+      );
+    if (item.choiceFigures && (s.format !== "객관식" || item.figure))
+      throw Error(
+        `${id} 보기 그림(choiceFigures)은 발문 그림이 없는 객관식에만 씁니다.`,
+      );
     if (s.format === "객관식") {
-      const list = arrange(id, index, answer, pickWrong(id, answer, item), item.roots);
+      const wrong = pickWrong(id, answer, item);
+      const figured =
+        item.choiceFigures && arrangeFigures(id, index, item, wrong);
+      choiceFigures = figured?.figures;
+      const list =
+        figured?.list ?? arrange(id, index, answer, wrong, item.roots);
       content += `\n\n${list.map(([c], i) => `${CHOICE_MARKS[i]} ${c}`).join("\n")}`;
       const at = list.findIndex(([, because]) => !because);
       right = CHOICE_MARKS[at];
@@ -285,7 +400,11 @@ export function createHighItemFamily(
         ...MethodMark[],
       ],
       value: answer,
+      ...(item.answerError !== undefined && {
+        answerError: fitJosa(item.answerError),
+      }),
       ...(item.figure && { figureSpec: item.figure }),
+      ...(choiceFigures && { choiceFigureSpecs: choiceFigures }),
       ...(item.why && { why: item.why }),
     };
     // 지문은 따로 둔다. 문항 객체에 칸을 더하면 서술형의 판 번호(문항 객체 전체의 지문)가 바뀐다.
@@ -317,7 +436,7 @@ export function createHighItemFamily(
   function inspect(
     content: string,
     figureSpec: unknown,
-  ): Checked & { choices: string[] } {
+  ): Checked & { choices: string[]; slots: readonly string[]; form: number } {
     let stem = content;
     let choices: string[] = [];
     if (s.format === "객관식") {
@@ -336,7 +455,12 @@ export function createHighItemFamily(
     for (const [i, f] of forms.entries()) {
       const slots = f.read(stem);
       if (slots)
-        return { ...inspectSpec(s, slots, i, choices, figureSpec), choices };
+        return {
+          ...inspectSpec(s, slots, i, choices, figureSpec),
+          choices,
+          slots,
+          form: i,
+        };
     }
     throw Error("발문의 조건을 읽을 수 없습니다.");
   }
@@ -399,6 +523,8 @@ export function createHighItemFamily(
   }
 
   /* 객관식 · 단답형 */
+  if (cases.some((c) => "answerError" in c))
+    throw Error(`${id} 답 기준의 흔한 오류(answerError)는 서술형에만 씁니다.`);
   const tasks = cases.map(({ why, ...c }) => {
     const own = why ? { ...author, insight: plainMath(why) } : author;
     const { corrected, insight } = prepareReasoningText(own, {
@@ -407,15 +533,28 @@ export function createHighItemFamily(
     });
     if (corrected.content !== c.content || corrected.answer !== c.answer)
       throw Error(`${id} 교정이 발문이나 답을 바꾸었습니다. ${c.content}`);
-    return { ...corrected, insight, value: c.value };
+    return {
+      ...corrected,
+      insight,
+      value: c.value,
+      ...(c.choiceFigureSpecs && { choiceFigureSpecs: c.choiceFigureSpecs }),
+    };
   });
   const byParameters = new Map(
     tasks.map((t) => [stableStringify(t.parameters), t]),
   );
+  // 그림이 있는 문항은 발문이 같아도 그림의 내용(`figureKey` — `more.ts` 의 같은 문항 열쇠와 같은 것)이 다르면 다른
+  // 문항이다. 보기마다 그림인 문항은 보기 글(«[그림]»)이 같아도 보기 그림이 다르면 다른 문항이다. 그림이 없는 문항은
+  // 발문만으로 견준다(전과 같다).
+  const sameTask = (t: (typeof tasks)[number]) =>
+    stemWithFigure(
+      normalizeTaskText(t.content),
+      t.figureSpec,
+      t.choiceFigureSpecs,
+    );
   if (
     byParameters.size !== tasks.length ||
-    new Set(tasks.map((t) => normalizeTaskText(t.content))).size !==
-      tasks.length
+    new Set(tasks.map(sameTask)).size !== tasks.length
   )
     throw Error(`${id} 조건 또는 발문 중복`);
   const printable = new WeakSet<object>();
@@ -433,6 +572,9 @@ export function createHighItemFamily(
       solution: t.steps.join("\n"),
       parameters: structuredClone(t.parameters),
       figureSpec: t.figureSpec ? structuredClone(t.figureSpec) : null,
+      ...(t.choiceFigureSpecs && {
+        choiceFigureSpecs: structuredClone(t.choiceFigureSpecs),
+      }),
     };
   };
   return {
@@ -441,7 +583,7 @@ export function createHighItemFamily(
     directSelectionOnly: true,
     recipeScopedVersion: true,
     version: pinned(
-      `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight, ...(t.figureSpec ? [t.figureSpec] : [])]), pre: s.pre }).slice(0, 12)}`,
+      `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight, ...(t.figureSpec ? [t.figureSpec] : []), ...(t.choiceFigureSpecs ? [t.choiceFigureSpecs] : [])]), pre: s.pre }).slice(0, 12)}`,
     ),
     title: s.title,
     course: lesson.course,
@@ -478,12 +620,18 @@ export function createHighItemFamily(
     verify(item) {
       try {
         const task = byParameters.get(stableStringify(item.parameters));
-        const { answer, facts, choices } = inspect(
+        const { answer, facts, choices, slots, form } = inspect(
           item.content,
           item.figureSpec,
         );
         let printed = item.answer;
-        if (s.format === "객관식") {
+        const figures = item.choiceFigureSpecs;
+        if (!!figures !== !!s.choiceFigure)
+          throw Error("보기 그림이 유형과 맞지 않습니다.");
+        if (figures)
+          // 보기가 모두 «[그림]»이라 보기 글로는 가를 수 없다 — 그림에서 다시 판정한다.
+          checkChoiceFigures(s, slots, form, choices, figures, item.answer);
+        else if (s.format === "객관식") {
           const keys = choices.map(answerKey);
           if (new Set(keys).size !== 5)
             throw Error("값이 같은 보기가 있습니다.");
@@ -494,7 +642,7 @@ export function createHighItemFamily(
             choices[(CHOICE_MARKS as readonly string[]).indexOf(item.answer)] ??
             "";
         }
-        if (!matches(printed, answer))
+        if (!figures && !matches(printed, answer))
           throw Error("발문에서 다시 구한 정답과 일치하지 않습니다.");
         for (const fact of facts.flat())
           if (!pieceOf(item.solution, fact))
@@ -502,6 +650,8 @@ export function createHighItemFamily(
         const expected = task && draft(task);
         if (
           !expected ||
+          stableStringify(item.choiceFigureSpecs ?? null) !==
+            stableStringify(expected.choiceFigureSpecs ?? null) ||
           (Object.keys(expected) as (keyof ExamStudyDraft)[]).some(
             (k) => stableStringify(item[k]) !== stableStringify(expected[k]),
           ) ||

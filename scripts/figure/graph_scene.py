@@ -21,7 +21,7 @@ CONTRACT = {
         'width': 'optional 240..640 default 520', 'height': 'optional 200..640 default 460',
         'axes': 'optional boolean default true; arrows + x,y labels only, NO automatic ticks or O label',
         'marginRight': 'optional 0..240 pixels added to the right of the canvas for labels beside the plot; the plot scale is unchanged',
-        'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean and tone:"gray" (printed mid-gray #777777) for all curve types.',
+        'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,xShift?:0,yShift?:0,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. OR {type:"radical",domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Inverse: y=k/(x-xShift)+yShift, shifts default to zero; branches never connect across xShift. Radical: y=amplitude*sqrt(xScale*(x-xShift))+yShift, takes no base, xScale and amplitude nonzero. Require xScale*(x-xShift) >= 0 throughout, with zero allowed at either endpoint. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Exponential and logarithm base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log/radical domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0, radical argument >=0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean and tone:"gray" (printed mid-gray #777777) for all curve types.',
         'horizontalBands': 'list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:"#eeeeee"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.',
         'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7,tone?:"gray"}; finite visible segments only. tone "gray" draws the line in the printed mid-gray (#777777) — for a reference line set apart from the black ones.',
         'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean,hatch?:"up"|"down"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.',
@@ -461,6 +461,22 @@ def render_graph(spec, *, frame=None):
                     samples.extend(sample_screen(function, a, b, max_segments=401 - len(samples))[1:])
                     if len(samples) > 401:
                         raise ValueError('sine curve exceeds the bounded sampling budget.')
+            elif analytic.kind == 'radical':
+                # 매개변수는 근호의 값이다. 제곱근이 0인 끝에서도 세로 접선까지 이어 그린다.
+                lo, hi = analytic.domain
+                start, end = (math.sqrt(analytic.x_scale * (x - analytic.x_shift))
+                              for x in (lo, hi))
+
+                def radical_at(t):
+                    if t == 0:
+                        return function(lo)
+                    if t == 1:
+                        return function(hi)
+                    root = start + (end - start) * t
+                    x = analytic.x_shift + root * root / analytic.x_scale
+                    return (screen([x, analytic.y_shift + analytic.amplitude * root]),)
+
+                samples = sample_screen(radical_at, 0, 1)
             else:
                 samples = sample_screen(function, *analytic.domain)
             points = [sample[0] for sample in samples]
@@ -471,7 +487,7 @@ def render_graph(spec, *, frame=None):
                              color=_tone(curve, 'curves') or '#111')
                 dash_offset += sum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(chunk, chunk[1:]))
             continue
-        allowed = ({'type', 'k', 'domain', 'dashed', 'strokeWidth', 'tone'} if curve.get('type') == 'inverse'
+        allowed = ({'type', 'k', 'xShift', 'yShift', 'domain', 'dashed', 'strokeWidth', 'tone'} if curve.get('type') == 'inverse'
                    else {'type', 'coefficients', 'domain', 'dashed', 'strokeWidth', 'tone'})
         if set(curve) - allowed:
             raise ValueError('곡선 종류와 맞지 않는 필드가 있습니다.')
@@ -484,7 +500,12 @@ def render_graph(spec, *, frame=None):
             raise ValueError('다항식과 반비례 곡선 필드를 섞을 수 없습니다.')
         if curve.get('type')=='inverse':
             k=num(curve.get('k'))
-            def fn(x): return k/x if abs(x)>1e-8 else math.nan
+            x_shift = num(curve.get('xShift', 0))
+            y_shift = num(curve.get('yShift', 0))
+
+            def fn(x):
+                dx = x - x_shift
+                return k / dx + y_shift if abs(dx) > 1e-8 else math.nan
         else:
             if not isinstance(coeff,list) or not 1<=len(coeff)<=8: raise ValueError('다항식 계수 목록이 필요합니다.')
             coeff=[num(c) for c in coeff]
@@ -495,7 +516,7 @@ def render_graph(spec, *, frame=None):
         runs=[];points=[]
         for i in range(401):
             x=lo+(hi-lo)*i/400;y=fn(x)
-            if curve.get('type') == 'inverse' and i > 0 and x > 0 and lo+(hi-lo)*(i-1)/400 < 0:
+            if curve.get('type') == 'inverse' and i > 0 and x > x_shift and lo+(hi-lo)*(i-1)/400 < x_shift:
                 if len(points)>1:runs.append(points)
                 points=[]
             if not math.isfinite(y) or not ylo<=y<=yhi:
