@@ -363,6 +363,24 @@ const paired = fixedCatalog(
       size: 242,
       minW: 220,
     });
+
+    if (a === 20)
+      return numeric(
+        tag,
+        "교점과 넓이",
+        27,
+        `한 직선 위에 점 $A,C,E$가 이 순서로 있다. 직선 $AE$의 같은 쪽에 두 점 $B,D$가 있고 $\\triangle ABC\\sim\\triangle CDE$이다. 선분 $AD$와 $BC$의 교점을 $X$라 하자. $${ol("AC")}=20, ${ol("CE")}=12$이고 삼각형 $AXC$의 넓이가 $45$일 때 삼각형 $CXD$의 넓이를 구하시오.`,
+        [
+          "닮은 두 삼각형에서 $\\angle BAC=\\angle DCE$이므로 동위각이 같아 $AB\\parallel CD$이다.",
+          "엇각이 같아 $\\angle BAX=\\angle CDX$, $\\angle ABX=\\angle DCX$이므로 삼각형 $ABX$와 $DCX$는 닮았다.",
+          "$AX:XD=AB:CD=AC:CE=20:12=5:3$이다.",
+          "삼각형 $AXC, DXC$는 밑변 $AX, XD$에 대한 높이가 같으므로 넓이의 비가 $5:3$이다.",
+          "따라서 삼각형 $CXD$의 넓이는 $45\\times3\\div5=27$이다.",
+        ],
+        [["두 삼각형도 닮았다고 보아 비를 제곱함", 16.2]],
+        image,
+      );
+
     const given = `${ol("AC")}=${a}, ${end ? ol("AE") : ol("CE")}=${end ? n : b}, ${rev ? ol("BX") : ol("BC")}=${rev ? x : w}`;
     const ask = rev ? "BC" : end ? "CX" : "BX";
     return numeric(

@@ -193,6 +193,7 @@ it("닮음의 대응각과 교점 순서를 확인하고 교차선에서 직접 
     const [a, b, t] = nums(c),
       scale = a / len(p, "AC");
     expect(len(p, c.includes("AE}") ? "AE" : "CE") * scale).toBeCloseTo(b, 5);
+    if (c.includes("넓이")) return (t * area(p, "CXD")) / area(p, "AXC");
     expect(len(p, c.includes("BX}=") ? "BX" : "BC") * scale).toBeCloseTo(t, 5);
     return (
       len(
