@@ -1,17 +1,7 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
 import { E, at, root } from "../../check";
-import {
-  term,
-  factor,
-  expr,
-  tex,
-  ratio,
-  grid,
-  spread,
-  wrong,
-  signed,
-} from "./kit";
+import { term, factor, expr, tex, ratio, wrong, signed } from "./kit";
 type A = [
   i: number,
   a: number,
@@ -24,7 +14,7 @@ type A = [
 const branches = ["분자가 모두 상수", "한 분자에 x가 있음"];
 const forms = ["C", "x+C"].map(
   (t) =>
-    "다음 등식이 양변이 정의되는 모든 실수 $x$에 대하여 성립한다. 세 상수 $A$, $B$, $C$에 대하여 $A+2B-3C$의 값을 구하시오.\n\n$\\dfrac{A}{@}+\\dfrac{B}{@}+\\dfrac{" +
+    "양변이 정의되는 모든 실수 $x$에 대하여 다음 등식이 성립한다. 세 상수 $A$, $B$, $C$에 대하여 $A+2B-3C$의 값을 구하시오.\n\n$\\dfrac{A}{@}+\\dfrac{B}{@}+\\dfrac{" +
     t +
     "}{@}=\\dfrac{@}{(@)(@)(@)}$",
 );
@@ -59,6 +49,16 @@ function coeff(
     A + 2 * B - 3 * (C + i * c) * vals[2]!,
     A * (a - b) + 2 * B * (b - a) - 3 * ((C + i * c) * (c - a) - i * c),
   ];
+  const spots = [a, b, c];
+  const values = [A, B, C],
+    weights = [1, 2, -3];
+  for (const [j, x] of spots.entries()) {
+    const z = values[j]!,
+      shift = i && j === 2 ? c : 0;
+    for (const y of spots.filter((y) => y !== x))
+      errors.push(answer + weights[j]! * (x - y - 1) * (z + shift));
+    errors.push(answer - weights[j]! * z, answer - 2 * weights[j]! * z);
+  }
   return { h, m, r, answer, errors };
 }
 export const threePoles = spec<A>({
@@ -79,30 +79,23 @@ export const threePoles = spec<A>({
     when: "한 계수 누락, 한 부호, 마지막 분자의 항을 잘못 처리하면 답이 달라진다.",
     branch: branches.join(" / "),
     load: "대입 세 번과 가중합",
-    each: () =>
-      spread(
-        grid(
-          [0, 1],
-          [-4, -3, -1, 1, 2, 4],
-          [-3, 1, 2, 3],
-          [-5, -3, -2, 1, 2, 3],
-          [-3, -2, 2, 3],
-          [1, -2, 3, 4],
-          [-4, 2, -2, 3],
-        ),
-        "세 자리",
-      ).slice(0, 950),
+    each: (): A[] => [
+      [0, -4, 1, 3, -3, 1, 3],
+      [1, -4, -1, 3, 3, 4, -2],
+      [0, 1, 3, -5, 3, -2, -4],
+      [1, -1, -5, -3, -2, 2, -4],
+    ],
     test: (...g) => {
       const [, a, b, c, A, B, C] = g,
         { answer, errors, h, m, r } = coeff(...g);
       if (
         new Set([Math.abs(a), Math.abs(b), Math.abs(c)]).size !== 3 ||
-        new Set([A, B, C].map(Math.abs)).size !== 3 ||
+        new Set([A, B, C]).size !== 3 ||
         !h ||
         !m ||
         !r ||
         C === -c ||
-        Math.abs(r) > 48 ||
+        Math.abs(r) > 65 ||
         Math.abs(m) > 40 ||
         Math.abs(h) > 12 ||
         Math.abs(answer) < 6 ||
