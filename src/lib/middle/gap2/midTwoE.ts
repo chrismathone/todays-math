@@ -368,7 +368,61 @@ const paired = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi, pentagon, relay, paired];
+const cross = fixedCatalog(
+  [
+    { a: 4, b: 3, x: 5, y: 8, k: 1, given: "CD", ask: "CP" },
+    { a: 7, b: 3, x: 8, y: 9, k: 1, given: "CP", ask: "PD" },
+    { a: 5, b: 4, x: 5, y: 9, k: 1, given: "PD", ask: "CD" },
+    { a: 3, b: 2, x: 7, y: 11, k: 1, given: "CD", ask: "PD" },
+  ],
+  ({ a, b, x, y, k, given, ask }) => {
+    const z = (x * b) / (a + b);
+    const lengths: Record<string, number> = {
+      CP: y * k * (a + b),
+      PD: x * b * k,
+      CD: (y * (a + b) + x * b) * k,
+    };
+    const A: XY = [4, 10],
+      B: XY = [0, 0],
+      C: XY = [13, 0],
+      D = mix(A, B, a / (a + b)),
+      E = mix(A, C, x / (x + y));
+    const image = marked({
+      pts: { A, B, C, D, E, P: mix(C, D, y / (y + z)) },
+      names: "ABCDEP",
+      segs: ["AB", "BC", "CA", "CD", "BE"],
+      sides: { A: 90, B: 225, C: 315, D: 180, E: 45, P: 270 },
+      size: 240,
+    });
+    const g = lengths[given]!,
+      ans = lengths[ask]!,
+      rev = given !== "CD";
+    return numeric(
+      [a, b, x, y].join(":"),
+      "두 분할점",
+      ans,
+      `삼각형 $ABC$의 두 변 $AB, AC$ 위에 점 $D,E$를 각각 잡고 두 선분 $CD, BE$의 교점을 $P$라 하자. $${ratio("ADDB")}=${a}:${b}$, $${ratio("AEEC")}=${x}:${y}$, $${ol(given)}=${g}$일 때 선분 $${ask}$의 길이를 구하시오.`,
+      [
+        "$D$를 지나 $BE$와 평행한 직선이 변 $AC$와 만나는 점을 $F$라 하자.",
+        `$AC$를 길이가 같은 $${x + y}$개의 부분으로 나누면 $AE$는 $${x}$칸, $EC$는 $${y}$칸이다.`,
+        `삼각형 $ABE$에서 $DF\\parallel BE$이므로 $AF:AE=AD:AB=${a}:${a + b}$이다.`,
+        `$AF$는 $${x}\\times\\dfrac{${a}}{${a + b}}$칸이므로 $F$는 $A,E$ 사이에 있다.`,
+        `따라서 $EF$는 $${x}\\times\\dfrac{${b}}{${a + b}}$칸이다.`,
+        `삼각형 $CDF$에서 $PE\\parallel DF$이므로 $CP:PD=CE:EF=${y}:\\left(${x}\\times\\dfrac{${b}}{${a + b}}\\right)=${y * (a + b)}:${x * b}$이다.`,
+        `따라서 $${ask}=${g}\\times\\dfrac{${ask === "CD" ? y * (a + b) + x * b : ask === "CP" ? y * (a + b) : x * b}}{${given === "CD" ? y * (a + b) + x * b : given === "CP" ? y * (a + b) : x * b}}=${ans}$이다.`,
+      ],
+      [
+        [
+          "교점이 중점이라고 봄",
+          given === "CD" ? g / 2 : ask === "CD" ? 2 * g : g,
+        ],
+      ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon, relay, paired, cross];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -397,5 +451,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-154",
     "나란히 놓인 닮은 삼각형의 대응각과 교차선의 길이",
     paired.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형에서 평행선 사이의 선분의 길이의 비",
+    "M2-155",
+    "서로 다른 비로 나눈 두 변과 맞은편 꼭짓점을 이은 교점",
+    cross.pick,
   ),
 ];

@@ -192,3 +192,18 @@ it("닮음의 대응각과 교점 순서를 확인하고 교차선에서 직접 
       ) * scale
     );
   }));
+
+it("분할점 네 길이와 교점의 위치를 대조한다", () =>
+  verify(4, (c, p) => {
+    line(p, "ADB", "AEC", "BPE", "CPD");
+    const [a, b, x, y, z] = nums(c);
+    expect(len(p, "AD") / len(p, "DB")).toBeCloseTo(a / b, 4);
+    expect(len(p, "AE") / len(p, "EC")).toBeCloseTo(x / y, 4);
+    expect(a * y).not.toBe(b * x);
+    const scale =
+      z / len(p, c.includes("PD}=") ? "PD" : c.includes("CP}=") ? "CP" : "CD");
+    return (
+      scale *
+      len(p, c.includes("$CP$의") ? "CP" : c.includes("$PD$의") ? "PD" : "CD")
+    );
+  }));
