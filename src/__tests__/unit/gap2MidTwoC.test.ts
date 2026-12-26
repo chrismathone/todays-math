@@ -4,6 +4,7 @@ import {
   GAP2_MID_TWO_C,
   ORDER_CATALOG,
   ROAD_CATALOG,
+  KITE_CATALOG,
 } from "@/lib/middle/gap2/midTwoC";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -17,6 +18,7 @@ import { describeGapPages, type GapProblem } from "../helpers/gapPage";
 const catalogs = {
   "M2-140": ORDER_CATALOG,
   "M2-141": ROAD_CATALOG,
+  "M2-142": KITE_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -57,6 +59,54 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+const lengthOf = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const scalar = (a: Point, b: Point, c: Point) =>
+  (a.x - b.x) * (c.x - b.x) + (a.y - b.y) * (c.y - b.y);
+function angleAt(a: Point, b: Point, c: Point) {
+  return (
+    (Math.acos(
+      Math.max(
+        -1,
+        Math.min(1, scalar(a, b, c) / (lengthOf(a, b) * lengthOf(c, b))),
+      ),
+    ) *
+      180) /
+    Math.PI
+  );
+}
+function shown(t: string) {
+  return (t.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+}
+function kiteAnswer(c: string, { points }: Drawing) {
+  const { A, B, C, D, E, P } = points;
+  const a = shown(c).slice(1),
+    sum = c.includes("둘레");
+  const k = a.at(-1)! / lengthOf(D, E);
+  expect(lengthOf(B, C) * k).toBeCloseTo(sum ? a[0] / 2 - a[1] : a[0], 5);
+  if (sum) expect(k * lengthOf(A, B)).toBeCloseTo(a[1], 5);
+  for (const r of [angleAt(A, B, C), angleAt(A, D, C), angleAt(D, E, B)])
+    expect(r).toBeCloseTo(90, 4);
+  expect(angleAt(B, A, C)).toBeCloseTo(angleAt(C, A, D), 4);
+  expect(angleAt(C, P, A)).toBeCloseTo(c.includes("연장선") ? 0 : 180, 3);
+  expect(angleAt(D, E, P)).toBeCloseTo(c.includes("연장선") ? 180 : 0, 3);
+  expect(P.dot).toBe(true);
+  return k * (sum ? lengthOf(P, D) - lengthOf(P, E) : lengthOf(P, E));
+}
+it("사각형 그림과 발문에서 축척과 직각을 복원하고 주어진 수선을 반으로 줄인다", () => {
+  for (const { body } of KITE_CATALOG.built()) {
+    const c = body.content,
+      image = body.figureSpec as Drawing;
+    const a = kiteAnswer(c, image);
+    expect(Number(body.answer.replaceAll("$", ""))).toBeCloseTo(a, 5);
+    expect(() =>
+      kiteAnswer(
+        c.replace(/(DE\}[^=]*=)([\d.]+)/, (_, t, h) => t + Number(h) / 2),
+        image,
+      ),
+    ).toThrow();
   }
 });
 

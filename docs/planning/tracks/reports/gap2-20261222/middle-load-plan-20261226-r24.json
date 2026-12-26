@@ -19,6 +19,15 @@
         "gap-20261222|여러 가지 경우의 수|M2-141"
       ],
       "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "직각삼각형의 합동",
+      "typeKeys": [
+        "gap-20261222|직각삼각형의 합동|M2-142"
+      ],
+      "variants": 3
     }
   ]
 }

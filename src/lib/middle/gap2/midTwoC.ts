@@ -2,7 +2,7 @@
 import { M } from "../chooseShared";
 import type { TypeEntry } from "../types";
 import { type Built, fixedCatalog, type Named, wrongs4 } from "./midKit";
-import { fig, type XY } from "./midV";
+import { fig, ol, type XY } from "./midV";
 import { midGapEntry } from "./shared";
 
 function numeric(
@@ -259,6 +259,105 @@ export const ROAD_CATALOG = fixedCatalog<Road>(
     ),
 );
 
+function marked(input: Parameters<typeof fig>[0], dots = input.names) {
+  const spec = fig(input);
+  const points = spec.points as Record<
+    string,
+    { x: number; y: number; dot?: boolean }
+  >;
+  for (const k of dots) points[k]!.dot = true;
+  return spec;
+}
+
+type KiteRow = {
+  side: number;
+  leg: number;
+  rise: number;
+  goal: "안쪽" | "바깥" | "차";
+};
+export const KITE_CATALOG = fixedCatalog<KiteRow>(
+  [
+    { side: 30, leg: 15, rise: 24, goal: "안쪽" },
+    { side: 10, leg: 20, rise: 8, goal: "바깥" },
+    { side: 100, leg: 75, rise: 96, goal: "차" },
+  ],
+  ({ side: u, leg: v, rise: h, goal }) => {
+    const exterior = goal === "바깥",
+      combined = goal === "차";
+    const x = (u * (u * u - v * v)) / (u * u + v * v);
+    const y = (v * x) / u;
+    const image = marked({
+      pts: { A: [0, 0], B: [u, 0], C: [u, v], D: [x, h], E: [x, 0], P: [x, y] },
+      segs: exterior
+        ? ["AB", "BC", "CD", "DA", "AC", "PA", "AE", "DP"]
+        : ["AB", "BC", "CD", "DA", "AC", "DE"],
+      names: "ABCDEP",
+      sides: {
+        A: exterior ? 315 : 225,
+        B: 315,
+        C: 45,
+        D: 135,
+        E: exterior ? 180 : 270,
+        P: exterior ? 270 : 315,
+      },
+      rights: [
+        ["A", "B", "C"],
+        ["A", "D", "C"],
+        ["D", "E", exterior ? "A" : "B"],
+      ],
+      size: 216,
+    });
+    const statement =
+      "사각형 $ABCD$에서 $\\angle ABC=\\angle ADC=90^\\circ$이고 $AC$는 $\\angle BAD$의 이등분선이다.";
+    const meet = exterior
+      ? "점 $D$에서 $BA$의 연장선 위에 내린 수선의 발을 $E$라 하자. $DE$의 연장선과 $CA$의 연장선이 만나는 점을 $P$라 하자."
+      : "점 $D$에서 변 $AB$에 내린 수선의 발을 $E$라 하고 $DE$와 $AC$의 교점을 $P$라 하자.";
+    const data = combined
+      ? `사각형의 둘레가 $${2 * (u + v)}$이고 $${ol("AB")}=${u}$, $${ol("DE")}=${h}$이다.`
+      : `$${ol("BC")}=${v}$, $${ol("DE")}=${h}$이다.`;
+    const result = exterior ? v - h : combined ? 2 * v - h : h - v;
+    const lines = [
+      "두 직각삼각형 $ABC$와 $ADC$는 빗변 $AC$가 공통이고 $\\angle BAC=\\angle DAC$이므로 합동이다.",
+      `따라서 $${ol("AB")}=${ol("AD")}$, $${ol("BC")}=${ol("DC")}$이고 $\\angle BCA=\\angle DCA$이다.`,
+      "$DE$와 $BC$는 모두 직선 $AB$에 수직이므로 서로 평행하다.",
+      "따라서 엇각의 크기가 같아 $\\angle DPC=\\angle BCA$이다. 또 $P$는 $C$에서 $A$를 향하는 반직선 위에 있으므로 $\\angle DCP=\\angle DCA$이다.",
+      `그러므로 $\\angle DPC=\\angle DCP$이고 $${ol("DP")}=${ol("DC")}=${ol("BC")}$이다.`,
+    ];
+    if (combined)
+      lines.push(
+        `둘레가 $${2 * (u + v)}$이므로 $${ol("BC")}=${2 * (u + v)}\\div2-${u}=${v}$이다.`,
+        `$P$는 $D,E$ 사이에 있으므로 ${ol("PE")}=${h}-${v}=${h - v}$이다.`,
+        `따라서 ${ol("DP")}-${ol("PE")}=${v}-${h - v}=${result}$이다.`,
+      );
+    else
+      lines.push(
+        exterior
+          ? `$E$는 $D,P$ 사이에 있으므로 $${ol("PE")}=${v}-${h}=${result}$이다.`
+          : `$P$는 $D,E$ 사이에 있으므로 $${ol("PE")}=${h}-${v}=${result}$이다.`,
+      );
+    return numeric(
+      goal,
+      "수선과 대각선",
+      result,
+      `${statement} ${meet} ${data} ${combined ? `$${ol("DP")}-${ol("PE")}$의 값을` : "선분 $PE$의 길이를"} 구하시오.`,
+      lines,
+      combined
+        ? [
+            { name: "두 길이를 더함", v: h },
+            { name: "두 길이 중 작은 값만 구함", v: h - v },
+            { name: "두 길이 중 큰 값만 구함", v: v },
+            { name: "수선의 절반을 답함", v: h / 2 },
+          ]
+        : [
+            { name: "두 길이를 더함", v: v + h },
+            { name: "이등변삼각형의 한 변으로 답함", v },
+            { name: "수선의 중점으로 봄", v: h / 2 },
+          ],
+      image,
+    );
+  },
+);
+
 export const GAP2_MID_TWO_C: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -273,5 +372,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-141",
     "한 교점으로 이어진 격자 길에서 갔던 전체 경로와 다른 최단 경로로 돌아오기",
     ROAD_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "직각삼각형의 합동",
+    "M2-142",
+    "두 직각삼각형의 합동과 수선의 평행으로 대각선과 만나는 점까지의 길이 구하기",
+    KITE_CATALOG.pick,
   ),
 ];
