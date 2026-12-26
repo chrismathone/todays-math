@@ -8,6 +8,7 @@
  * ⚠️ `⑵ (2)(1) 의 내용을 이용하여` — 뒤의 `(1)` 은 소문항 ⑴ 을 가리키는 **진짜
  *    참조**다. 그래서 원문자와 숫자가 **일치할 때만** 지운다. 숫자가 다르면 안 지운다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -87,7 +88,10 @@ async function main() {
     "utf8",
   );
   for (const c of changed)
-    await p.problem.update({ where: { id: c.id }, data: { content: c.after } });
+    await updateProblemWithFormat(p, {
+      where: { id: c.id },
+      data: { content: c.after },
+    });
   const left = await p.$queryRawUnsafe<Array<{ n: bigint }>>(
     `SELECT COUNT(*) n FROM problem WHERE content ~ '⑴\\s*\\(1\\)|⑵\\s*\\(2\\)|⑶\\s*\\(3\\)'`,
   );

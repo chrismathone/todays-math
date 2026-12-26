@@ -12,6 +12,7 @@
  *
  * 대응 계약: src/contracts/problem.contract.ts (problemTransformAdoptRequestSchema)
  */
+import { withActualFormat } from "@/lib/problem/writeActualFormat";
 import type { NextRequest } from "next/server";
 
 import type { Difficulty } from "@/contracts/common.contract";
@@ -127,7 +128,6 @@ async function handlePost(request: NextRequest) {
   // 생성 쪽과 같은 이유로 `createManyAndReturn`(=INSERT ... RETURNING) 한 문장이다.
   // 문장이 하나뿐이므로 트랜잭션 래퍼 없이도 전부 아니면 전무다 — 채택 묶음이 반쯤
   // 저장되는 일이 없다. 반환 순서는 입력 순서라 응답 순서도 화면이 보낸 그대로다.
-  // exam-wiring: 기출아님 — AI 변형본만 넣는다. 원본 시험지가 없다
   // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합쳐 싣는다 — DB CHECK `problem_no_bare_tex`.
   // 미리보기(`transformProblem`)가 이미 거른 글이지만 화면이 돌려보낸 값을 다시 믿지 않는다.
   const items = parsed.data.items.map((item) => ({
@@ -151,51 +151,56 @@ async function handlePost(request: NextRequest) {
   );
   if (bare)
     return jsonError("VALIDATION_ERROR", bare.message, 400, bare.details);
+  // exam-wiring: 기출아님 — 원문에 연결된 변형본을 채택한다.
   const created = await db.problem.createManyAndReturn({
-    data: items.map((item, at) => ({
-      userId: session.id,
-      unitId: origin.unitId,
-      source: "transformed",
-      originProblemId: origin.id,
-      // 🔴 **변형본은 원본과 같은 문항류다** (원장님 지적 2026-08-27:
-      //    「새로운 문항류로 전부 되어버리네 사실 같은 문항류 같은데」).
-      //
-      //    안 적으면 트리거(`problem_code_assign`)가 `solo:<uuid>` 를 새로 만든다.
-      //    실측: 원본 `J10101-A07-001` 을 5번 변형했더니 `A14-001`~`A18-001` —
-      //    **다섯이 전부 다른 문항류**가 됐다. 엔진 쪽은 같은 류가
-      //    `A12-001·003·005` 로 번호를 이어 가는데 변형만 어긋난다.
-      //
-      //    번호가 흉한 것보다 **출제가 더 문제다**: `familyIdOf` 가 문항류로
-      //    묶어 「한 시험지에 한 문항류」(D-105 · 원장님 2026-08-26 「같은 문제류는
-      //    1개만 출제되도록 해」)를 거는데, 류가 갈리면 그 규칙이 **변형본에는
-      //    안 걸린다** — 원본과 변형 다섯이 한 장에 같이 실릴 수 있다.
-      //    숫자만 다른 같은 문제가 나란히 나오는, 그 지시가 막으려던 바로 그 모습이다.
-      //
-      //    원본이 키가 없으면(레거시·AI 생성) `null` 을 넘겨 종전대로 트리거가
-      //    `solo:` 를 만들게 둔다 — 그때는 **원본도 혼자**라 물려받을 류가 없다.
-      familyKey: origin.familyKey,
-      difficulty,
-      problemType: origin.problemType,
-      // 형식을 **여기서** 적는다. 안 적으면 `classifyFormat` 이 가를 근거를 못 찾아
-      // 화면에 `[?형식]` 이 뜬다 — AI 생성 경로가 정확히 그래서 8건을 냈다
-      // (원장님 지적 2026-08-26). 변형본의 `familyKey` 도 트리거가 `solo:` 로 채우므로
-      // 엔진 표지로 구제되지 않는다.
-      //
-      // 판정은 생성 쪽과 **같은 함수**다 — 규칙을 두 벌 적으면 한쪽만 고쳐도 아무도 모른다.
-      // ⚠️ 넘기는 본문은 **DB 에 들어갈 그 문자열**이어야 한다(아래 `content` 와 같은 값).
-      questionType: deriveQuestionType({
+    data: items.map((item, at) =>
+      withActualFormat({
+        userId: session.id,
+        unitId: origin.unitId,
+        source: "transformed" as const,
+        originProblemId: origin.id,
+        // 🔴 **변형본은 원본과 같은 문항류다** (원장님 지적 2026-08-27:
+        //    「새로운 문항류로 전부 되어버리네 사실 같은 문항류 같은데」).
+        //
+        //    안 적으면 트리거(`problem_code_assign`)가 `solo:<uuid>` 를 새로 만든다.
+        //    실측: 원본 `J10101-A07-001` 을 5번 변형했더니 `A14-001`~`A18-001` —
+        //    **다섯이 전부 다른 문항류**가 됐다. 엔진 쪽은 같은 류가
+        //    `A12-001·003·005` 로 번호를 이어 가는데 변형만 어긋난다.
+        //
+        //    번호가 흉한 것보다 **출제가 더 문제다**: `familyIdOf` 가 문항류로
+        //    묶어 「한 시험지에 한 문항류」(D-105 · 원장님 2026-08-26 「같은 문제류는
+        //    1개만 출제되도록 해」)를 거는데, 류가 갈리면 그 규칙이 **변형본에는
+        //    안 걸린다** — 원본과 변형 다섯이 한 장에 같이 실릴 수 있다.
+        //    숫자만 다른 같은 문제가 나란히 나오는, 그 지시가 막으려던 바로 그 모습이다.
+        //
+        //    원본이 키가 없으면(레거시·AI 생성) `null` 을 넘겨 종전대로 트리거가
+        //    `solo:` 를 만들게 둔다 — 그때는 **원본도 혼자**라 물려받을 류가 없다.
+        familyKey: origin.familyKey,
+        difficulty,
+        problemType: origin.problemType,
+        // 형식을 **여기서** 적는다. 안 적으면 `classifyFormat` 이 가를 근거를 못 찾아
+        // 화면에 `[?형식]` 이 뜬다 — AI 생성 경로가 정확히 그래서 8건을 냈다
+        // (원장님 지적 2026-08-26). 변형본의 `familyKey` 도 트리거가 `solo:` 로 채우므로
+        // 엔진 표지로 구제되지 않는다.
+        //
+        // 판정은 생성 쪽과 **같은 함수**다 — 규칙을 두 벌 적으면 한쪽만 고쳐도 아무도 모른다.
+        // ⚠️ 넘기는 본문은 **DB 에 들어갈 그 문자열**이어야 한다(아래 `content` 와 같은 값).
+        questionType: deriveQuestionType({
+          content: item.content,
+          answer: item.answer,
+          problemType: origin.problemType,
+        }),
         content: item.content,
         answer: item.answer,
-        problemType: origin.problemType,
+        solution: item.solution,
+        solutionSource: item.solution?.trim()
+          ? ("ai" as const)
+          : ("none" as const),
+        figureSvg: figureSvgs[at],
+        figureSource: figureSvgs[at] ? ("engine" as const) : null,
+        reviewStatus: "pending" as const,
       }),
-      content: item.content,
-      answer: item.answer,
-      solution: item.solution,
-      solutionSource: item.solution?.trim() ? "ai" : "none",
-      figureSvg: figureSvgs[at],
-      figureSource: figureSvgs[at] ? "engine" : null,
-      reviewStatus: "pending",
-    })),
+    ),
   });
 
   return jsonOk(

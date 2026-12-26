@@ -25,6 +25,7 @@
  *
  * ⚠️ 옛 래스터는 **남긴다.** 지우면 되돌릴 파일이 없다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -362,7 +363,7 @@ async function main() {
 
   let n = 0;
   for (const r of rows) {
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: r.id },
       data: { figureUrls: r.afterUrls, figureDims: r.afterDims },
     });
@@ -398,7 +399,7 @@ async function revert(prisma: PrismaClient) {
       continue;
     }
     if (APPLY)
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: r.id },
         data: { figureUrls: r.beforeUrls, figureDims: r.beforeDims },
       });

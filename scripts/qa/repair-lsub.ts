@@ -11,6 +11,7 @@
  * 판정 단위는 **덩어리**다 — 한 덩어리가 걸려도 옆 덩어리는 고친다
  * (`spanGuards.ts` 참조: 행 단위로 걸었다가 107행을 통째로 버린 적이 있다).
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -201,7 +202,7 @@ async function main(): Promise<void> {
 
     let done = 0;
     for (const l of ledger) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: l.id },
         data: { [l.field]: l.after },
       });
@@ -232,7 +233,7 @@ async function revert(prisma: PrismaClient, apply: boolean): Promise<void> {
       continue;
     }
     if (apply)
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: r.id },
         data: { [r.field]: r.before },
       });

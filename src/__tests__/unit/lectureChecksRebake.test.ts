@@ -190,11 +190,15 @@ describe("운영 행을 그 자리에서 새 판으로 옮기기", () => {
     const target = rowsOf(current());
     for (const [i, row] of after.entries()) {
       expect(row).toMatchObject({ ...target[i], unit_id: unitId });
+      expect(row.actual_format_digest).toMatch(/^[a-f0-9]{64}$/);
       const moved = new Set([
         "external_id",
         "family_key",
         "figure_svg",
         "updated_at",
+        "actual_format",
+        "actual_format_version",
+        "actual_format_digest",
       ]);
       for (const name of Object.keys(row))
         if (!moved.has(name)) expect(row[name], name).toEqual(before[i][name]);

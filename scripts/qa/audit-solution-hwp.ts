@@ -15,6 +15,7 @@
  *   · 붉은 span 이 늘었나 (제품 렌더러로 판정)
  *   · 잔재가 남았나
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -124,7 +125,7 @@ async function main(): Promise<void> {
     let done = 0;
     for (const r of 아직) {
       if (APPLY)
-        await prisma.problem.update({
+        await updateProblemWithFormat(prisma, {
           where: { id: r.id },
           data: { solution: r.before },
         });

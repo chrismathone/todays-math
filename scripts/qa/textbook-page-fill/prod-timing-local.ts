@@ -58,6 +58,7 @@ async function main() {
             semester: 1,
           },
         });
+        // exam-wiring: 테스트 — 로컬 PGlite에서 교재 처리 시간만 잰다.
         await pg.prisma.problem.createMany({
           data: [...auditBankProblems(grade, i * 13)].map((problem) => ({
             ...problem,

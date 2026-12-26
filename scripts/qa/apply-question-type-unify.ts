@@ -30,6 +30,10 @@
  *   원본 어휘 셋 중 `단답형` 만 우리 값과 이름이 같고, 나머지 둘은 **모두 `서술형`
  *   으로 모인다.**
  */
+import {
+  updateProblemWithFormat,
+  updateProblemsWithFormat,
+} from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -222,7 +226,7 @@ async function revert() {
       untouched += 1;
       continue;
     }
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: row.id },
       data: { questionType: d.to },
     });
@@ -338,7 +342,7 @@ async function main() {
   let n = 0;
   for (const r of todo) {
     // 계획을 세울 때 본 값과 지금 값이 같을 때만 쓴다 — 그 사이 남이 바꿨으면 건너뛴다.
-    const { count } = await prisma.problem.updateMany({
+    const { count } = await updateProblemsWithFormat(prisma, {
       where: { id: r.id, questionType: r.questionType },
       data: { questionType: "서술형" },
     });

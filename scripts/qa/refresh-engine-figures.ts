@@ -51,6 +51,10 @@
  * ⚠️ **셰이드마다 원장 파일이 다르다**(`--shard 1/3` → `…-1of3.json.gz`).
  *    병렬 세션이 같은 파일을 쓰면 서로 덮는다.
  */
+import {
+  refreshActualFormats,
+  updateProblemWithFormat,
+} from "../../src/lib/problem/writeActualFormat";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -385,12 +389,18 @@ async function run(planFile: string, doApply: boolean): Promise<void> {
   for (let i = 0; i < changes.length; i += 100) {
     const part = changes.slice(i, i + 100);
     await prisma.$transaction(
-      part.map((c) =>
-        prisma.problem.update({
-          where: { id: c.problemId },
-          data: { figureSvg: c.after, figureSource: "engine" },
-        }),
-      ),
+      async (tx) => {
+        for (const c of part)
+          await tx.problem.update({
+            where: { id: c.problemId },
+            data: { figureSvg: c.after, figureSource: "engine" },
+          });
+        await refreshActualFormats(
+          tx,
+          part.map((c) => c.problemId),
+        );
+      },
+      { timeout: 60000 },
     );
   }
   console.log(`덮음 ${changes.length}건`);
@@ -441,7 +451,7 @@ async function revert(ledgerFile: string): Promise<void> {
         skipped += 1;
         continue;
       }
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: p.id },
         data: { figureSvg: first.get(p.id)!.before },
       });

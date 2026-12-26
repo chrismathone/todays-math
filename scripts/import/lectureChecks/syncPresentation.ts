@@ -9,6 +9,7 @@
  * 표기를 붙이기 전의 글과 정확히 같을 때만 고친다. 교재 확정본 말고 다른 표가 가리키면 멈춘다 — 확정본은 글을 따로
  * 얼려 두고, 발행 대조도 옛 글과 새 글을 모두 받는다(`captureLectures`). 하나라도 어긋나면 전부 되돌린다.
  */
+import { refreshActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { SQL_NOW, type TextbookDb } from "../../../src/lib/textbook/server/sql";
@@ -101,7 +102,7 @@ export async function syncLecturePresentation(
     /** 우리가 쓰는 칸 밖(코드 · 형식 · 표시 칸 …)이 트리거로도 안 바뀌었는지 볼 때 쓴다. */
     const rest = () =>
       tx.query<{ rest: unknown }>(
-        `SELECT to_jsonb(p) - ARRAY['content','answer','solution','updated_at'] AS rest FROM "problem" p ${where}`,
+        `SELECT to_jsonb(p) - ARRAY['content','answer','solution','updated_at','actual_format','actual_format_version','actual_format_digest'] AS rest FROM "problem" p ${where}`,
         [keys],
       );
     const stored = await read();
@@ -145,6 +146,10 @@ export async function syncLecturePresentation(
           }),
         ),
       ],
+    );
+    await refreshActualFormats(
+      tx,
+      moves.map((m) => m.id),
     );
     const after = await read();
     requireValid(

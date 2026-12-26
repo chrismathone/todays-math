@@ -1,10 +1,5 @@
 // @vitest-environment node
-import {
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -113,6 +108,9 @@ beforeAll(async () => {
     GRANT SELECT ON problem_outer_wall_quarantine TO anon,authenticated,service_role;
   `);
   await pg.exec(ddl);
+  await pg.exec(
+    "ALTER TABLE problem ADD COLUMN actual_format text, ADD COLUMN actual_format_version text, ADD COLUMN actual_format_digest text",
+  );
 }, 60000);
 afterAll(async () => {
   await pg?.close();
@@ -202,7 +200,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
   it("loader assigns persisted exact pairs only, then remains idempotent", async () => {
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     expect(
@@ -211,6 +209,13 @@ describe("additive key invalidation and protected backfill on real local Postgre
       ]),
     ).toEqual({ proved: 1, unproved: 0, unchanged: 0 });
     expect(
+      (
+        await pg.query(
+          "SELECT count(*)::int AS n FROM problem WHERE question_group_key IS NOT NULL AND actual_format_digest IS NOT NULL",
+        )
+      ).rows,
+    ).toEqual([{ n: 2 }]);
+    expect(
       await assignProvenEngineQuestionGroups(client(), [
         "engine-mid:unit|01|s1|v0|객관식",
       ]),
@@ -218,7 +223,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -365,7 +370,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     const r = receipt(m);
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     await executeQuestionBackfill(client(), m, {
@@ -383,7 +388,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -407,7 +412,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -526,10 +531,14 @@ describe("additive key invalidation and protected backfill on real local Postgre
       },
     };
     const updates = () =>
-      statements.filter((s) => s.sql.text.startsWith("UPDATE public.problem"));
+      statements.filter((s) =>
+        s.sql.text.startsWith(
+          "UPDATE public.problem AS p SET question_group_key",
+        ),
+      );
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     await executeQuestionBackfill(host, m, {
@@ -551,7 +560,10 @@ describe("additive key invalidation and protected backfill on real local Postgre
       );
       expect(sql.text).not.toContain("x+1=3");
     }
-    const locks = statements.filter((s) => s.sql.text.endsWith("FOR UPDATE"));
+    const locks = statements.filter(
+      (s) =>
+        s.sql.text.endsWith("FOR UPDATE") && s.sql.text.includes("to_jsonb(p)"),
+    );
     expect(locks.map((s) => s.sql.values.length)).toEqual([200, 200, 2]);
     for (const { sql } of locks)
       expect(sql.values).toEqual([...sql.values].sort());
@@ -578,7 +590,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -592,7 +604,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -618,7 +630,12 @@ describe("additive key invalidation and protected backfill on real local Postgre
       await expect(
         executeQuestionBackfill(
           client((_, sql) => {
-            if (sql.text.startsWith("UPDATE public.problem")) updates++;
+            if (
+              sql.text.startsWith(
+                "UPDATE public.problem AS p SET question_group_key",
+              )
+            )
+              updates++;
           }),
           m,
           { mode: "apply", receipt: receipt(m), persist: () => {} },
@@ -640,7 +657,9 @@ describe("additive key invalidation and protected backfill on real local Postgre
     const r = receipt(m);
     const checkpoints: QuestionBackfillReceipt[] = [];
     const host = client((_, sql) => {
-      if (sql.text.startsWith("UPDATE public.problem")) {
+      if (
+        sql.text.startsWith("UPDATE public.problem AS p SET question_group_key")
+      ) {
         // Tamper only one bound preimage after proof. The real payload is intact;
         // exactly three of four SQL CAS predicates would otherwise match.
         sql.values[3] = JSON.stringify({
@@ -735,7 +754,12 @@ describe("additive key invalidation and protected backfill on real local Postgre
     await expect(
       executeQuestionBackfill(
         client((_, sql) => {
-          if (sql.text.startsWith("UPDATE public.problem")) updates++;
+          if (
+            sql.text.startsWith(
+              "UPDATE public.problem AS p SET question_group_key",
+            )
+          )
+            updates++;
         }),
         m,
         { mode: "apply", receipt: receipt(m), persist: () => {} },

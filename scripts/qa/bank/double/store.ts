@@ -3,6 +3,7 @@
  * 기존 행은 어떤 경로로도 UPDATE · DELETE 하지 않는다. 승인 UPDATE 는 이 묶음이 넣은 id 에만, pending 일 때만 건다.
  * 같은 묶음을 몇 번 돌려도 결과가 같다 — id 가 문항에서 정해지고, 이미 같은 행이 있으면 넣지 않는다.
  */
+import { classifyFact } from "../../../../src/lib/problem/writeActualFormat";
 import { Prisma } from "@prisma/client";
 import { storeProblemMetadata } from "../../../../src/lib/problem/metadata/store";
 import { ACTUAL_FORMAT_VERSION } from "../../../../src/lib/problem/actualFormat";
@@ -115,7 +116,17 @@ export async function insertPending(host: Host, rows: readonly BatchRow[]) {
       const before = await look(tx, rows);
       assertOnlyOurs(rows, before);
       const have = new Set(before.map((s) => s.id));
-      const fresh = rows.filter((r) => !have.has(r.id));
+      const fresh = rows
+        .filter((r) => !have.has(r.id))
+        .map((row) => {
+          const fact = classifyFact(row);
+          if (
+            fact.actualFormat !== row.actualFormat ||
+            fact.actualFormatDigest !== row.actualFormatDigest
+          )
+            throw new BatchConflict(`형식 지문이 다르다: ${row.externalId}`);
+          return row;
+        });
       if (fresh.length) {
         // exam-wiring: 기출아님 — 자체 엔진이 낸 자작 문항을 검수 대기로 넣는다.
         await tx.$executeRaw(Prisma.sql`

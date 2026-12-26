@@ -17,6 +17,7 @@
  *    스스로 검산되는 열쇠라 목록이 새면 그 행을 **건너뛴다**(막는 쪽으로 샌다).
  * ⑸ 무엇을 잃는지 센다(D-20) — 건너뛴 사유별 건수를 반드시 찍는다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -198,7 +199,7 @@ async function main() {
 
   let n = 0;
   for (const p of plan) {
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: p.id },
       data: { content: p.after.content, answer: p.after.answer },
     });
@@ -247,7 +248,7 @@ async function revert() {
       moved += 1;
       continue;
     }
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: r.id },
       data: { content: r.before.content, answer: r.before.answer },
     });

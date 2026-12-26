@@ -11,6 +11,7 @@
  *   npx tsx scripts/qa/backfill-answers-from-twins.ts            드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/backfill-answers-from-twins.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { createHash } from "node:crypto";
 
 import { PrismaClient } from "@prisma/client";
@@ -92,7 +93,7 @@ async function main(): Promise<void> {
     }
     let n = 0;
     for (const m of moves) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: m.id },
         data: { answer: m.answer, solution: m.solution },
       });

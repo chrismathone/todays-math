@@ -1,4 +1,5 @@
 import "server-only";
+import { withActualFormat } from "@/lib/problem/writeActualFormat";
 
 import { Prisma } from "@prisma/client";
 import { invalidateBankReadCache } from "@/lib/bankReadCache";
@@ -85,8 +86,17 @@ export async function storePendingAdoption(
           throw new PendingAdoptionConflict(
             "교재와 정확히 일치하는 단원을 하나로 확인할 수 없습니다.",
           );
+        const row = withActualFormat(item);
+        if (
+          row.familyKey !== item.familyKey ||
+          row.actualFormat !== item.actualFormat ||
+          row.actualFormatDigest !== item.actualFormatDigest
+        )
+          throw new PendingAdoptionConflict(
+            "승인한 문항과 저장할 형식 정보가 다릅니다.",
+          );
         return {
-          ...item,
+          ...row,
           unitId: matches[0].id,
           replaces: replacing?.get(item.externalId) ?? null,
         };

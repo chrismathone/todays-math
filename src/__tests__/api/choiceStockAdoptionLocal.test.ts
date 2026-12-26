@@ -218,6 +218,7 @@ it.skipIf(process.env.MCQ_STOCK_ADOPTION_LOCAL !== "1")(
         reviewStatus: "approved" as const,
         solutionSource: "original" as const,
       };
+      // exam-wiring: 테스트 — 채택 전후를 비교하는 로컬 기준 문항이다.
       const frozen = await db.problem.create({
         data: {
           ...approvedFields,

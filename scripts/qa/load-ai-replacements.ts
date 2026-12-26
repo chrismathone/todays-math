@@ -28,6 +28,7 @@
  * 생성물은 **`pending`** 으로만 들어간다. 출제 풀(`findEligibleProblems`)은
  * `approved` 만 보므로, 원장님이 검수 화면에서 승격하기 전에는 시험지에 안 나간다.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Difficulty } from "../../src/contracts/difficulty";
 
@@ -287,10 +288,10 @@ async function main(): Promise<void> {
   for (const d of pass) {
     // exam-wiring: 기출아님 — AI 생성물(source=ai_generated)만 넣는다. 원본 시험지가 없다.
     const row = await prisma.problem.create({
-      data: {
+      data: withActualFormat({
         userId: IMPORT_USER,
         unitId: d.unitId,
-        source: "ai_generated",
+        source: "ai_generated" as const,
         difficulty: d.difficulty,
         problemType: d.problemType,
         questionType: d.questionType,
@@ -298,10 +299,10 @@ async function main(): Promise<void> {
         answer: d.answer,
         solution: d.solution,
         // D-22: 사람이 승격하기 전에는 출제 풀에 안 들어간다.
-        reviewStatus: "pending",
-        pool: "shared",
+        reviewStatus: "pending" as const,
+        pool: "shared" as const,
         directUseAllowed: true,
-      },
+      }),
       select: { id: true },
     });
     inserted.push(row.id);

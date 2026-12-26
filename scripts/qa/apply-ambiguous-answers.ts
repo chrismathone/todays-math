@@ -27,6 +27,7 @@
  * `unusable-discard-lock`). 정답을 고쳐도 잠금은 그대로다 — 이 자는 잠금을
  * 건드리지 않는다. 되살릴지는 그 원장이 정한다.
  */
+import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -228,24 +229,12 @@ async function main(): Promise<void> {
   /* ── 쓴다 ───────────────────────────────────────────────────────────────── */
   let n = 0;
   for (const r of merged.rows) {
-    if (REVERT) {
-      // **지금 값이 우리가 쓴 값일 때만** 되돌린다 — 그 사이 누가 고쳤으면 그대로 둔다.
-      const res = await prisma.$executeRawUnsafe(
-        `UPDATE problem SET answer = $1 WHERE id = $2::uuid AND answer = $3`,
-        r.before,
-        r.id,
-        r.after,
-      );
-      n += res;
-    } else {
-      const res = await prisma.$executeRawUnsafe(
-        `UPDATE problem SET answer = $1 WHERE id = $2::uuid AND answer = $3`,
-        r.after,
-        r.id,
-        r.before,
-      );
-      n += res;
-    }
+    const [from, to] = REVERT ? [r.after, r.before] : [r.before, r.after];
+    const result = await updateProblemsWithFormat(prisma, {
+      where: { id: r.id, answer: from },
+      data: { answer: to },
+    });
+    n += result.count;
   }
   console.log(`${REVERT ? "되돌린" : "고친"} 행 ${n}`);
   await prisma.$disconnect();

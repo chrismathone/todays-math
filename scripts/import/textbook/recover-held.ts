@@ -6,6 +6,10 @@
  * same transaction — they were verified against the pre-correction text (`designatedSlotLocks.ts`).
  * Never writes ProblemReviewLog or fabricates a person's approval.
  */
+import {
+  withActualFormat,
+  refreshActualFormats,
+} from "../../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -338,6 +342,7 @@ async function main() {
               where: { id: now.id },
               data: patch.after,
             });
+            await refreshActualFormats(tx, [corrected.id]);
             // 원문을 고치면 그 원문의 열린 지정 두 슬롯(복습 변형)도 같은 트랜잭션에서 잠근다 — 변형은 고치기 전 원문으로
             // 검산됐다. 다시 여는 것은 대응을 다시 검증한 뒤다(`designatedSlotLocks.ts` · 문제은행 P0 2026-10-14).
             const reason = slotBreakingReason(now, corrected);
@@ -391,7 +396,9 @@ async function main() {
             pool: "shared",
           };
           // exam-wiring: 기출아님 — 잠긴 교과서 문항의 변형(source=transformed)만 넣는다.
-          const created = await tx.problem.create({ data });
+          const created = await tx.problem.create({
+            data: withActualFormat(data),
+          });
           return {
             problemCode: patch.problemCode,
             id: created.id,

@@ -23,6 +23,7 @@
  * 빈 정답을 채울 때 ㉡ 이 특히 중요하다 — 그 행은 정답도 해설도 비어 있어
  * **견줄 것이 자기 안에 없다.** 근거는 밖에서 와야 한다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFile, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -83,7 +84,7 @@ async function main(): Promise<void> {
           continue;
         }
         if (apply)
-          await prisma.problem.update({
+          await updateProblemWithFormat(prisma, {
             where: { id: r.id },
             data: { [r.field]: r.before },
           });
@@ -173,7 +174,7 @@ async function main(): Promise<void> {
     );
     console.log(`\n되돌리기 원장 → ${LEDGER} (${ready.length}줄)`);
     for (const r of ready)
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: r.id },
         data: { [r.field]: r.after },
       });

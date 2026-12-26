@@ -425,7 +425,7 @@ describe("pending-only insertion against local PostgreSQL (PGlite)", () => {
   beforeAll(async () => {
     db = new PGlite();
     await db.exec(`CREATE TABLE unit(id uuid PRIMARY KEY,grade text,chapter text,section text);
-      CREATE TABLE problem(id uuid PRIMARY KEY,user_id uuid,unit_id uuid REFERENCES unit(id),source text,origin_problem_id uuid,
+      CREATE TABLE problem(id uuid PRIMARY KEY,actual_format text,actual_format_version text,actual_format_digest text,user_id uuid,unit_id uuid REFERENCES unit(id),source text,origin_problem_id uuid,
       family_key text,source_material_id uuid,external_id text UNIQUE,source_file text,difficulty text,problem_type text,question_type text,
       content text,answer text,solution text,solution_source text,figure_svg text,figure_source text,figure_urls text[] DEFAULT '{}',
       figure_dims int[] DEFAULT '{}',figure_source_mm float[] DEFAULT '{}',choice_figure_index int[] DEFAULT '{}',review_status text,direct_use_allowed boolean,pool text);`);
@@ -457,6 +457,18 @@ describe("pending-only insertion against local PostgreSQL (PGlite)", () => {
       entry,
       blankFigures,
     );
+    const stored = await db.query<{
+      actual_format_digest: string;
+      actual_format_version: string;
+    }>(
+      "SELECT actual_format_digest,actual_format_version FROM problem WHERE id <> $1",
+      [sourceId],
+    );
+    expect(stored.rows).toHaveLength(2);
+    for (const row of stored.rows) {
+      expect(row.actual_format_version).toMatch(/^format-v1:4632f774/);
+      expect(row.actual_format_digest).toMatch(/^[a-f0-9]{64}$/);
+    }
     expect(result).toMatchObject({
       state: "inserted",
       receipt: {

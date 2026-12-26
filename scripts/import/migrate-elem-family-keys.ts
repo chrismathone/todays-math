@@ -27,6 +27,7 @@
  *   ALLOW_SHARED_IMPORT=1 npx tsx … --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx … --revert scripts/import/ledgers/elem-family-keys.json
  */
+import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -164,7 +165,7 @@ async function apply(move: Row[]) {
 
   let done = 0;
   for (const r of move) {
-    const res = await prisma.problem.updateMany({
+    const res = await updateProblemsWithFormat(prisma, {
       where: { id: r.id, familyKey: r.before },
       data: { familyKey: r.after },
     });
@@ -187,7 +188,7 @@ async function revert() {
   let done = 0;
   for (const r of led.rows) {
     // 🔴 **지금 값이 자기가 쓴 값일 때만** 되돌린다 — 남이 바꾼 것을 덮지 않는다.
-    const res = await prisma.problem.updateMany({
+    const res = await updateProblemsWithFormat(prisma, {
       where: { id: r.id, familyKey: r.after },
       data: { familyKey: r.before },
     });

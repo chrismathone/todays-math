@@ -8,6 +8,7 @@
  * 규칙은 `limArrowRules.ts` 에 있다 — **판정을 여기서 다시 쓰지 않는다.**
  * ⚠️ 공유 DB(D-31). 되돌리기 원장을 **DB 보다 먼저** 쓴다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -135,7 +136,10 @@ async function main(): Promise<void> {
 
     let n = 0;
     for (const l of ledger) {
-      await prisma.problem.update({ where: { id: l.id }, data: l.after });
+      await updateProblemWithFormat(prisma, {
+        where: { id: l.id },
+        data: l.after,
+      });
       if (++n % 100 === 0) process.stdout.write(`\r적용 ${n}/${ledger.length}`);
     }
     console.log(`\r적용 완료 ${n}건`);
@@ -169,7 +173,10 @@ async function revert(prisma: PrismaClient, apply: boolean): Promise<void> {
       continue;
     }
     if (apply)
-      await prisma.problem.update({ where: { id: r.id }, data: r.before });
+      await updateProblemWithFormat(prisma, {
+        where: { id: r.id },
+        data: r.before,
+      });
     done++;
   }
   console.log(

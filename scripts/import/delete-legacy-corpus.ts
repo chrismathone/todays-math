@@ -44,6 +44,7 @@
  *   3. `problem`                         — report·review_log 는 CASCADE,
  *                                          살아남는 행의 origin_problem_id 는 SET NULL
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -121,7 +122,9 @@ async function main(): Promise<void> {
       //   (`exam`)와 문항연결(`exam_question`)도 바로 아래에서 같이 되살아나므로
       //   배선이 끊긴 채 남지 않는다. 새 기출을 넣는 경로가 아니다.
       await prisma.problem.createMany({
-        data: r.problem as never,
+        data: (
+          r.problem as import("@prisma/client").Prisma.ProblemCreateManyInput[]
+        ).map(withActualFormat),
         skipDuplicates: true,
       });
       await prisma.exam.createMany({

@@ -35,6 +35,7 @@
  *   npx tsx scripts/qa/fix-unit-grade.ts --plan out.json       계획만 파일로
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/fix-unit-grade.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -185,7 +186,8 @@ async function main(): Promise<void> {
 
       const signals: string[] = [];
       if (levelFromSchool) signals.push(`학교명(${row.school})`);
-      if (file.gradeNumber !== null) signals.push(`파일명 학년([${file.gradeNumber}])`);
+      if (file.gradeNumber !== null)
+        signals.push(`파일명 학년([${file.gradeNumber}])`);
       if (file.subject) signals.push(`파일명 과목([${file.subject}])`);
       if (dir.grade) signals.push(`경로(${dir.grade})`);
       if (dir.subject) signals.push(`경로 과목(${dir.subject})`);
@@ -211,7 +213,8 @@ async function main(): Promise<void> {
 
       // ── 어디로 — 원본 topic 을 올바른 학년 안에서 다시 매핑 ───────────────
       const topic =
-        artifact.questions.find((q) => q.number === row.questionNumber)?.topic ?? "";
+        artifact.questions.find((q) => q.number === row.questionNumber)
+          ?.topic ?? "";
       if (!topic) {
         skips.noTopic += 1;
         continue;
@@ -262,15 +265,20 @@ async function main(): Promise<void> {
       pairs.set(key, (pairs.get(key) ?? 0) + 1);
     }
     console.log("\n[이동 내역]");
-    for (const [key, count] of [...pairs.entries()].sort((a, b) => b[1] - a[1])) {
+    for (const [key, count] of [...pairs.entries()].sort(
+      (a, b) => b[1] - a[1],
+    )) {
       console.log(`  ${count}행  ${key}`);
     }
     const schools = new Set(moves.map((m) => m.school));
-    console.log(`\n걸린 학교 ${schools.size}곳 — ${[...schools].slice(0, 12).join(" ")}`);
+    console.log(
+      `\n걸린 학교 ${schools.size}곳 — ${[...schools].slice(0, 12).join(" ")}`,
+    );
 
     const planIndex = process.argv.indexOf("--plan");
     if (planIndex >= 0) {
-      const out = process.argv[planIndex + 1] ?? "scripts/qa/unit-grade-plan.json";
+      const out =
+        process.argv[planIndex + 1] ?? "scripts/qa/unit-grade-plan.json";
       await writeJson(out, {
         note:
           "기출 단원 학년 오배정 정정 계획. 학교명·파일명·경로 중 둘 이상 + 추출 산출물 " +
@@ -283,7 +291,9 @@ async function main(): Promise<void> {
     }
 
     if (!apply) {
-      console.log(`\n드라이런 — 변경 없음. 승인 후 --apply (대상 ${moves.length})`);
+      console.log(
+        `\n드라이런 — 변경 없음. 승인 후 --apply (대상 ${moves.length})`,
+      );
       return;
     }
 
@@ -295,14 +305,22 @@ async function main(): Promise<void> {
       rows: moves.map((move) => ({
         problemId: move.problemId,
         externalId: move.externalId,
-        from: { unitId: move.fromUnitId, grade: move.fromGrade, section: move.fromSection },
-        to: { unitId: move.toUnitId, grade: move.toGrade, section: move.toSection },
+        from: {
+          unitId: move.fromUnitId,
+          grade: move.fromGrade,
+          section: move.fromSection,
+        },
+        to: {
+          unitId: move.toUnitId,
+          grade: move.toGrade,
+          section: move.toSection,
+        },
       })),
     });
 
     let updated = 0;
     for (const move of moves) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: move.problemId },
         data: { unitId: move.toUnitId },
       });

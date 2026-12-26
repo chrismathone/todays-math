@@ -27,6 +27,7 @@
  * `mapProblemType` 으로 다시 매긴다 — `convertPastExam` 이 HWP 에서 적재했을 때와 같은 값이다.
  * ⚠️ 본문 교체와 같은 실행에 섞지 마라 — 어느 쪽이 무엇을 바꿨는지 못 가른다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createReadStream } from "node:fs";
@@ -599,7 +600,7 @@ async function main(): Promise<void> {
         }
         reappliedMine += 1;
       }
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: p.id },
         data: {
           content: p.content,

@@ -933,7 +933,7 @@ describe("DB — CHECK 가 걸린 표에서 한 거래로 싣는다(Prisma 경�
         updated_at timestamp(3) NOT NULL DEFAULT now(),
         unit_id uuid,
         difficulty integer,
-        family_key text,
+        family_key text, question_group_key text, actual_format text, actual_format_version text, actual_format_digest text,
         question_type text,
         problem_type text,
         figure_svg text,

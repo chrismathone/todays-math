@@ -17,6 +17,7 @@
  * `--apply` 는 **원문자 번호 정답만** 덮는다. 값 형태는 표기 차이(분수·단위·라벨)가
  * 많아 자동 판정이 위험하므로 목록만 내고 사람이 본다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -194,7 +195,7 @@ async function main(): Promise<void> {
     }
     let fixed = 0;
     for (const item of conflictNumber) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: item.id },
         data: { answer: item.official },
       });
@@ -207,7 +208,7 @@ async function main(): Promise<void> {
     let filled = 0;
     const doFill = process.argv.includes("--fill");
     for (const item of doFill ? fillable : []) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: item.id },
         data: { answer: item.official },
       });

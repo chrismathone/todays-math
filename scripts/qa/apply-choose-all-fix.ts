@@ -44,6 +44,7 @@
  *  5. **되돌리기는 지금 값이 자기가 쓴 값일 때만** — 그 사이 남이 고쳤으면 안 건드린다.
  *  6. 쓰고 나서 **되읽어 확인한다** — 「넣었다」와 「앱이 볼 수 있다」는 다른 말이다.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -490,7 +491,9 @@ async function main() {
     // 원본도 같은 엔진 산출물이라 시험지(`Exam`)가 아예 없다 — 세울 편도, 되돌릴
     // `exam_question` 링크도 없다. `source`·`exam_id` 는 원본에서 그대로 물려받는다.
     const created = await prisma.problem.create({
-      data: data as never,
+      data: withActualFormat(
+        data as import("@prisma/client").Prisma.ProblemCreateManyInput,
+      ) as never,
       select: { id: true, problemCode: true },
     });
     // 원본은 **출제에서만** 뺀다 (지우지 않는다 — 머리말 참조).

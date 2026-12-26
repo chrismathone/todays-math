@@ -2,6 +2,10 @@
  * Does not change verified-engine-batch's frozen cap or no-existing-family policy.
  * No env loading, DB connection, generation, or mutation on import.
  */
+import {
+  refreshActualFormats,
+  classifyFact,
+} from "../../src/lib/problem/writeActualFormat";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
@@ -54,7 +58,7 @@ export const payloadDigest = (row: Payload) =>
     JSON.stringify([row.content, row.answer, row.solution, row.figureSvg]),
   );
 export function patchedRow(before: DatabaseRow, payload: Payload): DatabaseRow {
-  const after = {
+  const after: DatabaseRow = {
     ...before,
     content: payload.content,
     answer: payload.answer,
@@ -63,6 +67,20 @@ export function patchedRow(before: DatabaseRow, payload: Payload): DatabaseRow {
   };
   // The identity trigger invalidates only the changed row. Never restore an unproved group key.
   if ("question_group_key" in after) after.question_group_key = null;
+  if ("actual_format" in after) {
+    const fact = classifyFact({
+      ...payload,
+      familyKey: before.family_key as string | null,
+      questionType: before.question_type as string | null,
+      problemType: before.problem_type as string | null,
+      questionGroupKey: null,
+    });
+    Object.assign(after, {
+      actual_format: fact.actualFormat,
+      actual_format_version: fact.actualFormatVersion,
+      actual_format_digest: fact.actualFormatDigest,
+    });
+  }
   return after;
 }
 export const quoteIdentifier = (value: string) =>
@@ -219,9 +237,11 @@ export async function updatePayloadCas(
   if (got.length !== 1)
     throw new Error(`Full-row repair CAS failed: ${before.id}`);
   const expected = patchedRow(before, payload);
-  if (stableJson(got[0]!.row) !== stableJson(expected))
+  await refreshActualFormats(tx, [before.id]);
+  const [stored] = await readRows(tx, [before.id]);
+  if (stableJson(stored) !== stableJson(expected))
     throw new Error(`Repair readback changed non-payload fields: ${before.id}`);
-  return got[0]!.row;
+  return stored!;
 }
 export function sourceDigests(repoDir: string, files: readonly string[]) {
   return Object.fromEntries(

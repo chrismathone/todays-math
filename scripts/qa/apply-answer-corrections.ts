@@ -12,6 +12,7 @@
  *   npx tsx scripts/qa/apply-answer-corrections.ts            드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-answer-corrections.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -75,7 +76,7 @@ async function main(): Promise<void> {
       return;
     }
     for (const item of ready) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: item.id },
         data: { answer: item.after },
       });

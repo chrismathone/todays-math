@@ -11,6 +11,8 @@
  *   node load-answers.mjs --in pilot-out.json              # 드라이런
  *   node load-answers.mjs --in pilot-out.json --apply      # 실제 적재
  */
+import { require as tsRequire } from "tsx/cjs/api";
+const { updateProblemWithFormat } = tsRequire("../../src/lib/problem/writeActualFormat.ts",import.meta.url);
 import { readFile, writeFile } from "node:fs/promises";
 import { PrismaClient } from "@prisma/client";
 
@@ -59,7 +61,7 @@ for (const r of rows) {
   }
 
   if (APPLY) {
-    await db.problem.update({
+    await updateProblemWithFormat(db, {
       where: { id: r.id },
       data: {
         answer: String(r.answer).trim(),

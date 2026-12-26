@@ -12,6 +12,8 @@
  * 선행: python scripts/qa/enrich-source-meta.py
  * 사용: node scripts/qa/backfill-source-meta.mjs [--apply]
  */
+import { require as tsRequire } from "tsx/cjs/api";
+const { updateProblemWithFormat } = tsRequire("../../src/lib/problem/writeActualFormat.ts",import.meta.url);
 import { readFile } from "node:fs/promises";
 import { PrismaClient } from "@prisma/client";
 
@@ -55,7 +57,7 @@ for (const r of records) {
   }
 
   if (APPLY) {
-    await db.problem.update({
+    await updateProblemWithFormat(db, {
       where: { id: r.problemId },
       data: {
         externalId: r.externalId,

@@ -1,7 +1,8 @@
-/** Protected, keys-only operator. Preparing is read-only; applying/reverting requires
+/** Protected key operator. Derived format fields follow the final key. Preparing is read-only; applying/reverting requires
  * a separate Gate 2 approval bound to the exact manifest and DDL SHA-256.
  * Never run --apply/--revert merely to test this implementation on a shared DB.
  */
+import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
@@ -90,6 +91,10 @@ function canonical(value: unknown): string {
 export function questionPayloadDigest(payload: Record<string, Json>): string {
   const copy = { ...payload };
   delete copy.question_group_key;
+  // 묶음 키가 바뀔 때마다 다시 쓰는 파생 값은 문항 원문 대조에서 제외한다.
+  delete copy.actual_format;
+  delete copy.actual_format_version;
+  delete copy.actual_format_digest;
   return createHash("sha256").update(canonical(copy)).digest("hex");
 }
 export function questionManifestSha(value: unknown): string {
@@ -318,7 +323,7 @@ async function casChunk(
       `Chunk row CAS failed: expected ${updates.length}, got ${n}`,
     );
 }
-/** Short, sorted row-lock transactions; key is the ONLY SET column. */
+/** 짧은 거래마다 키를 먼저 쓰고, 묶음 키 변경으로 트리거가 지운 형식만 복구한다. */
 export async function executeQuestionBackfill(
   client: QuestionTransactionHost,
   manifest: QuestionBackfillManifest,
@@ -437,6 +442,10 @@ export async function executeQuestionBackfill(
           }
         }
         await casChunk(tx, updates);
+        await refreshActualFormats(
+          tx,
+          updates.map(({ row }) => row.id),
+        );
         const after = await tx.$queryRaw<RawQuestionRow[]>(
           Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) ORDER BY p.id`,
         );
@@ -557,6 +566,10 @@ export async function assignProvenEngineQuestionGroups(
         );
         for (const row of rows)
           if (keyOf(row) !== proof.key) await casKey(tx, row, proof.key);
+        await refreshActualFormats(
+          tx,
+          rows.map((r) => r.id),
+        );
         const after = await tx.$queryRaw<RawQuestionRow[]>(
           Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.external_id IN (${Prisma.join(external)}) ORDER BY p.id`,
         );

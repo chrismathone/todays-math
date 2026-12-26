@@ -272,6 +272,7 @@ async function main() {
           directUseAllowed: true,
         })),
       );
+      // exam-wiring: 테스트 — 경합 재현을 위해 만든 단답형 표본이다.
       await db.problem.createMany({ data: fixtures });
       const trial = REASONING_STUDY_FAMILIES.filter(
         (f) =>

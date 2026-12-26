@@ -35,6 +35,7 @@
  *    문항은 DB 가 삭제를 거부한다.** 조용히 과거 시험지가 망가지지 않는다. 그런 문항은
  *    건너뛰고 **몇 건인지 반드시 찍는다**(조용히 빠지면 「전부 지웠다」로 읽힌다).
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
@@ -112,7 +113,11 @@ async function main() {
         // ⚠️ 표시는 호출에서 **8줄 안**(`MARKER_LOOKBACK`)에 있어야 한다. 설명은 표시 **위**로
         //    올린다 — 아래로 밀면 표시가 있는데도 「판단불가」가 된다(실제로 났다).
         // exam-wiring: 되돌리기 — 아래에서 exam_question 링크를 원장대로 돌려놓는다
-        await prisma.problem.create({ data: data as never });
+        await prisma.problem.create({
+          data: withActualFormat(
+            data as import("@prisma/client").Prisma.ProblemCreateManyInput,
+          ) as never,
+        });
       }
       back++;
     }

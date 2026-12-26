@@ -9,6 +9,7 @@
  * `cm` 뒤에 진짜 «2개» 같은 글이 오는 경우와 갈라야 하므로, 낱개 지수 조각
  * 바로 뒤가 줄 끝(개행 또는 문자열 끝)일 때만 고친다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -71,7 +72,10 @@ async function main() {
     "utf8",
   );
   for (const c of changed)
-    await p.problem.update({ where: { id: c.id }, data: { content: c.after } });
+    await updateProblemWithFormat(p, {
+      where: { id: c.id },
+      data: { content: c.after },
+    });
   console.log("적용:", changed.length);
 }
 main().finally(() => p.$disconnect());

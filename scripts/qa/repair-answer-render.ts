@@ -17,6 +17,7 @@
  *
  * PUA 원문자(①~⑤)는 여기 대상이 아니다 — `repair-answer-glyphs.ts` 가 따로 한다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -122,23 +123,37 @@ async function main(): Promise<void> {
       select: { id: true, externalId: true, answer: true },
     });
 
-    const ready: Array<{ id: string; externalId: string; before: string; after: string }> = [];
+    const ready: Array<{
+      id: string;
+      externalId: string;
+      before: string;
+      after: string;
+    }> = [];
     const held: Array<{ externalId: string; reason: string }> = [];
     for (const row of rows) {
       if (hasBrokenGlyph(row.answer)) continue; // PUA 는 다른 도구 소관
       if (!broken(row.answer)) continue;
       const theirs = official.get(row.externalId as string);
       if (!theirs) {
-        held.push({ externalId: row.externalId as string, reason: "공식 정답 없음" });
+        held.push({
+          externalId: row.externalId as string,
+          reason: "공식 정답 없음",
+        });
         continue;
       }
       const clean = printable(theirs);
       if (!clean) {
-        held.push({ externalId: row.externalId as string, reason: "공식도 인쇄 불가" });
+        held.push({
+          externalId: row.externalId as string,
+          reason: "공식도 인쇄 불가",
+        });
         continue;
       }
       if (!sameValue(row.answer, clean)) {
-        held.push({ externalId: row.externalId as string, reason: "값이 같다고 볼 수 없다" });
+        held.push({
+          externalId: row.externalId as string,
+          reason: "값이 같다고 볼 수 없다",
+        });
         continue;
       }
       ready.push({
@@ -150,10 +165,13 @@ async function main(): Promise<void> {
     }
 
     console.log("── 깨진 정답 표기 복구 ──");
-    console.log(`기출 ${rows.length}문항 · 깨진 것 ${ready.length + held.length}`);
+    console.log(
+      `기출 ${rows.length}문항 · 깨진 것 ${ready.length + held.length}`,
+    );
     console.log(`  공식 표기로 바꿀 수 있음 ${ready.length}`);
     const byReason = new Map<string, number>();
-    for (const h of held) byReason.set(h.reason, (byReason.get(h.reason) ?? 0) + 1);
+    for (const h of held)
+      byReason.set(h.reason, (byReason.get(h.reason) ?? 0) + 1);
     for (const [reason, n] of byReason) console.log(`  보류 — ${reason} ${n}`);
     for (const item of ready.slice(0, 5)) {
       console.log(
@@ -167,7 +185,9 @@ async function main(): Promise<void> {
     console.log(`백업·보류 목록 → ${BACKUP}`);
 
     if (!apply) {
-      console.log("\n드라이런이다. 반영하려면 --apply (+ ALLOW_SHARED_IMPORT=1)");
+      console.log(
+        "\n드라이런이다. 반영하려면 --apply (+ ALLOW_SHARED_IMPORT=1)",
+      );
       return;
     }
     const inspection = await inspectDatabaseTargets();
@@ -192,7 +212,7 @@ async function main(): Promise<void> {
         skipped += 1;
         continue;
       }
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: item.id },
         data: { answer: item.after },
       });

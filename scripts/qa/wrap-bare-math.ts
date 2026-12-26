@@ -22,6 +22,7 @@
  *
  * 되돌리기 목록은 이 단계 것만 `scripts/qa/applied/phase6-wrap-math.json` 에 남긴다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -91,9 +92,13 @@ async function main(): Promise<void> {
     }
 
     console.log("── `$` 밖 수식을 `$...$` 로 감싸기 ──");
-    console.log(`전체 ${rows.length}문항 · 수식 구간 밖 명령 보유 ${bare.length}건`);
+    console.log(
+      `전체 ${rows.length}문항 · 수식 구간 밖 명령 보유 ${bare.length}건`,
+    );
     console.log(`  감쌀 것 ${ready.length}`);
-    for (const [why, list] of [...held].sort((a, b) => b[1].length - a[1].length)) {
+    for (const [why, list] of [...held].sort(
+      (a, b) => b[1].length - a[1].length,
+    )) {
       console.log(`  보류 — ${why} ${list.length}`);
     }
     console.log("\n전후 표본:");
@@ -161,7 +166,7 @@ async function main(): Promise<void> {
         skipped += 1;
         continue;
       }
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: item.row.id },
         data: { answer: item.next },
       });

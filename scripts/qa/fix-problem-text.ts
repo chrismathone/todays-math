@@ -13,14 +13,12 @@
  * · 글이 바뀌면 방아쇠가 형식 칸과 부가 정보를 비운다 — 같은 거래에서 되넣는다(`fix-bank-josa.ts` 와 같은 방법).
  * · 원장은 DB 보다 먼저 쓴다(덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
+import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { deadBackslashHits } from "../../src/lib/problem/latexIntegrity";
 import { renderMathHtml } from "../../src/lib/math/renderMathHtml";
-import {
-  ACTUAL_FORMAT_VERSION,
-  actualFormatDigest,
-} from "../../src/lib/problem/actualFormat";
+import { actualFormatDigest } from "../../src/lib/problem/actualFormat";
 import {
   lockProblemMetadata,
   restoreProblemMetadata,
@@ -118,30 +116,20 @@ async function write(changes: Change[]): Promise<void> {
         changes.map((change) => change.id),
       );
       for (const { id, externalId, before, after } of changes) {
-        const row = await tx.problem.findUniqueOrThrow({
-          where: { id },
-          select: SELECT,
-        });
         const text = await tx.problem.updateMany({
           where: { id, ...before },
           data: after,
         });
         if (text.count !== 1)
           throw new Error(`지금 값이 다르다: ${externalId}`);
-        // 방아쇠가 형식 칸을 비운 뒤에 새 글의 지문으로 되넣는다. 비어 있던 문항은 빈 채로 둔다.
-        if (row.actualFormat !== null)
-          await tx.problem.update({
-            where: { id },
-            data: {
-              actualFormat: row.actualFormat,
-              actualFormatVersion: ACTUAL_FORMAT_VERSION,
-              actualFormatDigest: actualFormatDigest({ ...row, ...after }),
-            },
-          });
         const metadata = kept.get(id);
         if (metadata)
           await restoreProblemMetadata(tx, id, metadata, externalId);
       }
+      await refreshActualFormats(
+        tx,
+        changes.map((change) => change.id),
+      );
     },
     { timeout: 60_000, maxWait: 10_000 },
   );
@@ -155,8 +143,8 @@ async function write(changes: Change[]): Promise<void> {
       row.content === change.after.content &&
       row.solution === change.after.solution &&
       row.answer === change.after.answer &&
-      (row.actualFormat === null ||
-        row.actualFormatDigest === actualFormatDigest(row));
+      row.actualFormat !== null &&
+      row.actualFormatDigest === actualFormatDigest(row);
     console.log(
       same ? "되읽기 같음" : "되읽기 다름",
       change.problemCode,

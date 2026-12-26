@@ -62,6 +62,7 @@
  * 새 그림에 기존 판정 문을 모두 적용한다. 열림은 유지하며, 본문이 그대로면 트리거가 지운 메타데이터를 같은 거래에서 복구한다.
  * 갱신 백업의 `kind: "refresh-open"` 은 되돌릴 때도 열림을 유지하라는 표지다.
  */
+import { refreshActualFormats } from "../../../src/lib/problem/writeActualFormat";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -843,6 +844,10 @@ export async function applyPlan(
                 `그림을 바꾸지 못했다(그 사이 DB 가 바뀌었다): ${change.code}`,
               );
           }
+          await refreshActualFormats(
+            tx,
+            backup.map((c) => c.id),
+          );
           if (plan.refreshOpen) return plan.changes.length;
           const opened = await tx.problem.updateMany({
             where: {
@@ -903,6 +908,7 @@ export async function revertChanges(
         // 원본 행은 그림을 되돌리며 트리거가 지금 행을 지운 뒤에 넣는다.
         if (!refresh || invalidatesMetadata(change))
           await restoreMetadata(tx, change);
+        await refreshActualFormats(tx, [change.id]);
         reverted += 1;
       }
       return { reverted, skipped };

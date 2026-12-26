@@ -14,6 +14,7 @@
  *   npx tsx scripts/qa/load-answer-backfill.ts                드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/load-answer-backfill.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readdir, readFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -137,7 +138,7 @@ async function main(): Promise<void> {
     }
     let n = 0;
     for (const t of targets) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: t.id },
         data: { answer: t.answer },
       });

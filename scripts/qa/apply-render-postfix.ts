@@ -19,6 +19,7 @@
  *
  * `--kind` : label(유형 라벨) | residue(HWP 잔재) | dollar($ 홀수)
  */
+import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import { PrismaClient } from "@prisma/client";
@@ -211,7 +212,17 @@ async function applyChunk(
      SET content = v.after, updated_at = now()
      FROM (VALUES ${values}) AS v(id, before, after)
      WHERE p.id = v.id AND p.content = v.before`;
-  return prisma.$executeRawUnsafe(sql, ...params);
+  return prisma.$transaction(async (tx) => {
+    const changed = await tx.$queryRawUnsafe<{ id: string }[]>(
+      sql + " RETURNING p.id",
+      ...params,
+    );
+    await refreshActualFormats(
+      tx,
+      changed.map((r) => r.id),
+    );
+    return changed.length;
+  });
 }
 
 function preview(text: string, len = 150): string {

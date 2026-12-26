@@ -8,6 +8,10 @@
  * 어느 거래도 저장된 행의 본문 · 정답 · 해설 · 그림을 쓰지 않는다. 행마다 «전» 또는 «후»의 정확한 상태만 받고,
  * 그 밖의 상태가 하나라도 있으면 그 유형 전체를 멈춘다. 그래서 끊긴 뒤 같은 명령을 다시 돌려도 된다.
  */
+import {
+  classifyFact,
+  refreshActualFormats,
+} from "../../../../src/lib/problem/writeActualFormat";
 import { Prisma } from "@prisma/client";
 import type { ProblemMetadata } from "../../../../src/contracts/problemMetadata.contract";
 import { actualFormatDigest } from "../../../../src/lib/problem/actualFormat";
@@ -221,13 +225,13 @@ async function look(
 const begin = (tx: Tx) => tx.$executeRaw`SET LOCAL lock_timeout = '5s'`;
 const OPTIONS = { timeout: 60_000, maxWait: 15_000 };
 
-/** 난도를 바꾸면 트리거가 묶음 열쇠 · 형식 · 메타데이터를 지운다. 바뀌지 않은 앞의 둘은 그 자리에서 되돌려 놓는다. */
+/** 난도 변경으로 비워지는 묶음 열쇠를 먼저 복원하고 마지막 입력으로 형식을 채운다. */
 async function setDifficulty(
   tx: Tx,
   id: string,
   from: string,
   to: string,
-  keep: Pick<Row, "groupKey" | "format" | "formatVersion" | "formatDigest">,
+  keep: Pick<Row, "groupKey">,
 ) {
   const done = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
     UPDATE public.problem SET difficulty = ${to}::difficulty,
@@ -237,12 +241,7 @@ async function setDifficulty(
   await tx.$executeRaw(Prisma.sql`
     UPDATE public.problem SET question_group_key = ${keep.groupKey}::text
     WHERE id = ${id}::uuid`);
-  if (keep.format !== null)
-    await tx.$executeRaw(Prisma.sql`
-      UPDATE public.problem SET actual_format = ${keep.format}::text,
-        actual_format_version = ${keep.formatVersion}::text,
-        actual_format_digest = ${keep.formatDigest}::text
-      WHERE id = ${id}::uuid`);
+  await refreshActualFormats(tx, [id]);
 }
 async function setMetadata(tx: Tx, id: string, metadata: ProblemMetadata) {
   // 이 거래가 잠그고 지문을 확인한 메타데이터만 새 값으로 바꾼다.
@@ -298,6 +297,15 @@ export async function insertRows(
   formatVersion: string,
   reviewStatus: "pending" | "approved",
 ) {
+  for (const row of rows) {
+    const fact = classifyFact({ ...row.body, questionGroupKey: row.groupKey });
+    if (
+      fact.actualFormat !== row.actualFormat ||
+      fact.actualFormatDigest !== row.actualFormatDigest ||
+      fact.actualFormatVersion !== formatVersion
+    )
+      stop(`형식 지문이 다르다: ${row.id}`);
+  }
   const fresh = rows.map((r) => ({
     ...r.body,
     id: r.id,

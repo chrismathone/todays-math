@@ -24,6 +24,7 @@
  * `exam-load-ledger.json` 에 넣은 id 를 적는다. `--revert` 는 그 파일만 보고 지운다.
  * 원장을 **DB 보다 먼저** 쓴다(2026-08-29 교훈 — 중간에 죽으면 되돌릴 수 없다).
  */
+import { withActualFormat } from "../../../src/lib/problem/writeActualFormat";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -606,7 +607,9 @@ async function main(): Promise<void> {
   for (const row of rows) {
     // exam-wiring: 기출·배선됨 — 적재 직후 syncExamMetadata 로 그 편의 Exam 을 세운다
     const created = await prisma.problem.create({
-      data: row as never,
+      data: withActualFormat(
+        row as import("@prisma/client").Prisma.ProblemCreateManyInput,
+      ),
       select: { id: true, problemCode: true, questionNumber: true },
     });
     ids.push(created.id);

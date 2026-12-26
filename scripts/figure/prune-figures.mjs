@@ -22,6 +22,8 @@
  * - `source='past_exam'` 만, `figure_urls`/`figure_source` 만 쓴다.
  * - 공유 DB 쓰기는 `--apply` + `ALLOW_SHARED_IMPORT=1` 둘 다 있을 때만. 게이트는 접속 앞.
  */
+import { require as tsRequire } from "tsx/cjs/api";
+const { refreshActualFormats } = tsRequire("../../src/lib/problem/writeActualFormat.ts",import.meta.url);
 import { readFile, writeFile } from "node:fs/promises";
 
 const APPLY = process.argv.includes("--apply");
@@ -111,15 +113,18 @@ if (APPLY) {
   try {
     let done = 0;
     for (const e of detail) {
-      await db.$executeRawUnsafe(
-        `update "problem"
-            set "figure_urls" = $1::text[],
-                "figure_source" = case when array_length($1::text[], 1) > 0
-                                       then 'source' else null end
-          where id = $2::uuid and source = 'past_exam'`,
-        e.urls,
-        e.id,
-      );
+      await db.$transaction(async tx => {
+        const changed = await tx.$executeRawUnsafe(
+          `update "problem"
+              set "figure_urls" = $1::text[],
+                  "figure_source" = case when array_length($1::text[], 1) > 0
+                                         then 'source' else null end
+            where id = $2::uuid and source = 'past_exam'`,
+          e.urls,
+          e.id,
+        );
+        if (changed) await refreshActualFormats(tx,[e.id]);
+      });
       done += 1;
       if (done % 200 === 0) console.log(`  … ${done}/${detail.length}`);
     }

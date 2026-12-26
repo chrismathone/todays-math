@@ -1,4 +1,5 @@
 /** Offline pairs plus guarded insertion. Originals and user-edited variants are never updated. */
+import { withActualFormat } from "../../../src/lib/problem/writeActualFormat";
 import { Prisma, PrismaClient, type Problem } from "@prisma/client";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -236,7 +237,7 @@ async function main() {
           // exam-wiring: 기출아님 — 교과서 문항의 변형(재시험용)만 넣는다. 시험지 편이 없다.
           const created = missing.length
             ? await tx.problem.createManyAndReturn({
-                data: missing,
+                data: missing.map(withActualFormat),
                 select: { id: true, externalId: true },
               })
             : [];

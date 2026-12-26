@@ -24,6 +24,7 @@
  *   ALLOW_SHARED_IMPORT=1 npx tsx … --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx … --revert
  */
+import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -123,7 +124,7 @@ async function apply(move: Row[]) {
   console.log(`원장 기록 ${move.length}행 → ${LEDGER}`);
   let done = 0;
   for (const r of move) {
-    const res = await prisma.problem.updateMany({
+    const res = await updateProblemsWithFormat(prisma, {
       where: { id: r.id, content: r.before },
       data: { content: r.after },
     });
@@ -144,7 +145,7 @@ async function revert() {
   const led = readLedger();
   let done = 0;
   for (const r of led.rows) {
-    const res = await prisma.problem.updateMany({
+    const res = await updateProblemsWithFormat(prisma, {
       where: { id: r.id, content: r.after },
       data: { content: r.before },
     });

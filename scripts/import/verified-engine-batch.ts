@@ -4,6 +4,7 @@
  * prepare -> commit manifest/preledger -> final Claude approval -> regenerate -> apply.
  * The complete <=138 row batch is serialized and inserted in one transaction.
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
@@ -808,7 +809,7 @@ export function createPrismaVerifiedBatchStore(
               // exam-wiring: 기출아님 — 자체 엔진이 낸 검증 문항(source=manual)만 넣는다. 원본 시험지가 없다.
               await tx.problem.create({
                 data: {
-                  ...row,
+                  ...withActualFormat(row),
                   id,
                   source: "manual",
                   pool: "shared",

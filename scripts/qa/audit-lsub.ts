@@ -11,6 +11,7 @@
  * 🔴 그리고 **원장이 아니라 DB** 를 본다. 원장만 보면 되돌린 뒤에도 같은 수를 찍어
  *    「다 고쳤나」를 영영 못 알려 준다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -104,7 +105,7 @@ async function main(): Promise<void> {
     let done = 0;
     for (const r of 아직) {
       if (APPLY)
-        await prisma.problem.update({
+        await updateProblemWithFormat(prisma, {
           where: { id: r.id },
           data: { [r.field]: r.before },
         });

@@ -40,6 +40,7 @@
  *   npx tsx scripts/qa/recover-rpm-figures.ts --include-ambiguous   경로 일치 중복분까지
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/recover-rpm-figures.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import type { Dirent } from "node:fs";
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -603,7 +604,7 @@ async function main(): Promise<void> {
       }
       if (present.length === 0) continue;
       if (present.length < plan.files.length) partial += 1;
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: plan.problemId },
         data: { figureUrls: present, figureSource: "source" },
       });

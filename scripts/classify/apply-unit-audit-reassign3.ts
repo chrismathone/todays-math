@@ -33,6 +33,7 @@
  *
  * 공유 Supabase 쓰기라 기본 차단이다 — `ALLOW_UNIT_FIX=1` 일 때만 쓴다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaClient } from "@prisma/client";
@@ -376,7 +377,7 @@ async function main() {
       return;
     }
     for (const m of ledger.이동) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: m.id },
         data: { unitId: m.fromUnitId },
       });
@@ -397,7 +398,7 @@ async function main() {
   }
 
   for (const m of moves) {
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: m.id },
       data: { unitId: m.toUnitId },
     });

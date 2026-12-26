@@ -11,6 +11,7 @@
  * ⚠️ 공유 DB(D-31). 기본은 드라이런. 되돌리기 원장을 **DB 보다 먼저** 쓴다.
  * ⚠️ 되돌리기는 **지금 값이 우리가 쓴 값일 때만** 한다.
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -199,7 +200,10 @@ async function main(): Promise<void> {
 
     let n = 0;
     for (const l of ledger) {
-      await prisma.problem.update({ where: { id: l.id }, data: l.after });
+      await updateProblemWithFormat(prisma, {
+        where: { id: l.id },
+        data: l.after,
+      });
       n++;
     }
     console.log(`적용 완료 ${n}건`);
@@ -233,7 +237,10 @@ async function revert(prisma: PrismaClient, apply: boolean): Promise<void> {
       continue;
     }
     if (apply)
-      await prisma.problem.update({ where: { id: r.id }, data: r.before });
+      await updateProblemWithFormat(prisma, {
+        where: { id: r.id },
+        data: r.before,
+      });
     done++;
   }
   console.log(

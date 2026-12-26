@@ -21,6 +21,7 @@
  * 라벨이 맞고 컬럼이 틀렸다. `주관식` 은 계약 유효값이 아니라 `단답형` 으로 읽는다
  * (`questionTypeSchema` 는 객관식/단답형/서술형 셋뿐).
  */
+import { updateProblemsWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 
@@ -118,7 +119,7 @@ async function main() {
         continue;
       }
       // 현재 값이 배지를 찍는 값일 때만 바꾼다 — 그 사이 누가 고쳤으면 건드리지 않는다.
-      const updated = await prisma.problem.updateMany({
+      const updated = await updateProblemsWithFormat(prisma, {
         where: { id, questionType: BADGE_TYPE },
         data: { questionType: want },
       });

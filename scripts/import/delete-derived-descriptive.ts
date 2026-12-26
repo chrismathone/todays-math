@@ -32,6 +32,7 @@
  * ㉣ **잃는 것을 센다** (D-20). 단원별로 서술형이 0이 되는 곳을 찍는다.
  * ㉤ 공유 DB 쓰기는 `ALLOW_SHARED_IMPORT=1` 없이는 막힌다 (D-31).
  */
+import { withActualFormat } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -99,7 +100,11 @@ async function main(): Promise<void> {
       if (exists) continue; // 이미 있으면 건드리지 않는다
       // exam-wiring: 기출아님 — 원장에 적힌 **그 행 그대로** 되살린다. 새 문항이
       //   아니라 되돌리기이므로 시험지 배선이 생기거나 사라지지 않는다.
-      await prisma.problem.create({ data: row as never });
+      await prisma.problem.create({
+        data: withActualFormat(
+          row as unknown as import("@prisma/client").Prisma.ProblemCreateManyInput,
+        ),
+      });
       back += 1;
     }
     console.log(`되살린 행 ${back} / 원장 ${rows.length}`);

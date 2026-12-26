@@ -21,6 +21,10 @@
  * · 제품 렌더러로 after 를 그려 본다(`.math-raw` · 붉은 글씨면 안 덮는다 — 적재기 ㉡ 과 같은 규율).
  * · 원장은 DB 보다 먼저 쓴다. 되돌릴 때는 지금 값이 내가 쓴 값일 때만.
  */
+import {
+  refreshActualFormats,
+  updateProblemWithFormat,
+} from "../../src/lib/problem/writeActualFormat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -190,14 +194,17 @@ async function run(doApply: boolean): Promise<void> {
     JSON.stringify({ at: new Date().toISOString(), rows: todo }, null, 1),
   );
   console.log(`원장 ${path.relative(REPO, LEDGER)}`);
-  await prisma.$transaction(
-    todo.map((t) =>
-      prisma.problem.update({
+  await prisma.$transaction(async (tx) => {
+    for (const t of todo)
+      await tx.problem.update({
         where: { id: t.problemId },
         data: toData(t.after),
-      }),
-    ),
-  );
+      });
+    await refreshActualFormats(
+      tx,
+      todo.map((t) => t.problemId),
+    );
+  });
   const back = await prisma.problem.findMany({
     where: { id: { in: todo.map((t) => t.problemId) } },
     select: { id: true, answer: true, solution: true, content: true },
@@ -235,7 +242,7 @@ async function revert(): Promise<void> {
       skipped += 1;
       continue;
     }
-    await prisma.problem.update({
+    await updateProblemWithFormat(prisma, {
       where: { id: t.problemId },
       data: toData(t.before),
     });

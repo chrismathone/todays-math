@@ -12,6 +12,7 @@
  * 같은 거래에서 바꾸기 전 값을 되넣고, 그림과 고친 때 말고는 행이 그대로인지 되읽어 본다.
  * 엔진 승인이 있는 행은 고치지 않고 멈춘다(승인은 되넣지 않는다).
  */
+import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 
@@ -63,7 +64,7 @@ const CHUNK = 100;
 export const db = new PrismaClient({ log: [] });
 
 /** 그림과 고친 때를 뺀 행 통째 */
-const REST = `(to_jsonb(p) - 'figure_svg' - 'updated_at')::text`;
+const REST = `(to_jsonb(p) - 'figure_svg' - 'updated_at' - 'actual_format' - 'actual_format_version' - 'actual_format_digest')::text`;
 
 /** 그림만 바꾼다. 묶음 열쇠 · 형식 칸 · 부가 정보는 되넣고, 그림 말고 달라지면 되돌린다. */
 export async function writeFigures(rows: readonly Row[]): Promise<void> {
@@ -110,10 +111,7 @@ export async function writeFigures(rows: readonly Row[]): Promise<void> {
               `UPDATE public.problem p SET question_group_key = o.question_group_key ${from} AND o.question_group_key IS NOT NULL`,
               rest,
             );
-            await tx.$executeRawUnsafe(
-              `UPDATE public.problem p SET actual_format = o.actual_format, actual_format_version = o.actual_format_version, actual_format_digest = o.actual_format_digest ${from}`,
-              rest,
-            );
+            await refreshActualFormats(tx, ids);
           },
         );
         const now = await read();

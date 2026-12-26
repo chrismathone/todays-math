@@ -24,6 +24,7 @@
  *   npx tsx scripts/qa/restore-choice-markers.ts              드라이런
  *   ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/restore-choice-markers.ts --apply
  */
+import { updateProblemWithFormat } from "../../src/lib/problem/writeActualFormat";
 import { pathToFileURL } from "node:url";
 
 import { PrismaClient } from "@prisma/client";
@@ -387,7 +388,7 @@ async function main(): Promise<void> {
     }
     let updated = 0;
     for (const update of updates) {
-      await prisma.problem.update({
+      await updateProblemWithFormat(prisma, {
         where: { id: update.id },
         data: { content: update.content },
       });

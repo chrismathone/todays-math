@@ -6,6 +6,7 @@
  *   ⑵ 이 보기는 고쳐야 하는 보기인가 (`brokenChoiceReason`)
  *   ⑶ 그래서 덮는가 (`shouldApply`) — 고치기로 한 문항류 · 고치기로 한 갈래만
  */
+import { refreshActualFormats } from "../../src/lib/problem/writeActualFormat";
 import type { Prisma } from "@prisma/client";
 
 import {
@@ -377,7 +378,7 @@ export function revertStep(
   return null;
 }
 
-export type CasClient = {
+export type CasClient = Pick<Prisma.TransactionClient, "$queryRawUnsafe"> & {
   problem: {
     updateMany(args: {
       where: ReturnType<typeof snapshotWhere>;
@@ -411,6 +412,10 @@ export async function writeSnapshotsCas(
     throw new Error(
       `CAS_COUNT ${written}/${rows.length} — 기대 갱신 수와 다르다`,
     );
+  await refreshActualFormats(
+    tx,
+    rows.map((r) => r.problemId),
+  );
   return written;
 }
 
