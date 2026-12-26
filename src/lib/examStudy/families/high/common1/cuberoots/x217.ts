@@ -33,16 +33,18 @@ const CAP: Record<string, number> = {
   "cubic-coefficient-and-quadratic-constant-when-both-roots-are-shared": 0,
   "product-of-roots-after-substituting-a-linear-expression": 0,
   // 운영 길(얼린 앞 차시의 열쇠 뒤)에서 다시 잰 것
-  "cubic-from-an-integer-root-and-two-conjugate-irrational-roots": 3,
-  "two-coefficients-of-rational-cubic-with-a-given-irrational-root": 3,
-  "constant-and-the-two-roots-whose-product-is-given": 3,
-  "coefficient-sum-of-cubic-whose-roots-are-squares-of-roots": 3,
+  "cubic-from-an-integer-root-and-two-conjugate-irrational-roots": 2,
+  "two-coefficients-of-rational-cubic-with-a-given-irrational-root": 2,
+  "constant-and-the-two-roots-whose-product-is-given": 2,
+  "coefficient-sum-of-cubic-whose-roots-are-squares-of-roots": 2,
   "constant-and-roots-when-a-real-root-squared-equals-product-of-the-others": 3,
   "product-of-each-root-squared-plus-a-square": 3,
   "largest-of-three-numbers-from-sum-sum-of-squares-and-sum-of-cubes": 3,
   "coefficients-when-adjacent-roots-have-equal-gaps-and-squares-sum-is-given": 3,
   "value-of-cubic-p-whose-values-at-roots-are-sums-of-the-other-two": 3,
-  "coefficients-from-root-conditions-of-three-related-equations": 3,
+  "coefficients-from-root-conditions-of-three-related-equations": 1,
+  // 독립 검토 뒤 못 박은 조건 수(x1FinalArgs.json)
+  "sum-of-squares-and-sum-of-cubes-of-three-roots": 1,
 };
 
 /** 칸마다 일곱(4 · 3)을 늘리되, 고를 수 있는 수에서 멈춘다. */

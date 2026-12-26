@@ -22,7 +22,7 @@ const CAP: Record<string, number> = {
   "absolute-quadratic-integer-count": 0,
   "product-and-squares-integer-count": 1,
   "obtuse-triangle-sides-reason": 0,
-  "moving-interval-covers-system": 4,
+  "moving-interval-covers-system": 2,
   "rocket-height-band-time": 0,
   "wire-two-squares-reason": 4,
   "two-balls-above-and-higher": 0,
@@ -31,6 +31,11 @@ const CAP: Record<string, number> = {
   // 독립 검토(HC10230x · 2026-12-26)에서 남은 문항이 없는 유형 — 이차부등식까지 공개 문항과 같음 · 정답지 한 쪽을 넘음
   "price-revenue-sales-band": 0,
   "letter-lead-integer-count-reason": 0,
+  // 독립 검토 뒤 못 박은 조건 수(x1FinalArgs.json)
+  "meet-and-cover-coefficients": 2,
+  "both-equations-real-roots-reason": 2,
+  "wall-fence-reason": 1,
+  "single-point-letter-reason": 1,
 };
 
 /** 칸마다 일곱(4 · 3)을 늘리되, 고를 수 있는 수에서 멈춘다. */

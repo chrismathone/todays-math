@@ -35,10 +35,16 @@ const CAP: Record<string, number> = {
   "linear-factor-sign-change-forces-root-sum": 1,
   // 운영 길(얼린 앞 차시의 열쇠 뒤)에서 다시 잰 것
   "linear-coefficient-endpoints-integer-count": 3,
-  "parabola-below-line-slope-written": 3,
-  "two-variables-max-below-min-extreme": 3,
-  "moving-window-outside-roots-written": 3,
+  "parabola-below-line-slope-written": 2,
+  "two-variables-max-below-min-extreme": 2,
+  "moving-window-outside-roots-written": 2,
   "constant-quadratic-in-k-integer-count": 3,
+  // 독립 검토 뒤 못 박은 조건 수(x1FinalArgs.json)
+  "parabola-below-parabola-on-range": 1,
+  "both-signs-on-range-integer-count": 2,
+  "integer-x-only-constant-extreme": 1,
+  "graph-between-two-lines-written": 2,
+  "absolute-split-range-minimum": 2,
 };
 
 /** 칸마다 일곱(4 · 3)을 늘리되, 고를 수 있는 수에서 멈춘다. */
