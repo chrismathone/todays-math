@@ -1,77 +1,124 @@
-import { counts, guard, ratio, recount } from "./cells";
-import { spec } from "../../spec";
+import { partitionSpec, span } from "./partitions";
 
-type Row = [a: number, b: number, x: number, u: number, one: number];
-const rows: Row[] = [
-  [17, 12, 6, 0, 0],
-  [9, 14, 12, 0, 0],
-  [25, 18, 8, 0, 0],
-  [13, 19, 11, 39, 1],
-  [16, 21, 10, 32, 1],
-  [18, 11, 9, 35, 1],
-];
-
-export const oppositeCell = spec<Row>({
-  key: "opposite-cell",
-  title: "여집합의 크기와 두 차집합의 크기 차",
-  format: "단답형",
-  difficulty: "기본",
-  ability: "reasoning",
-  concepts: [2],
-  pre: ["h2-02-04-c2", "h2-02-05-c3"],
-  plan: "두 집합의 원소의 개수 차에서 두 집합에 공통인 원소의 몫이 사라짐을 이용한다.",
-  why: "두 여집합의 크기로 비교할 때와 한쪽만 여집합으로 주어질 때 필요한 정보가 다르다.",
-  prompt: [
-    "유한한 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A^C)=@$, $n(B^C)=@$,$n(A-B)=@$일 때, $n(B-A)$의 값을 구하시오.",
-    "원소가 $@$개인 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A)=@$, $n(B^C)=@$,$n(A-B)=@$일 때, $n(B-A)$의 값을 구하시오.",
-  ],
-  args: [],
-  more: {
-    domain: "두 집합 또는 여집합의 크기는 9부터 25까지, 한쪽은 6부터 12까지",
-    when: "크기의 차가 0이 아니고 여집합을 바꾸어 읽어도 답이 달라진다.",
-    branch: "두 여집합의 차 / 한쪽의 여집합으로 복원",
-    load: "두 자리 수의 덧셈과 뺄셈",
-    count: 6,
-    each: () => rows,
-    test(a, b, x, u, one) {
-      const delta = one ? u - b - a : a - b;
-      const y = x + delta;
-      if (one ? x >= a || x >= b || a - x <= 0 || y >= u - b : x >= b)
-        return "빈 칸";
-      return guard(y, [a, b, x, u], [x - delta, x + b - a, x, x + b, x - b]);
+export const oppositeCell = partitionSpec(
+  {
+    key: "opposite-cell",
+    title: "여집합의 겹침과 한쪽에만 들어 있는 원소",
+    difficulty: "기본",
+    concept: 2,
+    plan: "두 여집합에서 공통으로 세는 부분을 먼저 찾고 필요한 영역만 남긴다.",
+    why: "두 여집합에 공통인 바깥 원소와 원래 두 집합에 공통인 원소를 가려야 한다.",
+  },
+  [
+    {
+      // 검토 1번
+      branch: "두 차집합의 차",
+      prompt:
+        "유한한 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A^C)=@$, $n(B^C)=@$, $n(A-B)=@$일 때, $n(B-A)$의 값을 구하시오.",
+      given: [25, 18, 8],
+      solve(a, b, c) {
+        const value = c + a - b;
+        return {
+          value,
+          errors: [c + b - a, a - c, c + a, c],
+          steps: [
+            `두 집합의 원소 수에는 교집합의 원소 수가 똑같이 들어 있으므로 $n(B-A)-n(A-B)=n(B)-n(A)$이다.`,
+            `$n(B)-n(A)=n(A^C)-n(B^C)=${a}-${b}=${a - b}$이다.`,
+            `따라서 $n(B-A)=${c}+${a - b}=${value}$이다.`,
+          ],
+        };
+      },
+      verify: (a, b, c) =>
+        span(b)
+          .filter((o) => o + c === b && o <= a)
+          .map((o) => a - o),
     },
-    twin: (a, b, x, u) => ratio(a, b, x, u),
-    same: (a, b, x, u, one) => ["diff:" + ratio(x, one ? u - b - a : a - b)],
-  },
-  make(a, b, x, u, one) {
-    const y = x + (one ? u - b - a : a - b);
-    return {
-      form: one,
-      slots: one ? [u, a, b, x] : [a, b, x],
-      branch: one ? "한 여집합 복원" : "두 여집합의 차",
-      answer: `$${y}$`,
-      steps: [
-        "$n(B)$와 $n(A)$에는 $n(A\\cap B)$가 똑같이 들어 있으므로 $n(B)-n(A)=n(B-A)-n(A-B)$이다.",
-        one
-          ? `$n(B)=${u}-${b}=${u - b}$이므로 $n(B)-n(A)=${u - b}-${a}=${u - b - a}$이다.`
-          : `$n(B)-n(A)=\\{n(U)-${b}\\}-\\{n(U)-${a}\\}=${a}-${b}=${a - b}$이다.`,
-        `따라서 $n(B-A)=${x}${y > x ? "+" : ""}${y - x}=${y}$이다.`,
-      ],
-    };
-  },
-  check(slots, form) {
-    return recount(slots, (...v) => {
-      const [u, a, b, x] = form ? v : [v[0] + v[1], ...v];
-      return counts(u).filter((y) =>
-        counts(u).some((z) => {
-          const outside = b - x;
-          return (
-            outside >= 0 &&
-            x + y + z + outside === u &&
-            (form ? x + z : y + outside) === a
-          );
-        }),
-      );
-    });
-  },
-});
+    {
+      // 검토 2번
+      branch: "차집합의 합과 차",
+      prompt:
+        "유한한 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A^C)=@$, $n(B^C)=@$이다. 두 집합 중 한쪽에만 속하는 원소가 $@$개일 때, $n(B-A)$의 값을 구하시오.",
+      given: [23, 16, 17],
+      solve(a, b, c) {
+        const value = (c + a - b) / 2;
+        return {
+          value,
+          errors: [(c + b - a) / 2, a - b, c + a - b, c / 2],
+          steps: [
+            `여집합에서 두 집합에 모두 속하지 않는 원소를 뺀 부분은 각각 $B-A$, $A-B$이다.`,
+            `따라서 $n(B-A)-n(A-B)=${a}-${b}=${a - b}$이고 $n(B-A)+n(A-B)=${c}$이다.`,
+            `두 식을 더하면 $2n(B-A)=${c}+${a - b}=${2 * value}$이므로 $n(B-A)=${value}$이다.`,
+          ],
+        };
+      },
+      verify: (a, b, c) =>
+        span(b)
+          .filter((o) => o <= a && b - o + a - o === c)
+          .map((o) => a - o),
+    },
+    {
+      // 검토 3번
+      branch: "두 번 센 바깥",
+      prompt:
+        "유한한 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A^C)+n(B^C)=@$, $n(A-B)=@$, $n(A^C\\cap B^C)=@$일 때, $n(B-A)$의 값을 구하시오.",
+      given: [39, 7, 9],
+      solve(a, b, c) {
+        const value = a - b - 2 * c;
+        return {
+          value,
+          errors: [a - b - c, a - b, a - 2 * c],
+          steps: [
+            `두 집합에 모두 속하지 않는 원소는 두 여집합에서 한 번씩 세므로 $n(A^C)+n(B^C)$에 두 번씩 들어간다.`,
+            `한쪽에만 속한 원소는 한 번씩 세므로 $n(B-A)=${a}-${b}-2\\times ${c}=${value}$이다.`,
+          ],
+        };
+      },
+      verify: (a, b, c) => span(a).filter((y) => y + c + (b + c) === a),
+    },
+    {
+      // 검토 4번
+      branch: "여집합의 합집합",
+      prompt:
+        "원소가 $@$개인 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A)=@$, $n(A\\cap B^C)=@$일 때, $n(A^C\\cup B^C)$의 값을 구하시오.",
+      given: [39, 13, 11],
+      solve(a, b, c) {
+        const value = a - b + c;
+        return {
+          value,
+          errors: [a - c, a - b, b - c],
+          steps: [
+            `$A$에서 $B$에 속하지 않는 원소가 $${c}$개이므로 $n(A\\cap B)=${b}-${c}=${b - c}$이다.`,
+            `$A^C\\cup B^C=(A\\cap B)^C$이므로 구하는 값은 $${a}-${b - c}=${value}$이다.`,
+          ],
+        };
+      },
+      verify: (a, b, c) =>
+        span(a)
+          .filter((z) => z + c === b)
+          .map((z) => a - z),
+    },
+    {
+      // 검토 5번
+      branch: "한쪽만 세기",
+      prompt:
+        "유한한 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $n(A^C)=@$, $n(B^C)=@$, $n(A^C\\cup B^C)=@$이다. $A$, $B$ 중 한 집합에만 속하는 원소의 개수를 구하시오.",
+      given: [9, 14, 21],
+      solve(a, b, c) {
+        const value = 2 * c - a - b;
+        return {
+          value,
+          errors: [a + b, c, a + b - c],
+          steps: [
+            `두 여집합에 함께 속하는 원소는 $${a}+${b}-${c}=${a + b - c}$개이다.`,
+            `한쪽 집합에만 속하는 원소는 한쪽 여집합에만 속하므로 여집합의 합집합에서 공통 부분을 빼면 된다.`,
+            `따라서 구하는 수는 $${c}-${a + b - c}=${value}$이다.`,
+          ],
+        };
+      },
+      verify: (a, b, c) =>
+        span(c)
+          .filter((o) => a >= o && b >= o && a - o + b - o + o === c)
+          .map((o) => a - o + (b - o)),
+    },
+  ],
+);
