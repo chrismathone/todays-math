@@ -4,6 +4,7 @@
  * | 번호 | 꼴 |
  * | M3-151 | 원에 외접하는 등변사다리꼴(대변의 합 → 높이 = 지름) · 내접원에 접하는 선분이 잘라 낸 삼각형의 둘레 |
  * | M3-152 | 지름 위에 맞닿은 두 원 — 한 끝점에서 다른 원에 그은 접선이 자르는 현(닮음) |
+ * | M3-153 | 직사각형의 세 변에 접하는 원 — 꼭짓점 D 에서 그은 접선과 직각삼각형 DEC |
  *
  * 🔴 중3 도구만 — 원주각은 이 단원 뒤에 배운다. 접선의 길이 · 접선 ⊥ 반지름 · 피타고라스 · 닮음만 쓴다.
  * 🔴 오답은 이름 붙은 실수를 끝까지 계산한 값만 쓴다(bw — midW 와 같은 규칙).
@@ -11,7 +12,19 @@
 import type { TypeEntry } from "../types";
 import { add, mul, type Rad } from "./midD";
 import { type Built, fixedCatalog } from "./midKit";
-import { div, fig, type Mis, num, ol, R, root, sub, T, type XY } from "./midV";
+import {
+  div,
+  dl,
+  fig,
+  type Mis,
+  num,
+  ol,
+  R,
+  root,
+  sub,
+  T,
+  type XY,
+} from "./midV";
 import { bw, fit } from "./midW";
 import { piMis, piT, pw, withCircles, withPi } from "./midX";
 import { midGapEntry } from "./shared";
@@ -419,6 +432,245 @@ function twoItem(row: TwoRow): Built {
 
 export const TWO_CATALOG = fixedCatalog(TWO_ROWS, twoItem);
 
+// ═════════════════ M3-153 직사각형의 세 변에 접하는 원 · 꼭짓점에서 그은 접선 ═════════════════
+//
+// 직사각형 ABCD(AB = 2r 세로 · AD = w 가로) — 원 O 는 AB, BC, DA 에 접한다(반지름 r).
+// 점 D 에서 그은 접선(DA 가 아닌 것)이 BC 와 E 에서 만난다. CE = x 라 하면
+//   DE = DT + TE = (w − r) + (w − r − x) · 직각삼각형 DEC 에서 DE² = DC² + CE²
+//   → x = (k² − 4r²) / (2k),  k = 2w − 2r
+// 🔴 △DEC 의 둘레는 늘 2·AD 라 발문의 수만으로 맞는다 — 묻지 않는다
+
+type RectRow =
+  | { kind: "len"; r: number; w: number; ask: "CE" | "DE" | "BE" }
+  | { kind: "more"; r: number; w: number; ask: "S" | "L" | "trap" | "ABE" };
+
+const RECT_ROWS: readonly RectRow[] = [
+  { kind: "len", r: 2, w: 6, ask: "CE" },
+  { kind: "len", r: 6, w: 15, ask: "DE" },
+  { kind: "len", r: 12, w: 28, ask: "BE" },
+  { kind: "len", r: 4, w: 20, ask: "DE" },
+  { kind: "len", r: 3, w: 12, ask: "CE" },
+  { kind: "more", r: 5, w: 30, ask: "S" },
+  { kind: "more", r: 15, w: 40, ask: "L" },
+  // AD 를 거꾸로 구하는 꼴은 실수의 값이 모두 BE 보다 작아 풀지 않고 지워졌다 — 삼각형 ABE 의 넓이로
+  { kind: "more", r: 20, w: 45, ask: "ABE" },
+  { kind: "more", r: 10, w: 35, ask: "trap" },
+];
+
+/** DE = k − x · DE² = h² + x² 에서 x — k, h 는 실수의 꼴에 따라 바뀐다 */
+const legX = (k: number, h: number) => R(k * k - h * h, 2 * k);
+function rectFig(
+  r: number,
+  w: number,
+  dims: readonly [string, string][],
+  vals: readonly number[],
+) {
+  const k = 2 * w - 2 * r;
+  const x = (k * k - 4 * r * r) / (2 * k);
+  const e = w - x;
+  // 점 O 에서 직선 DE 에 내린 수선의 발 — 접점
+  const D: XY = [w, 2 * r];
+  const E: XY = [e, 0];
+  const d = [E[0] - D[0], E[1] - D[1]];
+  const t =
+    ((r - D[0]) * d[0]! + (r - D[1]) * d[1]!) / (d[0]! ** 2 + d[1]! ** 2);
+  const pts: Record<string, XY> = {
+    A: [0, 2 * r],
+    B: [0, 0],
+    C: [w, 0],
+    D,
+    E,
+    O: [r, r],
+    T: [D[0] + d[0]! * t, D[1] + d[1]! * t],
+  };
+  const spec = fig({
+    pts,
+    segs: ["AB", "BE", "EC", "CD", "DA", "DE"],
+    names: "ABCDEO",
+    // O 는 오른쪽 위 — 왼쪽은 AB 의 치수와 붙는다
+    sides: { A: 135, B: 225, C: -45, D: 45, E: -90, O: 45 },
+    dims: dims.map(([a, b], i) => ({ a, b, label: dl(vals[i]!) })),
+    size: 200,
+  });
+  return dot(fit(withCircles(spec, [["O", "T"]])), "O");
+}
+
+function rectItem(row: RectRow): Built {
+  const { r } = row;
+  const head = `직사각형 $ABCD$의 세 변 $AB$, $BC$, $DA$에 접하는 원 $O$가 있다. 꼭짓점 $D$에서 원 $O$에 그은 두 접선 중 변 $DA$가 아닌 접선이 변 $BC$와 만나는 점을 $E$라 하자.`;
+  const tan = [
+    `원 $O$와 변 $DA$, $BC$, 선분 $DE$의 접점을 각각 $P$, $Q$, $T$라 하면 원의 반지름의 길이는 $\\dfrac{1}{2}${ol("AB")}=${r}$이고 $${ol("AP")}=${ol("BQ")}=${r}$이다.`,
+    `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("DT")}=${ol("DP")}$, $${ol("ET")}=${ol("EQ")}$이다.`,
+  ];
+  const { w } = row;
+  const k = 2 * w - 2 * r;
+  const x = legX(k, 2 * r);
+  const xn = (k * k - 4 * r * r) / (2 * k);
+  // 실수 셋 — 그 실수로 세운 x
+  const xa = legX(2 * w - r, 2 * r); // TE 를 BE 로 봄(r 을 한 번 빼지 않음)
+  const xc = root(R(w * w - 4 * r * r)); // DE 를 AD 로 봄
+  const xd = legX(k, r); // DC 를 반지름으로 봄
+  const lines = [
+    ...tan,
+    `$${ol("CE")}=x$라 하면 $${ol("TE")}=${ol("QE")}=${w}-${r}-x=${w - r}-x$, $${ol("DT")}=${ol("DP")}=${w}-${r}=${w - r}$이므로 $${ol("DE")}=${k}-x$이다.`,
+    `직각삼각형 $DEC$에서 $(${k}-x)^{2}=${2 * r}^{2}+x^{2}$이므로 $${2 * k}x=${k * k - 4 * r * r}$, $x=${T(x)}$이다.`,
+  ];
+  const fg = {
+    fig: rectFig(
+      r,
+      w,
+      [
+        ["A", "B"],
+        ["D", "A"],
+      ],
+      [2 * r, w],
+    ),
+  };
+  const given = `$${ol("AB")}=${2 * r}$, $${ol("AD")}=${w}$일 때,`;
+  if (row.kind === "len") {
+    const pick = (xx: Rad) =>
+      row.ask === "CE" ? xx : row.ask === "DE" ? sub(R(k), xx) : sub(R(w), xx);
+    const ans = pick(x);
+    // 보기는 앞의 넷 — 핵심 실수, 다른 선분을 답한 실수, 그다음 식을 잘못 세운 실수
+    const mis: Mis[] = [
+      {
+        name: "TE를 BE로 봄",
+        x: row.ask === "DE" ? sub(R(2 * w - r), xa) : pick(xa),
+      },
+      ...(row.ask === "CE"
+        ? [
+            { name: "BE를 답함", x: R(w - xn) },
+            { name: "DE를 답함", x: R(k - xn) },
+          ]
+        : row.ask === "DE"
+          ? [
+              // DE 는 빗변이라 DC 보다 길다 — DC 보다 짧은 실수는 뒤로(풀지 않고 지워진다)
+              { name: "DE를 DC+CE로 셈", x: R(2 * r + xn) },
+              { name: "TE를 CE로 봄", x: R(w - r + xn) },
+              { name: "CE를 답함", x },
+              { name: "BE를 답함", x: R(w - xn) },
+              { name: "TE를 빠뜨리고 DT만 답함", x: R(w - r) },
+            ]
+          : [
+              { name: "CE를 답함", x },
+              { name: "QE를 답함", x: R(w - xn - r) },
+            ]),
+      { name: "DC를 반지름으로 봄", x: pick(xd) },
+      { name: "DE를 AD로 봄", x: row.ask === "DE" ? R(w) : pick(xc) },
+    ];
+    const tail =
+      row.ask === "CE"
+        ? []
+        : row.ask === "DE"
+          ? [`따라서 $${ol("DE")}=${k}-${T(x)}=${T(ans)}$이다.`]
+          : [`따라서 $${ol("BE")}=${w}-${T(x)}=${T(ans)}$이다.`];
+    return bw(
+      `len|${r}|${w}|${row.ask}`,
+      "len",
+      ans,
+      mis,
+      "TE를 BE로 봄",
+      `${head} ${given} 선분 $${row.ask}$의 길이를 구하시오.`,
+      [...lines, ...tail],
+      fg,
+    );
+  }
+  if (row.ask === "S") {
+    const ans = mul(x, R(r));
+    return bw(
+      `more|S|${r}|${w}`,
+      "more",
+      ans,
+      [
+        { name: "TE를 BE로 봄", x: mul(xa, R(r)) },
+        { name: "½을 빠뜨림", x: mul(x, R(2 * r)) },
+        { name: "높이를 반지름으로 봄", x: mul(x, R(r, 2)) },
+        { name: "DC를 반지름으로 봄", x: mul(xd, R(r)) },
+        { name: "DE를 AD로 봄", x: mul(xc, R(r)) },
+      ],
+      "TE를 BE로 봄",
+      `${head} ${given} 삼각형 $DEC$의 넓이를 구하시오.`,
+      [
+        ...lines,
+        `따라서 $\\triangle DEC=\\dfrac{1}{2}\\times${T(x)}\\times${2 * r}=${T(ans)}$이다.`,
+      ],
+      fg,
+    );
+  }
+  if (row.ask === "ABE") {
+    // 삼각형 ABE 의 넓이 = ½ × AB × BE = r(w − x)
+    const abe = (xx: Rad) => mul(sub(R(w), xx), R(r));
+    const ans = abe(x);
+    return bw(
+      `more|ABE|${r}|${w}`,
+      "more",
+      ans,
+      [
+        { name: "TE를 BE로 봄", x: abe(xa) },
+        { name: "½을 빠뜨림", x: mul(ans, R(2)) },
+        { name: "삼각형 DEC의 넓이를 답함", x: mul(x, R(r)) },
+        { name: "DC를 반지름으로 봄", x: abe(xd) },
+        { name: "DE를 AD로 봄", x: abe(xc) },
+      ],
+      "TE를 BE로 봄",
+      `${head} ${given} 삼각형 $ABE$의 넓이를 구하시오.`,
+      [
+        ...lines,
+        `$${ol("BE")}=${w}-${T(x)}=${w - xn}$이므로 $\\triangle ABE=\\dfrac{1}{2}\\times${2 * r}\\times${w - xn}=${T(ans)}$이다.`,
+      ],
+      fg,
+    );
+  }
+  if (row.ask === "L") {
+    // AB + BE + ED + DA = 2r + (w − x) + (k − x) + w
+    const per = (xx: Rad) => sub(R(2 * r + w + k + w), mul(xx, R(2)));
+    const ans = per(x);
+    return bw(
+      `more|L|${r}|${w}`,
+      "more",
+      ans,
+      [
+        { name: "TE를 BE로 봄", x: per(xa) },
+        { name: "삼각형 DEC의 둘레를 답함", x: R(2 * w) },
+        { name: "둘레에서 AB를 빠뜨림", x: sub(ans, R(2 * r)) },
+        { name: "DC를 반지름으로 봄", x: per(xd) },
+        { name: "DE를 AD로 봄", x: add(R(2 * r + 2 * w), sub(R(w), xc)) },
+      ],
+      "TE를 BE로 봄",
+      `${head} ${given} 사각형 $ABED$의 둘레의 길이를 구하시오.`,
+      [
+        ...lines,
+        `$${ol("BE")}=${w}-${T(x)}=${w - xn}$, $${ol("DE")}=${k}-${T(x)}=${k - xn}$이므로 둘레의 길이는 $${2 * r}+${w - xn}+${k - xn}+${w}=${T(ans)}$이다.`,
+      ],
+      fg,
+    );
+  }
+  // 사다리꼴 ABED 의 넓이 = ½(AD + BE) × AB
+  const trap = (xx: Rad) => mul(sub(R(2 * w), xx), R(r));
+  const ans = trap(x);
+  return bw(
+    `more|trap|${r}|${w}`,
+    "more",
+    ans,
+    [
+      { name: "TE를 BE로 봄", x: trap(xa) },
+      { name: "½을 빠뜨림", x: mul(ans, R(2)) },
+      { name: "삼각형 DEC의 넓이를 답함", x: mul(x, R(r)) },
+      { name: "DC를 반지름으로 봄", x: trap(xd) },
+      { name: "DE를 AD로 봄", x: trap(xc) },
+    ],
+    "TE를 BE로 봄",
+    `${head} ${given} 사각형 $ABED$의 넓이를 구하시오.`,
+    [
+      ...lines,
+      `$${ol("BE")}=${w}-${T(x)}=${w - xn}$이므로 사다리꼴 $ABED$의 넓이는 $\\dfrac{1}{2}\\times(${w}+${w - xn})\\times${2 * r}=${T(ans)}$이다.`,
+    ],
+    fg,
+  );
+}
+
+export const RECT_CATALOG = fixedCatalog(RECT_ROWS, rectItem);
+
 // ───────────────────────────── 등록 ─────────────────────────────
 
 export const GAP2_MID_Y: TypeEntry[] = [
@@ -435,5 +687,12 @@ export const GAP2_MID_Y: TypeEntry[] = [
     "M3-152",
     "맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
     TWO_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "원의 접선",
+    "M3-153",
+    "직사각형의 세 변에 접하는 원과 꼭짓점에서 그은 접선",
+    RECT_CATALOG.pick,
   ),
 ];

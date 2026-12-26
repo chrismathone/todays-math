@@ -7,7 +7,12 @@
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { GAP2_MID_Y, TRAP_CATALOG, TWO_CATALOG } from "@/lib/middle/gap2/midY";
+import {
+  GAP2_MID_Y,
+  RECT_CATALOG,
+  TRAP_CATALOG,
+  TWO_CATALOG,
+} from "@/lib/middle/gap2/midY";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r20.json";
@@ -21,6 +26,7 @@ import { latexValue } from "../helpers/latexValue";
 const CATALOGS = {
   "M3-151": TRAP_CATALOG,
   "M3-152": TWO_CATALOG,
+  "M3-153": RECT_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
@@ -197,9 +203,29 @@ function solveTwo(c: string): number {
   return g[ask];
 }
 
+/** 직사각형 — B 를 원점에. O(r, r) 에서 직선 DE 까지가 r 인 E(또는 D)를 이분법으로 */
+function solveRect(c: string): number {
+  const ab = segOf("AB", c);
+  const r = ab / 2;
+  const O = [r, r];
+  const gap = (w: number, e: number) => distLine(O, [w, ab], [e, 0]) - r;
+  const w = segOf("AD", c);
+  const e = bisect((x) => gap(w, x), r + 1e-9, w - 1e-9);
+  expect(Math.abs(gap(w, e))).toBeLessThan(1e-9);
+  const ce = w - e;
+  const de = Math.hypot(ce, ab);
+  if (c.includes("삼각형 $DEC$의 넓이")) return (ce * ab) / 2;
+  if (c.includes("삼각형 $ABE$의 넓이")) return (e * ab) / 2;
+  if (c.includes("사각형 $ABED$의 둘레")) return ab + e + de + w;
+  if (c.includes("사각형 $ABED$의 넓이")) return ((w + e) * ab) / 2;
+  const ask = grab(/선분 \$(CE|DE|BE|AD)\$의 길이를 구하시오/, c)[1]!;
+  return { CE: ce, DE: de, BE: e, AD: w }[ask]!;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
   "M3-151": solveTrap,
   "M3-152": solveTwo,
+  "M3-153": solveRect,
 };
 
 // ───────────── 시험 ─────────────
