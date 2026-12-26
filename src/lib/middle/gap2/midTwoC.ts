@@ -358,6 +358,159 @@ export const KITE_CATALOG = fixedCatalog<KiteRow>(
   },
 );
 
+// 047, 092. 밑각의 이등분선과 꼭지각의 이등분선을 구별한다.
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const tanD = (deg: number) => Math.tan(rad(deg));
+const angle = (a: string) => `\\angle ${a}`;
+const degrees = (n: number | string) => `${n}^\\circ`;
+function baseBisector() {
+  const t = tanD(72),
+    s = tanD(36),
+    x = (t - s) / (t + s),
+    p = s * (1 + x);
+  const image = marked({
+    pts: {
+      A: [0, t],
+      B: [-1, 0],
+      C: [1, 0],
+      P: [x, p],
+      D: [1 + Math.hypot(1 - x, p), 0],
+    },
+    segs: ["AB", "BC", "CD", "CA", "BP", "PD"],
+    names: "ABCPD",
+    sides: { A: 90, B: 225, C: 270, P: 45, D: 315 },
+    size: 209,
+  });
+  return numeric(
+    "밑각",
+    "밑각",
+    36,
+    "삼각형 $ABC$에서 $\\overline{AB}=\\overline{AC}$이다. $\\angle ABC$의 이등분선이 $AC$와 만나는 점을 $P$라 하고, $BC$를 $C$ 쪽으로 연장하여 점 $D$를 잡는다. $\\overline{CP}=\\overline{CD}$, $\\overline{AP}=\\overline{PD}$일 때 $\\angle BAC$의 크기를 구하시오.",
+    [
+      "$\\angle ABP=\\angle PBC=x$라 하면 두 밑각 $\\angle ABC,\\angle ACB$의 크기는 각각 $2x$이다.",
+      "$\\angle PCD$는 $\\angle ACB$의 이웃한 각이므로 $180^\\circ-2x$이다.",
+      "$\\overline{CP}=\\overline{CD}$이므로 $\\angle CPD=\\angle CDP=x$이다.",
+      "따라서 $\\angle BPD=180^\\circ-x-x=180^\\circ-2x$이다.",
+      "$\\angle BPC=\\angle BPD-\\angle CPD=180^\\circ-3x$이므로 $\\angle APB=3x$이다.",
+      "$\\overline{AP}=\\overline{PD}$이고 $\\angle PBD=\\angle PDB$이므로 $\\overline{AP}=\\overline{PB}$이다.",
+      "따라서 $\\angle BAP=\\angle ABP=x$이고 $x+x+3x=180^\\circ$에서 $x=36^\\circ$이다.",
+    ],
+    [
+      { name: "삼각형 ABP의 P각에서 각 CPD를 빼지 않음", v: 45 },
+      { name: "밑각을 답함", v: 72 },
+      { name: "밑각과 꼭지각을 같은 크기로 둠", v: 60 },
+      { name: "삼각형 APB에서 P각을 구해 답함", v: 108 },
+    ],
+    image,
+  );
+}
+type OuterRow = {
+  base: number;
+  half: number;
+  d: number;
+  query: "교점" | "축" | "꼭지각";
+};
+function outerBisector({ base: b, half: t, d, query }: OuterRow) {
+  const m = tanD(b),
+    k = tanD(t);
+  const ex = (m - d * k) / (m - k),
+    fx = (d * k - m) / (m + k);
+  const image = marked({
+    pts: {
+      A: [0, m],
+      B: [-1, 0],
+      C: [1, 0],
+      D: [d, 0],
+      P: [0, d * tanD(2 * t)],
+      E: [ex, k * (d - ex)],
+      F: [fx, k * (d - fx)],
+      H: [0, 0],
+    },
+    segs: ["AB", "BC", "CD", "CA", "AH", "DP", "DF"],
+    names: "ABCDPEFH",
+    sides: {
+      A: 90,
+      B: 225,
+      C: 315,
+      D: 315,
+      P: query === "축" ? 225 : 180,
+      E: 225,
+      F: 180,
+      H: 270,
+    },
+    size: 243,
+  });
+  const alpha = 90 + 2 * t,
+    f = b + t,
+    e = b - t,
+    apex = 180 - 2 * b;
+  const data =
+    query === "축"
+      ? `$\\angle AFD=${degrees(f)}$, $\\angle CED=${degrees(e)}$`
+      : `$\\angle APD=${degrees(alpha)}$, $\\angle CED=${degrees(e)}$`;
+  const ask = query === "축" ? "APD" : query === "교점" ? "AFD" : "BAC";
+  const lines = [
+    "이등변삼각형의 꼭지각의 이등분선은 밑변에 수직이므로 $\\angle PHD=90^\\circ$이다.",
+  ];
+  if (query === "축")
+    lines.push(
+      "삼각형 $BFD$의 외각이므로 $\\angle AFD=\\angle ABC+\\angle BDF$이다.",
+      "삼각형 $CED$의 외각이므로 $\\angle ACB=\\angle CED+\\angle CDE$이다.",
+      `두 밑각이 같고 $\\angle BDF=\\angle CDE$이므로 $2\\times\\angle CDE=${degrees(f)}-${degrees(e)}=${degrees(2 * t)}$이다.`,
+      `$DF$가 각을 이등분하므로 $\\angle PDH=${degrees(2 * t)}$이다.`,
+      `삼각형 $PHD$의 외각이므로 $\\angle APD=90^\\circ+${degrees(2 * t)}=${degrees(alpha)}$이다.`,
+    );
+  else
+    lines.push(
+      `삼각형 $PHD$에서 외각의 성질로 $\\angle PDH=${degrees(alpha)}-90^\\circ=${degrees(2 * t)}$이다.`,
+      `$DF$가 이 각을 이등분하므로 $\\angle CDE=${degrees(t)}$이다.`,
+      `삼각형 $CED$의 외각이므로 $\\angle ACB=${degrees(e)}+${degrees(t)}=${degrees(b)}$이다.`,
+      `밑각의 크기가 같아 $\\angle ABC=${degrees(b)}$이다.`,
+      query === "교점"
+        ? `삼각형 $BFD$의 외각이므로 $\\angle AFD=${degrees(b)}+${degrees(t)}=${degrees(f)}$이다.`
+        : `삼각형 $ABC$에서 $\\angle BAC=180^\\circ-2\\times${degrees(b)}=${degrees(apex)}$이다.`,
+    );
+  const answers = { 교점: f, 축: alpha, 꼭지각: apex };
+  const misses: Record<string, [string, number][]> = {
+    교점: [
+      ["각을 한 번만 더함", b],
+      ["반각을 더하지 않고 뺌", e],
+      ["이등분하기 전 각을 두 번 더함", e + 4 * t],
+      ["F의 이웃한 각으로 답함", 180 - f],
+    ],
+    축: [
+      ["두 각의 차를 다시 두 배 함", 90 + 4 * t],
+      ["밑변과 이등분선의 각만 더함", 90 + t],
+      ["직각에서 두 각의 차를 뺌", 90 - 2 * t],
+      ["두 각의 평균에 직각을 더함", 90 + b],
+    ],
+    꼭지각: [
+      ["반각을 빼서 밑각을 구함", 180 - 2 * (e - t)],
+      ["반각을 빠뜨림", 180 - 2 * e],
+      ["각을 이등분하지 않음", 180 - 2 * (e + 2 * t)],
+      ["꼭지각의 절반으로 답함", apex / 2],
+    ],
+  };
+  return numeric(
+    query,
+    "꼭지각",
+    answers[query],
+    `$${ol("AB")}=${ol("AC")}$인 삼각형 $ABC$에서 $\\angle BAC$의 이등분선이 밑변 $BC$와 만나는 점을 $H$라 하자. 선분 $AH$ 위에 양 끝점과 다른 점 $P$를 잡고 $BC$를 $C$ 쪽으로 연장하여 점 $D$를 잡았다. $\\angle PDC$의 이등분선이 $AC$, $AB$와 만나는 점을 각각 $E,F$라 하자. ${data}일 때 $${angle(ask)}$의 크기를 구하시오.`,
+    lines,
+    misses[query].map(([name, v]) => ({ name, v })),
+    image,
+  );
+}
+export const BISECT_CATALOG = fixedCatalog<OuterRow | null>(
+  [
+    null,
+    { base: 64, half: 16, d: 1.85, query: "교점" },
+    { base: 63, half: 19, d: 1.9, query: "축" },
+    { base: 69, half: 18, d: 2.1, query: "꼭지각" },
+  ],
+  (r) => (r ? outerBisector(r) : baseBisector()),
+);
+
 export const GAP2_MID_TWO_C: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -379,5 +532,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-142",
     "두 직각삼각형의 합동과 수선의 평행으로 대각선과 만나는 점까지의 길이 구하기",
     KITE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "이등변삼각형의 성질",
+    "M2-143",
+    "이등변삼각형의 밑각 또는 꼭지각의 이등분선과 밑변 밖의 점이 만드는 각",
+    BISECT_CATALOG.pick,
   ),
 ];

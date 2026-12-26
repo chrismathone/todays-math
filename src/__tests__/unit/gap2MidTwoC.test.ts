@@ -5,6 +5,7 @@ import {
   ORDER_CATALOG,
   ROAD_CATALOG,
   KITE_CATALOG,
+  BISECT_CATALOG,
 } from "@/lib/middle/gap2/midTwoC";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -19,6 +20,7 @@ const catalogs = {
   "M2-140": ORDER_CATALOG,
   "M2-141": ROAD_CATALOG,
   "M2-142": KITE_CATALOG,
+  "M2-143": BISECT_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -59,6 +61,43 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function measured(points: Record<string, Point>, key: string) {
+  return angleAt(points[key[0]], points[key[1]], points[key[2]]);
+}
+function readBisector(c: string, { points: p }: Drawing) {
+  const ang = (name: string) => measured(p, name);
+  expect(lengthOf(p.A, p.B)).toBeCloseTo(lengthOf(p.A, p.C), 4);
+  if (!c.includes("선분 $AH$")) {
+    expect(ang("ABP")).toBeCloseTo(ang("PBC"), 4);
+    expect(lengthOf(p.C, p.P)).toBeCloseTo(lengthOf(p.C, p.D), 4);
+    expect(lengthOf(p.A, p.P)).toBeCloseTo(lengthOf(p.P, p.D), 4);
+    expect(c).toContain("CD");
+    expect(c).toContain("PD");
+    return ang("BAC");
+  }
+  expect(ang("BAH")).toBeCloseTo(ang("HAC"), 4);
+  expect(ang("PDE")).toBeCloseTo(ang("EDC"), 4);
+  expect(ang("AHB")).toBeCloseTo(90, 5);
+  expect(ang("EDF")).toBeCloseTo(0, 3);
+  const angles = [...c.matchAll(/angle ([A-Z]{3})=(\d+)/g)];
+  expect(angles).toHaveLength(2);
+  for (const [, k, n] of angles) expect(ang(k)).toBeCloseTo(Number(n), 4);
+  return ang(c.match(/angle ([A-Z]{3})\$의 크기/)![1]);
+}
+it("이등분된 두 각과 같은 선분을 대조하고 발문에 주어진 각 또는 선분을 바꾼다", () => {
+  for (const { body } of BISECT_CATALOG.built()) {
+    const c = body.content,
+      graph = body.figureSpec as Drawing;
+    expect(Number(body.answer.replaceAll("$", ""))).toBeCloseTo(
+      readBisector(c, graph),
+      4,
+    );
+    expect(() =>
+      readBisector(c.replace("CD", "CB").replace(/=(\d+)/, "=1"), graph),
+    ).toThrow();
   }
 });
 
