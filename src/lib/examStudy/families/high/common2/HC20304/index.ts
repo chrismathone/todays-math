@@ -9,7 +9,8 @@ import { orderDiff } from "./orderDiff";
 import { pieceCoefficient } from "./pieceCoefficient";
 import { tableSum } from "./tableSum";
 import { equalComposites } from "./equalComposites";
+import { mixedValues } from "./mixedValues";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20304",
-  specs: [orderDiff, pieceCoefficient, tableSum, equalComposites],
+  specs: [orderDiff, pieceCoefficient, tableSum, equalComposites, mixedValues],
 };
