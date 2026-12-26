@@ -2411,6 +2411,8 @@ function phraseText(s: string, t: Token[], from: number): string {
     return rest && `to ${rest}`;
   }
   let at = nounEnd(t, from);
+  const verbFollows = (token?: Token) =>
+    finite(token) || (token?.tag === "noun" && verbIn(token.low, "s"));
   // «a boom shoppers never created» — 단수 관사가 복수 명사를 거느리지 않는다. 뒤는 that 이 빠진 관계절이다
   if (
     /^an?$/.test(first.low) &&
@@ -2435,7 +2437,7 @@ function phraseText(s: string, t: Token[], from: number): string {
       (open || (here.tag === "noun" && nounReading(next.low))) &&
       next.tag === "verb" &&
       next.form === "s" &&
-      closes
+      (closes || verbFollows(after))
     )
       at++;
     // «most of your face»
@@ -2469,6 +2471,8 @@ function phraseText(s: string, t: Token[], from: number): string {
     at > from &&
     t[at - 1].number === "sg" &&
     t[at].form === "s" &&
+    // losing school books remains … — 뒤에 동사가 따로 있으면 books까지 목적어다.
+    !verbFollows(t[at + 1]) &&
     t[from - 1]?.form === "ing" &&
     t[from - 2]?.tag === "prep" &&
     t[from - 3]?.number === "sg"

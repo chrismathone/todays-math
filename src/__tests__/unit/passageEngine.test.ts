@@ -1003,6 +1003,30 @@ describe("기계 검사", () => {
     expect(say("오마르는")).toContain("이름은 글의 영어 그대로");
     expect(say("Omar는")).not.toContain("이름은 글의 영어 그대로");
   });
+  it("영작 어구의 첫말이 같을 때는 뒤의 낱말까지 읽어 순서를 가른다", () => {
+    const say = (text: string, answer = "A teacher can help a student") =>
+      issues(
+        slotFor([{ q: 1, type: "write_condition", level: "high", answer: 0 }]),
+        draftOf(`[[1.k|교사와 학생|${answer}]].`, [
+          question(1, {
+            open: {
+              conditions: [{ kind: "words", text }],
+              answers: [answer],
+              accepted: [[]],
+              criteria: [{ what: "모두", share: 100 }],
+            },
+          }),
+        ]),
+      );
+    expect(say("a student, can, help, a teacher")).not.toContain("답의 차례");
+    expect(say("a teacher, can, help, a student")).toContain("답의 차례");
+    expect(
+      say(
+        "if, it, be, not, for, the high cost, far, more, metal, would, be, recover",
+        "If it were not for the high cost, far more metal would be recovered",
+      ),
+    ).not.toContain("답의 차례");
+  });
   it("조건 영작의 답에 든 조동사는 조건에도 있어야 답이 하나다", () => {
     const say = (given: string) =>
       issues(

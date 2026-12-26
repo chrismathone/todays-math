@@ -10,6 +10,21 @@ const hit = (text: string, right: string) =>
   grammarHits(text).find((one) => one.right === right);
 
 describe("이음의 해설", () => {
+  it("means of의 means는 this가 꾸미는 명사다", () => {
+    expect(
+      links(
+        "Many people take the train to work.",
+        "This means of transport is reliable.",
+      ).map((x) => x.says),
+    ).not.toContain("This");
+  });
+  it("복수 꼴의 말이 꾸며도 단수인 팀을 It으로 받는다", () => {
+    const found = links(
+      "We found that the sales team worked well.",
+      "It was our best team.",
+    );
+    expect(found.find((x) => x.says === "It")?.about).toBe("the sales team");
+  });
   it.each([
     ["They would have worn it without a second thought.", "a second"],
     ["The question also shows that we value the other person.", "the other"],
@@ -116,6 +131,11 @@ describe("어법과 어형의 다른 풀이", () => {
     ["Its return brings the hardship of breaking waves.", "breaking"],
   ])("뒤의 명사를 꾸미는 분사를 동명사로 묻지 않는다 — %s", (text, right) => {
     expect(hit(text, right)).toBeUndefined();
+  });
+  it("뒤에 주절 동사가 따로 있으면 동명사의 두 낱말 목적어를 다 읽는다", () => {
+    expect(
+      hit("The risk of losing school books remains high.", "losing")?.why,
+    ).toContain("(school books)");
   });
   it("동명사의 목적어에 주절의 동사를 붙이지 않는다", () => {
     expect(

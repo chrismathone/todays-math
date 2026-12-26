@@ -422,11 +422,11 @@ export const loneHead = (choices: readonly string[], answer: number): boolean =>
 
 const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
 
-/** 은행에서 차례를 섞을 때와 같은 자로 잰다. 덩이의 첫말을 견주고 어형을 못 짚은 한 곳은 건너뛴다. */
+/** 첫말이 겹치면 덩이 전체를 견준다. 어형을 못 짚은 한 곳은 건너뛴다. */
 function inAnswerOrder(text: string, answer: string): boolean {
   const list = text.match(/[a-z][a-z'’ -]*(?:\s*[,/·]\s*[a-z][a-z'’ -]*)+/i);
   if (!list) return false;
-  const given = list[0].split(/[,/·]/);
+  const given = list[0].split(/[,/·]/).map(englishTokens);
   if (given.length < 3) return false;
   const stem = (word: string) =>
     word.replace(/(?:ing|ed|es|s|e|d|n|en)$/, "").slice(0, 5);
@@ -434,15 +434,31 @@ function inAnswerOrder(text: string, answer: string): boolean {
   let cursor = 0;
   let hits = 0;
   for (const part of given) {
-    const head = englishTokens(part)[0];
-    const matches = (word: string) =>
-      word === head || stem(word) === stem(head);
-    const next = words.findIndex((word, i) => i >= cursor && matches(word));
+    // be가 두 번 나와도 둘 다 한 낱말이면 기존 어형 견주기와 같다(첫 be가 were일 수 있다).
+    const repeated = given.some(
+      (other) =>
+        other[0] === part[0] &&
+        (part.length > 1 || other.length > 1) &&
+        other !== part,
+    );
+    const chunk = repeated ? part : part.slice(0, 1);
+    const matches = (i: number) =>
+      chunk.every((piece, offset) => {
+        const word = words[i + offset];
+        return (
+          word &&
+          (word === piece ||
+            (repeated
+              ? lemmaCandidates(word).includes(piece)
+              : stem(word) === stem(piece)))
+        );
+      });
+    const next = words.findIndex((_, i) => i >= cursor && matches(i));
     if (next < 0) {
-      if (words.some(matches)) return false;
+      if (words.some((_, i) => matches(i))) return false;
       continue;
     }
-    cursor = next + 1;
+    cursor = next + chunk.length;
     hits++;
   }
   return hits >= 3 && hits >= given.length - 1;
