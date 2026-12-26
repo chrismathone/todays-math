@@ -1,18 +1,7 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
 import { E, at } from "../../check";
-import {
-  expr,
-  grid,
-  spread,
-  nonzero,
-  tex,
-  read,
-  ratio,
-  wrong,
-  signed,
-  wrap,
-} from "./kit";
+import { expr, tex, read, ratio, wrong, signed, wrap } from "./kit";
 type A = [side: number, h: number, c: number, t: number, p: number];
 const branches = ["축의 왼쪽", "축의 오른쪽"];
 const prompts = ["\\le ", "\\ge "].map(
@@ -21,11 +10,35 @@ const prompts = ["\\le ", "\\ge "].map(
     op +
     "@\\}$에서 정의된 일대일함수 $f(x)=@$의 치역을 $Y$라 하자. 함수 $f : X\\to Y$에 대하여 $f^{-1}(@)=k$일 때, $f(@)$의 값을 구하시오.",
 );
+prompts.push(
+  prompts[0]!.replace(
+    ")=k$일 때, $f(@)$의 값을",
+    ")=k$이고 양수 $a$에 대하여 $f(k-a)=@$일 때, $a$의 값을",
+  ),
+);
 function solve(i: number, h: number, c: number, t: number, p: number) {
   const f = (x: number) => (x - h) ** 2 + c;
   const k = i ? h + t : h - t,
     y = t * t + c,
     other = 2 * h - k;
+  if (i === 0 && p < 0)
+    return {
+      k,
+      y,
+      other,
+      answer: -p,
+      errors: [
+        other - (k + p),
+        k - (2 * h - k - p),
+        p,
+        y - (k + p),
+        f(y) - (k + p),
+        1 / f(y) - (k + p),
+        k,
+        k + p,
+        f(k + p),
+      ],
+    };
   return {
     k,
     y,
@@ -53,7 +66,7 @@ export const quadraticSide = spec<A>({
   difficulty: "응용",
   ability: "reasoning",
   plan: "두 근 가운데 주어진 정의역에 속하는 값만 택하고 바뀐 입력이 정의역에 속하는지 확인한다.",
-  why: "두 후보가 나올 때 정의역으로 하나를 고르고 그 값에 수를 더한 뒤 원래 함수에 대입한다.",
+  why: "두 후보가 나올 때 정의역으로 하나를 고르고 이동한 입력의 함숫값을 구하거나 두 입력 사이의 거리를 구한다.",
   concepts: [1, 2],
   pre: [],
   bundle: "정의역과 치역",
@@ -65,11 +78,12 @@ export const quadraticSide = spec<A>({
     when: "다른 근을 넣거나 처음 출력에 상수를 더한 값은 정답과 다르다.",
     branch: branches.join(" / "),
     load: "완전제곱식으로 고치고 정수 한 개를 대입한다.",
-    each: () =>
-      spread(
-        grid([0, 1], nonzero(5), nonzero(5), [2, 3, 4, 5, 6], nonzero(5)),
-        "어느 쪽",
-      ).slice(0, 550),
+    each: (): A[] => [
+      [1, -3, 5, 4, -2],
+      [0, 3, -4, 5, -4],
+      [1, -1, 4, 6, 4],
+      [0, 2, -5, 6, -1],
+    ],
     test: (...g) => {
       const [i, h, c, t, p] = g;
       const { k, y, other, answer, errors } = solve(...g);
@@ -103,6 +117,45 @@ export const quadraticSide = spec<A>({
       l = h - t,
       r = h + t,
       form = "(" + expr(1, -h) + ")^2" + signed(c);
+    if (!i && p < 0) {
+      const z = (k + p - h) ** 2 + c;
+      return {
+        form: 2,
+        branch: branches[0]!,
+        slots: [h, expr(1, -2 * h, h * h + c), y, z],
+        answer: tex(answer),
+        steps: [
+          "$f^{-1}(" +
+            y +
+            ")=k$이므로 $f(k)=" +
+            y +
+            "$이고 $k\\le " +
+            h +
+            "$이다.",
+          "$f(x)=" +
+            form +
+            "$이므로 $(k-" +
+            h +
+            ")^2=" +
+            t * t +
+            "$이다. 따라서 $k=" +
+            k +
+            "$이다.",
+          "$f(k-a)=" +
+            z +
+            "$에서 $(k-a-" +
+            h +
+            ")^2=" +
+            (z - c) +
+            "$이다. $k-a\\le " +
+            h +
+            "$이므로 $k-a=" +
+            (k + p) +
+            "$이다.",
+          "따라서 $a=" + k + "-(" + (k + p) + ")=" + answer + "$이다.",
+        ],
+      };
+    }
     return {
       form: i,
       branch: branches[i]!,
@@ -152,11 +205,25 @@ export const quadraticSide = spec<A>({
       F = E(fs!),
       y = read(ys!),
       k = E(ks!);
-    const inX = (x: number) => (form ? x >= h : x <= h);
+    const inX = (x: number) => (form === 1 ? x >= h : x <= h);
     const roots = Array.from({ length: 61 }, (_, i) => i - 30).filter(
       (x) => inX(x) && at(F, "x", x) === y,
     );
     need(roots.length === 1, "정의역의 근");
+    if (form === 2) {
+      const moves = Array.from({ length: 61 }, (_, i) => i + 1).filter(
+        (a) =>
+          inX(roots[0]! - a) &&
+          at(F, "x", roots[0]! - a) === at(k, "k", roots[0]! - a),
+      );
+      need(moves.length === 1, "이동량");
+      return res(
+        n(moves[0]!),
+        [eq("k", roots[0]!)],
+        [eq("k-a", roots[0]! - moves[0]!)],
+        [eq(ks!, at(k, "k", roots[0]!))],
+      );
+    }
     const input = at(k, "k", roots[0]!);
     need(inX(input) && at(F, "x", h - 1) === at(F, "x", h + 1), "입력과 축");
     return res(n(at(F, "x", input)), [eq("k", roots[0]!)], [eq(ks!, input)]);
