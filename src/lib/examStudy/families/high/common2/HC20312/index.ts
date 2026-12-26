@@ -9,7 +9,14 @@ import { radicalInputs } from "./radicalInputs";
 import { squareSigns } from "./squareSigns";
 import { nestedDomain } from "./nestedDomain";
 import { radicalCancel } from "./radicalCancel";
+import { conjugateTerms } from "./conjugateTerms";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20312",
-  specs: [radicalInputs, squareSigns, nestedDomain, radicalCancel],
+  specs: [
+    radicalInputs,
+    squareSigns,
+    nestedDomain,
+    radicalCancel,
+    conjugateTerms,
+  ],
 };
