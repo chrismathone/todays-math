@@ -11,6 +11,7 @@ import { givenRange } from "./givenRange";
 import { locateBranch } from "./locateBranch";
 import { onePoint } from "./onePoint";
 import { twoPoints } from "./twoPoints";
+import { compareValues } from "./compareValues";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
@@ -21,5 +22,6 @@ export const lesson: HighLessonSpecs = {
     locateBranch,
     onePoint,
     twoPoints,
+    compareValues,
   ],
 };
