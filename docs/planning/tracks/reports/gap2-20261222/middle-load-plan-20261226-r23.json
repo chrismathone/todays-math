@@ -10,6 +10,15 @@
         "gap-20261222|여러 가지 경우의 수|M2-132"
       ],
       "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "typeKeys": [
+        "gap-20261222|이등변삼각형의 성질|M2-133"
+      ],
+      "variants": 4
     }
   ]
 }

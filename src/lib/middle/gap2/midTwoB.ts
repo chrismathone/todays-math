@@ -2,6 +2,7 @@
 import { M } from "../chooseShared";
 import type { TypeEntry } from "../types";
 import { type Built, fixedCatalog, type Named, wrongs4 } from "./midKit";
+import { fig, ol, type XY } from "./midV";
 import { midGapEntry } from "./shared";
 
 function numeric(
@@ -195,6 +196,151 @@ const PICKS: PickRow[] = [
 ];
 export const PICK_CATALOG = fixedCatalog(PICKS, selection);
 
+// 085. 넓이를 계산할 때 AD는 풀이에서만 긋는다.
+type HeightRow = {
+  shape: "합" | "나머지" | "차" | "넓이";
+  slope: number;
+  left: number;
+  right: number;
+  side?: number;
+};
+type Drawing = { points: Record<string, Record<string, unknown>> };
+function heightFigure({ left, right, slope, shape }: HeightRow) {
+  // BC를 1로 놓았을 때 두 수선의 비가 BD : DC가 되는 자리.
+  const x = left / (left + right);
+  const t = 1 / (1 + slope * slope);
+  const pts: Record<string, XY> = {
+    A: [0.5, slope / 2],
+    B: [0, 0],
+    C: [1, 0],
+    D: [x, 0],
+    E: [t * x, slope * t * x],
+    F: [1 - t * (1 - x), slope * t * (1 - x)],
+  };
+  const show = shape !== "넓이";
+  if (show) pts.H = [t, slope * t];
+  const spec = fig({
+    pts,
+    segs: ["AB", "BC", "CA", "DE", "DF", ...(show ? ["CH"] : [])],
+    names: show ? "ABCDEFH" : "ABCDEF",
+    sides: { A: 90, B: 225, C: 315, D: 270, E: 145, F: 35, H: 140 },
+    rights: [
+      ["B", "E", "D"],
+      ["D", "F", "C"],
+      ...(show ? [["C", "H", "B"] as const] : []),
+    ],
+    size: 235,
+  }) as Drawing;
+  for (const p of Object.values(spec.points)) p.dot = true;
+  return spec;
+}
+function heights(r: HeightRow) {
+  const { shape, left, right, side } = r;
+  const h = left + right;
+  const a = ol("AB"),
+    c = ol("AC"),
+    d = ol("DE"),
+    f = ol("DF"),
+    height = ol("CH");
+  const head = `다음 그림과 같이 $${a}=${c}$인 이등변삼각형 $ABC$의 밑변 $BC$ 위에 양 끝점과 다른 점 $D$가 있다. 점 $D$에서 두 변 $AB$, $AC$에 내린 수선의 발을 각각 $E$, $F$라 하자.`;
+  const leg = ` 점 $C$에서 변 $AB$에 내린 수선의 발을 $H$라 하자.`;
+  const area = `꼭짓점 $A$와 점 $D$를 이으면 삼각형 $ABC$의 넓이는 삼각형 $ABD$와 삼각형 $ACD$의 넓이의 합이다.`;
+  const sum = `$${a}=${c}$이므로 삼각형 $ABC$의 넓이는 $\\dfrac{1}{2}\\times ${a}\\times(${d}+${f})$이다.`;
+  const compare = `변 $AB$를 밑변으로 보면 넓이는 $\\dfrac{1}{2}\\times ${a}\\times ${height}$이므로 $${height}=${d}+${f}$이다.`;
+  const key = `${shape}|${left}|${right}|${r.slope}`;
+  const image = heightFigure(r);
+  if (shape === "합")
+    return numeric(
+      key,
+      "높이",
+      h,
+      `${head}${leg} $${d}=${left}$, $${f}=${right}$일 때, 선분 $CH$의 길이를 구하시오.`,
+      [
+        area,
+        `두 작은 삼각형의 넓이는 각각 $\\dfrac{1}{2}\\times ${a}\\times ${d}$, $\\dfrac{1}{2}\\times ${c}\\times ${f}$이다.`,
+        sum,
+        compare,
+        `따라서 $${height}=${left}+${right}=${h}$이다.`,
+      ],
+      [
+        { name: "두 수선의 길이의 평균을 구함", v: h / 2 },
+        { name: "긴 수선의 두 배를 답함", v: right * 2 },
+      ],
+      image,
+    );
+  if (shape === "나머지")
+    return numeric(
+      key,
+      "높이",
+      right,
+      `${head}${leg} $${height}=${h}$, $${d}=${left}$일 때, 선분 $DF$의 길이를 구하시오.`,
+      [
+        area,
+        `삼각형 $ABD$와 삼각형 $ACD$에서 밑변을 각각 $AB$, $AC$로 잡으면 높이는 각각 $${d}$, $${f}$이다.`,
+        sum,
+        compare,
+        `따라서 $${f}=${h}-${left}=${right}$이다.`,
+      ],
+      [
+        { name: "밑변의 중점으로 보고 높이를 반으로 나눔", v: h / 2 },
+        { name: "주어진 수선을 두 배 함", v: left * 2 },
+        { name: "높이에서 주어진 수선의 반을 뺌", v: h - left / 2 },
+        { name: "높이에서 주어진 수선을 두 번 뺌", v: h - 2 * left },
+      ],
+      image,
+    );
+  if (shape === "차")
+    return numeric(
+      key,
+      "높이",
+      left,
+      `${head}${leg} $${height}=${h}$이고 $${f}$가 $${d}$보다 $${right - left}$만큼 길다. 선분 $DE$의 길이를 구하시오.`,
+      [
+        area,
+        `작은 두 삼각형의 밑변을 $AB$, $AC$로 잡으면 높이는 차례로 $${d}$, $${f}$이다.`,
+        sum,
+        compare,
+        `$${d}=x$라 하면 $${f}=x+${right - left}$이다.`,
+        `따라서 $x+(x+${right - left})=${h}$에서 $2x=${2 * left}$이므로 $x=${left}$이다.`,
+      ],
+      [
+        { name: "높이에서 차를 뺀 뒤 둘로 나누지 않음", v: 2 * left },
+        { name: "차를 더한 뒤 반으로 나눔", v: right },
+        { name: "차를 무시하고 높이를 반으로 나눔", v: h / 2 },
+      ],
+      image,
+    );
+  const s = side!;
+  const S = (h * s) / 2;
+  return numeric(
+    key,
+    "높이",
+    s,
+    `${head} $${d}=${left}$, $${f}=${right}$이고 삼각형 $ABC$의 넓이가 $${S}$일 때, 변 $AB$의 길이를 구하시오.`,
+    [
+      area,
+      `작은 두 삼각형의 밑변을 $AB$, $AC$로 잡으면 높이는 차례로 $${d}$, $${f}$이다.`,
+      sum,
+      `따라서 $\\dfrac{1}{2}\\times ${a}\\times(${left}+${right})=${S}$이므로 $${a}=${2 * S}\\div ${h}=${s}$이다.`,
+    ],
+    [
+      { name: "삼각형의 넓이에서 2로 나누는 것을 빠뜨림", v: s / 2 },
+      { name: "짧은 수선만 높이로 씀", v: (2 * S) / left },
+      { name: "긴 수선만 높이로 씀", v: (2 * S) / right },
+      { name: "두 수선의 길이의 평균을 높이로 씀", v: 2 * s },
+    ],
+    image,
+  );
+}
+export const HEIGHTS_CATALOG = fixedCatalog<HeightRow>(
+  [
+    { shape: "합", slope: 4 / 3, left: 4, right: 9 },
+    { shape: "나머지", slope: 1.6, left: 8, right: 14 },
+    { shape: "차", slope: 1.5, left: 9, right: 17 },
+    { shape: "넓이", slope: 2, left: 8, right: 12, side: 25 },
+  ],
+  heights,
+);
 export const GAP2_MID_TWO_B: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -202,5 +348,12 @@ export const GAP2_MID_TWO_B: TypeEntry[] = [
     "M2-132",
     "뽑은 수의 순위가 정해진 경우와 대표가 정해졌을 때 부대표 고르기",
     PICK_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "이등변삼각형의 성질",
+    "M2-133",
+    "밑변 위 한 점에서 두 등변까지의 거리와 삼각형의 높이",
+    HEIGHTS_CATALOG.pick,
   ),
 ];

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { GAP2_MID_TWO_B, PICK_CATALOG } from "@/lib/middle/gap2/midTwoB";
+import {
+  GAP2_MID_TWO_B,
+  PICK_CATALOG,
+  HEIGHTS_CATALOG,
+} from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r23.json";
@@ -10,7 +14,7 @@ import {
 } from "../../../scripts/import/load-engine-problems";
 import { describeGapPages, type GapProblem } from "../helpers/gapPage";
 
-const catalogs = { "M2-132": PICK_CATALOG };
+const catalogs = { "M2-132": PICK_CATALOG, "M2-133": HEIGHTS_CATALOG };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
   "중2-2 보강",
@@ -52,6 +56,89 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
   }
 });
+
+type Dot = { x: number; y: number; dot: boolean };
+type Triangle = {
+  points: Record<string, Dot>;
+  angles: Record<string, { right: boolean }>;
+};
+function printed(content: string) {
+  return (content.match(/\d+/g) ?? []).map(Number);
+}
+function solveHeight(p: GapProblem) {
+  const ns = printed(p.content);
+  const [u, v, w] = ns;
+  const hasLine = p.content.includes("발을 $H$");
+  // 밑변 좌우로 뒤집으면 각 밑각의 꼭짓점에서 맞은편 변까지의 거리가 같다.
+  // 밑변의 어느 부분을 택해도 수선 길이는 같은 비로 나뉜다.
+  if (!hasLine) return (2 * w) / (u + v);
+  if (p.content.includes("만큼")) return (u - v) / 2;
+  if (p.content.includes("DF$의 길이")) return u - v;
+  return u + v;
+}
+it("수선의 발, 내분 위치, 주어진 길이와 넓이의 비를 실제 점으로 확인한다", () => {
+  const shapes = new Set<string>();
+  for (const { body } of HEIGHTS_CATALOG.built()) {
+    const { points, angles } = body.figureSpec as Triangle;
+    const { A, B, C, D, E, F, H } = points;
+    const len = (a: Dot, b: Dot) => Math.hypot(a.x - b.x, a.y - b.y);
+    const check = (p: Dot, left: Dot, right: Dot, tip: Dot) => {
+      expect(p.dot).toBe(true);
+      expect(len(p, left) + len(p, right)).toBeCloseTo(len(left, right), 4);
+      const dot =
+        (left.x - p.x) * (tip.x - p.x) + (left.y - p.y) * (tip.y - p.y);
+      expect(Math.abs(dot)).toBeLessThan(0.001);
+    };
+    check(E, A, B, D);
+    check(F, A, C, D);
+    expect(len(A, B)).toBeCloseTo(len(A, C), 4);
+    expect(len(B, D) + len(D, C)).toBeCloseTo(len(B, C), 4);
+    expect(D.dot).toBe(true);
+    if (H) check(H, A, B, C);
+    expect(Object.values(angles).filter((a) => a.right)).toHaveLength(
+      H ? 3 : 2,
+    );
+    const [u, v, S] = printed(body.content);
+    let scale = 1;
+    if (!H) scale = u / len(D, E);
+    else if (body.content.includes("만큼")) scale = u / len(C, H);
+    else if (body.content.includes("DF$의 길이")) scale = v / len(D, E);
+    else scale = v / len(D, F);
+    const de = len(D, E) * scale,
+      df = len(D, F) * scale;
+    const alt = H ? len(C, H) * scale : 0;
+    if (H) expect(alt).toBeCloseTo(de + df, 4);
+    if (!H) {
+      expect(df).toBeCloseTo(v, 4);
+      expect(
+        (Math.abs((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x)) *
+          scale ** 2) /
+          2,
+      ).toBeCloseTo(S, 4);
+    } else if (body.content.includes("만큼")) expect(df - de).toBeCloseTo(v, 4);
+    else if (body.content.includes("DF$의 길이")) expect(alt).toBeCloseTo(u, 4);
+    else expect(de).toBeCloseTo(u, 4);
+    const answer = solveHeight(body);
+    expect(bareNumber(body.answer)).toBe(answer);
+    const result = !H
+      ? len(A, B) * scale
+      : body.content.includes("만큼")
+        ? de
+        : body.content.includes("DF$의 길이")
+          ? df
+          : alt;
+    expect(result).toBeCloseTo(answer, 4);
+    const content = body.content.replace(/(\d+)/, (_, t) =>
+      String(Number(t) + 2),
+    );
+    expect(solveHeight({ ...body, content })).not.toBe(answer);
+    shapes.add((len(B, C) / len(A, B)).toFixed(5));
+  }
+  expect(shapes.size).toBe(4);
+});
+function bareNumber(s: string) {
+  return Number(s.slice(1, -1));
+}
 
 // 순서를 무시하고 뽑은 결과를 하나씩 만들어 발문에 적힌 조건으로 거른다.
 function subsets(n: number, k: number) {
