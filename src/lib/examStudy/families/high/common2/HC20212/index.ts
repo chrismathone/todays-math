@@ -4,5 +4,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { reverseWitness } from "./reverse-witness";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20212", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20212",
+  specs: [reverseWitness],
+};

@@ -2,4 +2,9 @@
  * HC20212 «명제의 역과 대우»의 핵심 개념. 차례가 개념 ID(`h2-02-12-c1` …)이므로 공개한 뒤에는
  * 뒤에만 더한다. 아무것도 부르지 않는다.
  */
-export const terms: readonly string[] = [];
+export const terms: readonly string[] = [
+  "명제의 역",
+  "명제의 대우",
+  "명제와 대우의 참과 거짓",
+  "명제와 역의 참과 거짓",
+];
