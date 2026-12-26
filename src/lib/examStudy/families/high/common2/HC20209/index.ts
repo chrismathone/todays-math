@@ -4,5 +4,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { closedStatement } from "./closed-statement";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20209", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20209",
+  specs: [closedStatement],
+};
