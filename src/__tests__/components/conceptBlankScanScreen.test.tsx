@@ -495,6 +495,41 @@ it("여분에서만 1쪽 이름 촬영을 안내한다", async () => {
   expect(app.start).not.toHaveBeenCalled();
 });
 describe("scan confirmation and evidence UI", () => {
+  it.each([400, 403, 409, 503])(
+    "상태 읽기 %i — 같은 거절은 멈추고 일시 장애만 다시 읽는다",
+    async (status) => {
+      const app = assignedSource();
+      app.get
+        .mockResolvedValueOnce({
+          ...view,
+          assignmentId: OTHER,
+          photos: [],
+          readings: [],
+          job: { kind: "grade", startedAt: new Date().toISOString() },
+        })
+        .mockRejectedValue(new ScanRequestError("상태 거절", status));
+      vi.useFakeTimers();
+      try {
+        render(
+          <ScanApp
+            destination={{
+              a: OTHER,
+              submission: view.id,
+              page: 1,
+              part: "student",
+            }}
+            source={app}
+          />,
+        );
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        await act(() => vi.advanceTimersByTimeAsync(3900));
+        expect(app.get).toHaveBeenCalledTimes(status === 503 ? 3 : 2);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it("shows persisted queue waiting without a busy error or automatic retry POST", async () => {
     const job = vi.fn();
     const queued = {

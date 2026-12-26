@@ -1758,6 +1758,18 @@ describe("per-account workspace menu access", () => {
       expect(nav().queryAllByRole("button")).toHaveLength(0);
       fireEvent.click(screen.getByLabelText("내정보 메뉴"));
       expect(screen.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      const reads = fetchMock.mock.calls.filter(
+        ([url]) => String(url) === "/api/account/access",
+      ).length;
+      await act(async () => {
+        nextCheck();
+        fireEvent.focus(window);
+      });
+      expect(
+        fetchMock.mock.calls.filter(
+          ([url]) => String(url) === "/api/account/access",
+        ),
+      ).toHaveLength(reads);
     },
   );
 });

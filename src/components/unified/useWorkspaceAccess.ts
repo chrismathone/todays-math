@@ -31,17 +31,20 @@ export function useWorkspaceAccess(
   useEffect(() => {
     if (!authenticated) return;
     let disposed = false;
+    let denied = false;
     let inFlight: AbortController | undefined;
     let lastStarted = -Infinity;
 
     async function refresh() {
-      if (disposed || inFlight || Date.now() - lastStarted < 1000) return;
+      if (disposed || denied || inFlight || Date.now() - lastStarted < 1000)
+        return;
       lastStarted = Date.now();
       const controller = new AbortController();
       inFlight = controller;
       // Bound a stalled request so later focus/interval checks can recover.
       const timeout = window.setTimeout(() => controller.abort(), 10_000);
       const deny = (path: string) => {
+        denied = true;
         const user = JSON.parse(source)[0] as WorkspaceIdentity;
         setSnapshot({
           source,
@@ -108,6 +111,7 @@ export function useWorkspaceAccess(
     }
     const onFocus = () => void refresh();
     const onAccessChange = () => {
+      denied = false;
       inFlight?.abort();
       inFlight = undefined;
       lastStarted = -Infinity;

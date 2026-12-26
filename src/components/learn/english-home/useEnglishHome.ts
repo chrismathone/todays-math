@@ -4,7 +4,14 @@
  * 학생 «오늘 영어» 홈의 자료 — 듣기 · 지문 · 달력을 따로 읽는다. 하나를 못 읽어도 나머지는 선다. 새 API 는 없다: 두 메뉴가 쓰는
  * 원천 그대로다. 창에 돌아오면 다시 읽는다(풀고 돌아오거나 그사이 선생님이 과제를 걸 수 있다).
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from "react";
+import { refusedRead, useReturnRefresh } from "../useReturnRefresh";
 
 import {
   dayLabel,
@@ -50,43 +57,43 @@ export interface HomeTodo {
 type Read<T> =
   | { state: "loading"; data: null; error: null }
   | { state: "done"; data: T; error: null }
-  | { state: "failed"; data: null; error: unknown };
+  | { state: "failed"; data: T | null; error: unknown };
 
-function useRead<T>(read: () => Promise<T>, turn: number): Read<T> {
-  const [result, setResult] = useState<Read<T>>({
-    state: "loading",
-    data: null,
-    error: null,
-  });
+function useRead<T>(
+  read: () => Promise<T>,
+  turn: { manual: boolean },
+): Read<T> {
+  const [result, setResult] = useState<Read<T> & { source: typeof read }>();
+  // 거절된 주소만 멈춘다. 다른 과목의 과제는 계속 제때 갱신한다.
+  const blocked = useEffectEvent(
+    () => result?.source === read && refusedRead(result.error),
+  );
   useEffect(() => {
+    if (!turn.manual && blocked()) return;
     let live = true;
     read().then(
-      (data) => live && setResult({ state: "done", data, error: null }),
-      (error: unknown) =>
-        live && setResult({ state: "failed", data: null, error }),
+      (data) =>
+        live && setResult({ source: read, state: "done", data, error: null }),
+      (error: unknown) => {
+        if (!live) return;
+        setResult((previous) => ({
+          source: read,
+          state: "failed",
+          data:
+            previous?.source === read && !refusedRead(error)
+              ? previous.data
+              : null,
+          error,
+        }));
+      },
     );
     return () => {
       live = false;
     };
   }, [read, turn]);
-  return result;
-}
-
-function useTurn() {
-  const [turn, setTurn] = useState(0);
-  const again = useCallback(() => setTurn((n) => n + 1), []);
-  useEffect(() => {
-    const seen = () => {
-      if (document.visibilityState !== "hidden") again();
-    };
-    window.addEventListener("focus", seen);
-    document.addEventListener("visibilitychange", seen);
-    return () => {
-      window.removeEventListener("focus", seen);
-      document.removeEventListener("visibilitychange", seen);
-    };
-  }, [again]);
-  return { turn, again };
+  return result?.source === read
+    ? result
+    : { state: "loading", data: null, error: null };
 }
 
 const systemNow = () => new Date();
@@ -98,7 +105,7 @@ export function useEnglishHome({
   hrefs,
   now = systemNow,
 }: EnglishHomeSources) {
-  const { turn, again } = useTurn();
+  const { turn, again } = useReturnRefresh();
   const today = schoolDay(now());
   const [month, setMonth] = useState(today.slice(0, 7));
 

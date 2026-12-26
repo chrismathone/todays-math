@@ -36,6 +36,7 @@ function readListening(month: string): EnglishMeSources["listening"] {
         reason instanceof PracticeSourceError
           ? practiceErrorLine(reason)
           : "기록을 불러오지 못했습니다.",
+        { cause: reason },
       );
     }
   };
@@ -52,7 +53,7 @@ function readReading(): EnglishMeSources["reading"] {
       ]);
       return { analysis, tasks, wrongLeft };
     } catch (reason) {
-      throw new Error(readingErrorLine(reason));
+      throw new Error(readingErrorLine(reason), { cause: reason });
     }
   };
 }

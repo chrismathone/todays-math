@@ -3,6 +3,7 @@
  * 재분석 권유) · 올리기. fetch 대역만 쓴다(운영 · 유료 API 에 닿지 않는다).
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -1076,6 +1077,33 @@ describe("AI 시험 총평(ea-commentary)", () => {
       calls.find((c) => c.url.endsWith("/analyze-extended"))!.body,
     ).toMatchObject({ forceRegenerate: true });
   });
+
+  it.each([400, 403, 409, 503])(
+    "분석 중 상태 조회 %i 뒤에는 일시 장애만 다시 읽는다",
+    async (status) => {
+      const row = detail({ status: "ANALYZING" });
+      let count = 0;
+      routes = (c) => {
+        if (c.url === "/api/exam-analysis/p1" && ++count > 1)
+          return new Response(null, { status });
+        return papersRoute()(c) ?? templateRoute(c) ?? ok({ data: row });
+      };
+      render(<ExamAnalysisView />);
+      const open = await screen.findByRole("button", {
+        name: `${row.title} 열기`,
+      });
+      vi.useFakeTimers();
+      try {
+        await act(async () => {
+          fireEvent.click(open);
+        });
+        await act(() => vi.advanceTimersByTimeAsync(2500));
+        expect(count).toBe(status === 503 ? 3 : 2);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it("시험지 분석이 도는 동안에는 총평을 만들지 않는다(바뀔 분석본에 붙지 않게)", async () => {
     await openPaper(detail({ status: "ANALYZING" }), templateRoute);

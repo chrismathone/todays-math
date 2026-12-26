@@ -4,6 +4,7 @@
  * fetch 대역만 쓴다(운영 · 유료 API 에 닿지 않는다). 시험지 · 학교 이름은 지어낸 것이다.
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -197,6 +198,38 @@ async function openPaper(
 }
 
 describe("목록", () => {
+  it("분석 조회가 느릴 때 겹쳐 읽지 않고 권한 거절 뒤에는 멈춘다", async () => {
+    const row = detail({ status: "ANALYZING" });
+    const pending = Promise.withResolvers<Response>();
+    let count = 0;
+    routes = (c) => {
+      if (c.url === `${API}/p1`) {
+        count += 1;
+        return count === 1 ? ok({ data: row }) : pending.promise;
+      }
+      return papersRoute(c);
+    };
+    render(<EnglishExamAnalysisView />);
+    const open = await screen.findByRole("button", {
+      name: `${row.title} 열기`,
+    });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(open);
+      });
+      await act(() => vi.advanceTimersByTimeAsync(8500));
+      expect(count).toBe(2);
+      await act(async () =>
+        pending.resolve(new Response(null, { status: 403 })),
+      );
+      await act(() => vi.advanceTimersByTimeAsync(4500));
+      expect(count).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("영어 API 를 읽는다 · 과목 줄은 세부 과목(없으면 «영어») · 총평 칸 · 거르기는 없다 · 탭은 «시험지 · 학교 경향» · [시험지 올리기]", async () => {
     routes = papersRoute;
     render(<EnglishExamAnalysisView />);

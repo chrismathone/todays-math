@@ -250,7 +250,9 @@ export default function ScanApp({
     const poll = async () => {
       try {
         const next = await readSubmission(pollingId, controller.signal);
-        if (!stopped) acceptView(next);
+        if (stopped) return;
+        acceptView(next);
+        if (!next.job || next.job.kind !== pollingKind) return;
       } catch (cause) {
         if (!stopped)
           setError(
@@ -258,6 +260,14 @@ export default function ScanApp({
               ? cause.message
               : "처리 상태를 확인하지 못했습니다.",
           );
+        if (
+          cause instanceof ScanRequestError &&
+          cause.status >= 400 &&
+          cause.status < 500 &&
+          cause.status !== 408 &&
+          cause.status !== 429
+        )
+          return;
       }
       if (!stopped) timer = setTimeout(() => void poll(), 2500);
     };

@@ -45,13 +45,20 @@ function testDateText(value: string) {
 
 export function useTestLibrarySource({
   active,
+  scope,
   onOpen,
 }: {
   /** 수학 «내 시험지»가 보이고 시험 화면을 열 수 있을 때만 읽는다 */
   active: boolean;
+  scope?: string;
   onOpen: (id: string) => void;
 }): LibraryExtraSource | undefined {
   const [state, setState] = useState<State>({ status: "idle" });
+  const [owner, setOwner] = useState(scope);
+  if (owner !== scope) {
+    setOwner(scope);
+    setState({ status: "idle" });
+  }
   const request = useRef<AbortController | null>(null);
   const fetchList = useCallback(() => {
     request.current?.abort();
@@ -76,14 +83,16 @@ export function useTestLibrarySource({
       });
   }, []);
   const load = useCallback(() => {
-    setState({ status: "loading" });
+    setState((current) =>
+      current.status === "ready" ? current : { status: "loading" },
+    );
     fetchList();
   }, [fetchList]);
   const wanted = active && state.status === "idle";
+  useEffect(() => () => request.current?.abort(), [scope]);
   useEffect(() => {
     if (wanted) fetchList();
   }, [wanted, fetchList]);
-  useEffect(() => () => request.current?.abort(), []);
   const open = useRef(onOpen);
   useEffect(() => {
     open.current = onOpen;

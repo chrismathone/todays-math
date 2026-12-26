@@ -2,7 +2,7 @@
  * 학생 «내 학습»(원장님 2026-12-23 «내 영역별로 어떻게 되어 있고 · 잘했네 못했네 · 메타데이터별로» · 2026-12-24 «영어 듣기와 지문
  * 풀이») — 두 과목의 분석 · 잘하는 것 · 더 연습할 것 · 최근 기록. 자료는 `/dev/listening-home?scene=me` 와 같은 지어낸 것.
  */
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { EnglishMe } from "@/components/learn/english-me/EnglishMe";
 import type { ListeningMeData } from "@/components/learn/english-me/ListeningMe";
@@ -147,6 +147,19 @@ const tab = (name: RegExp) =>
   });
 
 describe("내 학습 — 화면", () => {
+  it("늦은 첫 기록이 창에 돌아온 뒤의 기록을 덮지 않는다", async () => {
+    const old = Promise.withResolvers<ListeningMeData>();
+    const source = vi.fn(heard).mockReturnValueOnce(old.promise);
+    render(<EnglishMe listening={source} reading={null} hrefs={HREFS} />);
+    await act(async () => {});
+    fireEvent(window, new Event("focus"));
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    await act(async () =>
+      old.resolve({ analysis: buildAnalysis([]), calendar: null }),
+    );
+    expect(screen.getByRole("region", { name: "잘하는 영역" })).toBeVisible();
+  });
+
   it("잘하는 영역 · 더 연습할 영역 · 영역별 카드 · 이번 달 과제", async () => {
     render(<EnglishMe listening={heard} reading={null} hrefs={HREFS} />);
     const good = await screen.findByRole("region", { name: "잘하는 영역" });

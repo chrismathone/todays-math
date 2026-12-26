@@ -7,7 +7,7 @@
  *  - 창에 돌아오면 다시 읽는다.
  *  - 연습 스위치가 꺼져 있으면 연습 API 를 부르지 않는다(지금 그대로).
  */
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ListeningAssignments } from "@/components/learn/english-listening/ListeningAssignments";
@@ -77,6 +77,27 @@ function stub(assignments: unknown[], practice: PracticeToday | null) {
 }
 
 describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
+  it("돌아오는 두 신호에 처음 보던 배정을 유지하고 한 번만 읽는다", async () => {
+    const list = stub([ASSIGNMENT], null);
+    render(<ListeningAssignments />);
+    await screen.findByText(ASSIGNMENT.title);
+    list.mockResolvedValue(Response.json({}, { status: 503 }));
+    fireEvent(document, new Event("visibilitychange"));
+    fireEvent(window, new Event("focus"));
+    await act(async () => {});
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(ASSIGNMENT.title)).toBeVisible();
+  });
+
+  it("처음부터 403이면 창을 오갈 때 거절을 반복하지 않는다", async () => {
+    const list = stub([], null);
+    list.mockResolvedValue(Response.json({}, { status: 403 }));
+    render(<ListeningAssignments />);
+    await screen.findByRole("alert");
+    fireEvent(window, new Event("focus"));
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
   it("숙제 몫과 듣기 과제가 한 목록 · 입구 카드는 없다 · 숙제 줄은 그 몫을 바로 연다", async () => {
     stub([ASSIGNMENT], today([item(1, "todo"), item(2, "todo")]));
     render(<ListeningAssignments practice />);

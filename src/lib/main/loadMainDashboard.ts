@@ -77,6 +77,7 @@ export async function loadClassProgress(classId: string, signal?: AbortSignal) {
 
 export async function loadMainDashboard(
   options: {
+    units?: UnitEntity[];
     allowedMenus?: readonly WorkspaceMenu[];
     signal?: AbortSignal;
     onPartial?: (data: MainDashboardData) => void;
@@ -86,17 +87,28 @@ export async function loadMainDashboard(
   const canExport = allowedMenus === undefined || canOutputFrom(allowedMenus);
   const canSeeMetrics =
     allowedMenus === undefined || allowedMenus.includes("home");
+  // 반 번호가 필요 없는 두 목록은 반 목록과 함께 출발한다. 실패는 각 칸에서 처리한다.
+  const testsRead = canExport
+    ? read("/api/tests?page=1&pageSize=100", signal).catch(() => null)
+    : null;
+  const metricsRead = canSeeMetrics
+    ? read("/api/metrics", signal).catch(() => null)
+    : null;
   const [classes, unitsRes, contracts] = await Promise.all([
     fetchClasses({ signal }),
-    read("/api/units", signal),
+    options.units ? null : read("/api/units", signal),
     loadContracts(),
   ]);
-  const unitsBody = await parseOk(unitsRes, (json) =>
-    contracts.unitListResponseSchema.parse(json),
-  );
+  const units = unitsRes
+    ? (
+        await parseOk(unitsRes, (json) =>
+          contracts.unitListResponseSchema.parse(json),
+        )
+      ).data
+    : options.units!;
   let data: MainDashboardData = {
     classes,
-    units: unitsBody.data,
+    units,
     tests: [],
     metrics: null,
     progressByClass: {},
@@ -112,13 +124,14 @@ export async function loadMainDashboard(
   };
   publish(); // First paint does not wait for per-class requests.
 
-  const testsTask = !canExport
+  const testsTask = !testsRead
     ? Promise.resolve()
     : (async () => {
         try {
-          const body = await parseOk(
-            await read("/api/tests?page=1&pageSize=100", signal),
-            (json) => contracts.testListResponseSchema.parse(json),
+          const response = await testsRead;
+          if (!response) throw new Error();
+          const body = await parseOk(response, (json) =>
+            contracts.testListResponseSchema.parse(json),
           );
           data = { ...data, tests: body.data, testsStatus: "ready" };
         } catch {
@@ -126,13 +139,14 @@ export async function loadMainDashboard(
         }
         publish();
       })();
-  const metricsTask = !canSeeMetrics
+  const metricsTask = !metricsRead
     ? Promise.resolve()
     : (async () => {
         try {
-          const body = await parseOk(
-            await read("/api/metrics", signal),
-            (json) => contracts.metricsResponseSchema.parse(json),
+          const response = await metricsRead;
+          if (!response) throw new Error();
+          const body = await parseOk(response, (json) =>
+            contracts.metricsResponseSchema.parse(json),
           );
           data = { ...data, metrics: body.data, metricsStatus: "ready" };
         } catch {

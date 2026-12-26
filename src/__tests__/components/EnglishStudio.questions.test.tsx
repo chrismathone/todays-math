@@ -148,6 +148,48 @@ describe("English bank workspace integration", () => {
  * 영어 «내 시험지»의 «시험지» 줄(셸의 `openSheetRequest`)로 그 시험지를 그 단계로 다시 연다.
  */
 describe("시험지 만들기 — 계정 저장", () => {
+  it("내 시험지는 시험 목록이 와도 계정 목록을 다시 읽지 않고, 자료는 학교 메뉴에서 읽는다", async () => {
+    const reads = vi.fn();
+    server.use(
+      http.get("/api/library/documents", () => {
+        reads();
+        return HttpResponse.json({ data: [], meta: { total: 0 } });
+      }),
+    );
+    const materials = vi.fn();
+    server.use(
+      http.get("/api/english/exams/:id/materials", () => {
+        materials();
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    render(
+      <Harness
+        initialView="english-library"
+        log={makeLog()}
+        storageScope="owner-a"
+      />,
+    );
+    await screen.findByRole("button", { name: `${item.title} 시험지 만들기` });
+    expect(reads).toHaveBeenCalledTimes(1);
+    expect(materials).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "학교 메뉴" }));
+    await waitFor(() => expect(materials).toHaveBeenCalledTimes(1));
+  });
+
+  it("영어 시험지 만들기는 학교 자료와 세트를 미리 읽지 않는다", async () => {
+    const hidden = vi.fn();
+    server.use(
+      http.get("/api/english/exams/:id/:kind", ({ params }) => {
+        hidden(params.kind);
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    render(<Harness initialView="english-questions" log={makeLog()} />);
+    await screen.findByRole("region", { name: "범위 고르기" });
+    expect(hidden.mock.calls).toEqual([]);
+  });
+
   function libraryRoutes() {
     const cloud = privateServer();
     server.use(

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { refusedRead, useReturnRefresh } from "../useReturnRefresh";
 import { z } from "zod";
 import {
   listeningStudentListItemSchema,
@@ -58,7 +59,17 @@ export function ListeningAssignments({
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
   const [portions, setPortions] = useState<HomeworkPortion[]>([]);
   const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
+  const { turn: reload, again } = useReturnRefresh(!error);
+  const failed = useEffectEvent((reason: unknown) => {
+    if (items && !refusedRead(reason)) return;
+    setError(
+      reason instanceof PracticeSourceError
+        ? practiceErrorLine(reason)
+        : reason instanceof Error
+          ? reason.message
+          : "목록을 불러오지 못했습니다.",
+    );
+  });
   const [practiceSource] = useState(() =>
     practice ? createHttpPracticeSource() : null,
   );
@@ -75,32 +86,14 @@ export function ListeningAssignments({
       .then(([data, today]) => {
         if (controller.signal.aborted) return;
         setItems(data);
+        setError("");
         setPortions(homeworkPortions(today));
       })
       .catch((reason: unknown) => {
-        if (!controller.signal.aborted)
-          setError(
-            reason instanceof PracticeSourceError
-              ? practiceErrorLine(reason)
-              : reason instanceof Error
-                ? reason.message
-                : "목록을 불러오지 못했습니다.",
-          );
+        if (!controller.signal.aborted) failed(reason);
       });
     return () => controller.abort();
   }, [reload, practiceSource]);
-  // 창에 돌아오면 다시 읽는다(선생님이 그사이 숙제를 걸거나 거둘 수 있다)
-  useEffect(() => {
-    const again = () => {
-      if (document.visibilityState !== "hidden") setReload((n) => n + 1);
-    };
-    window.addEventListener("focus", again);
-    document.addEventListener("visibilitychange", again);
-    return () => {
-      window.removeEventListener("focus", again);
-      document.removeEventListener("visibilitychange", again);
-    };
-  }, []);
   // 끝난 «실전처럼» 과제는 결과를 다시 볼 수 있게 그날 동안 남긴다
   const open = portions.filter(
     (p) => portionLeft(p).length > 0 || p.exam?.finished,
@@ -128,8 +121,7 @@ export function ListeningAssignments({
             type="button"
             onClick={() => {
               setError("");
-              setItems(null);
-              setReload((n) => n + 1);
+              again();
             }}
           >
             다시 불러오기
