@@ -116,7 +116,8 @@ export async function storePendingAdoption(
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
       // Verified reasoning variants in one family may share instructions while
-      // their original diagrams carry different mathematical conditions.
+      // their original diagrams carry different mathematical conditions. The same
+      // holds for the high-school engine families in every format (`high:` IDs).
       // A corrected published item gets a new external ID while the earlier
       // row stays (printed tests still read it). Only the caller-named earlier
       // row of the same family is no collision for it (`replacing`).
@@ -125,7 +126,7 @@ export async function storePendingAdoption(
           p.unit_id = c."unitId" AND p.content = c.content
           AND (
             p.family_key = c."familyKey"
-            AND c."familyKey" LIKE 'reasoning:%'
+            AND (c."familyKey" LIKE 'reasoning:%' OR c."externalId" LIKE 'high:%')
             AND p.figure_source = 'engine'
             AND p.figure_svg <> c."figureSvg"
           ) IS NOT TRUE
