@@ -240,6 +240,108 @@ export const BIG_CATALOG = fixedCatalog<BigRow>(
   },
 );
 
+type Extension = {
+  beta: number;
+  base: number;
+  given: string;
+  ask: string;
+  target: number;
+  work: string[];
+  err: [string, number][];
+};
+export const PARALLEL_CATALOG = fixedCatalog<Extension>(
+  [
+    {
+      beta: 33,
+      base: 68,
+      given: `$\\angle BDC=${degrees(33)}$`,
+      ask: "DBE",
+      target: 114,
+      work: [
+        "따라서 $\\angle BDE=\\angle BED=33^\\circ$이고 $\\angle DBE=180^\\circ-2\\times33^\\circ=114^\\circ$이다.",
+      ],
+      err: [
+        ["밑각 하나만 뺌", 147],
+        ["두 밑각의 합으로 답함", 66],
+        ["두 대각선이 수직이라고 봄", 90],
+        ["주어진 각의 여각을 구함", 57],
+      ],
+    },
+    {
+      beta: 41,
+      base: 64,
+      given: "$\\angle ADC=64^\\circ$, $\\angle ADB=23^\\circ$",
+      ask: "BEC",
+      target: 41,
+      work: [
+        "$\\angle BDE=64^\\circ-23^\\circ=41^\\circ$이다.",
+        "그러므로 $\\angle BEC=\\angle BED=\\angle BDE=41^\\circ$이다.",
+      ],
+      err: [
+        ["두 각을 더함", 87],
+        ["꼭지각을 구함", 98],
+        ["밑각을 대각선이 이등분한다고 봄", 32],
+        ["각 ADB와 같다고 봄", 23],
+      ],
+    },
+    {
+      beta: 27,
+      base: 58,
+      given: "$\\angle DBE=126^\\circ$, $\\angle CBE=31^\\circ$",
+      ask: "BCD",
+      target: 58,
+      work: [
+        "따라서 $\\angle BEC=\\angle BED=(180^\\circ-126^\\circ)\\div2=27^\\circ$이다.",
+        "삼각형 $CBE$에서 $\\angle BCD$는 외각이므로 $\\angle BCD=31^\\circ+27^\\circ=58^\\circ$이다.",
+      ],
+      err: [
+        ["C의 이웃한 각으로 답함", 122],
+        ["두 밑각의 합을 하나의 밑각으로 씀", 85],
+        ["각 DBE를 이등분한 값에 CBE를 더함", 94],
+        ["삼각형 DBE의 밑각만 답함", 27],
+      ],
+    },
+  ],
+  ({ beta, base, given, ask, target, work, err }) => {
+    const s = 1 / tanD(beta),
+      t = 1 / tanD(base),
+      a = (s - t) / 2,
+      c = (s + t) / 2;
+    const image = marked(
+      {
+        pts: {
+          A: [-a, 1],
+          B: [a, 1],
+          C: [c, 0],
+          D: [-c, 0],
+          E: [c + 2 * a, 0],
+          O: [0, c / s],
+        },
+        segs: ["AB", "BC", "CD", "DA", "AC", "BD", "BE", "CE"],
+        names: "ABCDE",
+        sides: { A: 135, B: 90, C: 270, D: 225, E: 315 },
+        size: 269,
+      },
+      "ABCDEO",
+    );
+    return degreeTask(
+      ask,
+      "등변사다리꼴",
+      target,
+      `등변사다리꼴 $ABCD$에서 $AB\\parallel DC$이고 $${ol("AD")}=${ol("BC")}$이다. 점 $B$를 지나고 대각선 $AC$와 평행한 직선이 변 $DC$의 연장선과 점 $E$에서 만난다. ${given}일 때 $${angle(ask)}$의 크기를 구하시오.`,
+      [
+        "$AB\\parallel CE$, $AC\\parallel BE$이므로 사각형 $ABEC$는 평행사변형이다.",
+        "따라서 $\\overline{BE}=\\overline{AC}$이다.",
+        "등변사다리꼴의 두 대각선의 길이가 같으므로 $\\overline{BD}=\\overline{AC}=\\overline{BE}$이다.",
+        "그러므로 삼각형 $DBE$는 두 밑각 $\\angle BDE,\\angle BED$의 크기가 같은 이등변삼각형이다.",
+        ...work,
+      ],
+      err.map(([name, v]) => ({ name, v })),
+      image,
+    );
+  },
+);
+
 export const GAP2_MID_TWO_D: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -254,5 +356,12 @@ export const GAP2_MID_TWO_D: TypeEntry[] = [
     "M2-148",
     "평행사변형의 마주 보는 두 변의 중점을 지나 그은 두 직선으로 만든 큰 삼각형의 넓이",
     BIG_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "등변사다리꼴, 여러 가지 사각형",
+    "M2-149",
+    "등변사다리꼴에서 대각선에 평행한 직선으로 만든 삼각형의 각",
+    PARALLEL_CATALOG.pick,
   ),
 ];

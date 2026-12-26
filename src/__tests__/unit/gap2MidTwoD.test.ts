@@ -4,6 +4,7 @@ import {
   GAP2_MID_TWO_D,
   TRAPEZOID_CATALOG,
   BIG_CATALOG,
+  PARALLEL_CATALOG,
 } from "@/lib/middle/gap2/midTwoD";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -17,6 +18,7 @@ import { describeGapPages } from "../helpers/gapPage";
 const catalogs = {
   "M2-147": TRAPEZOID_CATALOG,
   "M2-148": BIG_CATALOG,
+  "M2-149": PARALLEL_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -57,6 +59,28 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function readAngles(c: string, g: Drawing) {
+  const conditions = [...c.matchAll(/angle ([A-Z]{3})=(\d+)\^/g)];
+  expect(conditions.length).toBeGreaterThan(0);
+  for (const [, k, n] of conditions)
+    expect(measured(g.points, k)).toBeCloseTo(Number(n), 4);
+  return measured(g.points, c.match(/angle ([A-Z]{3})\$의 크기/)![1]);
+}
+it("등변사다리꼴 대각선과 보조선의 방향, 수치, 바깥쪽 점을 그림과 대조한다", () => {
+  for (const { body } of PARALLEL_CATALOG.built()) {
+    const g = body.figureSpec as Drawing,
+      p = g.points;
+    expect(p.A.y).toBe(p.B.y);
+    expect(p.C.x).toBeLessThan(p.E.x);
+    expect(measured(p, "DCE")).toBeCloseTo(180, 3);
+    expect(p.C.x - p.A.x).toBeCloseTo(p.E.x - p.B.x, 4);
+    expect(p.C.y - p.A.y).toBeCloseTo(p.E.y - p.B.y, 4);
+    expect(lengthOf(p.A, p.D)).toBeCloseTo(lengthOf(p.B, p.C), 5);
+    expect(readAngles(body.content, g)).toBeCloseTo(shown(body.answer)[0], 4);
+    expect(() => readAngles(body.content.replace(/\d+/, "19"), g)).toThrow();
   }
 });
 
