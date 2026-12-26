@@ -8,8 +8,9 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { centerPair } from "./centerPair";
+import { centerOn } from "./centerOn";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
-  specs: [centerPair],
+  specs: [centerPair, centerOn],
 };
