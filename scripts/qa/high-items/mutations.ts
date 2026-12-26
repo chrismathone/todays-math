@@ -126,12 +126,21 @@ export function changedFigures(spec: unknown): [string, unknown][] {
   });
   s.curves?.forEach((curve, i) => {
     alter("곡선 지움", (c) => c.curves.splice(i, 1));
-    (curve.coefficients as number[]).forEach((_, k) =>
-      alter(
-        "계수 바꿈",
-        (c) => ((c.curves[i].coefficients as number[])[k] += 1),
-      ),
-    );
+    if (curve.type === "radical" || curve.type === "inverse") {
+      const keys = curve.type === "radical" ? ["amplitude", "xScale"] : ["k"];
+      for (const key of [...keys, "xShift", "yShift"])
+        alter("곡선의 " + key + " 바꿈", (c) => {
+          const value = Number(curve[key]);
+          c.curves[i][key] = value === -1 ? 1 : value + 1;
+        });
+    } else {
+      (curve.coefficients as number[]).forEach((_, k) =>
+        alter(
+          "계수 바꿈",
+          (c) => ((c.curves[i].coefficients as number[])[k] += 1),
+        ),
+      );
+    }
     for (const k of [0, 1])
       alter("범위 바꿈", (c) => {
         const d = c.curves[i].domain as number[];
