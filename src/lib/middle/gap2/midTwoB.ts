@@ -1,5 +1,6 @@
 /** 중2-2 보강 첫 묶음. 뽑는 순서를 바꾸어도 같은 결과인지 소단원에서 쓰는 곱셈으로 설명한다. */
 import { M } from "../chooseShared";
+import { fracTex } from "../m2Top5e";
 import type { TypeEntry } from "../types";
 import { type Built, fixedCatalog, type Named, wrongs4 } from "./midKit";
 import { fig, ol, type XY } from "./midV";
@@ -341,6 +342,162 @@ export const HEIGHTS_CATALOG = fixedCatalog<HeightRow>(
   ],
   heights,
 );
+type Ratio = readonly [number, number];
+type ProbabilityRow = {
+  tag: string;
+  code: string;
+  intro: string;
+  ask: string;
+  fraction: Ratio;
+  steps: string[];
+  errors: [string, Ratio][];
+  fig?: Record<string, unknown>;
+};
+function probability(r: ProbabilityRow): Built {
+  const [a, b] = r.fraction,
+    ans = a / b;
+  const seen = new Set([ans]);
+  const named = r.errors.map(([name, [x, y]]) => ({ name, v: x / y }));
+  const ds: string[] = [];
+  for (const [, [x, y]] of r.errors) {
+    if (x <= 0 || y <= x || seen.has(x / y)) continue;
+    ds.push(M(fracTex(x, y)));
+    seen.add(x / y);
+    if (ds.length === 4) break;
+  }
+  const tex = fracTex(a, b);
+  const raw = `\\dfrac{${a}}{${b}}`;
+  const end = `따라서 구하는 확률은 $${raw === tex ? tex : `${raw}=${tex}`}$이다.`;
+  return {
+    key: r.code,
+    tag: r.tag,
+    answer: ans,
+    named,
+    core: [named[0]!.name],
+    body: {
+      content: `${r.intro} ${r.ask} 확률을 구하시오.`,
+      answer: M(tex),
+      solution: [...r.steps, end].join("\n"),
+      facts: { ans: Math.round(ans * 1e6) / 1e6 },
+      difficulty: "응용",
+      distractors: ds.length === 4 ? ds : [],
+      ...(r.fig && { figureSpec: r.fig }),
+    },
+  };
+}
+
+// 006. 정해진 기간 안에서만 지내며 시작일을 각각 고른다.
+type CalendarRow = {
+  n: number;
+  lengths: [number, number, number];
+  case: "하루 이상" | "딱 하루" | "서로 다름" | "겹치지 않음";
+  steps: string[];
+  hits: number;
+  errors: [string, number][];
+};
+function trips({ n, lengths, case: cond, steps, hits, errors }: CalendarRow) {
+  const days = lengths.map((t) => n + 1 - t);
+  const all = days.reduce((acc, a) => acc * a, 1);
+  return probability({
+    tag: "여행",
+    code: [cond, n, ...lengths].join("|"),
+    intro: `세 가족 (가), (나), (다)가 $1$일부터 $${n}$일까지의 기간 안에서 각각 $${lengths[0]}$일, $${lengths[1]}$일, $${lengths[2]}$일 동안 연달아 여행한다. 각 가족은 여행을 마칠 수 있는 시작일 중 하루를 고른다. 어느 시작일이나 뽑힐 가능성이 같고 세 가족의 선택은 서로 영향을 주지 않는다.`,
+    ask:
+      cond === "서로 다름"
+        ? "(가)와 (나)의 여행 시작일이 서로 다르면서 세 가족이 모두 여행하는 날이 있을"
+        : cond === "겹치지 않음"
+          ? "어느 두 가족의 여행 날짜도 겹치지 않을"
+          : `세 가족이 모두 여행하는 날이 ${cond === "딱 하루" ? "딱 하루일" : "하루 이상일"}`,
+    fraction: [hits, all],
+    steps: [
+      `시작일은 (가), (나), (다)에서 각각 $${days.join(",")}$가지이므로 전체 경우의 수는 $${days.join("\\times")}=${all}$이다.`,
+      ...steps,
+    ],
+    errors: errors.map(([name, x]) => [name, [x, all]]),
+  });
+}
+export const TRIP_CATALOG = fixedCatalog<CalendarRow>(
+  [
+    {
+      case: "하루 이상",
+      n: 5,
+      lengths: [2, 2, 2],
+      hits: 22,
+      steps: [
+        "세 가족이 모두 여행하는 날이 있으려면 가장 늦은 시작일과 가장 이른 시작일의 차가 $1$ 이하여야 한다.",
+        "시작일이 모두 같으면 $4$가지이다.",
+        "시작일이 이웃한 두 날에 걸치면 두 날을 고르는 방법은 $3$가지이다.",
+        "각 가족이 이 중 하나를 고르는 $2\\times2\\times2$가지에서 같은 날만 고른 두 경우를 빼면 $6$가지이다.",
+        "따라서 조건에 맞는 경우의 수는 $4+3\\times6=22$이다.",
+      ],
+      errors: [
+        ["모두 같은 날에 출발하는 경우를 빠뜨림", 18],
+        ["이웃한 두 날을 정한 뒤 모두 같은 날을 골라도 허용함", 24],
+        ["공통인 날이 이틀일 때 두 번 셈", 26],
+        ["모두 같은 날에 출발해야 한다고 봄", 4],
+      ],
+    },
+    {
+      case: "딱 하루",
+      n: 6,
+      lengths: [2, 3, 4],
+      hits: 22,
+      steps: [
+        "(가)의 첫날만 겹치려면 (나), (다)가 모두 그날 여행 중이고 둘 중 적어도 하나의 마지막 날이 그날이어야 한다.",
+        "(가)가 $1,2$일에 시작하면 그날 끝낼 수 없고, $3$일에 시작하면 (나)가 $1$일에 시작하고 (다)는 $1,2,3$일 중에 시작하므로 $3$가지이다.",
+        "(가)가 $4$일에 시작하면 그날을 포함하는 (나), (다)의 시작일은 각각 세 가지씩이다.",
+        "여기서 두 가족 모두 다음 날까지 여행하는 경우를 빼면 $3\\times3-2\\times2=5$가지이다.",
+        "(가)가 $5$일에 시작하면 (나), (다)는 각각 $3,4$일과 $2,3$일 중에 시작한다. 둘 다 $6$일까지 여행하는 한 경우를 빼면 $2\\times2-1=3$가지이다.",
+        "따라서 첫날만 겹치는 경우는 $3+5+3=11$가지이다. 날짜의 순서를 거꾸로 보면 마지막 날만 겹치는 경우도 $11$가지이다. 그러므로 모두 $11+11=22$가지이다.",
+      ],
+      errors: [
+        ["공통 날짜가 둘인 경우도 셈", 38],
+        ["공통 날짜가 이틀인 경우만 셈", 16],
+        ["(가)의 첫날만 겹친 경우를 셈", 11],
+        ["(가)가 셋째 날에 시작하는 경우에 나머지 두 날짜를 대칭으로 놓음", 18],
+      ],
+    },
+    {
+      case: "서로 다름",
+      n: 7,
+      lengths: [2, 2, 3],
+      hits: 26,
+      steps: [
+        "(가)와 (나)의 시작일이 다르고 두 일정이 겹치려면 시작일이 하루 차이여야 한다.",
+        "두 가족이 함께 여행하는 날은 $2$일부터 $6$일까지이고, 어느 가족이 먼저 떠나는지에 따라 각각 $2$가지이다.",
+        "(다)의 여행은 연속한 사흘이다. $2$일부터 $6$일까지 각 날짜를 포함하는 (다)의 시작일은 차례로 $2,3,3,3,2$가지이다.",
+        "따라서 조건에 맞는 경우의 수는 $2\\times(2+3+3+3+2)=26$이다.",
+      ],
+      errors: [
+        ["두 여행의 시작 순서를 고정함", 13],
+        ["두 일정이 같아도 허용함", 44],
+        ["양 끝날에도 세 가지 선택이 있다고 봄", 30],
+        ["(다)의 일정을 조사하지 않음", 50],
+      ],
+    },
+    {
+      case: "겹치지 않음",
+      n: 8,
+      lengths: [2, 2, 3],
+      hits: 24,
+      steps: [
+        "세 가족의 여행 일수가 모두 $2+2+3=7$일이므로 여행 날짜가 겹치지 않으면 하루가 남는다.",
+        "세 가족이 여행하는 순서를 정하는 방법은 $3\\times2\\times1=6$가지이다.",
+        "비는 하루를 첫 여행 앞, 두 여행 사이의 두 곳 또는 마지막 여행 뒤에 넣으면 되므로 $4$가지이다.",
+        "따라서 조건에 맞는 경우의 수는 $6\\times4=24$이다.",
+      ],
+      errors: [
+        ["일수가 같은 두 가족을 구별하지 않음", 12],
+        ["비는 날을 양 끝에 두지 않음", 12],
+        ["비는 날을 맨 끝에만 둠", 6],
+        ["비는 날을 여덟 날 중 아무 데나 두어 긴 일정을 쪼갬", 48],
+        ["빈 날은 맨 처음에 올 수 없다고 봄", 18],
+      ],
+    },
+  ],
+  trips,
+);
+
 export const GAP2_MID_TWO_B: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -355,5 +512,12 @@ export const GAP2_MID_TWO_B: TypeEntry[] = [
     "M2-133",
     "밑변 위 한 점에서 두 등변까지의 거리와 삼각형의 높이",
     HEIGHTS_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "확률의 뜻과 성질",
+    "M2-134",
+    "세 가족이 고른 연속한 여행 날짜가 겹칠 확률",
+    TRIP_CATALOG.pick,
   ),
 ];

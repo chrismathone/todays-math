@@ -4,6 +4,7 @@ import {
   GAP2_MID_TWO_B,
   PICK_CATALOG,
   HEIGHTS_CATALOG,
+  TRIP_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -14,7 +15,11 @@ import {
 } from "../../../scripts/import/load-engine-problems";
 import { describeGapPages, type GapProblem } from "../helpers/gapPage";
 
-const catalogs = { "M2-132": PICK_CATALOG, "M2-133": HEIGHTS_CATALOG };
+const catalogs = {
+  "M2-132": PICK_CATALOG,
+  "M2-133": HEIGHTS_CATALOG,
+  "M2-134": TRIP_CATALOG,
+};
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
   "중2-2 보강",
@@ -54,6 +59,66 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+type Scenario = {
+  content: string;
+  answer: string;
+  distractors?: readonly string[];
+};
+function numericValue(tex: string) {
+  const [x, y = 1] = (tex.match(/\d+/g) ?? []).map(Number);
+  return x / y;
+}
+function countDays(c: string) {
+  const [, n, a, b, d] = numbers(c);
+  let all = 0,
+    hits = 0;
+  for (let i = 0; i <= n - a; i++)
+    for (let j = 0; j <= n - b; j++)
+      for (let k = 0; k <= n - d; k++) {
+        let common = 0,
+          overlap = false;
+        for (let day = 0; day < n; day++) {
+          const count =
+            +(i <= day && day < i + a) +
+            +(j <= day && day < j + b) +
+            +(k <= day && day < k + d);
+          if (count === 3) common++;
+          if (count > 1) overlap = true;
+        }
+        const yes = c.includes("어느 두 가족")
+          ? !overlap
+          : c.includes("서로 다르면서")
+            ? i !== j && common > 0
+            : c.includes("딱 하루")
+              ? common === 1
+              : common > 0;
+        all++;
+        if (yes) hits++;
+      }
+  return hits / all;
+}
+function verifyProbability(p: Scenario, expected: number) {
+  expect(numericValue(p.answer), p.content).toBeCloseTo(expected, 10);
+  for (const alt of p.distractors ?? []) {
+    const value = numericValue(alt);
+    expect(value).not.toBeCloseTo(expected, 10);
+    expect(value > 0 && value < 1).toBe(true);
+  }
+}
+it("모든 시작일 조합을 날짜별로 살피고 허용 기간을 늘리면 답이 바뀐다", () => {
+  for (const { body } of TRIP_CATALOG.built()) {
+    expect(body.content).toContain("서로 영향을 주지 않는다");
+    expect(body.content).toContain("가능성이 같");
+    const p = countDays(body.content);
+    verifyProbability(body, p);
+    const changed = body.content.replace(
+      /\$(\d+)\$일까지/,
+      (_, d) => `$${Number(d) + 1}$일까지`,
+    );
+    expect(countDays(changed)).not.toBeCloseTo(p);
   }
 });
 
