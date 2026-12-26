@@ -1847,6 +1847,78 @@
       "rpmMinor": "원의 접선",
       "rpmType": "M3-154",
       "rpmTitle": "현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-155",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-155",
+      "rpmTitle": "지름에 대한 원주각과 현에 내린 수선"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-156",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-156",
+      "rpmTitle": "반원의 두 할선과 두 호의 비 · 원 안팎의 두 각과 같은 호의 원주각"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-157",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-157",
+      "rpmTitle": "접선과 평행한 현을 이용한 교각 · 내접하는 두 원의 각과 길이"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-158",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-158",
+      "rpmTitle": "한 점을 지나는 세 원과 세 내접사각형의 대각"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-159",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-159",
+      "rpmTitle": "내접사각형의 마주 보는 두 각과 넓이로 구하는 길이"
+    },
+    {
+      "key": "gap-20261222|대푯값과 산포도|M3-174",
+      "grade": "중3",
+      "unitSection": "대푯값과 산포도",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값과 산포도",
+      "rpmType": "M3-174",
+      "rpmTitle": "표준편차를 기준으로 한 산포도 비교와 두 반의 전체 분산"
+    },
+    {
+      "key": "gap-20261222|상자그림|M3-175",
+      "grade": "중3",
+      "unitSection": "상자그림",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "상자그림",
+      "rpmType": "M3-175",
+      "rpmTitle": "중앙값과 제3사분위수로 두 수 찾기와 도수분포표에 맞는 상자그림 고르기"
+    },
+    {
+      "key": "gap-20261222|산점도와 상관관계|M3-176",
+      "grade": "중3",
+      "unitSection": "산점도와 상관관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "산점도와 상관관계",
+      "rpmType": "M3-176",
+      "rpmTitle": "산점도에서 두 과목의 합계와 점수 차, 평균을 이용한 자료 해석"
     }
   ]
 }
