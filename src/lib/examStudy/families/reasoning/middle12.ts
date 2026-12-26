@@ -9,6 +9,7 @@ export { m2MediumFamilies } from "./m2Medium";
 export { m2PlaneFamilies } from "./m2Plane";
 export { m2Gap4Families } from "./gap4";
 export { m2Gap4cFamilies } from "./gap4c";
+export { m2Gap4eFamilies } from "./gap4e";
 export { m2LowerGraphSystem } from "./m2LowerGraphSystem";
 export { m2LowerParallelogramProperties } from "./m2LowerParallelogramProperties";
 export { m2DepthFamilies } from "./m2Depth";

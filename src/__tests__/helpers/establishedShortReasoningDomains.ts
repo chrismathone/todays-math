@@ -108,6 +108,13 @@ export const establishedShortReasoningDomains = new Map<string, number>([
   ["reasoning-m2-lower-system-midpoint-witnesses", 8],
   ["reasoning-m2-lower-system-missing-denominator", 8],
   ["reasoning-m2-lower-system-shuffled-coordinates", 8],
+  // 중2 2학기 서술형은 증명 또는 판단이 다른 두 문항씩만 싣는다.
+  ["reasoning-m2-gap4-incenter-mirror", 2],
+  ["reasoning-m2-gap4-rhombus-right", 2],
+  ["reasoning-m2-gap4-rhombus-sides", 2],
+  ["reasoning-m2-gap4-one-neighbor-pair", 2],
+  ["reasoning-m2-gap4-solid-midpoints", 2],
+  ["reasoning-m2-gap4-distance-sum", 2],
   // gap4d — 중3-2 서술형 여섯 갈래, 갈래마다 두 문항(2026-12-26 등록)
   ["reasoning-m3-gap4-alternating-chords", 2],
   ["reasoning-m3-gap4-chord-altitude", 2],

@@ -86,6 +86,7 @@ import { gap4Targets } from "./gap4/targets";
 import { gap4bTargets } from "./gap4b/targets";
 import { gap4cTargets } from "./gap4c/targets";
 import { gap4dTargets } from "./gap4d/targets";
+import { gap4eTargets } from "./gap4e/targets";
 import { g5Reinforce20261221Chapter11Targets } from "./g5Reinforce20261221Chapter11/targets";
 import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
 import { g5Reinforce20261221Chapter12Targets } from "./g5Reinforce20261221Chapter12/targets";
@@ -1369,6 +1370,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...gap4bTargets,
     ...gap4cTargets,
     ...gap4dTargets,
+    ...gap4eTargets,
     ...g5Reinforce20261221Chapter11Targets,
     ...g6Reinforce20261221Chapter11Targets,
     ...g5Reinforce20261221Chapter12Targets,
