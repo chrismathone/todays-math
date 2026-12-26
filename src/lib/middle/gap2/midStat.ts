@@ -744,7 +744,7 @@ function dots({ id, points }: { id: number; points: Point[] }): Built {
     yMin: 0,
     yMax: 10,
     yStep: 1,
-    xLabel: "수학(점)",
+    xLabel: "수학",
     yLabel: "과학(점)",
   };
   const n = points.length;

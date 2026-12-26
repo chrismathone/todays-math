@@ -322,7 +322,7 @@ function scatter(p: GapProblem) {
     yStep: number;
   };
   expect([xLabel, yLabel, xMax, yMax, xStep, yStep]).toEqual([
-    "수학(점)",
+    "수학",
     "과학(점)",
     10,
     10,
