@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { orderDiff } from "./orderDiff";
+import { pieceCoefficient } from "./pieceCoefficient";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20304",
-  specs: [orderDiff],
+  specs: [orderDiff, pieceCoefficient],
 };
