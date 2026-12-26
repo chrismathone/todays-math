@@ -29,13 +29,14 @@ export const zeroTriple = spec<A>({
   prompt: prompts,
   args: [],
   more: {
-    domain: "영이 아닌 세 실수의 합은 영이며 근거가 되는 정수 세 쌍이 있다.",
+    domain:
+      "영이 아닌 세 실수의 합은 영이며 주어진 제곱의 합을 만족하는 실수의 순서쌍을 실제로 만든다.",
     when: "분모 부호나 교차항 계수, 세제곱의 합을 영으로 두는 값을 대조한다.",
     branch: branches.join(" / "),
     load: "세 분수의 정리와 곱셈 공식",
     each: (): A[] => [
       [0, 0],
-      [1, 38],
+      [1, 10],
     ],
     test: (i, k) => (i && (k % 2 || k < 10) ? "조건" : ""),
     same: (i, k) => ["영합:" + i + ":" + k],
@@ -74,10 +75,28 @@ export const zeroTriple = spec<A>({
     for (let a = -8; a <= 8; a++)
       for (let b = -8; b <= 8; b++) {
         const c = -a - b;
-        if (!a || !b || !c || (i && a * a + b * b + c * c !== k)) continue;
+        if (!a || !b || !c) continue;
+        const scale = i ? Math.sqrt(k! / (a * a + b * b + c * c)) : 1;
+        const u = a * scale,
+          v = b * scale,
+          w = c * scale;
+        need(
+          Math.abs(u + v + w) < 1e-8 &&
+            (!i || Math.abs(u * u + v * v + w * w - k!) < 1e-8),
+          "부호와 제곱의 합",
+        );
         const value = (a: number, b: number, c: number) =>
           i ? (a * b * (a + b)) / c : (a * a) / (a * a - b * b - c * c);
-        vals.push(value(a, b, c) + value(b, c, a) + value(c, a, b));
+        const z = value(u, v, w) + value(v, w, u) + value(w, u, v);
+
+        need(
+          !i ||
+            (Math.abs(u * u + v * v + w * w - z) > 1e-6 &&
+              Math.abs(-z - z) > 1e-6 &&
+              Math.abs(z * 2 - z) > 1e-6),
+          "후보 누락",
+        );
+        vals.push(z);
       }
     need(
       vals.length >= 3 &&
