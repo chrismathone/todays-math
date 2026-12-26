@@ -4,6 +4,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { tripleRange } from "./triple-range";
 import { exclusiveRange } from "./exclusive-range";
 import { restrictedOverlap } from "./restricted-overlap";
 import { crossBoundary } from "./cross-boundary";
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     crossBoundary,
     restrictedOverlap,
     exclusiveRange,
+    tripleRange,
   ],
 };
