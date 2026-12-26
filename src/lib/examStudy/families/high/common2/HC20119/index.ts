@@ -12,6 +12,7 @@ import { pointFlip } from "./pointFlip";
 import { pointOn } from "./pointOn";
 import { seqMove } from "./seqMove";
 import { twinCircles } from "./twinCircles";
+import { flipWritten } from "./flipWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20119",
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     seqMove,
     lineAndFigure,
     twinCircles,
+    flipWritten,
   ],
 };
