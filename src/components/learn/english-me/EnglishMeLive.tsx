@@ -22,39 +22,53 @@ const HREFS: EnglishMeSources["hrefs"] = {
   weekly: `${READING_STUDENT_PAGE}/weekly`,
 };
 
-function readListening(month: string): EnglishMeSources["listening"] {
-  const source = createHttpPracticeSource();
-  return async () => {
-    try {
-      const [analysis, calendar] = await Promise.all([
-        fetchStudentAnalysis(),
-        source.calendar(month).catch(() => null),
-      ]);
-      return { analysis, calendar };
-    } catch (reason) {
-      throw new Error(
-        reason instanceof PracticeSourceError
-          ? practiceErrorLine(reason)
-          : "기록을 불러오지 못했습니다.",
-        { cause: reason },
-      );
-    }
-  };
+async function record<T>(
+  read: () => Promise<T>,
+  message: (cause: unknown) => string,
+) {
+  try {
+    return await read();
+  } catch (cause) {
+    throw new Error(message(cause), { cause });
+  }
 }
 
-function readReading(): EnglishMeSources["reading"] {
-  const source = createHttpReadingSource();
-  return async () => {
-    try {
-      const [analysis, tasks, wrongLeft] = await Promise.all([
-        source.analysis(),
-        source.tasks(),
-        source.weekly().then(readingWrongLeft, () => null),
-      ]);
-      return { analysis, tasks, wrongLeft };
-    } catch (reason) {
-      throw new Error(readingErrorLine(reason), { cause: reason });
-    }
+function sourcesFor(
+  month: string,
+  practice: boolean,
+  reading: boolean,
+): EnglishMeSources {
+  const heard = practice ? createHttpPracticeSource() : null;
+  const read = reading ? createHttpReadingSource() : null;
+  const message = (cause: unknown) =>
+    cause instanceof PracticeSourceError
+      ? practiceErrorLine(cause)
+      : "기록을 불러오지 못했습니다.";
+  return {
+    listening: heard
+      ? async () => ({
+          analysis: await record(fetchStudentAnalysis, message),
+          calendar: null,
+        })
+      : null,
+    calendar: heard
+      ? () => record(() => heard.calendar(month), message)
+      : undefined,
+    reading: read
+      ? async () => ({
+          analysis: await record(() => read.analysis(), readingErrorLine),
+          tasks: [],
+          wrongLeft: null,
+        })
+      : null,
+    tasks: read
+      ? () => record(() => read.tasks(), readingErrorLine)
+      : undefined,
+    wrong: read
+      ? () =>
+          record(() => read.weekly().then(readingWrongLeft), readingErrorLine)
+      : undefined,
+    hrefs: HREFS,
   };
 }
 
@@ -72,16 +86,12 @@ export function EnglishMeLive({
   initial: MeSide;
 }) {
   const sources = useMemo(
-    () => ({
-      listening: practice ? readListening(month) : null,
-      reading: reading ? readReading() : null,
-    }),
+    () => sourcesFor(month, practice, reading),
     [month, practice, reading],
   );
   return (
     <EnglishMe
       {...sources}
-      hrefs={HREFS}
       initial={initial}
       onSide={(side) =>
         window.history.replaceState(

@@ -27,6 +27,7 @@ import {
 import type { DocumentWorkflow } from "@/contracts/workspaceWorkflow.contract";
 import { workspaceLibraryLabel } from "@/contracts/accountAccess.contract";
 import ConfirmDialog from "./ConfirmDialog";
+import { readFailure } from "../readFailure";
 import { PrivateCloudClient, cloudError } from "./privateCloudClient";
 import WorkspacePageHeader from "./WorkspacePageHeader";
 import { formatDraftDate } from "./WorkroomHome";
@@ -168,6 +169,7 @@ export type LibraryExtraRow = {
 export type LibraryExtraSource = {
   kind: { id: string; label: string };
   rows: readonly LibraryExtraRow[];
+  unauthorized?: boolean;
   loading: boolean;
   error?: string;
   onRefresh: () => void;
@@ -314,6 +316,7 @@ function PrivateLibraryContent({
   const [arithmeticWritable, setArithmeticWritable] = useState(true);
   const [loading, setLoading] = useState(Boolean(storageScope));
   const [error, setError] = useState("");
+  const [loginRequired, setLoginRequired] = useState(false);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<LibraryKindFilter>("all");
   const [group, setGroup] = useState("");
@@ -360,15 +363,24 @@ function PrivateLibraryContent({
   const [publications, setPublications] = useState<ExamPublicationList | null>(
     null,
   );
+  const publicationRequest = useRef(0);
+  const invalidatePublications = useCallback(
+    () => ++publicationRequest.current,
+    [],
+  );
   const refreshPublications = useCallback(async () => {
+    const version = invalidatePublications();
     // 반에 내기는 수학 시험지만(월말평가) — 영어 자료에는 없다
     if (!canExport || english) return;
     try {
-      setPublications(await loadExamPublications());
-    } catch {
+      const result = await loadExamPublications();
+      if (version === publicationRequest.current) setPublications(result);
+    } catch (cause) {
+      if (version !== publicationRequest.current) return;
+      if (readFailure(cause) === "login") setLoginRequired(true);
       setPublications(null);
     }
-  }, [canExport, english]);
+  }, [canExport, english, invalidatePublications]);
   const requestId = useRef(0);
   /** 지금 읽고 있는 번호 — 창에 돌아올 때 겹쳐 읽지 않게 한다. */
   const reading = useRef(0);
@@ -392,7 +404,10 @@ function PrivateLibraryContent({
         setArithmeticWritable(next.arithmeticWriteEnabled);
         setError("");
       } catch (cause) {
-        if (request === requestId.current) setError(cloudError(cause));
+        if (request !== requestId.current) return;
+        if (readFailure(cause) === "login") setLoginRequired(true);
+        if (readFailure(cause) === "refused") setItems([]);
+        setError(cloudError(cause));
       } finally {
         if (reading.current === request) reading.current = 0;
         if (request === requestId.current) setLoading(false);
@@ -409,7 +424,8 @@ function PrivateLibraryContent({
     };
     // 읽는 중에 다시 부르면 먼저 간 읽기를 버리게 되어, 느린 때일수록 첫 목록이 더 늦는다.
     const focused = () => {
-      if (reading.current === requestId.current) return;
+      if (reading.current !== 0 && reading.current === requestId.current)
+        return;
       void refresh(true);
       void refreshPublications();
     };
@@ -417,13 +433,21 @@ function PrivateLibraryContent({
     window.addEventListener("focus", focused);
     return () => {
       invalidateReads();
+      invalidatePublications();
       window.removeEventListener("private-library-change", changed);
       window.removeEventListener("focus", focused);
     };
-  }, [refresh, refreshPublications, storageScope, invalidateReads]);
+  }, [
+    refresh,
+    refreshPublications,
+    storageScope,
+    invalidateReads,
+    invalidatePublications,
+  ]);
   /** 줄을 지우거나 고쳤다 — 그 전에 떠난 읽기는 버린다. 읽는 중이었으면 다시 읽어 «불러오는 중»을 끝맺는다. */
   const rowsChanged = () => {
-    const pending = reading.current === requestId.current;
+    const pending =
+      reading.current !== 0 && reading.current === requestId.current;
     invalidateReads();
     if (pending) void refresh(true);
   };
@@ -689,6 +713,18 @@ function PrivateLibraryContent({
   };
   // 영어 «내 시험지»는 영어 패널(`<main>`) 안에 선다 — 겹친 main 을 피해 section 으로(모양 · 머리는 수학과 같다)
   const Frame = english ? "section" : "main";
+  if (loginRequired || extras.some((extra) => extra.unauthorized)) {
+    return (
+      <Frame className={s.library}>
+        <div role="alert" className={s.error}>
+          로그인 확인이 필요합니다.{" "}
+          <button type="button" onClick={() => window.location.reload()}>
+            새로고침
+          </button>
+        </div>
+      </Frame>
+    );
+  }
   return (
     <Frame
       className={s.library}

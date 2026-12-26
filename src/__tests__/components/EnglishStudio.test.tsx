@@ -71,6 +71,48 @@ afterEach(() => {
 });
 
 describe("[EnglishStudio] 오늘의 작업", () => {
+  it("시험 목록은 성공해도 자료가 401이면 학교와 시험을 전부 내린다", async () => {
+    server.use(
+      http.get(
+        "/api/english/exams/" + ENGLISH_EXAM_A_ID + "/materials",
+        () =>
+          HttpResponse.json(
+            { error: { message: "로그인 확인", code: "UNAUTHORIZED" } },
+            { status: 401 },
+          ),
+        { once: true },
+      ),
+    );
+    render(<Harness log={makeLog()} />);
+    await screen.findByRole("alert");
+    expect(screen.queryByText(ENGLISH_MOCK_EXAMS[0]!.school)).toBeNull();
+    expect(screen.queryByRole("region", { name: "대비 문제 세트" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /다시 시도/ }));
+    expect(
+      await screen.findByRole("region", { name: "대비 문제 세트" }),
+    ).toBeVisible();
+  });
+  it("세트 주소에서 시험 목록만 실패해도 내 시험지 새로고침 뒤 편집기를 연다", async () => {
+    server.use(
+      http.get(
+        "/api/english/exams",
+        () =>
+          HttpResponse.json(
+            { error: { message: "목록 장애", code: "INTERNAL_ERROR" } },
+            { status: 503 },
+          ),
+        { once: true },
+      ),
+    );
+    const log = makeLog();
+    render(<Harness log={log} openSetId={ENGLISH_SET_DRAFT_ID} />);
+    await waitFor(() => expect(log.setOpened).toHaveBeenCalledOnce());
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: /새로고침/ }));
+    expect(
+      await screen.findByRole("textbox", { name: "세트 이름" }),
+    ).toBeVisible();
+  });
   it("픽스처 세트 둘은 검증기를 지난다 (표본이 규칙 밖이면 화면 시험이 헛돈다)", () => {
     for (const set of ENGLISH_MOCK_SETS)
       expect(

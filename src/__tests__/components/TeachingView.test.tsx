@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,6 +105,29 @@ async function enterCredentials(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("embedded teaching authentication", () => {
+  it("수업 진행 주소를 서버에서 그린 뒤에도 반은 한 번만 읽는다", async () => {
+    authenticated = true;
+    window.history.replaceState(
+      null,
+      "",
+      "/classes/manage?teachingTab=lessons",
+    );
+    server.use(
+      http.get("/api/studio/teaching", () =>
+        HttpResponse.json({ data: { user: account, units } }),
+      ),
+    );
+    const holder = document.createElement("div");
+    document.body.appendChild(holder);
+    holder.innerHTML = renderToString(<TeachingView />);
+    render(<TeachingView />, { hydrate: true, container: holder });
+    await screen.findByRole("article", { name: MOCK_CLASS_A.name });
+    expect(screen.getByRole("tab", { name: "수업 진행" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(classReads).toBe(1);
+  });
   it("keeps a direct lessons entry on the lightweight teaching response", async () => {
     authenticated = true;
     const unitsRead = vi.fn();

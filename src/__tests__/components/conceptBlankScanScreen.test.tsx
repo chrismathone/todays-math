@@ -503,6 +503,7 @@ describe("scan confirmation and evidence UI", () => {
         ...view,
         state: "graded" as const,
         assignmentId: OTHER,
+        student: { ...view.student, name: "강하린", className: "솔빛반" },
         photos: [],
         readings: [],
       };
@@ -534,6 +535,8 @@ describe("scan confirmation and evidence UI", () => {
         await act(() => vi.advanceTimersByTimeAsync(2500));
         expect(app.get).toHaveBeenCalledTimes(3);
         if (failures === 2) {
+          expect(screen.queryByText(/강하린 · 솔빛반/)).toBeNull();
+          expect(screen.getByRole("alert")).toHaveTextContent("로그인");
           await act(() => vi.advanceTimersByTimeAsync(10000));
           expect(app.get).toHaveBeenCalledTimes(3);
           await act(async () => {

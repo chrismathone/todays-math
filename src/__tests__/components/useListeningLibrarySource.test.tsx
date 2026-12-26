@@ -7,7 +7,36 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useListeningLibrarySource } from "@/components/english/listening/useListeningLibrarySource";
 
+import { useTestLibrarySource } from "@/components/unified/useTestLibrarySource";
 afterEach(() => vi.unstubAllGlobals());
+for (const hook of [useListeningLibrarySource, useTestLibrarySource]) {
+  it(
+    hook.name + " 첫 응답을 기다리다가 지점을 바꿔도 새 목록을 읽는다",
+    async () => {
+      const read = vi
+        .fn()
+        .mockImplementationOnce(() => new Promise(() => {}))
+        .mockResolvedValueOnce(
+          Response.json({
+            data:
+              hook === useListeningLibrarySource ? [] : { items: [], total: 0 },
+          }),
+        );
+      vi.stubGlobal("fetch", read);
+      const { result, rerender } = renderHook(
+        (scope: string) => hook({ scope, active: true, onOpen: vi.fn() }),
+        { initialProps: "A" },
+      );
+      expect(read).toHaveBeenCalledTimes(1);
+      rerender("B");
+      await act(async () => {});
+      expect(read.mock.calls[0][1].signal.aborted).toBe(true);
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(result.current?.loading).toBe(false);
+      expect(result.current?.error).toBeUndefined();
+    },
+  );
+}
 
 const summary = {
   id: "ls-1",

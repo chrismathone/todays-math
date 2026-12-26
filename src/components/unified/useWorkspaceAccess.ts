@@ -58,11 +58,11 @@ export function useWorkspaceAccess(
         kind: "login" | "permanent" = "permanent",
       ) => {
         denied = kind;
-        const user = JSON.parse(source)[0] as WorkspaceIdentity;
         setSnapshot({
           source,
           user: {
-            ...user,
+            name: "",
+            email: "",
             isAdmin: false,
             isSuperAdmin: false,
             canManageClasses: false,

@@ -179,7 +179,30 @@ const HEADERS: Record<
   },
 };
 
-export default function EnglishStudio({
+export default function EnglishStudio(props: EnglishStudioProps) {
+  const [locked, setLocked] = useState(false);
+  const hide = useCallback(() => setLocked(true), []);
+  if (locked)
+    return (
+      <div className={s.studio}>
+        <div role="alert" className={s.loadError}>
+          <Icon name="warning" size={18} />
+          <span>로그인 확인이 필요합니다.</span>
+          <button
+            type="button"
+            className={w.outlineButton}
+            onClick={() => setLocked(false)}
+          >
+            다시 시도
+          </button>
+        </div>
+      </div>
+    );
+  return <EnglishStudioBody {...props} onLoginRequired={hide} />;
+}
+
+function EnglishStudioBody({
+  onLoginRequired,
   view,
   active = true,
   libraryLabel = "내 시험지",
@@ -203,7 +226,7 @@ export default function EnglishStudio({
   forgottenSheet,
   newSheetRequest,
   onSheetOpened,
-}: EnglishStudioProps) {
+}: EnglishStudioProps & { onLoginRequired: () => void }) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
   const canListening = menus.includes("english-listening");
   const [makerKind, setMakerKind] = useState<MakerKind>("passage");
@@ -237,8 +260,18 @@ export default function EnglishStudio({
   }, [editor?.id]);
   const [bankVersion, setBankVersion] = useState(0);
   const [readyBankSeed, setReadyBankSeed] = useState<EnglishBankMakerSeed>();
+  // 목록·열어 둔 편집기·학교 자료는 모두 같은 로그인에 속한다.
+  const expires = useCallback(
+    (reason: unknown) => {
+      if (statusOf(reason) !== 401) return false;
+      onLoginRequired();
+      return true;
+    },
+    [onLoginRequired],
+  );
   const examsVersion = useRef(0);
-  const inflight = useRef(new Set<string>());
+  // 저장 직후 갱신은 이전 GET을 대체한다. 취소를 무시한 응답도 쓰지 않는다.
+  const inflight = useRef(new Map<string, AbortController>());
   // 셸이 주는 콜백은 렌더마다 바뀔 수 있다 — 딥링크 효과가 그것 때문에 다시 돌지 않게 최신 것을 ref 로 본다.
   const callbacks = useRef({
     onNotice,
@@ -266,6 +299,7 @@ export default function EnglishStudio({
       if (version === examsVersion.current)
         setExams({ status: "ready", data: body.data });
     } catch (error) {
+      if (version === examsVersion.current && expires(error)) return;
       // 이미 보이는 목록(등록 직후 등)은 지우지 않는다 — 오류는 목록이 없을 때만 보인다
       if (version === examsVersion.current)
         setExams((previous) =>
@@ -274,7 +308,7 @@ export default function EnglishStudio({
             : { status: "error", message: messageOf(error) },
         );
     }
-  }, []);
+  }, [expires]);
   // 자료함에서 바로 들어오면 아래 대상 확인이 같은 목록을 최신 값으로 읽는다.
   const needExamList = exams.status === "loading" && !(bankSeed && canMake);
   useEffect(() => {
@@ -290,9 +324,9 @@ export default function EnglishStudio({
     void requestEnglish("/api/english/exams", { signal: controller.signal })
       .then((value) => {
         const body = englishExamListResponseSchema.parse(value);
-        if (controller.signal.aborted) return;
-        if (version === examsVersion.current)
-          setExams({ status: "ready", data: body.data });
+        if (controller.signal.aborted || version !== examsVersion.current)
+          return;
+        setExams({ status: "ready", data: body.data });
         if (
           bankSeed.examId &&
           !body.data.some((item) => item.id === bankSeed.examId)
@@ -305,20 +339,20 @@ export default function EnglishStudio({
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
-        if (version === examsVersion.current)
-          setExams((previous) =>
-            previous.status === "ready"
-              ? previous
-              : {
-                  status: "error",
-                  message: messageOf(error),
-                },
-          );
+        if (version !== examsVersion.current || expires(error)) return;
+        setExams((previous) =>
+          previous.status === "ready"
+            ? previous
+            : {
+                status: "error",
+                message: messageOf(error),
+              },
+        );
         callbacks.current.onNotice(messageOf(error), "alert");
         callbacks.current.onBankSeedHandled?.(bankSeed.requestId);
       });
     return () => controller.abort();
-  }, [bankSeed, canMake]);
+  }, [bankSeed, canMake, expires]);
 
   const examList = exams.status === "ready" ? exams.data : [];
   const exam =
@@ -328,7 +362,7 @@ export default function EnglishStudio({
   const examId = exam?.id ?? null;
   /** 열어 둔 세트의 시험 */
   const editorExam =
-    (editor && examList.find((item) => item.id === editor.examId)) || exam;
+    editor && examList.find((item) => item.id === editor.examId);
 
   const selectExam = useCallback((id: string | null) => {
     setRequestedExamId(id);
@@ -367,48 +401,73 @@ export default function EnglishStudio({
     [selectExam],
   );
 
-  const loadMaterials = useCallback(async (id: string) => {
-    const key = `materials:${id}`;
-    if (inflight.current.has(key)) return;
-    inflight.current.add(key);
-    try {
-      const body = englishMaterialListResponseSchema.parse(
-        await requestEnglish(`/api/english/exams/${id}/materials`),
-      );
-      setMaterials((current) => ({
-        ...current,
-        [id]: { status: "ready", data: body.data },
-      }));
-    } catch (error) {
-      setMaterials((current) => ({
-        ...current,
-        [id]: { status: "error", message: messageOf(error) },
-      }));
-    } finally {
-      inflight.current.delete(key);
-    }
+  useEffect(() => {
+    const running = inflight.current;
+    return () => {
+      for (const controller of running.values()) controller.abort();
+      running.clear();
+    };
   }, []);
-  const loadSets = useCallback(async (id: string) => {
-    const key = `sets:${id}`;
-    if (inflight.current.has(key)) return;
-    inflight.current.add(key);
-    try {
-      const body = englishSetListResponseSchema.parse(
-        await requestEnglish(`/api/english/exams/${id}/sets`),
-      );
-      setSets((current) => ({
-        ...current,
-        [id]: { status: "ready", data: body.data },
-      }));
-    } catch (error) {
-      setSets((current) => ({
-        ...current,
-        [id]: { status: "error", message: messageOf(error) },
-      }));
-    } finally {
-      inflight.current.delete(key);
-    }
-  }, []);
+  const loadMaterials = useCallback(
+    async (id: string) => {
+      const key = `materials:${id}`;
+      inflight.current.get(key)?.abort();
+      const controller = new AbortController();
+      inflight.current.set(key, controller);
+      try {
+        const body = englishMaterialListResponseSchema.parse(
+          await requestEnglish(`/api/english/exams/${id}/materials`, {
+            signal: controller.signal,
+          }),
+        );
+        if (controller.signal.aborted) return;
+        setMaterials((current) => ({
+          ...current,
+          [id]: { status: "ready", data: body.data },
+        }));
+      } catch (error) {
+        if (controller.signal.aborted || expires(error)) return;
+        setMaterials((current) => ({
+          ...current,
+          [id]: { status: "error", message: messageOf(error) },
+        }));
+      } finally {
+        if (inflight.current.get(key) === controller)
+          inflight.current.delete(key);
+      }
+    },
+    [expires],
+  );
+  const loadSets = useCallback(
+    async (id: string) => {
+      const key = `sets:${id}`;
+      inflight.current.get(key)?.abort();
+      const controller = new AbortController();
+      inflight.current.set(key, controller);
+      try {
+        const body = englishSetListResponseSchema.parse(
+          await requestEnglish(`/api/english/exams/${id}/sets`, {
+            signal: controller.signal,
+          }),
+        );
+        if (controller.signal.aborted) return;
+        setSets((current) => ({
+          ...current,
+          [id]: { status: "ready", data: body.data },
+        }));
+      } catch (error) {
+        if (controller.signal.aborted || expires(error)) return;
+        setSets((current) => ({
+          ...current,
+          [id]: { status: "error", message: messageOf(error) },
+        }));
+      } finally {
+        if (inflight.current.get(key) === controller)
+          inflight.current.delete(key);
+      }
+    },
+    [expires],
+  );
   // 고른 시험의 자료·세트는 처음 필요할 때 한 번 읽는다(항목이 없으면 «읽는 중»으로 본다).
   const materialsLoad = examId ? materials[examId] : undefined;
   const setsLoad = examId ? sets[examId] : undefined;
@@ -418,8 +477,14 @@ export default function EnglishStudio({
     (active && view === "english-maker" && kind === "passage" && canMake);
   useEffect(() => {
     if (!examId) return;
-    if (needsMaterials && !materialsLoad) void loadMaterials(examId);
-    if (schoolVisible && !setsLoad) void loadSets(examId);
+    if (
+      needsMaterials &&
+      !materialsLoad &&
+      !inflight.current.has(`materials:${examId}`)
+    )
+      void loadMaterials(examId);
+    if (schoolVisible && !setsLoad && !inflight.current.has(`sets:${examId}`))
+      void loadSets(examId);
   }, [
     examId,
     materialsLoad,
@@ -450,7 +515,9 @@ export default function EnglishStudio({
   const libraryVisible = active && view === "english-library" && canLibrary;
   useEffect(() => {
     if (!libraryVisible || exams.status !== "ready") return;
-    for (const item of exams.data) if (!sets[item.id]) void loadSets(item.id);
+    for (const item of exams.data)
+      if (!sets[item.id] && !inflight.current.has(`sets:${item.id}`))
+        void loadSets(item.id);
   }, [libraryVisible, exams, sets, loadSets]);
 
   // 딥링크 — 세트를 읽어 그 시험으로 맞추고 편집 화면을 연다. 없으면 알림 줄. 어느 쪽이든 URL 의 set 을 지운다.
@@ -471,7 +538,7 @@ export default function EnglishStudio({
           set: body.data,
         });
       } catch (error) {
-        if (cancelled) return;
+        if (cancelled || expires(error)) return;
         callbacks.current.onNotice(
           statusOf(error) === 404
             ? "문제 세트를 찾을 수 없습니다."
@@ -485,7 +552,7 @@ export default function EnglishStudio({
     return () => {
       cancelled = true;
     };
-  }, [linkedId, linkedVersion, requestEditor, canLibrary]);
+  }, [linkedId, linkedVersion, requestEditor, canLibrary, expires]);
 
   const openSet = useCallback(
     (id: string) => {
@@ -495,18 +562,23 @@ export default function EnglishStudio({
     [requestEditor, canLibrary, examId],
   );
 
-  const addMaterial = useCallback((material: EnglishMaterial) => {
-    setMaterials((current) => {
-      const list = current[material.examId];
-      return {
-        ...current,
-        [material.examId]: {
-          status: "ready",
-          data: [material, ...(list?.status === "ready" ? list.data : [])],
-        },
-      };
-    });
-  }, []);
+  const addMaterial = useCallback(
+    (material: EnglishMaterial) => {
+      if (inflight.current.has(`materials:${material.examId}`))
+        refreshMaterials(material.examId);
+      setMaterials((current) => {
+        const list = current[material.examId];
+        return {
+          ...current,
+          [material.examId]: {
+            status: "ready",
+            data: [material, ...(list?.status === "ready" ? list.data : [])],
+          },
+        };
+      });
+    },
+    [refreshMaterials],
+  );
 
   const patchExam = useCallback((next: EnglishExam) => {
     setExams((current) =>
@@ -640,8 +712,9 @@ export default function EnglishStudio({
   );
 
   // 시험 목록이 와도 같은 자리에 둔다. 계정 목록을 다시 읽거나 입력한 검색어를 잃지 않는다.
+  // 주소로 들어온 세트와 시험 목록은 따로 도착한다. 시험을 확인할 때까지 목록의 새로고침을 살려 둔다.
   const libraryPanel = canLibrary && (
-    <PersistentView active={view === "english-library" && !editor}>
+    <PersistentView active={view === "english-library" && !editorExam}>
       {library}
     </PersistentView>
   );
@@ -651,6 +724,7 @@ export default function EnglishStudio({
       {canListening ? <MakerKinds kind={kind} onChange={setMakerKind} /> : null}
     </>
   );
+
   if (view !== "english-library" && exams.status === "loading")
     return (
       <div className={s.studio}>
@@ -874,6 +948,8 @@ export default function EnglishStudio({
                         ? { ...current, set: saved }
                         : current,
                     );
+                    if (inflight.current.has(`sets:${saved.examId}`))
+                      refreshSets(saved.examId);
                     setSets((current) => {
                       const list = current[saved.examId];
                       if (!list || list.status !== "ready") return current;
@@ -898,6 +974,8 @@ export default function EnglishStudio({
                   }}
                   onDeleted={(id) => {
                     setBankVersion((version) => version + 1);
+                    if (inflight.current.has(`sets:${editor.examId}`))
+                      refreshSets(editor.examId);
                     setSets((current) => {
                       const list = current[editor.examId];
                       if (!list || list.status !== "ready") return current;
@@ -931,6 +1009,8 @@ export default function EnglishStudio({
                     onNotice("자료를 더했습니다.");
                   }}
                   onMaterialRemoved={(id) => {
+                    if (inflight.current.has(`materials:${exam.id}`))
+                      refreshMaterials(exam.id);
                     setMaterials((current) => {
                       const list = current[exam.id];
                       if (!list || list.status !== "ready") return current;

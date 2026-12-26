@@ -24,6 +24,7 @@ import { ScanCamera, type ScanShotResult } from "./ScanCamera";
 import { scanCameraAvailable, type ScanCameraOpener } from "./cameraFeed";
 import { ScanWrittenName } from "./ScanWrittenName";
 import { ScanRequestError, scanSource, type ScanSource } from "./api";
+import { readFailure } from "../../readFailure";
 import { pollRead } from "../../pollRead";
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import { SCAN_STATE_NAMES, scanIsPublished } from "./view";
@@ -67,6 +68,7 @@ export default function ScanApp({
   const [page, setPage] = useState(destination.page);
   const [picker, setPicker] = useState(false);
   const [error, setError] = useState("");
+  const [loginRequired, setLoginRequired] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ label: string; at: number }>();
@@ -250,11 +252,16 @@ export default function ScanApp({
       async () => {
         const next = await readSubmission(pollingId, controller.signal);
         if (controller.signal.aborted) return false;
+        setLoginRequired(false);
         acceptView(next);
         return next.job?.kind === pollingKind;
       },
       () => 2500,
       (cause) => {
+        if (readFailure(cause) === "login") {
+          setLoginRequired(true);
+          return;
+        }
         setError(
           cause instanceof Error
             ? cause.message
@@ -571,6 +578,14 @@ export default function ScanApp({
       ? "읽은 답 확인"
       : "답안 촬영";
   const jobStarted = view?.job ? Date.parse(view.job.startedAt) : undefined;
+  if (loginRequired)
+    return (
+      <main className={s.app}>
+        <p className={s.error} role="alert">
+          로그인 확인이 필요합니다.
+        </p>
+      </main>
+    );
   return (
     <main className={s.app}>
       {cameraOpen && issue?.capture?.length ? (

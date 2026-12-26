@@ -56,7 +56,10 @@ const TESTS: TestLibraryItem[] = [
   }),
 ];
 
-async function seed(tests: TestLibraryItem[] | "fail", total?: number) {
+async function seed(
+  tests: TestLibraryItem[] | "fail" | "login",
+  total?: number,
+) {
   const server = privateServer();
   const client = new PrivateCloudClient("owner-a", server.transport);
   await client.save(
@@ -72,11 +75,13 @@ async function seed(tests: TestLibraryItem[] | "fail", total?: number) {
     if (path.startsWith("/api/tests/library")) {
       calls.push(path);
       return Promise.resolve(
-        tests === "fail"
-          ? Response.json({ error: { message: "x" } }, { status: 500 })
-          : Response.json({
-              data: { items: tests, total: total ?? tests.length },
-            }),
+        tests === "login"
+          ? Response.json({}, { status: 401 })
+          : tests === "fail"
+            ? Response.json({ error: { message: "x" } }, { status: 500 })
+            : Response.json({
+                data: { items: tests, total: total ?? tests.length },
+              }),
       );
     }
     return server.transport(input, init);
@@ -223,6 +228,17 @@ describe("수학 «내 시험지» — 오늘의 테스트", () => {
     ).toBeVisible();
   });
 
+  it("시험 목록이 401이면 같은 화면에서 이미 열린 계정 시험지도 내린다", async () => {
+    await seed("login");
+    render(<Library onOpen={vi.fn()} />);
+    await screen.findByRole("alert");
+    await act(async () => {});
+    expect(
+      screen.queryByRole("button", { name: "수학 시험지 열기" }),
+    ).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+    expect(screen.getByRole("button", { name: /새로고침/ })).toBeVisible();
+  });
   it("최근 개수만 실렸으면 한 줄로 알린다 · 못 읽으면 까닭을 알리고 계정 자료는 남는다", async () => {
     await seed(TESTS, 500);
     const view = render(<Library onOpen={vi.fn()} />);

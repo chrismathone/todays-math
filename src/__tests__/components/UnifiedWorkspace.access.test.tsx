@@ -1746,6 +1746,10 @@ describe("per-account workspace menu access", () => {
     );
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
     expect(nav().queryAllByRole("button")).toHaveLength(0);
+    const profile = screen.queryByLabelText("내정보 메뉴");
+    if (profile) fireEvent.click(profile);
+    expect(screen.queryByText(user.email)).toBeNull();
+    expect(screen.queryByText(user.name)).toBeNull();
     const reads = () =>
       fetchMock.mock.calls.filter(
         ([url]) => String(url) === "/api/account/access",
@@ -1793,8 +1797,10 @@ describe("per-account workspace menu access", () => {
         expect(mocks.replace).toHaveBeenCalledWith(destination),
       );
       expect(nav().queryAllByRole("button")).toHaveLength(0);
-      fireEvent.click(screen.getByLabelText("내정보 메뉴"));
-      expect(screen.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      const profile = screen.queryByLabelText("내정보 메뉴");
+      if (profile) fireEvent.click(profile);
+      expect(screen.queryByText(user.email)).toBeNull();
+      expect(screen.queryByText(user.name)).toBeNull();
       const reads = fetchMock.mock.calls.filter(
         ([url]) => String(url) === "/api/account/access",
       ).length;

@@ -89,6 +89,46 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     expect(screen.getByText(ASSIGNMENT.title)).toBeVisible();
   });
 
+  it("503이어도 배정에서 빠진 과제는 바로 내리고 보던 숙제에는 실패를 알린다", async () => {
+    const list = stub([ASSIGNMENT], today([item(1, "doing")]));
+    render(<ListeningAssignments practice />);
+    await screen.findByText(ASSIGNMENT.title);
+    list.mockImplementation(async (input: string) =>
+      String(input).includes("practice/today")
+        ? Response.json({}, { status: 503 })
+        : Response.json({ data: [] }),
+    );
+    await act(async () => fireEvent.focus(window));
+    expect(screen.queryByText(ASSIGNMENT.title)).toBeNull();
+    expect(screen.getByRole("link", { name: "이어 하기" })).toBeVisible();
+    expect(screen.getByRole("alert")).toBeVisible();
+  });
+  it("숙제 503 뒤 배정 401이 오면 보던 줄을 전부 내린다", async () => {
+    const list = stub([ASSIGNMENT], today([item(1, "todo")]));
+    render(<ListeningAssignments practice />);
+    await screen.findByText(ASSIGNMENT.title);
+    list.mockImplementation(async (input: string) => {
+      if (String(input).includes("practice/today"))
+        return Response.json(
+          { error: { code: "SERVER", message: "장애" } },
+          { status: 503 },
+        );
+      await Promise.resolve();
+      return Response.json(
+        { error: { code: "UNAUTHORIZED", message: "로그인 확인" } },
+        { status: 401 },
+      );
+    });
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(
+      screen
+        .queryAllByRole("link")
+        .filter((a) => a.getAttribute("href")?.startsWith("/learn/english")),
+    ).toHaveLength(0);
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
   it.each([0, 401, 408, 429, 503])(
     "첫 조회 %i 뒤 복귀하면 배정 목록을 되살린다",
     async (status) => {

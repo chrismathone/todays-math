@@ -80,18 +80,25 @@ export default function TeachingView({
       ? requestedTab
       : "classes";
   const [workbooksOpened, setWorkbooksOpened] = useState(tab === "workbooks");
-  const [classesOpened, setClassesOpened] = useState(tab === "classes");
-  if (tab === "classes" && !classesOpened) setClassesOpened(true);
+  // 서버와 첫 수화에서는 주소가 비어 있다. 권한 확인이 끝날 때 실제 열린 탭부터 유지한다.
+  const [classesOpened, setClassesOpened] = useState(false);
   const setTab = (next: TeachingTab) => {
     if (next === "workbooks") setWorkbooksOpened(true);
     replaceScreenQuery({ teachingTab: next });
   };
   const [access, setAccess] = useState<AccessState>({ status: "loading" });
+  if (access.status === "ready" && tab === "classes" && !classesOpened)
+    setClassesOpened(true);
   const [signingOut, setSigningOut] = useState(false);
   const [accountError, setAccountError] = useState("");
   const requestVersion = useRef(0);
   const requestController = useRef<AbortController | null>(null);
 
+  const loginRequired = useCallback(() => {
+    requestVersion.current++;
+    requestController.current?.abort();
+    setAccess({ status: "anonymous" });
+  }, []);
   const load = useCallback(async (quiet = false) => {
     const version = ++requestVersion.current;
     requestController.current?.abort();
@@ -313,6 +320,7 @@ export default function TeachingView({
                 <MainScreen
                   units={access.data.units}
                   embedded
+                  onUnauthorized={loginRequired}
                   allowedMenus={access.data.user.menus}
                   onEmpty={() => setTab("classes")}
                 />

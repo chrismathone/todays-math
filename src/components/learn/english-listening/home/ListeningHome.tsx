@@ -9,9 +9,13 @@
  * 자료는 부르는 쪽이 주는 읽기 함수 넷으로 받는다 — 운영은 서버, `/dev/listening-home` 은 지어낸 자료.
  */
 import Link from "next/link";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import { readFailure } from "../../../readFailure";
-import { useListRefresh } from "../../useReturnRefresh";
+import { useMemo, useState } from "react";
+
+import {
+  strongestFailure,
+  useRead,
+  useReturnRefresh,
+} from "../../useReturnRefresh";
 import type { ListeningStudentListItem } from "@/contracts/englishListeningStudentHttp.contract";
 import type {
   PracticeCalendarDay,
@@ -75,108 +79,68 @@ export function ListeningHome({
   /** 달력을 이 화면에 두나 — 영어 홈이 없을 때(지문 과제 스위치가 꺼짐)만 */
   withCalendar?: boolean;
 }) {
-  const [today, setToday] = useState<PracticeToday | null>(null);
-  const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
-  const [calendar, setCalendar] = useState<PracticeStudentCalendar | null>(
-    null,
+  const group = useReturnRefresh();
+  const daily = useRead(loaders.today, group);
+  const assigned = useRead(loaders.assignments, group);
+  const today = daily.data;
+  const items = assigned.data;
+  const [picked, setMonth] = useState<string | null>(null);
+  const base = today?.date.slice(0, 7);
+  const needed =
+    withCalendar || !today?.homeworks.some((h) => h.items.length > 0);
+  const month = base && needed ? (withCalendar && picked) || base : null;
+  const calendarReader = useMemo(
+    () => (month ? () => loaders.calendar(month) : null),
+    [loaders, month],
   );
-  const [month, setMonth] = useState<string | null>(null);
-  const [deniedMonth, setDeniedMonth] = useState<string | null>(null);
-  const calendarBlocked = useEffectEvent(() => deniedMonth === month);
-  const { error, setFailure, turn: reload, again } = useListRefresh();
-  const failure = useEffectEvent((reason: unknown) => {
-    if (items && readFailure(reason) === "temporary") return;
-    setItems(null);
-    setToday(null);
-    setCalendar(null);
-    setFailure({
-      reason,
-      message:
-        reason instanceof Error
-          ? reason.message
-          : "목록을 불러오지 못했습니다.",
-    });
-  });
-
-  useEffect(() => {
-    let live = true;
-    // 달력에는 오늘 날짜만 필요하다. 달력이 없는 화면도 오늘 몫이 비었으면 다음 과제 날을 보여 준다.
-    const daily = loaders.today().then((next) => {
-      if (live) {
-        const needed =
-          next &&
-          (withCalendar || !next.homeworks.some((h) => h.items.length > 0));
-        setMonth((m) => (needed ? m || next.date.slice(0, 7) : null));
-      }
-      return next;
-    });
-    void Promise.all([daily, loaders.assignments()])
-      .then(([t, a]) => {
-        if (!live) return;
-        setToday(t);
-        setItems(a);
-        setFailure(null);
-      })
-      .catch((reason: unknown) => {
-        if (live) failure(reason);
-      });
-    return () => {
-      live = false;
-    };
-  }, [loaders, reload, withCalendar, setFailure]);
-
-  useEffect(() => {
-    if (!month || error || (!reload.manual && calendarBlocked())) return;
-    let live = true;
-    void loaders
-      .calendar(month)
-      .then((c) => {
-        if (!live) return;
-        setDeniedMonth(null);
-        setCalendar(c);
-      })
-      .catch((reason: unknown) => {
-        if (!live) return;
-        const kind = readFailure(reason);
-        setDeniedMonth(kind === "refused" ? month : null);
-        setCalendar((current) =>
-          kind === "temporary" && current?.month === month ? current : null,
-        );
-      });
-    return () => {
-      live = false;
-    };
-  }, [loaders, month, reload, error]);
-
+  const monthly = useRead(calendarReader, group);
+  const calendar = monthly.data;
+  const failure = strongestFailure(daily, assigned, monthly);
+  const error = group.login
+    ? "로그인 확인이 필요합니다."
+    : failure
+      ? failure.error instanceof Error
+        ? failure.error.message
+        : "목록을 불러오지 못했습니다."
+      : "";
   const portions = useMemo(() => homeworkPortions(today), [today]);
   const todays = portions.filter((p) => !p.late);
   const late = portions.filter((p) => p.late && portionLeft(p).length > 0);
   const date = today?.date ?? calendar?.today ?? "";
+  // 서버가 알려 준 오늘이 달라지면 같은 달이어도 어제 자료의 일정과 바로가기를 쓰지 않는다.
+  const currentCalendar =
+    calendar?.today === date && calendar.month === month ? calendar : null;
   const days = useMemo(
     () =>
-      calendar ? listeningDays(calendar.days, portions, portionHref) : null,
-    [calendar, portions, portionHref],
+      currentCalendar
+        ? listeningDays(currentCalendar.days, portions, portionHref)
+        : monthly.state === "loading"
+          ? null
+          : [],
+    [currentCalendar, portions, portionHref, monthly.state],
   );
 
-  if (error)
+  const warning = error ? (
+    <div className={s.notice} role="alert">
+      <p>
+        {error}
+        {[daily, assigned, monthly].some(
+          (part) => part.state === "failed" && part.data !== null,
+        )
+          ? " 이전 자료입니다."
+          : ""}
+      </p>
+      <button type="button" className={s.button} onClick={group.again}>
+        다시 불러오기
+      </button>
+    </div>
+  ) : null;
+  if (group.login || (!items?.length && !today && error))
     return (
       <main className={s.page} data-product="english">
-        <div className={s.notice} role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            className={s.button}
-            onClick={() => {
-              setFailure(null);
-              again();
-            }}
-          >
-            다시 불러오기
-          </button>
-        </div>
+        {warning}
       </main>
     );
-
   const rest =
     late.length || items?.length ? (
       <>
@@ -236,18 +200,31 @@ export function ListeningHome({
     <main className={s.page} data-product="english">
       {/* 날짜도 다른 화면(홈 · 지문 풀이 · 오늘 수학)으로 가는 길도 윗줄에 있다(원장님 2026-12-23 · 12-24) — 제목은 읽는 기계에만 */}
       <h1 className={s.srOnly}>영어듣기 · 오늘 과제</h1>
-      {items === null ? (
+      {warning}
+      {!items && daily.state === "loading" && !error ? (
         <p role="status" className={s.notice}>
           과제를 불러오는 중입니다…
         </p>
       ) : (
         <div className={`${s.columns} ${withCalendar || rest ? "" : s.single}`}>
           <div className={s.main}>
-            <TodaySection
-              portions={todays}
-              upcoming={month ? (calendar?.upcoming ?? []) : []}
-              href={portionHref}
-            />
+            {daily.state === "loading" ? (
+              <p role="status" className={s.notice}>
+                과제를 불러오는 중입니다…
+              </p>
+            ) : today !== null || daily.state === "done" ? (
+              <TodaySection
+                portions={todays}
+                upcoming={
+                  month
+                    ? (currentCalendar?.upcoming.filter(
+                        (next) => next.date > date,
+                      ) ?? [])
+                    : []
+                }
+                href={portionHref}
+              />
+            ) : null}
             {withCalendar ? rest : null}
           </div>
           {withCalendar ? (
@@ -255,7 +232,12 @@ export function ListeningHome({
               {month ? (
                 <CalendarCard
                   month={month}
-                  days={calendar?.month === month ? days : null}
+                  days={days}
+                  failed={
+                    monthly.state === "failed"
+                      ? "달력을 불러오지 못했습니다."
+                      : null
+                  }
                   today={date}
                   onMonth={setMonth}
                 />

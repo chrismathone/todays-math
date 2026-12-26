@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useState } from "react";
-import { readFailure } from "../../readFailure";
-import { useListRefresh } from "../useReturnRefresh";
-import { z } from "zod";
+import { useCallback, useMemo } from "react";
 import {
-  listeningStudentListItemSchema,
-  type ListeningStudentListItem,
-} from "@/contracts/englishListeningStudentHttp.contract";
+  strongestFailure,
+  useRead,
+  useReturnRefresh,
+} from "../useReturnRefresh";
+import { z } from "zod";
+import { listeningStudentListItemSchema } from "@/contracts/englishListeningStudentHttp.contract";
 import { useStudentChrome } from "../StudentChromeContext";
 import { requestListeningData } from "./runtime";
 import {
@@ -57,47 +57,42 @@ export function ListeningAssignments({
   practice = false,
 }: { practice?: boolean } = {}) {
   const { math } = useStudentChrome();
-  const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
-  const [portions, setPortions] = useState<HomeworkPortion[]>([]);
-  const { error, setFailure, turn: reload, again } = useListRefresh();
-  const failed = useEffectEvent((reason: unknown) => {
-    if (items && readFailure(reason) === "temporary") return;
-    setItems(null);
-    setPortions([]);
-    setFailure({
-      reason,
-      message:
-        reason instanceof PracticeSourceError
-          ? practiceErrorLine(reason)
-          : reason instanceof Error
-            ? reason.message
-            : "목록을 불러오지 못했습니다.",
-    });
-  });
-  const [practiceSource] = useState(() =>
-    practice ? createHttpPracticeSource() : null,
+  const group = useReturnRefresh();
+  const source = useMemo(
+    () => (practice ? createHttpPracticeSource() : null),
+    [practice],
   );
-  useEffect(() => {
-    const controller = new AbortController();
-    void Promise.all([
-      requestListeningData(
-        "/api/english/learn/listening",
-        z.array(listeningStudentListItemSchema),
-        { signal: controller.signal },
-      ),
-      practiceSource ? practiceSource.today() : null,
-    ])
-      .then(([data, today]) => {
-        if (controller.signal.aborted) return;
-        setItems(data);
-        setFailure(null);
-        setPortions(homeworkPortions(today));
-      })
-      .catch((reason: unknown) => {
-        if (!controller.signal.aborted) failed(reason);
-      });
-    return () => controller.abort();
-  }, [reload, practiceSource, setFailure]);
+  const list = useRead(
+    useCallback(
+      (signal: AbortSignal) =>
+        requestListeningData(
+          "/api/english/learn/listening",
+          z.array(listeningStudentListItemSchema),
+          { signal },
+        ),
+      [],
+    ),
+    group,
+  );
+  const today = useRead(
+    useMemo(() => (source ? () => source.today() : null), [source]),
+    group,
+  );
+  const items = list.data ?? [];
+  const portions = homeworkPortions(today.data);
+  const failure = strongestFailure(list, today);
+  const reason = failure?.error;
+  const error = group.login
+    ? "로그인 확인이 필요합니다."
+    : reason instanceof PracticeSourceError
+      ? practiceErrorLine(reason)
+      : reason instanceof Error
+        ? reason.message
+        : failure
+          ? "목록을 불러오지 못했습니다."
+          : "";
+  const waiting =
+    list.state === "loading" || (practice && today.state === "loading");
   // 끝난 «실전처럼» 과제는 결과를 다시 볼 수 있게 그날 동안 남긴다
   const open = portions.filter(
     (p) => portionLeft(p).length > 0 || p.exam?.finished,
@@ -120,27 +115,31 @@ export function ListeningAssignments({
       </header>
       {error ? (
         <div className={s.notice} role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setFailure(null);
-              again();
-            }}
-          >
+          <p>
+            {error}
+            {[list, today].some(
+              (part) => part.state === "failed" && part.data !== null,
+            )
+              ? " 이전 자료입니다."
+              : ""}
+          </p>
+          <button type="button" onClick={group.again}>
             다시 불러오기
           </button>
         </div>
-      ) : items === null ? (
+      ) : null}
+      {waiting && !error && !items.length && !open.length ? (
         <p role="status">듣기 목록을 불러오는 중입니다…</p>
       ) : items.length === 0 && open.length === 0 ? (
-        <p className={s.notice}>
-          {homeworkDone
-            ? "오늘 과제를 마쳤습니다."
-            : practice
-              ? "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다."
-              : "배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다."}
-        </p>
+        error ? null : (
+          <p className={s.notice}>
+            {homeworkDone
+              ? "오늘 과제를 마쳤습니다."
+              : practice
+                ? "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다."
+                : "배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다."}
+          </p>
+        )
       ) : (
         <ul className={s.list} aria-label="배정된 듣기">
           {open.map((portion) => {

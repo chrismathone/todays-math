@@ -219,6 +219,8 @@ describe("목록", () => {
       });
       await act(() => vi.advanceTimersByTimeAsync(20000));
       expect(count).toBe(3);
+      expect(screen.queryByRole("heading", { name: row.title })).toBeNull();
+      expect(screen.getByRole("alert")).toHaveTextContent("로그인");
       await act(async () => {
         fireEvent(document, new Event("visibilitychange"));
         fireEvent.focus(window);

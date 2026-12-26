@@ -1078,13 +1078,14 @@ describe("AI 시험 총평(ea-commentary)", () => {
     ).toMatchObject({ forceRegenerate: true });
   });
 
-  it("분석 중 한 번의 401 뒤 다음 상태를 받아 시험지로 돌아온다", async () => {
+  it("연속 401 뒤 시험지를 내리고 복귀 때 다시 확인한다", async () => {
     const row = detail({ status: "ANALYZING" });
     let count = 0;
     routes = (c) => {
       if (c.url === "/api/exam-analysis/p1") {
         count++;
-        if (count === 2) return new Response(null, { status: 401 });
+        if (count === 2 || count === 3)
+          return new Response(null, { status: 401 });
         return ok({ data: count === 1 ? row : detail() });
       }
       return papersRoute()(c) ?? templateRoute(c);
@@ -1101,6 +1102,9 @@ describe("AI 시험 총평(ea-commentary)", () => {
       await act(() => vi.advanceTimersByTimeAsync(1000));
       await act(() => vi.advanceTimersByTimeAsync(1000));
       expect(count).toBe(3);
+      expect(screen.queryByRole("heading", { name: row.title })).toBeNull();
+      expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+      await act(async () => fireEvent.focus(window));
       expect(screen.getByRole("heading", { name: row.title })).toBeVisible();
     } finally {
       vi.useRealTimers();

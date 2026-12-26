@@ -518,6 +518,49 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
 });
 
 describe("영어 홈 — 따로 읽는다", () => {
+  it("오늘 몫이 늦게 실패해도 새 목록에서 빠진 배정은 즉시 걷는다", async () => {
+    const made = open({ scene: "busy" });
+    made.show();
+    const panel = await todo();
+    await within(panel).findAllByRole("listitem");
+    expect(document.querySelector("a[href='/L/assign-1']")).toBeTruthy();
+    const slow = Promise.withResolvers<never>();
+    made.listening.assignments.mockResolvedValueOnce([]);
+    made.listening.today.mockReturnValueOnce(slow.promise);
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(document.querySelector("a[href='/L/assign-1']")).toBeNull();
+    await act(async () => slow.reject(new Error("망 장애")));
+    expect(await within(await todo()).findByRole("alert")).toBeVisible();
+  });
+  it("주간 오답 수를 못 고치면 지난 값 옆에 이유와 다시 읽기가 있다", async () => {
+    const made = open({ scene: "clear", week: { count: 3, solvedLater: 0 } });
+    made.show();
+    await screen.findByText("이번 주에 틀린 문항");
+    made.weekly.weekly.mockRejectedValueOnce(new Error("망 장애"));
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    const box = await todo();
+    expect(within(box).getByRole("alert")).toHaveTextContent("주간 오답");
+    expect(
+      within(box).getByRole("button", { name: "다시 불러오기" }),
+    ).toBeVisible();
+  });
+  it("늦은 달력 401 뒤 다른 과목과 달력도 비운다", async () => {
+    const made = open({ scene: "clear", tasks: [task("지난 학생")] });
+    made.show();
+    await within(await todo()).findByText("지난 학생");
+    made.listening.calendar.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(screen.queryAllByText("지난 학생")).toHaveLength(0);
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
   it("401로 못 읽은 과제는 복귀 때 한 번 다시 확인한다", async () => {
     const made = open({ scene: "clear", tasks: [task("다시 받은 과제")] });
     made.reading.tasks.mockRejectedValueOnce(
@@ -591,7 +634,8 @@ describe("영어 홈 — 따로 읽는다", () => {
     expect(await within(box).findByRole("alert")).toHaveTextContent(
       "영어 듣기 — 목록을 불러오지 못했습니다.",
     );
-    expect(box).toHaveTextContent("할 지문 과제가 없습니다.");
+    // 듣기 두 주소 중 배정은 성공했다. 오늘 몫이 실패해도 배정 링크를 보인다.
+    expect(hrefs(box)).toEqual(["/L/assign-1"]);
     expect(box).not.toHaveTextContent("할 과제가 없습니다.");
   });
 

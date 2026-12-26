@@ -1,3 +1,4 @@
+import { onWindowReturn } from "./onWindowReturn";
 import { readFailure } from "./readFailure";
 
 /** 진행 중인 작업의 상태만 읽는다. 다음 조회가 필요하면 true를 돌려준다. */
@@ -9,20 +10,13 @@ export function pollRead(
 ) {
   let stopped = false;
   let checkingLogin = false;
-  let lastReturn = -Infinity;
+  let unsubscribe: (() => void) | undefined;
   let timer = setTimeout(tick, firstDelay);
 
   function stopWaiting() {
-    window.removeEventListener("focus", returned);
-    document.removeEventListener("visibilitychange", returned);
+    unsubscribe?.();
+    unsubscribe = undefined;
     clearTimeout(timer);
-  }
-  function returned() {
-    const now = Date.now();
-    if (document.visibilityState === "hidden" || now - lastReturn < 1000)
-      return;
-    lastReturn = now;
-    void tick();
   }
   async function tick() {
     stopWaiting();
@@ -35,9 +29,11 @@ export function pollRead(
       const kind = readFailure(error);
       if (kind === "login") {
         // 한 번은 다음 주기에 다시 묻는다. 거듭 401이면 복귀 신호만 기다린다.
-        window.addEventListener("focus", returned);
-        document.addEventListener("visibilitychange", returned);
-        if (checkingLogin) return;
+        unsubscribe = onWindowReturn(() => void tick());
+        if (checkingLogin) {
+          failed(error);
+          return;
+        }
         checkingLogin = true;
       } else {
         failed(error);

@@ -22,7 +22,8 @@ export function pollExamPaper(
     },
     () => (Date.now() - began < fastForMs ? 1000 : 4000),
     (error) => {
-      if (error instanceof Error && readFailure(error) === "refused")
+      if (readFailure(error) === "login") denied("로그인 확인이 필요합니다.");
+      else if (error instanceof Error && readFailure(error) === "refused")
         denied(error.message);
     },
   );

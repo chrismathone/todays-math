@@ -147,6 +147,86 @@ const tab = (name: RegExp) =>
   });
 
 describe("내 학습 — 화면", () => {
+  it("다른 쪽 401 뒤에 늦게 도착한 성공도 탭에 기록을 되살리지 않는다", async () => {
+    const slow = Promise.withResolvers<Awaited<ReturnType<typeof read>>>();
+    const listening = vi.fn(heard),
+      reading = vi.fn(async () => read());
+    render(<EnglishMe listening={listening} reading={reading} hrefs={HREFS} />);
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    listening.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    reading.mockReturnValueOnce(slow.promise);
+    await act(async () => fireEvent.focus(window));
+    await act(async () => slow.resolve(await read()));
+    expect(screen.queryByText(/푼 문항 .*개/)).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
+  it("분석이 503이어도 방금 도착한 과제 철회를 바로 반영하고 이전 기록에는 실패를 알린다", async () => {
+    const reading = vi.fn(async () => read()),
+      tasks = vi.fn(async () => (await read()).tasks);
+    render(
+      <EnglishMe
+        listening={null}
+        reading={reading}
+        tasks={tasks}
+        hrefs={HREFS}
+      />,
+    );
+    await screen.findByRole("region", { name: "최근 과제" });
+    await screen.findAllByText("결과 보기");
+    reading.mockRejectedValueOnce(new Error("기록 조회 실패"));
+    tasks.mockResolvedValueOnce([]);
+    await act(async () => fireEvent.focus(window));
+    expect(document.querySelector("a[href^='/t/']")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("기록 조회 실패");
+  });
+  it("과목 분석보다 먼저 돌아온 달력 401은 다른 과목도 비운다", async () => {
+    const calendar = vi.fn(async () => (await heard()).calendar);
+    const { rerender } = render(
+      <EnglishMe
+        listening={heard}
+        reading={null}
+        hrefs={HREFS}
+        calendar={calendar}
+      />,
+    );
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    calendar.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    const other = vi.fn(async () => {
+      throw new Error("503");
+    });
+    rerender(
+      <EnglishMe
+        listening={heard}
+        reading={other}
+        hrefs={HREFS}
+        calendar={calendar}
+      />,
+    );
+    await act(async () => fireEvent.focus(window));
+    expect(screen.queryByRole("region", { name: "잘하는 영역" })).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
+  it("듣기 401은 지문 탭에 남은 자료도 가린다", async () => {
+    const listening = vi.fn(heard),
+      reading = vi.fn(async () => read());
+    render(<EnglishMe listening={listening} reading={reading} hrefs={HREFS} />);
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    listening.mockRejectedValueOnce(
+      Object.assign(new Error("로그인 확인"), { status: 401 }),
+    );
+    reading.mockRejectedValueOnce(new Error("503"));
+    await act(async () => fireEvent.focus(window));
+    expect(screen.queryByLabelText("모아 보기")).toBeNull();
+    expect(screen.queryByRole("region", { name: "잘하는 영역" })).toBeNull();
+    const other = screen.queryByRole("button", { name: /지문 풀이/ });
+    if (other) fireEvent.click(other);
+    expect(screen.queryByLabelText("모아 보기")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("로그인");
+  });
   it("401을 받으면 보던 기록을 내리고, 다음 연결 실패 뒤에도 다시 읽는다", async () => {
     const source = vi.fn(heard);
     render(<EnglishMe listening={source} reading={null} hrefs={HREFS} />);

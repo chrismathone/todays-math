@@ -20,7 +20,10 @@ async function parseOk<T>(
   res: Response,
   parse: (json: unknown) => T,
 ): Promise<T> {
-  if (!res.ok) throw new Error("요청에 실패했습니다");
+  if (!res.ok)
+    throw Object.assign(new Error("요청에 실패했습니다"), {
+      status: res.status,
+    });
   return parse(await res.json());
 }
 
