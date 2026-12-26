@@ -89,8 +89,8 @@ export const missingCase = spec<Row>({
     const compare = [
       `$x=0$이면 양변이 $0$이지만 $0\\ne ${a}$이다.`,
       `$x=${a}$이면 양변이 $0$이지만 $${a}\\ne ${u}$이다.`,
-      `$x=${v}$이면 $x-${a}=-${b}$여서 제곱은 $${b * b}$이나 $${v}\\ne ${u}$이다.`,
-      `$x=${v}$이면 $x-${a}=${v - a}$이고 $2x-${b}=${2 * v - b}$여서 제곱은 같지만 $${v}\\ne ${u}$이다.`,
+      `$x=${v}$이면 $x-${a}=-${b}$이어서 제곱은 $${b * b}$이나 $${v}\\ne ${u}$이다.`,
+      `$x=${v}$이면 $x-${a}=${v - a}$이고 $2x-${b}=${2 * v - b}$이어서 제곱은 같지만 $${v}\\ne ${u}$이다.`,
     ][k];
     const flaw = [
       `$x=0$일 때에는 $x$로 나눌 수 없다.`,
@@ -110,9 +110,8 @@ export const missingCase = spec<Row>({
       slots,
       answer: statement(u, v),
       answerError:
-        "예만 들거나 고칠 명제를 근거로 쓴 순환 논증은 영 점이다. 결론만 적어도 영 점이다. 같은 계산 오류는 다시 감점하지 않는다.",
+        "예만 들거나 고칠 명제를 근거로 쓴 순환 논증은 $0$점이다. 결론만 적어도 $0$점이다. 같은 계산 오류는 다시 감점하지 않는다.",
       steps: [
-        "가정은 참이고 결론은 거짓인 수를 찾는다.",
         [
           flaw,
           "잘못된 줄을 찾았지만 이유가 빠졌다.",
@@ -121,7 +120,6 @@ export const missingCase = spec<Row>({
           [],
           { points: 2, evidence: "빠진 경우와 변형할 수 없는 이유" },
         ],
-        "누락된 경우를 처음 식에 대입한다.",
         [
           compare,
           "가정만 대입해 확인했다.",
@@ -130,6 +128,7 @@ export const missingCase = spec<Row>({
           undefined,
           { points: 2, evidence: "가정이 참이고 결론이 거짓인 반례" },
         ],
+        `그러므로 $x=${v}$는 반례이다.`,
         [
           fix,
           "",
