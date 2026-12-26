@@ -68,7 +68,10 @@ export async function fillCommon1(
   const now = await common1Survey(tx, wanted, version);
   if (now.found !== ids.length || now.wrong)
     throw new Error(now.faults[0] ?? "명부에 있는 문항이 사라졌다");
-  const written = await updateLockedRows(tx, now.todo, version, journal);
+  // `updateLockedRows` 는 한 번에 200행까지만 받는다. 위에서 모두 잡았으므로 나누어 써도 한 거래다.
+  let written = 0;
+  for (let i = 0; i < now.todo.length; i += 200)
+    written += await updateLockedRows(tx, now.todo.slice(i, i + 200), version, journal);
   if (written !== now.todo.length) throw new Error("형식을 채운 수가 다르다");
   return written;
 }
