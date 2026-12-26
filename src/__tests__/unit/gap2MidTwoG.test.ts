@@ -297,6 +297,11 @@ it("수선의 발이 변 안에 있고 좌표에서 잰 길이가 주어진 조�
         len(p, c.includes("AB}=") ? "AB" : "AC");
     expect(len(p, c.includes("AB}=") ? "AC" : "BD") * k).toBeCloseTo(b, 4);
     const dist = (j: string) => (2 * area(p, "P" + j) * k) / len(p, j);
+    if (c.includes("AP}=")) {
+      line(p, "APC");
+      expect(len(p, "AP") * k).toBeCloseTo(d, 4);
+      return dist("AB") + dist("DA");
+    }
     if (d)
       expect(
         c.includes("만큼 크다")

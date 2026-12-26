@@ -639,16 +639,16 @@ const offsets = fixedCatalog(
       all = 4 * half,
       one = tag === "한 조각",
       diff = tag === "두 조각의 차",
+      diag = tag === "네 수선",
       q = (v * v - u * u) / s,
       h = (2 * u * v) / s;
     const A: XY = [0, 0],
       B: XY = [s, 0],
       C: XY = [q + s, h],
       D: XY = [q, h];
-    const P: XY = [
-      (q + s) / 2 + ((u * u) / s) * (diff ? -0.36 : 0.24),
-      h / 2 + (diff ? 8 / k : one ? -2 / k : 1 / k),
-    ];
+    const P: XY = diag
+      ? mix(A, C, 5 / 12)
+      : [(q + s) / 2, h / 2 + (diff ? 8 / k : one ? -2 / k : 1 / k)];
     const foot = (a: XY, b: XY) =>
       mix(
         a,
@@ -678,7 +678,7 @@ const offsets = fixedCatalog(
         "PF",
         "PG",
         "PH",
-        ...(one || diff ? ["PA", "PB"] : []),
+        ...(diag ? ["AC"] : one || diff ? ["PA", "PB"] : []),
         ...(diff ? ["PC", "PD"] : []),
       ],
       sides: {
@@ -706,19 +706,25 @@ const offsets = fixedCatalog(
     });
     const part = (side * (half - 2)) / 2,
       delta = side * 8,
-      omit = one ? half - 2 : diff ? half - 8 : 0,
+      omit = one ? half - 2 : diff ? half - 8 : diag ? (all * 7) / 12 : 0,
       ans = all - omit;
     const given = one
       ? `삼각형 $PAB$의 넓이가 $${part}$이다. `
       : diff
         ? `삼각형 $PAB$의 넓이가 삼각형 $PCD$의 넓이보다 $${delta}$만큼 크다. `
         : "";
-    const ask = one ? "PF+PG+PH" : diff ? "PE+PF+PH" : "PE+PF+PG+PH";
+    const ask = diag
+      ? "PE+PH"
+      : one
+        ? "PF+PG+PH"
+        : diff
+          ? "PE+PF+PH"
+          : "PE+PF+PG+PH";
     return numeric(
       tag,
       "수선과 넓이",
       ans,
-      `마름모 $ABCD$에서 ${tag === "두 대각선" ? `두 대각선의 길이의 합은 $140$이고 $${ol("BD")}=60$이다.` : one ? `$${ol("AB")}=25, ${ol("AC")}=40$이다.` : `$${ol("AC")}=${2 * v * k}, ${ol("BD")}=${2 * u * k}$이다.`} 내부의 점 $P$에서 네 변 $AB, BC, CD, DA$에 내린 수선의 발을 각각 $E,F,G,H$라 한다. ${given}$${ask.split("+").map(ol).join("+")}$의 값을 구하시오.`,
+      `마름모 $ABCD$에서 ${tag === "두 대각선" ? `두 대각선의 길이의 합은 $140$이고 $${ol("BD")}=60$이다.` : one ? `$${ol("AB")}=25, ${ol("AC")}=40$이다.` : `$${ol("AC")}=${2 * v * k}, ${ol("BD")}=${2 * u * k}$이다.`} ${diag ? `대각선 $AC$ 위에 $${ol("AP")}=50$인 점 $P$를 잡는다.` : "마름모 안에 점 $P$를 잡는다."} 점 $P$에서 네 변 $AB, BC, CD, DA$에 내린 수선의 발을 각각 $E,F,G,H$라 한다. ${given}$${ask.split("+").map(ol).join("+")}$의 값을 구하시오.`,
       [
         ...(tag === "두 대각선" ? ["$AC=140-60=80$이다."] : []),
         ...(one
@@ -731,23 +737,38 @@ const offsets = fixedCatalog(
               `직각삼각형 $AOB$에서 $AB^2=${v * k}^2+${u * k}^2=${side ** 2}$이고 $AB>0$이므로 $AB=${side}$이다.`,
             ]),
         `마름모의 넓이는 $${2 * v * k}\\times${2 * u * k}\\div2=${(all * side) / 2}$이다.`,
-        "점 $P$와 네 꼭짓점을 연결하면 밑변의 길이가 같은 삼각형 네 개로 나뉜다.",
-        `네 수선의 길이의 합을 $x$라 하면 네 삼각형의 넓이의 합은 $${side}x\\div2$이다.`,
-        `따라서 $x=${(all * side) / 2}\\times2\\div${side}=${all}$이다.`,
-        ...(one
+
+        ...(diag
           ? [
-              `삼각형 $PAB$에서 $PE=${part}\\times2\\div${side}=${omit}$이므로 답은 $${all}-${omit}=${ans}$이다.`,
+              "마름모의 높이는 $5400\\div75=72$이다. 점 $C$에서 직선 $AB$에 내린 수선의 발을 $T$라 하자.",
+              "삼각형 $APE$와 $ACT$는 두 각의 크기가 같아 닮았다. $AP:AC=50:120=5:12$이므로 $PE=72\\times5\\div12=30$이다.",
+              "대각선 $AC$가 $\\angle DAB$를 이등분하므로 $PE=PH$이다. 따라서 $PE+PH=30+30=60$이다.",
             ]
           : diff
             ? [
-                `두 넓이의 차에서 $PE-PG=${delta}\\times2\\div${side}=16$이다.`,
-                "두 평행선 사이의 거리는 일정하고 마주 보는 두 쌍의 변 사이의 거리는 각각 마름모의 넓이를 한 변의 길이로 나눈 값이므로 $PE+PG=PF+PH$이다.",
-                `따라서 $PG=(${all}\\div2-16)\\div2=${omit}$이고 구하는 합은 $${all}-${omit}=${ans}$이다.`,
+                "마주 보는 두 쌍의 변은 각각 평행하고 변의 길이가 모두 같으므로 두 쌍의 평행선 사이 거리는 각각 마름모의 넓이를 한 변의 길이로 나눈 값이다.",
+                "$PE+PG=PF+PH=9600\\div100=96$이다.",
+                "밑변의 길이가 같은 두 삼각형의 넓이의 차에서 $PE-PG=800\\times2\\div100=16$이다.",
+                "따라서 $PE=(96+16)\\div2=56$이고 구하는 합은 $56+96=152$이다.",
               ]
-            : []),
+            : [
+                "점 $P$와 네 꼭짓점을 이으면 밑변의 길이가 같은 삼각형 네 개로 나뉜다.",
+                `네 수선의 길이의 합을 $x$라 하면 네 삼각형의 넓이의 합은 $${side}x\\div2$이다.`,
+                `따라서 $x=${(all * side) / 2}\\times2\\div${side}=${all}$이다.`,
+                ...(one
+                  ? [
+                      "삼각형 $PAB$에서 $PE=125\\times2\\div25=10$이므로 답은 $48-10=38$이다.",
+                    ]
+                  : []),
+              ]),
       ],
-      [["넓이를 밑변으로만 나눔", ans / 2]],
+      [
+        diag
+          ? ["반대편 두 수선을 더함", 84]
+          : ["모든 삼각형의 넓이에서 절반을 빠뜨림", ans / 2],
+      ],
       image,
+      diag || tag === "두 대각선" ? "응용" : "심화하",
     );
   },
 );
