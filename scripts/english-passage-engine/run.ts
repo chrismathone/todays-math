@@ -1,8 +1,8 @@
 /**
- * 지문 엔진을 돌린다 — 글감 → 쓰기(claude) → 기계 검사(도표는 그려 본다) → 답을 안 보고 풀기(다른 모델) · 답을 보고 검수 · 해설만 보기 → 고쳐 쓰기.
+ * 지문 엔진을 돌린다 — 글감 → 쓰기 → 기계 검사(도표는 그려 본다) → 답을 안 보고 풀기(다른 모델) · 답을 보고 검수 · 해설만 보기 → 고쳐 쓰기.
  * 모두 구독 CLI 라 값이 들지 않는다. 한도에 닿으면 멈추고 다른 길로 가지 않는다(종료 코드 3).
  *
- *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…] [--notes 파일]
+ *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--writer claude|codex] [--jobs 4] [--only 고1-1-07,…] [--notes 파일]
  *
  * · 글마다 `reading-bank/{학년}/{묶음}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
  * · 사람이 읽고 남긴 말은 `--notes` 로 준다 — {"고1-1-37": ["문항 5: 조건이 길다. …"]}. 그 글만 다시 열어 고치고 다시 검수한다.
@@ -93,11 +93,119 @@ const MAX_MACHINE_TRIES = 6;
  * 약한 풀이자가 반을 넘기지 못했다. 같은 풀이자가 평가원 문항(최근 여섯 번, 84문항)은 글 없이 51% 맞혔다(2026-12-25).
  */
 const WEAK_TURNS = 8;
+const CODEX_WRITER = "gpt-6.3-astra";
+const CODEX_SOLVER = "gpt-6.2-sol";
+
+export type Writer = "claude" | "codex";
+export const writerOption = (value: string | null): Writer => {
+  if (value === null || value === "claude" || value === "codex")
+    return value ?? "claude";
+  throw new Error("--writer 는 claude 또는 codex 입니다.");
+};
+
+export class PassageModels {
+  readonly writerModel: string;
+  readonly solverModel = CODEX_SOLVER;
+
+  constructor(
+    private readonly pool: Pick<CliPool, "codex" | "claude" | "judge">,
+    readonly writer: Writer,
+  ) {
+    this.writerModel = writer === "codex" ? CODEX_WRITER : "opus";
+  }
+
+  async topics(system: string, prompt: string) {
+    if (this.writer === "claude")
+      return jsonFrom(await this.pool.claude(system, prompt));
+    const schema = z.toJSONSchema(z.strictObject({ items: scenarioSchema }));
+    const text = await this.pool.codex(
+      [system, prompt, "배열은 맨 바깥 객체의 items에 담으세요."].join("\n\n"),
+      schema,
+      { model: this.writerModel },
+    );
+    return JSON.parse(text).items;
+  }
+
+  async write(system: string, prompt: string, patch: boolean, chart: boolean) {
+    if (this.writer === "claude")
+      return jsonFrom(await this.pool.claude(system, prompt));
+    // Codex CLI의 엄격한 출력 형식에는 선택 칸과 임의의 키를 담을 수 없다.
+    const schema = unitDraftSchema.extend({
+      chart: chart ? z.string() : z.null(),
+    });
+    const text = await this.pool.codex(
+      [
+        system,
+        prompt,
+        ...(patch
+          ? [
+              "고치는 자리는 지적받은 곳뿐입니다. 다만 제출 형식은 앞의 부분 수정 형식보다 이 지시를 우선해, 안 바뀐 칸도 그대로 복사한 원고 전체를 냅니다.",
+            ]
+          : []),
+        ...(chart ? ["chart 객체만 JSON 문자열로 바꾸어 냅니다."] : []),
+      ].join("\n\n"),
+      z.toJSONSchema(schema),
+      { model: this.writerModel },
+    );
+    const value = JSON.parse(text);
+    if (chart && typeof value.chart === "string")
+      value.chart = JSON.parse(value.chart);
+    return value;
+  }
+
+  /** judge는 한도에 닿으면 같은 opus로 넘어갈 수 있어 풀이에는 대체 경로를 두지 않는다. */
+  solve(prompt: string) {
+    return this.pool.codex(prompt, SOLVER_SCHEMA, { model: this.solverModel });
+  }
+
+  /** 코덱스로 쓰는 동안 검수와 해설도 같은 구독 풀을 쓴다. 풀이와 답이 보이는 검수는 별개 호출이다. */
+  async review(prompt: string) {
+    if (this.writer === "codex")
+      return JSON.parse(
+        await this.pool.codex(prompt, REVIEW_SCHEMA, {
+          model: this.solverModel,
+        }),
+      );
+    return jsonFrom(
+      await this.pool.claude(
+        "당신은 시험 문항을 검수하는 사람입니다. 글만 읽고 판단하고, 요청받은 꼴의 JSON 하나만 답합니다.",
+        `${prompt}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(REVIEW_SCHEMA)}`,
+      ),
+    );
+  }
+
+  async explain(prompt: string) {
+    if (this.writer === "codex")
+      return this.pool.codex(prompt, EXPLAIN_SCHEMA, {
+        model: this.solverModel,
+      });
+    return (await this.pool.judge(prompt, EXPLAIN_SCHEMA)).text;
+  }
+
+  async guess(prompt: string) {
+    if (this.writer === "codex")
+      return JSON.parse(
+        await this.pool.codex(prompt, BLIND_SCHEMA, {
+          model: "gpt-6-luna",
+          effort: "low",
+        }),
+      );
+    return jsonFrom(
+      await this.pool.claude(
+        "보기만 보고 답을 찍는 학생입니다. 요청받은 꼴의 JSON 하나만 답합니다.",
+        `${prompt}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(BLIND_SCHEMA)}`,
+        "haiku",
+      ),
+    );
+  }
+}
 
 export interface Round {
   at: string;
   /** `person` — 사람이 읽고 남긴 말 */
   by: "codex" | "claude" | "person";
+  writerModel?: string;
+  solverModel?: string;
   /** 첫 풀이가 맞았는가 — 문항마다 */
   right: { q: number; answer: number; written: string[]; ok: boolean }[];
   issues: string[];
@@ -107,6 +215,7 @@ export interface Round {
   returned?: UnitDraft;
 }
 export interface UnitRecord {
+  writerModel?: string;
   slot: UnitSlot;
   scenario: Scenario;
   draft: UnitDraft | null;
@@ -125,10 +234,10 @@ const writeJson = (file: string, value: unknown) => {
 };
 const readJson = <T>(file: string): T | null =>
   existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null;
-const dirOf = (grade: PassageGrade, batch: number) =>
-  path.join(READING_BANK_ROOT, grade, String(batch));
-const fileOf = ({ grade, batch, id }: UnitSlot) =>
-  path.join(dirOf(grade, batch), `${id}.json`);
+const dirOf = (grade: PassageGrade, batch: number, root = READING_BANK_ROOT) =>
+  path.join(root, grade, String(batch));
+const fileOf = ({ grade, batch, id }: UnitSlot, root: string) =>
+  path.join(dirOf(grade, batch, root), `${id}.json`);
 /** 묶음 폴더 전부 — 이름이 번호인 것만 */
 const batchDirs = (root: string) =>
   PASSAGE_GRADES.map((grade) => path.join(root, grade))
@@ -275,30 +384,37 @@ const BAD_SHAPE = "꼴이 맞지 않습니다";
 
 export class BatchRun {
   private readonly inExam = examIndex();
+  readonly models: PassageModels;
   readonly records = new Map<string, UnitRecord>();
   constructor(
     readonly grade: PassageGrade,
     readonly batch: number,
     readonly pool: CliPool,
-  ) {}
+    writer: Writer = "claude",
+    private readonly output = READING_BANK_ROOT,
+  ) {
+    this.models = new PassageModels(pool, writer);
+  }
 
   private save(record: UnitRecord) {
     this.records.set(record.slot.id, record);
-    writeJson(fileOf(record.slot), record);
+    writeJson(fileOf(record.slot, this.output), record);
   }
 
   /** 글감 — 한 묶음을 한 번에 짠다. 서로를 봐야 겹치지 않는다. */
   async scenarios(slots: UnitSlot[]): Promise<Map<string, Scenario>> {
-    const file = path.join(dirOf(this.grade, this.batch), "scenarios.json");
+    const file = path.join(
+      dirOf(this.grade, this.batch, this.output),
+      "scenarios.json",
+    );
     const saved = new Map(
       (readJson<Scenario[]>(file) ?? []).map((s) => [s.id, s]),
     );
     const open = slots.filter(({ id }) => !saved.has(id));
     if (!open.length) return saved;
-    return oneAtATime(
-      path.join(READING_BANK_ROOT, "_shared/scenarios.lock"),
-      () => this.makeScenarios(file, saved, open),
-    );
+    const lock = path.join(this.output, "_shared/scenarios.lock");
+    mkdirSync(path.dirname(lock), { recursive: true });
+    return oneAtATime(lock, () => this.makeScenarios(file, saved, open));
   }
   private async makeScenarios(
     file: string,
@@ -307,15 +423,16 @@ export class BatchRun {
   ) {
     const used = [
       ...plannedScenarios().filter(({ id }) => !saved.has(id)),
+      ...(this.output === READING_BANK_ROOT
+        ? []
+        : plannedScenarios(this.output).filter(({ id }) => !saved.has(id))),
       ...saved.values(),
     ];
     const made = await patiently("글감", async () => {
       const list = scenarioSchema.parse(
-        jsonFrom(
-          await this.pool.claude(
-            scenarioSystem(open[0].grade),
-            scenarioPrompt(open, used),
-          ),
+        await this.models.topics(
+          scenarioSystem(open[0].grade),
+          scenarioPrompt(open, used),
         ),
       );
       const lack = open.filter(({ id }) => !list.some((s) => s.id === id));
@@ -333,6 +450,11 @@ export class BatchRun {
     const mine = [...this.records.values()];
     const others = [
       ...allRecords().filter(({ slot }) => !this.records.has(slot.id)),
+      ...(this.output === READING_BANK_ROOT
+        ? []
+        : allRecords(this.output).filter(
+            ({ slot }) => !this.records.has(slot.id),
+          )),
       ...mine,
     ].flatMap(({ slot, draft }) =>
       draft && slot.id !== own
@@ -400,7 +522,12 @@ export class BatchRun {
           )
         : writerPrompt(slot, scenario);
     const answer = await patiently(slot.id, async () =>
-      jsonFrom(await this.pool.claude(writerSystem(slot.grade), prompt)),
+      this.models.write(
+        writerSystem(slot.grade),
+        prompt,
+        !!draft,
+        slot.textType === "chart",
+      ),
     );
     const patch = draft ? unitPatchSchema.safeParse(answer) : null;
     const read = !draft
@@ -425,6 +552,9 @@ export class BatchRun {
     const done: UnitRecord = {
       ...record,
       draft: next,
+      writerModel: parsed.success
+        ? this.models.writerModel
+        : record.writerModel,
       issues,
       machineTries,
       state: machineTries >= MAX_MACHINE_TRIES ? "stuck" : "open",
@@ -448,13 +578,7 @@ export class BatchRun {
       Array.from({ length: WEAK_TURNS }, () =>
         patiently("짐작 재기", async () => {
           const { items } = pickedSchema.parse(
-            jsonFrom(
-              await this.pool.claude(
-                "보기만 보고 답을 찍는 학생입니다. 요청받은 꼴의 JSON 하나만 답합니다.",
-                `${blindPrompt([{ slot: only, draft }])}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(BLIND_SCHEMA)}`,
-                "haiku",
-              ),
-            ),
+            await this.models.guess(blindPrompt([{ slot: only, draft }])),
           );
           if (!asked.every((q) => items.some((i) => i.q === q)))
             throw new Error("찍지 않은 문항이 있습니다");
@@ -483,29 +607,16 @@ export class BatchRun {
     };
     const [solved, reviewed, explained] = await Promise.all([
       patiently("풀이", async () => {
-        const { text, by } = await this.pool.judge(
-          solverPrompt(units),
-          SOLVER_SCHEMA,
-        );
+        const text = await this.models.solve(solverPrompt(units));
         const { items } = solvedSchema.parse(JSON.parse(text));
         complete("풀이", items);
-        return { items, by };
+        return { items, by: "codex" as const };
       }),
       patiently("검수", async () =>
-        reviewedSchema.parse(
-          jsonFrom(
-            await this.pool.claude(
-              "당신은 시험 문항을 검수하는 사람입니다. 글만 읽고 판단하고, 요청받은 꼴의 JSON 하나만 답합니다.",
-              `${reviewPrompt(units)}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(REVIEW_SCHEMA)}`,
-            ),
-          ),
-        ),
+        reviewedSchema.parse(await this.models.review(reviewPrompt(units))),
       ),
       patiently("해설", async () => {
-        const { text } = await this.pool.judge(
-          explainPrompt(units),
-          EXPLAIN_SCHEMA,
-        );
+        const text = await this.models.explain(explainPrompt(units));
         const { items } = explainedSchema.parse(JSON.parse(text));
         complete("해설", items);
         return items;
@@ -572,6 +683,8 @@ export class BatchRun {
           {
             at: new Date().toISOString(),
             by: solved.by,
+            writerModel: record.writerModel,
+            solverModel: this.models.solverModel,
             right,
             issues,
             ...(weak ? { weak } : {}),
@@ -586,15 +699,18 @@ export class BatchRun {
   /** `retry` 면 막힌 글을 다시 연다 — 판정이 짚은 것이 남았으면 그것부터 고치고, 아니면 지금 원고를 처음 판정하듯 본다. */
   async run(
     only: string[] | null,
-    { retry, everyone }: { retry: boolean; everyone: boolean },
+    {
+      retry,
+      everyone,
+      plan = planBatch(this.grade, this.batch),
+    }: { retry: boolean; everyone: boolean; plan?: UnitSlot[] },
     notes: Record<string, string[]>,
   ) {
-    const plan = planBatch(this.grade, this.batch);
     const slots = plan.filter(({ id }) => !only || only.includes(id));
     if (!slots.length) throw new Error("고른 칸이 없습니다.");
     const scenarios = await this.scenarios(plan);
     for (const slot of slots) {
-      const saved = readJson<UnitRecord>(fileOf(slot));
+      const saved = readJson<UnitRecord>(fileOf(slot, this.output));
       // 배정이 바뀐 칸은 처음부터. 검수를 다 지난 글은 배정이 바뀌어도 지은 때의 것으로 둔다.
       const carried = carriedIssues(
         saved?.issues ?? [],
@@ -728,8 +844,16 @@ async function main() {
   const batch = Number(argValue("--batch"));
   if (!grade || !batch)
     throw new Error("--grade 중1 ~ 고3 과 --batch 번호를 주세요.");
-  const pool = new CliPool(Number(argValue("--jobs") ?? 4));
-  const run = new BatchRun(grade, batch, pool);
+  const writer = writerOption(
+    process.argv.includes("--writer") ? (argValue("--writer") ?? "") : null,
+  );
+  const pool = new CliPool(
+    Number(argValue("--jobs") ?? (writer === "codex" ? 2 : 4)),
+  );
+  const run = new BatchRun(grade, batch, pool, writer);
+  console.log(
+    `쓰기 ${run.models.writerModel} · 풀이 ${run.models.solverModel}`,
+  );
   try {
     await run.run(
       argValue("--only")?.split(",") ?? null,
