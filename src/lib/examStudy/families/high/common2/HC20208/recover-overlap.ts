@@ -4,10 +4,10 @@ import { counts, guard, ratio, recount } from "./cells";
 type Row = [sum: number, left: number, right: number, twice: number];
 const rows: Row[] = [
   [42, 7, 11, 1],
-  [34, 8, 13, 0],
+  [35, 8, 13, 0],
   [49, 9, 6, 1],
   [41, 15, 7, 0],
-  [55, 13, 14, 1],
+  [59, 13, 14, 1],
   [46, 9, 16, 0],
   [61, 12, 7, 1],
   [37, 6, 15, 1],
