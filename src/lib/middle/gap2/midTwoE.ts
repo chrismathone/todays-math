@@ -251,7 +251,7 @@ const relay = fixedCatalog(
     { a: 3, b: 2, f: 18, e: 42, tag: "바깥에서 안으로" },
     { a: 5, b: 2, f: 50, e: 75, tag: "안쪽에서 복원" },
     { a: 2, b: 1, f: 32, e: 64, tag: "끝 조각 두 개" },
-    { a: 3, b: 1, f: 45, e: 55, tag: "비와 안쪽 길이" },
+    { a: 3, b: 1, f: 27, e: 45, tag: "비와 안쪽 길이" },
   ],
   ({ a, b, f, e, tag }) => {
     const n = a + b,
@@ -277,6 +277,23 @@ const relay = fixedCatalog(
       sides: { A: 90, B: 225, C: 315, D: 180, G: 180, E: 0, F: 45, H: 45 },
       size: 256,
     });
+    if (b === 1 && a === 3)
+      return numeric(
+        tag,
+        "세 방향",
+        24,
+        `삼각형 $ABC$의 변 $AB$ 위에 $A,G,D,B$가 이 순서로, 변 $AC$ 위에 $A,F,H,E,C$가 이 순서로 놓여 있다. $DE\\parallel BC$, $FG\\parallel EB$, $GH\\parallel DC$이고 ${ratio("ADDB")}=3:1$이다. $G$는 선분 $AD$의 중점이고 ${ol("HF")}=21$일 때 선분 $EC$의 길이를 구하시오.`,
+        [
+          "$DE\\parallel BC$이므로 $AE:AC=AD:AB=3:4$이다.",
+          "$G$가 $AD$의 중점이므로 $AG:AB=3:8$이고 $GH\\parallel DC$이므로 $AH:AC=AG:AD=1:2$이다.",
+          "삼각형 $ABE$에서 $FG\\parallel EB$이므로 $AF:AE=AG:AB=3:8$이다.",
+          "$AC$를 같은 길이로 $32$등분하면 $AE$는 $24$칸, $AH$는 $16$칸이고 $AF$는 $24\\times3\\div8=9$칸이다.",
+          "$HF$는 $16-9=7$칸이므로 한 칸의 길이는 $21\\div7=3$이다.",
+          "$EC$는 $32-24=8$칸이므로 $EC=8\\times3=24$이다.",
+        ],
+        [["AG와 AD의 비를 AG와 AB의 비로 봄", 42]],
+        image,
+      );
     const inverse = tag.includes("안쪽"),
       ends = tag === "끝 조각 두 개";
     const given = ends

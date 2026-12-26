@@ -175,6 +175,10 @@ it("세 평행 조건과 두 변의 순서를 확인하고 중간 거리를 잰�
     parallel(p, "DEBC", "FGEB", "GHDC");
     const [a, b, x, y] = nums(c);
     expect(len(p, "AD") / len(p, "DB")).toBeCloseTo(a / b, 5);
+    if (c.includes("중점")) {
+      expect(len(p, "AG")).toBeCloseTo(len(p, "GD"), 4);
+      return (x * len(p, "EC")) / len(p, "HF");
+    }
     const k = c.includes("EC}") ? "EC" : c.includes("AH}") ? "AH" : "AF";
     const scale = x / len(p, k);
     if (y) expect(scale * len(p, "FE")).toBeCloseTo(y, 4);
