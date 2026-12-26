@@ -22,22 +22,26 @@ type Args = [
   c: number,
   a: number,
   b: number,
+  form?: number,
 ];
 const CASES: Args[] = [
-  [-2, 1, 1, 2, 10, 1, 0],
+  [-2, 1, 1, 2, 10, 1, 1, 7],
   [-8, -3, 3, 2, 17, 2, -1],
-  [2, 3, 1, -5, -13, 0, 1],
+  [2, 3, 1, -5, -13, 1, -1, 3],
   [-1, -4, 1, -3, 9, 1, 2],
-  [3, 1, 1, -1, 2, 0, 1],
-  [5, -2, 1, -4, 4, 0, 1],
+  [-3, -5, 4, 7, -18, 2, 1, 4],
+  [5, -2, 1, -4, 4, 1, 2, 5],
   [3, 4, 4, 3, 1, 2, 1],
-  [1, 3, 2, 5, 12, 1, -3],
+  [1, 3, 2, 5, 12, 1, -3, 6],
 ];
 const BRANCH = ["좌표", "지나는 직선의 조건"] as const;
 function solve(...g: Args) {
   const [x, y, d, e, c, a, b] = g;
   const { h, k, u, v } = image([x, y], [d, e, c]);
-  const evalAt = (p: number, q: number) => (a * b ? -1 : 1) * (a * p + b * q);
+  const evalAt = (p: number, q: number) => {
+    if (g[7] === 6) return 3 + (3 - q) / (-1 - p);
+    return (g[7] ? 1 : -1) * (a * p + b * q);
+  };
   const answer = evalAt(u, v);
   const slips = [
     evalAt(h, k),
@@ -75,14 +79,15 @@ function bad(...g: Args) {
     !v
   )
     return "대칭점과 발";
-  if ((a * d + b * e) * (a * e - b * d) === 0)
+  if (g[7] === 6 && (!Number.isInteger(answer) || u === -1)) return "절편 계산";
+  if (!g[7] && (a * d + b * e) * (a * e - b * d) === 0)
     return "조건의 직선이 대칭축과 평행하거나 수직";
-  if (!answer || g.map(Math.abs).includes(Math.abs(answer)))
+  if (!answer || g.slice(0, 7).map(Math.abs).includes(Math.abs(answer)))
     return "발문에 든 답";
   if (slips.some((r) => Math.abs(r - answer) < 1e-8)) return "실수가 가려짐";
   return false;
 }
-const formOf = (a: number, b: number) => (!a ? 1 : !b ? 0 : 2);
+
 const param = (a: number, b: number) =>
   poly([
     [a, "x"],
@@ -96,9 +101,14 @@ function slots(
   c: number,
   a: number,
   b: number,
+  form?: number,
 ) {
   const left = [pt(x, y), lineOf(d, e, c)];
-  return a * b ? [...left, param(a, b)] : left;
+  return form === 6
+    ? [...left, pt(-1, 3)]
+    : form
+      ? left
+      : [...left, param(a, b)];
 }
 const stem =
   "점 $\\mathrm{A}@$를 직선 $@$에 대하여 대칭이동한 점을 $\\mathrm{B}$라 하자. ";
@@ -118,11 +128,20 @@ export const linePoint = spec<Args>({
     stem + "점 $\\mathrm{B}$의 $y$좌표를 구하시오.",
     stem +
       "점 $\\mathrm{B}$가 직선 $@$ 위에 있을 때, 상수 $m$의 값을 구하시오.",
+    ...["u-v", "2u+v", "u+2v"].map(
+      (t) =>
+        stem +
+        "점 $\\mathrm{B}$의 좌표를 $(u,v)$라 할 때, $" +
+        t +
+        "$의 값을 구하시오.",
+    ),
+    stem + "점 $\\mathrm{B}$와 점 $@$을 지나는 직선의 $y$절편을 구하시오.",
+    stem + "점 $\\mathrm{B}$의 좌표를 $(u,v)$라 할 때, $u+v$의 값을 구하시오.",
   ],
   args: [],
   more: {
     domain:
-      "좌표는 절댓값 9 이하의 정수이다. 대칭축은 두 축에 기울어져 있고 원점을 지나지 않는다. 발과 대칭점은 정수 좌표이다.",
+      "점의 좌표는 절댓값 9 이하의 정수이다. 대칭축은 두 축에 기울어져 있고 원점을 지나지 않는다. 발과 대칭점은 정수 좌표이다.",
     when: "발과 처음 점, 좌표만 맞바꾼 점, 축의 상수항을 빠뜨린 점과 계수를 뒤바꾼 점으로 끝까지 구한 답이 모두 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "수선의 발 · 중점 · 직선에 대입",
@@ -134,7 +153,7 @@ export const linePoint = spec<Args>({
     drop: (...g) => `$${solve(...g).slips[0]}$`,
     audit(...g) {
       return (
-        byText(slots(...g), formOf(g[5], g[6])).answer !== solve(...g).answer &&
+        byText(slots(...g), g[7] ?? 2).answer !== solve(...g).answer &&
         "다시 센 대칭점의 값과 다르다"
       );
     },
@@ -154,20 +173,32 @@ export const linePoint = spec<Args>({
       `두 식을 연립하면 $x=${h}$, $y=${k}$이므로 수선의 발은 $\\mathrm{H}${pt(h, k)}$이다.`,
       `점 $\\mathrm{H}$는 선분 $\\overline{\\mathrm{AB}}$의 중점이므로 점 $\\mathrm{B}$의 좌표는 $(${minusText(2 * h, x)}, ${minusText(2 * k, y)})$, 즉 $${pt(u, v)}$이다.`,
     ];
-    if (a * b)
+    const f = g[7] ?? 2;
+    if (f === 2)
       steps.push(
         `점 $\\mathrm{B}$가 직선 $${param(a, b)}$ 위에 있으므로 $${poly([
           [a * u, ""],
           [b * v, ""],
         ])}+m=0$에서 $m=${answer}$이다.`,
       );
+    else if (f === 6)
+      steps.push(
+        `두 점 $${pt(u, v)}$, $(-1,3)$을 지나는 직선의 기울기는 $\\dfrac{${minusText(v, 3)}}{${minusText(u, -1)}}=${answer - 3}$이다.`,
+        `따라서 이 직선의 방정식은 $y=${poly([
+          [answer - 3, "x"],
+          [answer, ""],
+        ])}$이므로 $y$절편은 $${answer}$이다.`,
+      );
     else
       steps.push(
-        `따라서 점 $\\mathrm{B}$의 $${a ? "x" : "y"}$좌표는 $${answer}$이다.`,
+        `따라서 $${poly([
+          [a, "u"],
+          [b, "v"],
+        ])}=${answer}$이다.`,
       );
     return scrub({
-      branch: BRANCH[a * b ? 1 : 0],
-      form: formOf(a, b),
+      branch: BRANCH[f === 2 || f === 6 ? 1 : 0],
+      form: f,
       slots: slots(...g),
       answer: `$${answer}$`,
       steps,
@@ -182,6 +213,15 @@ function byText(s: string[], f: number) {
   const p = readPoint(s[0]!);
   const [u, v] = readImage(p, readLine(s[1]!));
   let answer = f === 0 ? u : v;
+  if (f === 6) {
+    const [r, t] = readPoint(s[2]!);
+    need(r !== u, "세로 직선");
+    answer = (r * v - t * u) / (r - u);
+  }
+  if (f === 3) answer = u - v;
+  if (f === 4) answer = 2 * u + v;
+  if (f === 5) answer = u + 2 * v;
+  if (f === 7) answer = u + v;
   if (f === 2) {
     need(s[2]!.endsWith("+m=0"), "상수항을 확인한다.");
     const [a, b, c] = readLine(s[2]!.replace("+m=0", "=0"));

@@ -26,9 +26,9 @@ type Args = [
   w?: number,
 ];
 const FIXED: Args[] = [
-  [1, 1, 5, -5, -3, 8, 6],
+  [3, 1, 5, -5, -3, 8, 6],
   [2, -2, 4, -4, -8, 8],
-  [0, 4, -5, 2, 3, 8, -4],
+  [0, 4, -5, 2, 3, 12, -3],
   [2, 3, -7, -5, 3, -2],
   [1, 1, -9, -3, 1, 2, 3],
   [2, 1, 4, -5, -6, -7],
@@ -43,10 +43,12 @@ function solve(...g: Args) {
     b = (y - v) / m,
     c = -a * h - b * k;
   const axis: Line = [a, b, c];
+  const ask = (u: number, v: number) =>
+    f === 0 ? u + v : f === 1 ? u - v : 2 * u + v;
   const value = (d: number, e: number, z: number) => {
     if (f === 2) return -(e * t + z) / (d + e);
     const r = image([t, w!], [d, e, z]);
-    return f === 0 ? r.u : r.v;
+    return ask(r.u, r.v);
   };
   const answer = value(...axis);
   const slips = [
@@ -61,14 +63,18 @@ function solve(...g: Args) {
   if (f === 2) slips.push(h, k, x, y, u, v, (a * h + b * k) / (a + b));
   else {
     const r = image([t, w!], axis);
+
     slips.push(
-      t,
-      w!,
-      f === 0 ? r.h : r.k,
-      f === 0 ? 2 * h - t : 2 * k - w!,
-      f === 0 ? r.v : r.u,
-      -t,
-      -w!,
+      ask(t, w!),
+      ask(r.u, w!),
+      ask(t, r.v),
+      ask(r.h, r.k),
+      ask(w!, t),
+      ask(-w!, -t),
+      ask(-t, -w!),
+      ask(2 * h - t, 2 * k - w!),
+      r.u,
+      r.v,
     );
   }
   return { axis, h, k, answer, slips };
@@ -95,7 +101,7 @@ function bad(...g: Args) {
   if (slips.some((v) => Math.abs(v - answer) < 1e-9))
     return "중점이나 수직 조건이 답을 가르지 못한다";
   if (f === 2 && (!t || answer + t === 0)) return "좌표축 위의 점";
-  if (f < 2 && (!w || t * a + w * b + c === 0 || b * (t - x) === a * (w - y)))
+  if (f !== 2 && (!w || t * a + w * b + c === 0 || b * (t - x) === a * (w - y)))
     return "세 점의 위치";
   return false;
 }
@@ -110,7 +116,9 @@ const slots = (
 ) => [pt(x, y), pt(u, v), f === 2 ? `(a, ${plusText("a", t)})` : pt(t, w!)];
 const start =
   "직선 $l$에 대하여 두 점 $\\mathrm{A}@$와 $\\mathrm{B}@$가 서로 대칭이다. ";
-const other = start + "점 $\\mathrm{P}@$를 직선 $l$에 대하여 대칭이동한 점의 ";
+const other =
+  start +
+  "점 $\\mathrm{P}@$를 직선 $l$에 대하여 대칭이동한 점을 $\\mathrm{Q}(u,v)$라 할 때, ";
 export const findAxis = spec<Args>({
   key: "find-axis",
   format: "단답형",
@@ -123,14 +131,15 @@ export const findAxis = spec<Args>({
   pre: [],
   bundle: "수선",
   prompt: [
-    other + "$x$좌표를 구하시오.",
-    other + "$y$좌표를 구하시오.",
+    other + "$u+v$의 값을 구하시오.",
+    other + "$u-v$의 값을 구하시오.",
     start + "점 $@$가 직선 $l$ 위에 있을 때, 상수 $a$의 값을 구하시오.",
+    other + "$2u+v$의 값을 구하시오.",
   ],
   args: [],
   more: {
     domain:
-      "두 점의 좌표는 절댓값 9 이하의 정수이다. 중점은 두 축 위에 있지 않고 축은 원점을 지나지 않는다.",
+      "처음 두 점의 좌표는 절댓값 9 이하의 정수이다. 중점은 두 축 위에 있지 않고 축은 원점을 지나지 않는다.",
     when: "한 끝점을 지나는 수선을 쓰거나 기울기의 부호를 잘못 붙이거나 축 대신 처음 두 점을 지나는 직선을 쓰면 답이 다르다.",
     branch: BRANCH.join(" / "),
     load: "중점 · 수직 조건으로 직선 정하기 · 대칭점 또는 직선 위의 점",
@@ -173,7 +182,7 @@ export const findAxis = spec<Args>({
       const s = Math.sign(b);
       steps.push(
         `점 $\\mathrm{P}${pt(t, w!)}$를 지나고 직선 $l$에 수직인 직선은 $${lineOf(s * b, -s * a, s * (a * w! - b * t))}$이다. 이 식과 직선 $l$의 식을 연립하면 수선의 발은 $${pt(m.h, m.k)}$이다.`,
-        `수선의 발이 처음 점과 대칭점을 잇는 선분의 중점이므로 대칭점은 $${pt(m.u, m.v)}$이다. 따라서 $${f === 0 ? "x" : "y"}$좌표는 $${answer}$이다.`,
+        `수선의 발이 처음 점과 대칭점을 잇는 선분의 중점이므로 대칭점은 $${pt(m.u, m.v)}$이다. 따라서 $${f === 0 ? "u+v" : f === 1 ? "u-v" : "2u+v"}=${answer}$이다.`,
       );
     }
     return scrub({
@@ -200,8 +209,10 @@ function byText(s: string[], f: number) {
   need(!!factor, "점이 서로 다르지 않습니다.");
   const axis: Line = [d / factor, e / factor, c / factor];
   let answer: number;
-  if (f < 2) answer = readImage(readPoint(s[2]!), axis)[f]!;
-  else {
+  if (f !== 2) {
+    const [u, v] = readImage(readPoint(s[2]!), axis);
+    answer = f === 0 ? u + v : f === 1 ? u - v : 2 * u + v;
+  } else {
     const r = /^\(a, a([+-]\d+)\)$/.exec(s[2]!.trim());
     need(!!r && d + e !== 0, "조건을 확인한다.");
     const dist = (w: number, p: number, q: number) =>
