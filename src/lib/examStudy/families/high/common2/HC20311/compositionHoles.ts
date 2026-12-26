@@ -22,13 +22,13 @@ type Args = [
 ];
 // 바깥 식의 세 수를 먼저 둔다. 같은 함수를 두 번 쓸 때에는 식을 한 번만 인쇄한다.
 const CASES: Args[] = [
-  [0, 5, 2, 11, 1, -1, -6],
-  [1, -4, -2, 23, 6, -4, -29],
+  [0, 5, 2, 11, 1, -1, 6],
+  [1, -3, -2, 31, 6, -5, -56],
   [2, 4, 1, -27, 4, 1, -27],
 ];
 const BRANCH = [
-  "안쪽의 제외값 하나",
-  "바깥 조건으로 한 값 추가",
+  "안쪽 분수에 분모를 곱해 제외값 결정",
+  "안쪽 식의 나머지로 제외값 결정",
   "같은 함수에 다시 대입",
 ] as const;
 const list = (a: number[]) =>
@@ -47,13 +47,17 @@ function solve(
 ) {
   const pre = (a: number, b: number, c: number, target: number) =>
     b === target ? [] : [a + c / (target - b)];
-  const outer = pre(h, j, f === 1 ? z / 2 : z, p);
+  const rest = f === 1 ? z / 2 : z;
+  const outer = pre(h, j, rest, p);
   const forbidden = [h, ...outer];
-  const slips = [outer, [h, p], [h, ...pre(h, j, f === 1 ? z / 2 : z, -p)]];
+  const slips = [outer, [h, p], [h, ...pre(h, j, rest, -p)]];
   if (f !== 2) slips.push([p, ...pre(p, q, k, h)]);
-  if (outer.length)
-    slips.push([h], [h, ...pre(h, j, -z, p)], [h, ...pre(h, j, z - h * j, p)]);
-  else slips.push([h, h + z / (2 * (p + j))]);
+  slips.push(
+    [h],
+    [h, ...pre(h, j, -rest, p)],
+    [h, ...pre(h, j, rest - h * j, p)],
+  );
+  if (f !== 2) slips.push([h, (rest - h * j + p * h) / p]);
   return { outer, forbidden, slips };
 }
 function bad(...g: Args) {
@@ -62,7 +66,8 @@ function bad(...g: Args) {
     return "두 일차식";
   if (f === 2 && (p !== h || q !== j || k !== z)) return "같은 함수의 합성";
   const { forbidden, slips } = solve(...g);
-  if (!forbidden.every(Number.isInteger)) return "정수 입력";
+  if (forbidden.length !== 2 || !forbidden.every(Number.isInteger))
+    return "정수 입력";
   if (slips.some((t) => list(t) === list(forbidden)))
     return "거꾸로 합성하거나 금지값을 바로 써도 같음";
   return false;
@@ -108,7 +113,7 @@ export const compositionHoles = spec<Args>({
       inner = f ? "f" : "g",
       name = f === 1 ? "g" : "f";
     return {
-      branch: BRANCH[f === 2 ? 2 : outer.length]!,
+      branch: BRANCH[f === 2 ? 2 : f === 1 ? 0 : 1]!,
       form: f,
       slots: f === 2 ? [a] : f ? [b, a] : [a, b],
       answer: list(forbidden),
@@ -121,9 +126,7 @@ export const compositionHoles = spec<Args>({
         f === 1
           ? `$g$에 넣을 값은 $${p}$일 수 없다. $f(x)=${b}$에서 $f(x)=${p}$이면 $${2 * j}x${z - 2 * h * j > 0 ? "+" : ""}${z - 2 * h * j}=${p}(2x-${2 * h})$이다.`
           : `$${name}$에 넣을 값은 $${p}$이 될 수 없다. $${inner}(x)=${normal(h, j, z)}$이므로 $${inner}(x)=${p}$에서 $${p - j}(${minusText("x", h)})=${z}$이다.`,
-        outer.length
-          ? `이 식을 풀면 $x=${outer[0]}$이고 $${h}$와 다르므로 이 값도 제외한다.`
-          : `양변에서 일차항을 지우면 $${z - 2 * h * j}\\ne ${-2 * p * h}$이므로 해가 없다. 더 제외할 값은 없다.`,
+        `이 식을 풀면 $x=${outer[0]}$이고 $${h}$와 다르므로 이 값도 제외한다.`,
         `따라서 구하는 값은 ${list(forbidden)}이다.`,
       ],
     };
@@ -135,9 +138,8 @@ export const compositionHoles = spec<Args>({
     const { a, b, c, d } = inside;
     const A = outside.c * a + outside.d * c,
       B = outside.c * b + outside.d * d;
-    need(A !== 0 || B !== 0, "합성한 분모");
-    const excluded = [-d / c];
-    if (A) excluded.push(-B / A);
+    need(A !== 0, "안쪽 입력 외의 제외값");
+    const excluded = [-d / c, -B / A];
     return res(list(excluded), [
       -d / c,
       -outside.d / outside.c,

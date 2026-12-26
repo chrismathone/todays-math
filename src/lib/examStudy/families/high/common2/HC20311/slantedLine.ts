@@ -2,6 +2,7 @@
 import { eq, n, res, need, E } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import {
+  plusText,
   graph,
   linear,
   minusText,
@@ -13,7 +14,7 @@ import {
 type Args = [gap: number, p: number, q: number, k: number, r: number];
 const CASES: Args[] = [
   [0, -3, 4, 8, -2],
-  [1, -3, 5, -32, 2],
+  [1, -3, 5, -50, 2],
   [0, 2, 5, 25, -4],
   [1, 2, -2, 16, -4],
 ];
@@ -26,7 +27,21 @@ const WHY = [
   "한 점에서 만나는 두 끝값도 포함하여 더했다.",
   "제곱한 식이 양수여야 한다고 보아 열린구간에서 가운데 정수만 빼고 더했다.",
 ];
-const label = (gap: number, i: number) => WHY[i + (gap && i >= 2 ? 2 : 0)]!;
+function label(gap: number, i: number, p: number, r: number) {
+  if (!gap) return WHY[i]!;
+  if (r > 0) {
+    return [
+      `분모를 $${plusText("x", p)}$으로 잘못 읽어 $(m+1)^{2}<160$을 얻고 $-13$부터 $11$까지 더했다.`,
+      "가운데 값을 $5$로 잘못 잡아 $-14$부터 $24$까지 더했다.",
+      "판별식에서 넷을 빠뜨려 $(m-11)^{2}<100$에서 $2$부터 $20$까지 더했다.",
+      "두 끝을 포함해 $-9$부터 $31$까지 더했다.",
+    ][i]!;
+  }
+  if (i === 0)
+    return `$t=${minusText("x", p)}$에서 $x=${minusText("t", p)}$로 잘못 놓고 직선에만 대입했다.`;
+  if (i === 1) return WHY[1]!;
+  return WHY[i + 2]!;
+}
 function solve(gap: number, p: number, q: number, k: number, r: number) {
   const h = q - r * p,
     b = k - p * q,
@@ -34,10 +49,14 @@ function solve(gap: number, p: number, q: number, k: number, r: number) {
   const value = (t: number) => (gap ? t * (2 * N - 1) : t * t - N * N);
   const answer = value(h);
   const wrong = [
-    value(q + r * p),
+    gap && r > 0
+      ? (q + r * p) * (2 * Math.floor(Math.sqrt(-4 * r * (b - p * q))) + 1)
+      : value(q + r * p),
     value(q),
     ...(gap
-      ? [h * (2 * N + 1), h * (2 * N - 2)]
+      ? r > 0
+        ? [h * (N - 1), h * (2 * N + 1)]
+        : [h * (2 * N + 1), h * (2 * N - 2)]
       : [h * h + 4 * r * b, h * h + r * k]),
   ];
   const A = h - N,
@@ -71,7 +90,7 @@ function bad(...g: Args) {
     return "실근과 조건";
   const opts = [answer, ...wrong];
   if (
-    opts.some((x) => !x || Math.abs(x) > 430) ||
+    opts.some((x) => !x || Math.abs(x) > 460 || !Number.isInteger(x)) ||
     new Set(opts.map(Math.abs)).size !== 5
   )
     return "보기";
@@ -121,7 +140,8 @@ export const slantedLine = spec<Args>({
         o = byText(row.slots.map(String), g[0]);
       return (
         row.wrong!.some(
-          ([t, l], i) => t !== `$${o.mistakes[i]}$` || l !== label(g[0], i),
+          ([t, l], i) =>
+            t !== `$${o.mistakes[i]}$` || l !== label(g[0], i, g[1], g[4]),
         ) && "오답을 다시 구한 값이 다르다."
       );
     },
@@ -131,7 +151,10 @@ export const slantedLine = spec<Args>({
     const [gap, p, q, k, r] = g;
     const { h, N, A, B, answer, wrong } = solve(...g);
     const z = minusText("m", h);
-    const wrongs: Wrong[] = wrong.map((a, i) => [`$${a}$`, label(gap, i)]);
+    const wrongs: Wrong[] = wrong.map((a, i) => [
+      `$${a}$`,
+      label(gap, i, p, r),
+    ]);
     const l = minusText("x", p);
     return {
       form: gap,
@@ -180,10 +203,10 @@ function byText(s: readonly string[], f: number) {
     a: r,
     answer: values(h, k),
     mistakes: [
-      values(a - d * r, k),
+      values(a - d * r, f && r > 0 ? b + a * d : k),
       values(a, k),
-      f ? values(h, k, 2) : values(h, b),
-      values(h, k, f ? 4 : 3),
+      f ? values(h, k, r > 0 ? 3 : 2) : values(h, b),
+      values(h, k, f ? (r > 0 ? 2 : 4) : 3),
     ],
   };
 }

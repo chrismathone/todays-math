@@ -8,7 +8,7 @@ import type { HighLessonSpecs } from "../../spec";
 import { intervalEdges } from "./intervalEdges";
 import { intervalRecover } from "./intervalRecover";
 import { slantedLine } from "./slantedLine";
-import { sharedPoints } from "./sharedPoints";
+import { sharedPoints, sharedDenominator } from "./sharedPoints";
 import { inverseInputs } from "./inverseInputs";
 import { compositionHoles } from "./compositionHoles";
 import { wholeInterval } from "./wholeInterval";
@@ -24,5 +24,6 @@ export const lesson: HighLessonSpecs = {
     compositionHoles,
     wholeInterval,
     branchRoots,
+    sharedDenominator,
   ],
 };

@@ -143,14 +143,16 @@ export const intervalRecover = spec<Args>({
     const end = `${k < 0 ? "-" : ""}${ratio(String(Math.abs(k)), minusText("t", p))}${q > 0 ? "+" : ""}${q}`;
     const reason = form
       ? `${k > 0 ? "분수의 분자가 양수이므로" : "분수의 분자가 음수이므로"} 함숫값은 $x$가 커질수록 ${k > 0 ? "작아진다" : "커진다"}.`
-      : `$y=${ratio(plusText("a", p * q), x)}${q > 0 ? "+" : ""}${q}$에서 주어진 함숫값은 모두 $${q}$보다 크다. 그러므로 $${plusText("a", p * q)}$의 부호는 $${x}$의 부호와 ${k > 0 ? "같아" : "달라"} $x$가 커질수록 함숫값은 ${k > 0 ? "작아진다" : "커진다"}.`;
+      : `$y=${ratio(plusText("a", p * q), x)}+${q}$이고 모든 함숫값이 $${q}$보다 크다. $${e}$가 정의역에 있고 $${p}$는 들어갈 수 없으므로 구간 전체에서 $${x}${e > p ? ">" : "<"}0$이다. 따라서 $y-${q}>0$에서 $${plusText("a", p * q)}${e > p ? ">" : "<"}0$이므로 $x$가 커질수록 함숫값은 ${k > 0 ? "작아진다" : "커진다"}.`;
     return {
       form,
       branch: BRANCH[form]!,
       slots: slots(...g),
       answer: pair(a, t),
       steps: [
-        `정의역에 $${p}$이 들어갈 수 없으므로 $${x}$의 부호는 일정하다. ${reason}`,
+        form
+          ? `정의역에 $${p}$이 들어갈 수 없으므로 $${x}$의 부호는 일정하다. ${reason}`
+          : reason,
         `$x=${e}$에서 ${known > target ? "최댓값" : "최솟값"}을 가지므로 $${at}=${known}$에서 $a=${a}$이다.`,
         `나머지 끝에서는 $${end}=${target}$이므로 $t=${t}$이다. 두 끝은 모두 $${p}$보다 ${e > p ? "크다" : "작다"}.`,
       ],
