@@ -37,6 +37,8 @@ import {
   scrambled,
   showUnit,
   unitDraftSchema,
+  questionDraftSchema,
+  unitPatchSchema,
   type QuestionDraft,
   type UnitDraft,
 } from "@/lib/english/passage-engine/item";
@@ -1020,6 +1022,14 @@ describe("기계 검사", () => {
         ),
       );
     expect(say("no book, teach, a habit를 쓸 것")).toContain("조동사 can");
+    for (const given of [
+      "no book, can, teach, a habit",
+      "No book / can / teach",
+      "book · teach · habit",
+    ])
+      expect(say(given)).toContain("답의 차례");
+    for (const given of ["teach, no book, can, a habit", "book, habit"])
+      expect(say(given)).not.toContain("답의 차례");
     expect(say("no book, can, teach, a habit를 쓸 것")).not.toContain(
       "조동사 can",
     );
@@ -1160,6 +1170,38 @@ describe("지시문", () => {
         for (const { type } of slot.questions)
           expect(prompt).toContain(PASSAGE_TYPES[type as PassageType].ko);
       }
+  });
+  it("조건 영작은 쓸 낱말을 섞어 주게 한다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      const slot = planBatch(grade, 13).find((unit) =>
+        unit.questions.some(({ type }) => type === "write_condition"),
+      )!;
+      expect(writerPrompt(slot, scenario)).toContain("답의 차례와 다르게 섞");
+    }
+  });
+  it("인정 답이 12개를 넘으면 처음 쓸 때와 고칠 때 모두 조건을 좁히게 한다", () => {
+    const slot = planBatch("고1", 13).find((unit) =>
+      unit.questions.some(({ type }) => type === "write_condition"),
+    )!;
+    expect(writerPrompt(slot, scenario)).toMatch(
+      /쓸 낱말.*어형.*낱말 수.*12개/,
+    );
+    const written = (size: number) =>
+      question(1, {
+        open: {
+          conditions: [{ kind: "words", text: "9낱말로 쓸 것" }],
+          answers: ["It is fine."],
+          accepted: [Array.from({ length: size }, (_, i) => String(i))],
+          criteria: [{ what: "모두", share: 100 }],
+        },
+      });
+    expect(questionDraftSchema.safeParse(written(12)).success).toBe(true);
+    const result = unitPatchSchema.safeParse({ questions: [written(13)] });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.issues[0].message).toMatch(
+        /12개.*쓸 낱말.*어형.*낱말 수/,
+      );
   });
   it("목표 낱말은 배정한 폭의 가운데보다 낮게 알린다 — 쓰는 쪽이 늘 목표의 1.15배로 쓴다", () => {
     for (const grade of PASSAGE_GRADES)

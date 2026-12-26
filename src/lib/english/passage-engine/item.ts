@@ -39,6 +39,9 @@ const keys = <T extends object>(of: T) =>
   Object.keys(of) as [keyof T & string, ...(keyof T & string)[]];
 
 const line = z.string().trim().min(1).max(600);
+const OTHER_ANSWERS_MAX = 12;
+export const LIMIT_WRITING =
+  "조건 영작은 세 조건 안에서 쓸 낱말(관사·수 포함), 바꿀 어형과 시제, 전체 낱말 수를 구체적으로 정해 답의 가짓수를 줄이세요. 그래도 답이 많으면 더 짧은 절을 고르세요. 맞는 답을 빼지 마세요.";
 const pairOf = (a: string, b: string) =>
   z.strictObject({ [a]: line, [b]: line });
 export const questionDraftSchema = z.strictObject({
@@ -70,7 +73,16 @@ export const questionDraftSchema = z.strictObject({
         .max(6),
       answers: z.array(line).min(1).max(5),
       /** 답마다 더 받아 줄 꼴 */
-      accepted: z.array(z.array(line).max(12)).max(5),
+      accepted: z
+        .array(
+          z
+            .array(line)
+            .max(
+              OTHER_ANSWERS_MAX,
+              `한 칸의 추가 인정 답이 ${OTHER_ANSWERS_MAX}개를 넘습니다. ${LIMIT_WRITING}`,
+            ),
+        )
+        .max(5),
       criteria: z
         .array(
           z.strictObject({

@@ -2,7 +2,7 @@
  * 문장과 문장을 잇는 말 — 순서와 삽입의 근거. «뒤 문장의 어느 말이 앞 문장의 어느 말을 받는가»를 하나씩 적고,
  * 차례를 바꾸면 깨지는 이음의 무게를 더해 «답이 하나뿐인가»를 잰다.
  */
-import { nounReading, VERBS } from "./lexicon";
+import { nounReading, verbIn, VERBS } from "./lexicon";
 import type { Passage, Sentence } from "./passage";
 import type { Token } from "./tagger";
 
@@ -57,13 +57,48 @@ interface Noun {
   at: number;
   plural: boolean;
 }
+/** «This turns out …»처럼 명사로도 쓰이는 동사가 목적어나 부사구를 거느리는 자리. */
+function pointingVerb(tokens: Token[], at: number) {
+  const subject = tokens[at - 1]?.low;
+  if (subject !== "this" && subject !== "that") return false;
+  // None of this makes … 에서 this는 전치사의 목적어다.
+  if (tokens[at - 2]?.tag === "prep") return false;
+  const word = tokens[at].low;
+  const next = tokens[at + 1];
+  return (
+    !!verbIn(word, "s") &&
+    ([
+      "det",
+      "poss",
+      "obj",
+      "prep",
+      "adv",
+      "to",
+      "that",
+      "p",
+      "noun",
+      "sub",
+    ].includes(next?.tag ?? "") ||
+      // takes place · takes time — 자리나 시간도 동사로 읽힐 수 있다.
+      (next?.form === "base" && !!nounReading(next.low)))
+  );
+}
+
 /** 문장 속의 명사구 */
 function nounsOf({ tokens, text }: Sentence): Noun[] {
-  return tokens.flatMap((token, at): Noun[] => {
-    if (token.tag !== "noun" || tokens[at + 1]?.tag === "noun") return [];
+  return tokens.flatMap((word, index): Noun[] => {
+    if (word.tag !== "noun" || tokens[index + 1]?.tag === "noun") return [];
+    if (pointingVerb(tokens, index)) return [];
+    // the minutes workers owed — 뒤 절의 주어까지 한 이름으로 부르지 않는다.
+    const at =
+      tokens[index - 1]?.number === "pl" && tokens[index + 1]?.tag === "verb"
+        ? index - 1
+        : index;
+    const token = tokens[at];
     let from = at;
     while (
       from > 0 &&
+      !pointingVerb(tokens, from - 1) &&
       ["det", "adj", "num", "noun", "poss", "name"].includes(
         tokens[from - 1].tag,
       )
@@ -218,8 +253,9 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
             // 꾸밈이 다른 같은 이름이 앞에 여럿이면(purple carrots · orange carrots) those 가 어느 것인지 글자로는 모른다 — 이름만 댄다
             about: ((same) =>
               same &&
-              /^those$/i.test(lead) &&
-              kinds(nouns.slice(0, to).flat(), same) > 1
+              (lead === "both" ||
+                (/^those$/i.test(lead) &&
+                  kinds(nouns.slice(0, to).flat(), same) > 1))
                 ? same.word
                 : (same?.phrase ?? token.text))(
               nouns[from].find(({ base }) => base === noun.base),
@@ -271,9 +307,9 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           });
       }
     }
-    // 둘째 · 다른 하나 — 첫째가 앞에 있어야 한다
+    // 둘째 · 다른 하나 — 첫째가 앞에 있어야 한다. without a second thought와 상대방(the other person)은 차례가 아니다.
     const series =
-      /\b(?:[Tt]he second(?! [a-z]+s\b)|[Aa] second|[Tt]he other(?! hand)|(?<!after )[Aa]nother (?!of|with|without|in|on|at|to|is|was|and|or|for)[a-z]+|^Finally)\b/.exec(
+      /\b(?:[Tt]he second(?! [a-z]+s\b)|[Aa] second(?! thought\b)|[Tt]he other(?! (?:hand|person)\b)|(?<!after )[Aa]nother (?!of|with|without|in|on|at|to|is|was|and|or|for)[a-z]+|^Finally)\b/.exec(
         text,
       )?.[0];
     // «two apartments, one modest and the other …» — 짝이 제 문장 안에 있다
@@ -389,7 +425,10 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
       const person = /^(?:he|she|his|her)$/.test(subject.low);
       const follows = tokens[head + skip + 1]?.tag;
       const alone = /^(?:this|these|that|those)$/.test(subject.low);
-      if (alone && ["noun", "adj", "num"].includes(follows ?? "")) return;
+      const verb =
+        alone && follows === "noun" && pointingVerb(tokens, head + skip + 1);
+      if (alone && ["noun", "adj", "num"].includes(follows ?? "") && !verb)
+        return;
       // «This reasoning» · «These growing cities» — 뒤의 -ing 도 This 가 꾸미는 말이다
       if (alone && /ing$/.test(tokens[head + skip + 1]?.low ?? "")) return;
       // This year's calendar — 뒷말을 꾸미는 this 다
@@ -404,6 +443,8 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         return;
       if (subject.low === "it" && DUMMY.test(text.slice(subject.start))) return;
       const options = nouns[to - 1].filter((noun) => noun.plural === plural);
+      const previous = sentences[to - 1].tokens;
+      const only = options.length === 1 ? options[0] : null;
       links.push({
         kind: "pronoun",
         to,
@@ -414,13 +455,19 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         about:
           !person &&
           !alone &&
-          options.length === 1 &&
+          only &&
+          // «Prosecutors and judges»에서 사전이 judges만 읽었거나 «dozens of cicadas»에서 수량만 읽었다.
+          previous[only.at - 1]?.low !== "and" &&
+          !(
+            /^(?:dozens|hundreds|thousands|millions)$/.test(only.word) &&
+            previous[only.at + 1]?.low === "of"
+          ) &&
           !leadsWith(sentences[to - 1], plural) &&
-          fits(options[0], tokens.slice(head + skip + 1))
+          fits(only, tokens.slice(head + skip + 1))
             ? // purple and yellow carrots — 앞의 꾸밈이 잘린 이름은 이름만 댄다
-              cutShort(sentences[to - 1].tokens, options[0])
-              ? options[0].word
-              : options[0].phrase
+              cutShort(previous, only)
+              ? only.word
+              : only.phrase
             : "",
       });
     }

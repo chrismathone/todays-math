@@ -44,6 +44,7 @@
  * p26 (2026-12-25) — 도표 글은 익힐 낱말이 없어도 된다. 둘로 낮춰도 중3 묶음 8 에서 되풀이됐다.
  * p27 (2026-12-25) — 검수자에게 해석은 바로잡은 문장으로 싣는다고 알린다. 모르고 돌려보내 해석에 괄호 메모가 붙었다(중2-8-31).
  * p28 (2026-12-25) — 고등 요지 23문항(묶음 7 ~ 9) 가운데 11이 정답이 가장 긴 보기였다. p19 의 줄을 고등에는 절반에만 붙인다.
+ * p29 (2026-12-26) — 조건 영작의 낱말은 섞어 주고 인정 답이 많으면 조건을 좁힌다. 고등 함축 의미는 다섯 묶음에 걸쳐 정답 길이를 고루 배정한다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -52,6 +53,7 @@ import { HARD_GRAMMAR, type HardGrammar } from "./beyondGrammar";
 import {
   CONDITION_KINDS,
   DISTRACTOR_KINDS,
+  LIMIT_WRITING,
   markName,
   orderLabels,
   plainSheet,
@@ -59,6 +61,7 @@ import {
   type UnitDraft,
 } from "./item";
 import { HARD_GRAMMAR_MAX } from "./middle";
+import { seeded, shuffled } from "./random";
 import { freshIn } from "./rounds";
 import {
   grammarExamples,
@@ -80,7 +83,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p28";
+export const PASSAGE_PROMPT_VERSION = "p29";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -293,6 +296,19 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
   ];
 }
 
+/** 고등 함축 의미는 한 묶음에 난이도마다 하나. 학년마다 길이 차례를 섞고 한 묶음 안에서도 셋을 달리한다. */
+function implicationLength({ grade, batch, questions }: UnitSlot): string[] {
+  const question = questions.find(({ type }) => type === "implication");
+  if (!question) return [];
+  const lap = batch - 1;
+  const lengths = shuffled([1, 2, 3, 4, 5], seeded(Number(grade[1])));
+  const offset = { low: 0, mid: 1, high: 2 }[question.level];
+  const rank = lengths[(lap + offset) % 5];
+  return [
+    `함축 의미의 정답은 짧은 쪽부터 ${rank}번째가 되게 보기 다섯의 낱말 수를 맞춥니다. 길이는 한두 낱말씩만 차이 나게 하고, 뜻이 분명하고 자연스러운 표현을 우선합니다.`,
+  ];
+}
+
 /** 고등학교 글에 붙는 줄 — 뜻을 실을 말, 그리고 고2 · 고3 설명문은 낱말이 얼마나 어려워야 하는가 */
 function heightLines(slot: UnitSlot): string[] {
   if (isMiddle(slot.grade)) return [];
@@ -301,6 +317,7 @@ function heightLines(slot: UnitSlot): string[] {
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
   return [
     gloss,
+    ...implicationLength(slot),
     ...(slot.questions.some(({ type }) => type === "title")
       ? [
           "제목의 오답 하나나 둘은 정답보다 짧습니다 — 가장 짧은 보기가 늘 정답이면 읽지 않고 고릅니다",
@@ -405,6 +422,12 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
                 ]
               : []),
         `- level: ${LEVEL_STEPS[level].join(" 또는 ")}`,
+        ...(type === "write_condition"
+          ? [
+              "- 쓸 낱말은 쉼표로 나누고 답의 차례와 다르게 섞습니다. 여러 낱말을 한 덩이로 줄 때도 덩이끼리 섞습니다.",
+              `- ${LIMIT_WRITING} 모범 답까지 합쳐 12개 안에 들게 합니다.`,
+            ]
+          : []),
         ...(type === "grammar"
           ? [
               `- 틀린 표시는 익힐 문법(${slot.grammarTopic})이나 그와 이어진 것을 묻습니다.`,
@@ -434,7 +457,7 @@ export const fixPrompt = (
     "",
     '[고친 답] 바뀐 칸만 담은 JSON 하나를 냅니다: {"id":"…", 바뀐 칸…, "questions":[바뀐 문항만 통째로]}. 안 바뀐 칸과 문항은 적지 않습니다. 글(texts)을 고쳤으면 그 문장이 걸린 표시 · evidence · translation · glossary 도 같이 맞춰 냅니다(칸은 통째로).',
     "- 문제가 가리킨 곳만 고칩니다. 멀쩡한 문장을 새로 쓰지 않습니다.",
-    "- 서술형에서 조건을 지킨 다른 답이 나왔으면 조건을 늘리지 말고 accepted 에 더합니다. 조건은 셋을 넘기지 않습니다.",
+    "- 서술형에서 조건을 지킨 다른 답은 accepted 에 더합니다. 조건은 셋을 넘기지 않습니다. 조건 영작에서 답이 너무 많으면 기존 조건을 좁혀 모범 답과 인정 답을 다시 맞춥니다.",
     "- 검토자의 말이 틀렸다고 판단되면 그 오해가 다시 생기지 않게 글이나 보기를 또렷이 합니다.",
   ].join("\n");
 

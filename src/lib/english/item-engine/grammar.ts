@@ -846,6 +846,9 @@ export const RULES: readonly Rule[] = [
     find: (t) =>
       t.flatMap((which, i): Found[] => {
         if (which.low !== "which" || t[i - 1]?.text !== ",") return [];
+        // «…, which is to manufacture it again»은 «…, that is to manufacture it again»(즉 …)으로도 읽힌다.
+        if (t[i + 1]?.low === "is" && ["to", ","].includes(t[i + 2]?.low ?? ""))
+          return [];
         if (closesAside(t, i - 1)) return [];
         let at = i + 1;
         while (t[at]?.tag === "adv") at++;
@@ -1002,10 +1005,18 @@ export const RULES: readonly Rule[] = [
           (!own.length || own[0].tag === "prep" || own[0].tag === "adv");
         const wrong = past && !passive ? forms.past : forms.s;
         if (wrong === forms.base) return [];
+        // brought a coin, told herself … — 같은 주어의 과거 동사를 나열한 것으로도 읽힌다.
+        // 뒤에 절이나 재귀대명사가 이어지면 어형을 직접 쓰게 해도 두 꼴이 다 된다.
+        const serial =
+          past &&
+          wrong === forms.past &&
+          main.some((token) => token.form === "past");
+        if (serial && ["that", "self"].includes(own[0]?.tag ?? "")) return [];
         return [
           {
             at: i,
             wrong,
+            ...(serial ? { loose: true } : {}),
             ...(v.low === "including" ? { point: "전치사 including" } : {}),
             why:
               v.low === "including"
@@ -1345,6 +1356,23 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (next.tag === "noun" && nounReading(v.low)) return [];
+        // occupied by feeding lions — 자리를 차지한 사자를 꾸미는 분사일 수 있다.
+        if (
+          prep.low === "by" &&
+          t[i - 2]?.form === "pp" &&
+          next.tag === "noun" &&
+          next.number === "pl"
+        )
+          return [];
+        // The work of choosing remains … — 품사표가 복수 명사로도 읽는 주절 동사.
+        const mainVerb =
+          next.tag === "noun" &&
+          verbIn(next.low, "s") &&
+          t[i - 2]?.number === "sg" &&
+          subjectBefore(t, i - 1) &&
+          ["prep", "p", "adv", "adj"].includes(t[i + 2]?.tag ?? "");
+        // of printing lies in … 에서는 print도 명사로 쓴다.
+        if (mainVerb && v.base && nounReading(v.base)) return [];
         // «a standard of counting supplements the word» — 뒤의 말이 목적어가 아니라 문장의 동사다
         if (
           next.tag === "noun" &&
@@ -1355,8 +1383,9 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
-        if (COMPOUND_ING.test(`${v.low} ${nounReading(next.low)?.base ?? ""}`))
-          return [];
+        // breaking waves — 파도가 부서진다. 파도를 부수는 일을 말하지 않는다.
+        const pair = `${v.low} ${nounReading(next.low)?.base ?? ""}`;
+        if (pair === "breaking wave" || COMPOUND_ING.test(pair)) return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
         // with devastating results · the sound of pouring water — 뒤의 명사를 꾸미는 말로 읽힌다
@@ -1399,6 +1428,7 @@ export const RULES: readonly Rule[] = [
             level: 2,
             // extend this way of thinking to parties — to 는 extend 에 딸렸고, about bathing itself 의 itself 는 목적어가 아니다
             why:
+              mainVerb ||
               (next.tag === "to" &&
                 t[i + 2]?.form !== "base" &&
                 /^(?:way|line|habit|style|kind|type|sort)s?$/.test(
@@ -1757,6 +1787,14 @@ export const RULES: readonly Rule[] = [
             ["p", "sub", "conj", "that", "wh"].includes(tag),
           );
         const part = t.slice(from + 1, i);
+        // was perfectly white — perfect white에서 빛깔 이름은 명사로도 쓴다.
+        if (
+          next.tag === "adj" &&
+          nounReading(next.low) &&
+          t[i + 2]?.tag === "p" &&
+          part.findLast(({ tag }) => tag !== "adv")?.tag === "be"
+        )
+          return [];
         const rest = t.slice(i + 2);
         const stop = rest.findIndex(({ tag }) => tag === "p");
         const own =
@@ -2426,6 +2464,16 @@ function phraseText(s: string, t: Token[], from: number): string {
     (["adj", "noun", "?"].includes(owned.tag) || owned.form === "s")
   )
     at = nounEnd(t, at + 2);
+  // maintaining agreement increases with … — increases는 목적어 다음에 온 주절의 동사다.
+  if (
+    at > from &&
+    t[at - 1].number === "sg" &&
+    t[at].form === "s" &&
+    t[from - 1]?.form === "ing" &&
+    t[from - 2]?.tag === "prep" &&
+    t[from - 3]?.number === "sg"
+  )
+    at--;
   return ["det", "poss"].includes(t[at].tag) && !PRONOUN_LIKE.has(t[at].low)
     ? ""
     : text(s, t, from, at);
