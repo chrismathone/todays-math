@@ -13,6 +13,7 @@ import { onePoint } from "./onePoint";
 import { twoPoints } from "./twoPoints";
 import { compareValues } from "./compareValues";
 import { quadrants } from "./quadrants";
+import { symmetricPair } from "./symmetricPair";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
@@ -25,5 +26,6 @@ export const lesson: HighLessonSpecs = {
     twoPoints,
     compareValues,
     quadrants,
+    symmetricPair,
   ],
 };
