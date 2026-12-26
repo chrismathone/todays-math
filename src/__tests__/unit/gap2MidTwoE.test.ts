@@ -226,6 +226,13 @@ it("연장선 순서와 외각의 양쪽을 재고 높이를 복원한다", () =
   verify(5, (c, p) => {
     line(p, "BAE", "BCD");
     expect(angle(p, "CAD")).toBeCloseTo(angle(p, "DAE"), 4);
+    if (c.includes("선분 $AB$의 길이")) {
+      const [u, v, t] = nums(c);
+      const scale = u / len(p, "AC");
+      expect(area(p, "ABC") * scale * scale).toBeCloseTo(v, 4);
+      expect(area(p, "ACD") * scale * scale).toBeCloseTo(t, 4);
+      return len(p, "AB") * scale;
+    }
     const [a, b, s] = nums(c),
       k = a / len(p, "AB");
     expect(k * len(p, "AC")).toBeCloseTo(b, 4);

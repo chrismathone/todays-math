@@ -494,10 +494,10 @@ const cross = fixedCatalog(
 
 const outer = fixedCatalog(
   [
-    [9, 6, 8],
+    [21, 14, 8],
     [15, 9, 10],
-    [16, 10, 12],
-    [25, 10, 8],
+    [32, 20, 6],
+    [40, 16, 5],
   ] as const,
   ([a, b, k]) => {
     const twice = 2 * k * (a - b);
@@ -520,6 +520,33 @@ const outer = fixedCatalog(
     const s = k * b,
       t = k * a,
       ans = t - s;
+
+    if (a === 15) {
+      const wrong: [string, number][] = [
+        ["BD 대신 BC를 씀", 6],
+        ["BD와 CD 대신 CD와 BC의 비를 씀", 13.5],
+        ["BD와 CD 대신 BD와 BC의 비를 씀", 22.5],
+        ["BD에 CD를 다시 더해 8 대 3으로 셈", 24],
+      ];
+      const item = numeric(
+        "길이 복원",
+        "외각과 넓이",
+        15,
+        `삼각형 $ABC$에서 변 $BA$를 $A$ 쪽으로 연장하여 점 $E$를 잡았다. $\\angle CAE$의 이등분선이 변 $BC$의 연장선과 점 $D$에서 만나고 점의 순서는 $B,C,D$이다. $${ol("AC")}=9$이고 두 삼각형 $ABC, ACD$의 넓이가 각각 $60, 90$일 때 선분 $AB$의 길이를 구하시오.`,
+        [
+          "삼각형 $ABD$의 넓이는 $60+90=150$이다.",
+          "삼각형 $ABD, ACD$는 꼭짓점 $A$에서 직선 $BD$까지의 높이가 같아 $BD:CD=150:90=5:3$이다.",
+          "외각의 이등분선의 성질에 따라 $AB:AC=BD:CD=5:3$이다.",
+          "따라서 $AB=9\\times5\\div3=15$이다.",
+        ],
+        wrong,
+        image,
+        "응용",
+      );
+      item.body.distractors = wrong.map(([, v]) => M(v));
+      return item;
+    }
+
     return numeric(
       a + ":" + b,
       "외각과 넓이",
