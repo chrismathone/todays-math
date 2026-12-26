@@ -123,6 +123,11 @@ it("마름모의 변과 각을 확인하고 각 조각을 좌표로 잰다", () 
       for (const side of [b + d, d + e, e + a])
         expect(len(p, side)).toBeCloseTo(len(p, a + b), 4);
     }
+    expect(c).toContain("양 끝점");
+    expect(area(p, "EBC") + area(p, "EAC")).toBeCloseTo(
+      area(p, "EAB") + area(p, "ABC"),
+      3,
+    );
     expect(angle(p, "BAE")).toBeCloseTo(angle(p, "CAG"), 4);
     const [x, y, z, d] = nums(c);
     const scale = x / area(p, c.includes("ABDE$의 넓이는") ? "ABDE" : "ABC");

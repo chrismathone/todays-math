@@ -92,12 +92,12 @@ const rhombi = fixedCatalog(
       z = ((h * h - b * c) * sin + (b + c) * h * cos) / (2 * r),
       w = x + y - z;
     const setup =
-      "삼각형 $ABC$의 두 변 $AB, AC$를 각각 한 변으로 하는 마름모 $ABDE, ACFG$를 그림과 같이 바깥쪽에 그렸다. $\\angle BAE=\\angle CAG$이다. ";
+      "삼각형 $ABC$의 변 $AB$ 위에 마름모 $ABDE$를, 변 $AC$ 위에 마름모 $ACFG$를 각각 삼각형의 바깥쪽에 그렸다. 두 선분 $AB$와 $EC$는 양 끝점이 아닌 곳에서 만난다. $\\angle BAE=\\angle CAG$이다. ";
     const lines = [
       "$\\angle EAC$와 $\\angle BAG$는 각각 같은 크기의 $\\angle BAE$와 $\\angle CAG$에 $\\angle BAC$를 더한 각이다.",
       "$AE=AB$, $AC=AG$이므로 두 변과 끼인각이 각각 같은 두 삼각형 $EAC,BAG$는 합동이다.",
       "$AB\\parallel DE$이므로 밑변 $AB$를 공유하는 두 삼각형 $EAB,DAB$의 높이가 같아 넓이도 같다.",
-      "사각형 $EBCA$를 두 방법으로 나누면 삼각형 $EBC$와 $EAC$의 넓이의 합은 삼각형 $EAB$와 $ABC$의 넓이의 합과 같다.",
+      "두 선분 $AB$와 $EC$가 안쪽에서 만나므로 사각형 $EBCA$를 두 대각선 $AB, EC$로 각각 나눌 수 있다. 따라서 삼각형 $EBC$와 $EAC$의 넓이의 합은 삼각형 $EAB$와 $ABC$의 넓이의 합과 같다.",
     ];
     if (tag === "넓이의 차와 비")
       return numeric(
@@ -176,7 +176,18 @@ const pentagon = fixedCatalog(
         H: mix(D, A, h / 10),
       },
       names: "ABCDEFGH",
-      segs: ["AB", "BC", "CD", "DA", "HE", "EF", "FG", "HB", "DB", "DF", "AF"],
+      segs: [
+        "AB",
+        "BC",
+        "CD",
+        "DA",
+        "HE",
+        "EF",
+        "FG",
+        "DB",
+        "DF",
+        ...(tag === "남은 밑변" ? [] : ["AF"]),
+      ],
       sides: { A: 135, B: 45, C: 315, D: 225, E: 90, F: 0, G: 270, H: 180 },
       size: 260,
     });
@@ -186,7 +197,10 @@ const pentagon = fixedCatalog(
       t = (10 - e) * f,
       ans = u + v + w - t;
     const lines = [
-      "삼각형 $ABD$는 대각선이 나눈 두 부분 중 하나이므로 넓이가 전체의 절반이다. 따라서 삼각형 $AHE$의 넓이는 전체의 절반에서 사각형 $DBEH$의 넓이를 뺀 값이다.",
+      (tag === "남은 밑변"
+        ? "선분 $AF$를 그으면 다음과 같이 나눌 수 있다. "
+        : "") +
+        "삼각형 $ABD$는 대각선이 나눈 두 부분 중 하나이므로 넓이가 전체의 절반이다. 따라서 삼각형 $AHE$의 넓이는 전체의 절반에서 사각형 $DBEH$의 넓이를 뺀 값이다.",
       "삼각형 $ADF$는 평행사변형과 밑변과 높이가 같아 넓이가 전체의 절반이다.",
       "나머지 절반은 두 삼각형 $ABF, DCF$이므로 그 넓이의 합도 전체의 절반이다.",
       "따라서 삼각형 $CFG$의 넓이는 전체의 절반에서 삼각형 $ABF, DFG$의 넓이를 뺀 값이다.",
