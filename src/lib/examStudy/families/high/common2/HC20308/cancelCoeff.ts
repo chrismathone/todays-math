@@ -29,8 +29,9 @@ function solve(u: number, v: number, c: number) {
     answer,
     errors: [
       second,
-      first + Math.trunc(second),
-      first + Math.round(second),
+      ...(!both
+        ? [first + Math.trunc(second), first + Math.round(second)]
+        : []),
       u + v,
       -u - v,
       -answer,
@@ -119,7 +120,7 @@ export const cancelCoeff = spec<A>({
               "}{" +
               wrap(v) +
               "}$이다. 이 값은 정수가 아니다."),
-        "두 후보가 다르므로 각각 하나의 인수만 약분된다. " +
+        "두 후보가 다르므로 두 인수가 함께 약분될 수 없다. " +
           (both
             ? "따라서 구하는 합은 $" +
               first +
