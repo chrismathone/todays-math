@@ -12,7 +12,7 @@ function numeric(
   solution: string[],
   mistakes: [string, number][],
   figureSpec?: Record<string, unknown>,
-  difficulty: "응용" | "심화하" = "심화하",
+  difficulty: "기본" | "응용" | "심화하" = "심화하",
 ): Built {
   const named: Named[] = mistakes.map(([name, v]) => ({ name, v }));
   return {
