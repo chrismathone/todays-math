@@ -12,6 +12,7 @@ import { locateBranch } from "./locateBranch";
 import { onePoint } from "./onePoint";
 import { twoPoints } from "./twoPoints";
 import { compareValues } from "./compareValues";
+import { quadrants } from "./quadrants";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
@@ -23,5 +24,6 @@ export const lesson: HighLessonSpecs = {
     onePoint,
     twoPoints,
     compareValues,
+    quadrants,
   ],
 };
