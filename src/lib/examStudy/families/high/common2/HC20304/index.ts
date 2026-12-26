@@ -15,6 +15,7 @@ import { fitDomain } from "./fitDomain";
 import { fillTable } from "./fillTable";
 import { commutingCount } from "./commutingCount";
 import { identityPair } from "./identityPair";
+import { commonPoint } from "./commonPoint";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20304",
   specs: [
@@ -28,5 +29,6 @@ export const lesson: HighLessonSpecs = {
     fillTable,
     commutingCount,
     identityPair,
+    commonPoint,
   ],
 };
