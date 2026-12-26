@@ -1,4 +1,4 @@
-import { n, res, need } from "../../check";
+import { n, res, need, eq } from "../../check";
 import { spec } from "../../spec";
 import { E, at, divisors, range, root } from "../../check";
 import {
@@ -90,7 +90,7 @@ export const integerQuotient = spec<G>({
       [0, 2, -1, 2, 5, 6, 0],
       [1, 6, 4, 3, 5, 8, 13],
       [0, -3, 1, 1, 4, 8, 0],
-      [1, 6, 4, 3, -4, -12, 11],
+      [1, 7, 5, 3, 2, 12, 11],
     ],
     test: (...g) => {
       const [j, p, e, m, k, r, L] = g,
@@ -155,13 +155,13 @@ export const integerQuotient = spec<G>({
           "}{" +
           term(p) +
           "}$이다.",
-        "정수 $x$에 대하여 $" +
+        "제외값을 뺀 정수 $x$에서는 $" +
           expr(m, k) +
-          "$가 정수이므로 $" +
+          "$가 정수이다. 따라서 원래 식의 값이 정수이기 위한 필요충분조건은 $" +
           term(p) +
-          "$는 $" +
+          "$가 $" +
           Math.abs(r) +
-          "$의 약수이다. 즉 가능한 차는 " +
+          "$의 양의 약수 또는 음의 약수인 것이다. 가능한 차는 " +
           sequence(ds) +
           "이다.",
         "따라서 $x$의 후보는 " +
@@ -169,19 +169,17 @@ export const integerQuotient = spec<G>({
           "이다. 이 중 $" +
           e +
           "$" +
-          (j ? "와 $1$ 이상 $" + L + "$ 이하인 범위를 벗어난 수" : "") +
+          (j ? "와 $1$보다 작거나 오른쪽 끝 $x=" + L + "$보다 큰 수" : "") +
           "를 제외하면 " +
-          sequence(keep) +
+          (j ? "남는 수는 " + sequence(keep) : "구하는 정수는 " + answer) +
           "이다.",
-        j
-          ? "따라서 구하는 개수는 $" + keep.length + "$이다."
-          : "따라서 구하는 정수는 " + answer + "이다.",
+        ...(j ? ["따라서 구하는 개수는 $" + keep.length + "$이다."] : []),
       ],
     };
   },
   check(slots, i) {
     const [p, q, r] = slots.slice(i).map(E);
-    // 분모의 근은 절댓값 6 이하, 약분 후 나머지는 절댓값 18 이하이므로 정수 후보의 절댓값은 24 이하이다.
+    // 분모의 근은 절댓값 7 이하, 약분 후 나머지는 절댓값 18 이하이므로 정수 후보의 절댓값은 25 이하이다.
     need(at(r!, "x", root(slots[i]!)) === 0, "공통인수");
     const roots = range(-10, 10).filter((x) => at(r!, "x", x) === 0);
     const pole = roots.find((x) => at(p!, "x", x) !== 0);
@@ -196,7 +194,7 @@ export const integerQuotient = spec<G>({
       pole!,
       rem,
       ...good,
-      ...(i ? [limit] : []),
+      ...(i ? [eq("x", limit)] : []),
     ]);
   },
 });
