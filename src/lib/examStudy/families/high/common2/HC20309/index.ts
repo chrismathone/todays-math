@@ -10,6 +10,7 @@ import { threePoles } from "./threePoles";
 import { inversePower } from "./inversePower";
 import { zeroTriple } from "./zeroTriple";
 import { adjacentTriple } from "./adjacentTriple";
+import { twoInputs } from "./twoInputs";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20309",
   specs: [
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     inversePower,
     zeroTriple,
     adjacentTriple,
+    twoInputs,
   ],
 };
