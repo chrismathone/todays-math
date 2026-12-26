@@ -214,7 +214,41 @@ const solid = fixedCatalog(
   },
 );
 
-export const catalogs = [quarter, solid];
+const price = fixedCatalog(
+  [
+    [15, 25, 20, 80],
+    [20, 15, 25, 144],
+    [25, 40, 30, 80],
+    [30, 20, 40, 100],
+  ] as const,
+  ([a, b, r, k]) => {
+    const cost = a * a * k,
+      retail = (cost * (100 + r)) / 100,
+      ans = b * b * k;
+    return numeric(
+      a + ":" + b,
+      "이익과 원가",
+      ans,
+      `서로 닮은 직사각형 액자 덮개 두 종류 ‘가’와 ‘나’의 대각선 길이는 각각 $${a}\\,\\mathrm{cm}$, $${b}\\,\\mathrm{cm}$이다. 한 장의 원가는 넓이에 정비례한다. ‘가’ 한 장을 원가의 $${r}\\%$만큼 이익을 붙여 $${retail}$원에 팔았다. ‘나’ 한 장의 원가는 몇 원인지 구하시오.`,
+      [
+        `덮개 가의 원가를 $x$원이라 하면 $x+\\dfrac{${r}}{100}x=${retail}$이다.`,
+        `$x=${retail}\\times\\dfrac{100}{${100 + r}}=${cost}$이다.`,
+        `대각선은 대응하는 선분이므로 두 덮개의 닮음비는 $${a}:${b}$이고 넓이의 비는 $${a * a}:${b * b}$이다.`,
+        `원가의 비도 넓이의 비와 같으므로 덮개 나의 원가는 $${cost}\\times\\dfrac{${b * b}}{${a * a}}=${ans}$원이다.`,
+      ],
+      [
+        ["대각선 길이에 원가를 비례시킴", a * b * k],
+        ["판매가를 원가로 씀", (ans * (100 + r)) / 100],
+        ["판매가를 기준으로 이익을 뺌", (ans * (10000 - r * r)) / 10000],
+        ["판매가를 대각선의 비로 바꿈", (a * b * k * (100 + r)) / 100],
+      ],
+      undefined,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [quarter, solid, price];
 export const GAP2_MID_TWO_F: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -229,5 +263,12 @@ export const GAP2_MID_TWO_F: TypeEntry[] = [
     "M2-159",
     "사면체 네 모서리의 중점으로 만든 사각형의 둘레",
     solid.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "닮은 도형의 넓이의 비와 부피의 비",
+    "M2-160",
+    "이익률과 대각선의 비로 닮은 제품의 원가 정하기",
+    price.pick,
   ),
 ];
