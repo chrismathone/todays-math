@@ -36,7 +36,7 @@ export const countPair = spec<A>({
   difficulty: "심화중",
   ability: "reasoning",
   plan: "함숫값과 역함숫값의 순서쌍마다 고정되는 대응을 적고 금지된 대응을 제외한다.",
-  why: "두 조건이 같은 대응 하나를 지정하는 경우와 서로 다른 대응을 지정하는 경우의 남은 자릿수가 달라진다.",
+  why: "두 값이 모두 주어진 입력과 같을 때만 대응 하나가 정해진다. 다른 수로 두 값이 같으면 두 대응이 정해진다. 금지한 출력이 이미 쓰였는지도 확인해야 한다.",
   concepts: [1, 3],
   pre: ["h1-03-01-c2"],
   bundle: "대응 읽기",
@@ -107,7 +107,7 @@ export const countPair = spec<A>({
           parts.map(({ u, v }) => "$(" + u + ", " + v + ")$").join(", ") +
           "이다.",
         ...parts.map(({ u, v, total, remove, left }) => {
-          const fixed = u === v;
+          const fixed = u === p && v === p;
           return (
             "$(u, v)=(" +
             u +
