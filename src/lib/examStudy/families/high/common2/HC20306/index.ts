@@ -9,7 +9,14 @@ import { twoLookups } from "./twoLookups";
 import { missingOutputs } from "./missingOutputs";
 import { inverseInterval } from "./inverseInterval";
 import { quadraticSide } from "./quadraticSide";
+import { tableOrder } from "./tableOrder";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
-  specs: [twoLookups, missingOutputs, inverseInterval, quadraticSide],
+  specs: [
+    twoLookups,
+    missingOutputs,
+    inverseInterval,
+    quadraticSide,
+    tableOrder,
+  ],
 };
