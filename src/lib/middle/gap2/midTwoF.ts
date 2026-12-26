@@ -203,7 +203,7 @@ const solid = fixedCatalog(
     }
     if (tag === "한 면의 둘레") {
       data =
-        "사면체 $ABCD$의 한 면 $ABD$의 세 변의 길이의 합은 $46$이고 $\\overline{AB}+\\overline{BD}=32$, $\\overline{BC}=18$이다.";
+        "사면체 $ABCD$의 한 면 $ABD$의 세 변의 길이의 합은 $46$이고 $\\overline{AB}+\\overline{BD}=32$, 사각형 $EFGH$의 둘레의 길이는 $32$이다.";
       prep.push("$AD=46-32=14$이다.");
     }
     if (tag === "모서리의 합") {
@@ -211,34 +211,60 @@ const solid = fixedCatalog(
         "사면체 $ABCD$의 여섯 모서리의 길이의 합은 $94$이고 $\\overline{AB}+\\overline{BD}+\\overline{DC}+\\overline{CA}=64$, $\\overline{BC}=12$이다.";
       prep.push("$AD=94-64-12=18$이다.");
     }
+
+    const three = tag === "모서리의 합",
+      rev = tag === "한 면의 둘레",
+      reg = a === b;
+    const ans = three ? a + b / 2 : rev ? b : a + b;
+    const ask = three
+      ? "세 선분 $EF, FG, GH$의 길이의 합"
+      : rev
+        ? "모서리 $BC$의 길이"
+        : "사각형 $EFGH$의 둘레의 길이";
+    const wrong: [string, number][] = three
+      ? [
+          ["두 변만 더함", 15],
+          ["중점 연결에서 반으로 나누지 않음", 48],
+          ["AD와 BC를 맞바꿈", 21],
+          ["세 선분을 모두 AD의 절반으로 봄", 27],
+        ]
+      : rev
+        ? [
+            ["FG만 구함", 9],
+            ["BC를 두 배로 구함", 36],
+            ["둘레를 반으로 나누고 AD를 뺌", 2],
+            ["둘레를 두 배로 하고 AD를 뺌", 50],
+          ]
+        : reg
+          ? [["중점 연결 선분을 모서리 전체로 봄", 2 * ans]]
+          : [
+              ["중점 연결 선분을 모서리 전체로 봄", 2 * ans],
+              ["두 변만 더함", ans / 2],
+              ["AD에 평행한 두 선분만 반으로 나눔", a + 2 * b],
+              ["BC에 평행한 두 선분만 반으로 나눔", 2 * a + b],
+            ];
     return numeric(
       tag,
       "네 면의 중점",
-      a + b,
+      ans,
       data +
-        " 모서리 $AB, BD, DC, CA$의 중점을 차례로 $E,F,G,H$라 할 때 사각형 $EFGH$의 둘레의 길이를 구하시오.",
+        ` 모서리 $AB, BD, DC, CA$의 중점을 차례로 $E,F,G,H$라 할 때 ${ask}${three ? "을" : "를"} 구하시오.`,
       [
         ...prep,
-        `삼각형 $ABD$와 $ACD$에서 두 변의 중점을 이은 선분은 나머지 한 변의 길이의 절반이므로 $EF=HG=AD\\div2=${a / 2}$이다.`,
-        `마찬가지로 삼각형 $BDC$와 $BAC$에서 $FG=EH=BC\\div2=${b / 2}$이다.`,
-        `따라서 둘레의 길이는 $(${a / 2}+${b / 2})\\times2=${a + b}$이다.`,
+        `삼각형 $ABD$와 $ACD$에서 두 변의 중점을 연결한 선분의 길이는 나머지 한 변의 길이의 절반이므로 $${ol("EF")}=${ol("HG")}=${ol("AD")}\\div2=${a / 2}$이다.`,
+        `두 삼각형 $BDC, BAC$에서도 $${ol("FG")}=${ol("EH")}=${ol("BC")}\\div2${rev ? "" : "=" + b / 2}$이다.`,
+        rev
+          ? "따라서 둘레는 $2\\times7+\\overline{BC}=32$이므로 $\\overline{BC}=32-14=18$이다."
+          : three
+            ? "따라서 세 길이의 합은 $9+6+9=24$이다."
+            : `따라서 둘레의 길이는 $(${a / 2}+${b / 2})\\times2=${ans}$이다.`,
       ],
-      [
-        ["중점 연결 선분을 모서리 전체로 봄", 2 * (a + b)],
-        ["두 변만 더함", (a + b) / 2],
-        ...(a !== b
-          ? ([
-              ["모두 AD의 절반이라고 봄", 2 * a],
-              ["모두 BC의 절반이라고 봄", 2 * b],
-            ] as [string, number][])
-          : []),
-      ],
+      wrong,
       image,
-      "응용",
+      reg ? "기본" : "응용",
     );
   },
 );
-
 const price = fixedCatalog(
   [
     [15, 25, 20, 80],

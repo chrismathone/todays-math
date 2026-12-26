@@ -167,15 +167,17 @@ it("투영된 네 중점과 별도로 공간에서 네 선분의 길이를 구�
           : c.includes("비가")
             ? z
             : x;
-    const b = c.includes("정사면체")
-      ? x
-      : c.includes("여섯")
-        ? z
-        : c.includes("세 변")
+    const b = c.includes("둘레의 길이는")
+      ? z - a
+      : c.includes("정사면체")
+        ? x
+        : c.includes("여섯")
           ? z
-          : c.includes("비가")
-            ? (a * y) / x
-            : y;
+          : c.includes("세 변")
+            ? z
+            : c.includes("비가")
+              ? (a * y) / x
+              : y;
     const t: Record<string, number[]> = {
       A: [0, 0, a / 2],
       B: [-b / 2, Math.sqrt((a * a + b * b) / 4), 0],
@@ -185,10 +187,14 @@ it("투영된 네 중점과 별도로 공간에서 네 선분의 길이를 구�
     const q = ["AB", "BD", "DC", "CA"].map(([i, j]) =>
       t[i].map((v, h) => (v + t[j][h]) / 2),
     );
-    return q.reduce(
-      (s, u, i) => s + Math.hypot(...u.map((v, h) => v - q[(i + 1) % 4][h])),
-      0,
-    );
+    if (c.includes("모서리 $BC$의 길이"))
+      return Math.hypot(...t.B.map((v, i) => v - t.C[i]));
+    return q
+      .slice(0, c.includes("세 선분") ? 3 : 4)
+      .reduce(
+        (s, u, i) => s + Math.hypot(...u.map((v, h) => v - q[(i + 1) % 4][h])),
+        0,
+      );
   }));
 
 it("판매액을 원가와 이익으로 나누고 가로와 세로를 따로 늘린다", () =>
