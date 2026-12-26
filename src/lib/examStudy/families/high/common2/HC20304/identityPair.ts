@@ -2,7 +2,7 @@ import { res, n, eq, need } from "../../check";
 import { spec } from "../../spec";
 import { bounded, read, signed, expr, tex, ratio } from "./kit";
 type A = [a: number, d: number, c: number, t: number];
-const branches = ["양의 기울기", "음의 기울기"];
+const branches = ["양수 또는 하나인 근", "음수 또는 정수 조건"];
 const forms = ["양수", "음수"].map(
   (sign, i) =>
     "두 함수 $f(x)=ax+b$, $g(x)=\\dfrac{a@}{@}x@$에 대하여 $" +
@@ -136,7 +136,7 @@ export const identityPair = spec<A>({
       return {
         ...items[form - 2]!,
         form,
-        branch: branches[Number(a !== 8)]!,
+        branch: branches[Number(form === 4)]!,
         answer: tex(items[form - 2]!.answer),
       };
     }
