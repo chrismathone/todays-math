@@ -5712,6 +5712,26 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "중3 원주각 · 원주각의 활용 · 상자그림 · 산점도와 상관관계의 새 유형에서 두 문항씩 담아 문제지와 정답지를 인쇄한다.",
   },
+  {
+    id: "middle-gap4-thirteenth-20261226",
+    changedOn: "2026-12-26",
+    title: "중등 보강 13차 · 중2 2학기 확률과 도형 · 중3 2학기 서술형",
+    changed:
+      "은행에 없던 유형이 늘었다 — 중2 경우의 수 · 확률 · 이등변삼각형 · 직각삼각형 · 등변사다리꼴 · 평행사변형 · 마름모 70문항, 중3 삼각비 · 원과 현 · 원의 접선 · 원주각의 서술형 12문항과 채점 기준.",
+    look: "사다리꼴과 평행사변형 그림에서 수선의 발과 연장선 끝의 점 이름표, 서술형의 긴 채점 기준이 쪽을 넘기는 자리를 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/middle/gap2/midTwoB.ts",
+      "src/lib/middle/gap2/midTwoC.ts",
+      "src/lib/middle/gap2/midTwoD.ts",
+      "src/lib/examStudy/families/reasoning/gap4d/index.ts",
+    ],
+    scale:
+      "객관식 · 단답형 70문항(중2)과 서술형 12문항(중3) — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "중2 등변사다리꼴 · 평행사변형의 성질의 새 유형 두 문항씩과 중3 원과 현 · 원의 접선의 서술형 두 문항을 담아 문제지와 정답지를 인쇄한다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

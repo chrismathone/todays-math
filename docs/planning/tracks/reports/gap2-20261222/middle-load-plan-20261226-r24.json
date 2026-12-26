@@ -1,0 +1,69 @@
+{
+  "label": "gap4-middle-20261226-r24",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "경우의 수",
+      "typeKeys": [
+        "gap-20261222|경우의 수|M2-140"
+      ],
+      "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "typeKeys": [
+        "gap-20261222|여러 가지 경우의 수|M2-141"
+      ],
+      "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "직각삼각형의 합동",
+      "typeKeys": [
+        "gap-20261222|직각삼각형의 합동|M2-142"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "typeKeys": [
+        "gap-20261222|이등변삼각형의 성질|M2-143"
+      ],
+      "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 외심|M2-144"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 외심|M2-145"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 내심|M2-146"
+      ],
+      "variants": 1
+    }
+  ]
+}

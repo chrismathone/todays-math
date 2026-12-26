@@ -341,7 +341,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 239: english-notice-box-20261226 — 영어 안내문 상자 · 글 밑 낱말 뜻 줄임.
     // 240: middle-gap4-eleventh-20261226(중3 2학기 원과 현 · 원의 접선 일곱 유형 67문항).
     // 241: middle-gap4-twelfth-20261226(중3 2학기 원주각 · 통계 여덟 유형 61문항).
-    expect(ITEMS.length).toBe(241);
+    // 242: middle-gap4-thirteenth-20261226(중2 2학기 70문항 · 중3 2학기 서술형 12문항).
+    expect(ITEMS.length).toBe(242);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

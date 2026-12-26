@@ -10,6 +10,7 @@ export { m3LayersFamilies } from "./m3Layers";
 export { m3MediumFamilies } from "./m3Medium";
 export { m3Gap4Families } from "./gap4";
 export { m3Gap4bFamilies } from "./gap4b";
+export { m3Gap4dFamilies } from "./gap4d";
 export { m3DepthFamilies } from "./m3Depth";
 export { challengeFamilies } from "./challenge";
 export { circleFamilies } from "./circle";
