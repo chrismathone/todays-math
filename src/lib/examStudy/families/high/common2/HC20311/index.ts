@@ -10,6 +10,7 @@ import { intervalRecover } from "./intervalRecover";
 import { slantedLine } from "./slantedLine";
 import { sharedPoints } from "./sharedPoints";
 import { inverseInputs } from "./inverseInputs";
+import { compositionHoles } from "./compositionHoles";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20311",
   specs: [
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     slantedLine,
     sharedPoints,
     inverseInputs,
+    compositionHoles,
   ],
 };
