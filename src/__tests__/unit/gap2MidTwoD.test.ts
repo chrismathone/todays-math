@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { GAP2_MID_TWO_D, TRAPEZOID_CATALOG } from "@/lib/middle/gap2/midTwoD";
+import {
+  GAP2_MID_TWO_D,
+  TRAPEZOID_CATALOG,
+  BIG_CATALOG,
+} from "@/lib/middle/gap2/midTwoD";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r25.json";
@@ -12,6 +16,7 @@ import { describeGapPages } from "../helpers/gapPage";
 
 const catalogs = {
   "M2-147": TRAPEZOID_CATALOG,
+  "M2-148": BIG_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -52,6 +57,33 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+const twiceArea = (a: Point, b: Point, c: Point) =>
+  Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+function bigArea(content: string, g: Drawing) {
+  const { A, B, C, D, E, F, P, Q } = g.points;
+  for (const key of ["AEB", "DFC", "DEP", "AFQ", "PBC", "BCQ"])
+    expect(measured(g.points, key)).toBeCloseTo(180, 3);
+  expect(lengthOf(A, E)).toBeCloseTo(lengthOf(E, B), 4);
+  expect(lengthOf(D, F)).toBeCloseTo(lengthOf(F, C), 4);
+  const whole = twiceArea(A, B, C) * 2;
+  const large = twiceArea(A, P, Q);
+  const [a] = shown(content);
+  if (content.includes("넓이의 차"))
+    return (whole * a) / (large - twiceArea(A, E, F));
+  const joined = whole - twiceArea(A, F, D);
+  return ((content.includes("겹치") ? joined : large) * a) / whole;
+}
+it("실제 중점과 연장선을 검산하고 좌표로 겹친 부분을 따로 구한다", () => {
+  for (const { body } of BIG_CATALOG.built()) {
+    const image = body.figureSpec as Drawing;
+    const result = bigArea(body.content, image);
+    expect(result).toBeCloseTo(shown(body.answer)[0], 4);
+    expect(bigArea(body.content.replace(/\d+/, "13"), image)).not.toBeCloseTo(
+      result,
+    );
   }
 });
 

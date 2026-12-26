@@ -10,6 +10,15 @@
         "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-147"
       ],
       "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "typeKeys": [
+        "gap-20261222|평행사변형의 성질|M2-148"
+      ],
+      "variants": 3
     }
   ]
 }
