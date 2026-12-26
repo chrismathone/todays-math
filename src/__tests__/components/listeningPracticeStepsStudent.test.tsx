@@ -436,6 +436,96 @@ describe("학생 화면 — 문제풀이 단계", () => {
     expect(await screen.findByLabelText("회차 끝")).toBeInTheDocument();
   });
 
+  it("함께 보기에서 듣기만 끝났다면 대기하던 같은 차례의 답을 보낸다", async () => {
+    let net!: ReturnType<typeof flaky>;
+    const t = await open(
+      steps([{ id: "a", kind: "notice", who: "wrong" }]),
+      (base) => {
+        net = flaky(base);
+        net.fail("answer", 1, "network");
+        return net.source;
+      },
+    );
+    await t.pick(1);
+    await t.finish();
+    const id = net.sent.find((x) => x.type === "answer")!.id;
+    expect((await net.stored(id))?.phase).toBe("question");
+    await act(async () => t.clock.tick(1000));
+    expect(net.count("answer")).toBe(2);
+    expect((await net.stored(id))?.answers).toEqual([1]);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each(["answer", "listened"] as const)(
+    "다른 창이 다음 단계로 간 뒤 %s 재전송을 멈춘다",
+    async (waiting) => {
+      let other!: PracticeSource;
+      let net!: ReturnType<typeof flaky>;
+      const t = await open(
+        steps([{ id: "a", kind: "notice", who: "wrong" }]),
+        (base) => {
+          other = base;
+          net = flaky(base);
+          net.fail(waiting, 1, "network");
+          return net.source;
+        },
+      );
+      if (waiting === "answer") await t.pick(1);
+      else await t.finish();
+      const first = net.sent.find((x) => x.type === waiting)!;
+      await other.runEvent(first.id, first.revision, {
+        type: "answer",
+        choice: 1,
+      });
+      // 아직 남은 듣기 끝 또는 반대편 답 전송이 충돌해 최신 화면을 읽는다.
+      if (waiting === "answer") await t.finish();
+      else await t.pick(1);
+      expect((await net.stored(first.id))?.phase).toBe("practice");
+      await act(async () => t.clock.tick(1000));
+      expect(net.count(waiting)).toBe(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
+  it("첫 받아쓰기 제출 응답을 잃어도 같은 형의 다음 칸까지 제출하지 않는다", async () => {
+    let net!: ReturnType<typeof flaky>;
+    const t = await open(
+      steps(
+        ["a", "b"].map((id) => ({
+          id,
+          kind: "dictation",
+          who: "all",
+          form: "basic",
+          until: "once",
+          ko: true,
+        })),
+      ),
+      (base) => {
+        net = flaky(base);
+        net.fail("dictation", 1, "lost");
+        return net.source;
+      },
+    );
+    await t.pick(2);
+    await screen.findByText("받아쓰기 · 기본형");
+    for (let i = 0; i < 3; i++) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: /넘기기/ }));
+      });
+    }
+    const first = net.sent.find((x) => x.type === "dictation")!;
+    const second = await net.stored(first.id);
+    expect(second.steps?.block?.id).toBe("b");
+    await act(async () => t.clock.tick(1000));
+    const sends = net.sent.filter((e) => e.type === "dictation");
+    expect(sends.map((e) => e.revision)).toEqual([
+      first.revision,
+      first.revision,
+    ]);
+    expect((await net.stored(first.id)).revision).toBe(second.revision);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("«다음 칸»의 응답을 잃어도 한 칸만 넘어간다", async () => {
     let shaky: ReturnType<typeof flaky> | null = null;
     const t = await open(

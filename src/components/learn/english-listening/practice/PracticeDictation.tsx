@@ -395,18 +395,13 @@ export function PracticeDictation({
       setBusy(true);
       onFailed?.(null);
       player.stop();
-      const attempts = dictation.attempts;
-      const turn = run.steps?.turn;
       try {
         await send(
           { type: "dictation", form: dictation.form, sentences: all },
           {
+            from: run,
             quiet: true,
             retryConflict: true,
-            landed: (view) =>
-              view.phase !== "dictation" ||
-              view.steps?.turn !== turn ||
-              (view.dictation?.attempts ?? 0) > attempts,
           },
         );
       } catch (reason) {
@@ -418,14 +413,7 @@ export function PracticeDictation({
         setBusy(false);
       }
     },
-    [
-      dictation.attempts,
-      dictation.form,
-      onFailed,
-      player,
-      run.steps?.turn,
-      send,
-    ],
+    [dictation.form, onFailed, player, run, send],
   );
 
   const advance = useCallback(
