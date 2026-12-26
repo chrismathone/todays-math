@@ -1784,6 +1784,33 @@
       "rpmMinor": "삼각비의 활용",
       "rpmType": "M3-173",
       "rpmTitle": "정육면체의 꼭짓점에서 내린 수선과 삼각뿔의 부피"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-148",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-148",
+      "rpmTitle": "두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-149",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-149",
+      "rpmTitle": "중심에서 변까지의 거리로 구하는 삼각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-150",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-150",
+      "rpmTitle": "중심에 오게 접은 호와 동심원 사이의 넓이"
     }
   ]
 }
