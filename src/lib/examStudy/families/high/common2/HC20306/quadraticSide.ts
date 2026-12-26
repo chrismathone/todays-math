@@ -21,7 +21,7 @@ function solve(i: number, h: number, c: number, t: number, p: number) {
   const k = i ? h + t : h - t,
     y = t * t + c,
     other = 2 * h - k;
-  if (i === 0 && p < 0)
+  if (i === 0 && p < 0 && t < -p + 2)
     return {
       k,
       y,
@@ -117,7 +117,7 @@ export const quadraticSide = spec<A>({
       l = h - t,
       r = h + t,
       form = "(" + expr(1, -h) + ")^2" + signed(c);
-    if (!i && p < 0) {
+    if (!i && p < 0 && t < -p + 2) {
       const z = (k + p - h) ** 2 + c;
       return {
         form: 2,
