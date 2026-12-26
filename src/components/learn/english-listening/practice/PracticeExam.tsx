@@ -71,8 +71,8 @@ const AUTO_NEXT_TRIES = 6;
 // 세션·접근 관문, 요청 검증, 판 조회에서 같은 «다음»으로 달라질 수 없는 거절만 멈춘다.
 // MOVED_ON · FINISHED는 send가 서버에서 받은 새 상태를 먼저 적용한다.
 // CONFLICT는 다른 창의 저장일 수도, 이 창의 응답만 사라진 것일 수도 있다.
+// UNAUTHORIZED(401)는 넣지 않는다 — 로그인 확인이 잠깐 실패한 것일 수 있어 정해진 횟수까지 다시 묻는다.
 const TERMINAL_NEXT_CODES = new Set([
-  "UNAUTHORIZED",
   "FORBIDDEN",
   "NOT_FOUND",
   "VALIDATION_ERROR",

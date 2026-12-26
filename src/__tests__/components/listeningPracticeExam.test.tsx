@@ -463,6 +463,24 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(net.count("next")).toBe(7);
   });
 
+  it("로그인 확인이 잠깐 실패해도(401 한 번) 저절로 넘기기를 이어 간다", async () => {
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail(
+        "next",
+        1,
+        new PracticeSourceError(401, "UNAUTHORIZED", "로그인이 필요합니다."),
+      ),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    expect(net.count("next")).toBe(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await later(t, 2500);
+    expect(net.count("next")).toBe(2);
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("«재생함»(played)이 끝내 안 가면 한 줄 + [듣기 시작] — 누르면 «재생함»부터 보내고 튼다(F5)", async () => {
     const { t, audio, net } = await startFlakyExam((n) =>
       n.fail("played", 4, "server"),
