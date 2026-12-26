@@ -11,6 +11,7 @@ import { mutualPoints } from "./mutualPoints";
 import { linePair } from "./linePair";
 import { pairCount } from "./pairCount";
 import { triangleRead } from "./triangleRead";
+import { shiftOrder } from "./shiftOrder";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20307",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     linePair,
     pairCount,
     triangleRead,
+    shiftOrder,
   ],
 };
