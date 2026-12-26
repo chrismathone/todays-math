@@ -280,7 +280,8 @@ describe("승인 뒤", () => {
     });
     const used = new Set(one.chosen.map(familyIdOf));
     expect(again.chosen.filter((r) => used.has(familyIdOf(r)))).toEqual([]);
-  }, 60_000);
+    // 시험지를 네 번 짠다. 엔진 목록이 길어져 메모리 DB 로 100초쯤 걸린다(2026-12-26).
+  }, 180_000);
 
   it("명부 밖의 행은 자격이 있어도 어디에도 담기지 않았다", async () => {
     const { rows } = await pg.query<{ n: number }>(
