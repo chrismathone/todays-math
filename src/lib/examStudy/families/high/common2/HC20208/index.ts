@@ -4,10 +4,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { surveyRatio } from "./survey-ratio";
 import { oppositeCell } from "./opposite-cell";
 import { recoverOverlap } from "./recover-overlap";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20208",
-  specs: [recoverOverlap, oppositeCell],
+  specs: [recoverOverlap, oppositeCell, surveyRatio],
 };
