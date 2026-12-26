@@ -4,11 +4,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { movingPremise } from "./moving-premise";
 import { brokenIntegers } from "./broken-integers";
 import { rootException } from "./root-exception";
 import { factorWitness } from "./factor-witness";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20210",
-  specs: [factorWitness, rootException, brokenIntegers],
+  specs: [factorWitness, rootException, brokenIntegers, movingPremise],
 };
