@@ -25,7 +25,7 @@ const FOOT_ROWS = [
   [85, 75, 51],
   [85, 51, 36],
   [85, 68, 36],
-  [65, 56, 39],
+  [85, 77, 40],
 ] as const;
 function footItem([d, c, e]: (typeof FOOT_ROWS)[number]): Built {
   const bc = leg(R(d), R(c)),
@@ -59,11 +59,6 @@ function footItem([d, c, e]: (typeof FOOT_ROWS)[number]): Built {
     },
     "A",
   );
-  if (c === 60)
-    spec.labels = {
-      ...(spec.labels as object),
-      H: { text: "H", dx: -12, dy: 5 },
-    };
   const core = "BD 대신 AD를 닮음비에 넣음";
   return bw(
     `foot|${Math.min(c, e) / d}|${Math.max(c, e) / d}`,
@@ -72,8 +67,10 @@ function footItem([d, c, e]: (typeof FOOT_ROWS)[number]): Built {
     [
       { name: core, x: product(bc, R(e)) },
       { name: "BC 대신 AC를 씀", x: product(R(c), bd) },
-      { name: "두 직각삼각형에서 모두 다른 변을 고름", x: R(c * e, d) },
-      { name: "두 직각삼각형을 합동으로 봄", x: bd },
+      {
+        name: "CD 대신 AB에 내린 삼각형 ABC의 높이를 구함",
+        x: product(bc, R(c)),
+      },
       { name: "위쪽과 아래쪽 삼각형이 같다고 봄", x: product(bc, bc) },
     ],
     core,

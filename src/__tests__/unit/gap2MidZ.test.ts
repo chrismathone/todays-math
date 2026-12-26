@@ -337,6 +337,21 @@ describe("midZ — 보기", () => {
   );
 });
 
+it("M3-155에서 두 직각변보다 길어 지울 수 있는 보기는 하나까지이고 보기 묶음은 다르다", () => {
+  const seen = new Set<string>();
+  for (const b of items("M3-155")) {
+    const c = b.body.content,
+      d = numAt(/지름 \$AB\$의 길이가 \$(\d+)\$/, c);
+    const limit = Math.sqrt(
+      d * d - Math.max(segOf("AC", c), segOf("AD", c)) ** 2,
+    );
+    const opts = b.body.distractors!.map(valOf);
+    expect(opts.filter((x) => x >= limit).length, b.key).toBeLessThanOrEqual(1);
+    const signature = [b.answer, ...opts].sort((a, b) => a - b).join("|");
+    expect(seen.has(signature)).toBe(false);
+    seen.add(signature);
+  }
+});
 it("M3-155에서 현 하나를 바꾼 좌표 풀이가 원래 답을 거른다", () => {
   for (const b of items("M3-155")) {
     const c = b.body.content;
