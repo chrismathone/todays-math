@@ -187,15 +187,21 @@ it("접기 전후 대응점을 반사하고 접는 선의 두 끝 좌표로 제�
     const [x, y] = nums(c.split("^")[0]);
     const seg = c.includes("한 변")
       ? "AB"
-      : c.includes("DY}=")
-        ? "DY"
+      : c.includes("AXYD")
+        ? "AX"
         : c.includes("AX}=")
           ? "AX"
           : "BX";
     const scale = x / len(p, seg);
     if (!y) expect(len(p, "BP")).toBeCloseTo(len(p, "PC"), 5);
-    else expect(len(p, seg === "DY" ? "PC" : "BP") * scale).toBeCloseTo(y, 4);
-    return len(p, "XY") ** 2 * scale ** 2;
+    else
+      expect(len(p, c.includes("AXYD") ? "BX" : "BP") * scale).toBeCloseTo(
+        y,
+        4,
+      );
+    return (
+      (c.includes("AXYD") ? area(p, "AXYD") : len(p, "XY") ** 2) * scale ** 2
+    );
   }));
 
 it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 확인한다", () =>
