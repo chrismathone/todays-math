@@ -7,7 +7,8 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { intervalEdges } from "./intervalEdges";
 import { intervalRecover } from "./intervalRecover";
+import { slantedLine } from "./slantedLine";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20311",
-  specs: [intervalEdges, intervalRecover],
+  specs: [intervalEdges, intervalRecover, slantedLine],
 };
