@@ -1,0 +1,42 @@
+{
+  "label": "gap4-middle-20261226-r25",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "typeKeys": [
+        "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-147"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "typeKeys": [
+        "gap-20261222|평행사변형의 성질|M2-148"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "typeKeys": [
+        "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-149"
+      ],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "직사각형, 마름모, 정사각형",
+      "typeKeys": [
+        "gap-20261222|직사각형, 마름모, 정사각형|M2-150"
+      ],
+      "variants": 3
+    }
+  ]
+}

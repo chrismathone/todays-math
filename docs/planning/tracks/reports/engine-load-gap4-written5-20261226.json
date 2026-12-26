@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ca5ef14c-aabd-503c-a3e4-7d7df6c43b87",
+  "externalId": "reasoning:0a04dbcea789746677d128a2ec879b6205b8cafc774789cf205c9fa65db78ae2",
+  "familyKey": "reasoning:reasoning-m3-gap4-three-equal-areas"
+ },
+ {
+  "id": "91112a19-35bb-5bfc-a6ea-612c22333321",
+  "externalId": "reasoning:1cc85c4c34f6a74570f5b9d8d30c565687c375fc3e9883d27f55449deec902e0",
+  "familyKey": "reasoning:reasoning-m3-gap4-trig-root-error"
+ },
+ {
+  "id": "9daa923a-a325-5ee4-a1ca-60c1026abeea",
+  "externalId": "reasoning:1e0255c41ed8c74eac81ddd5e2b730385e3f45ead35f85023bbdb7a9bde89848",
+  "familyKey": "reasoning:reasoning-m3-gap4-two-exterior-angles"
+ },
+ {
+  "id": "e86f44b5-2d3e-542a-aec1-5b057f934c27",
+  "externalId": "reasoning:2281a4002e06b85c5c3b557c6f13096a4364a0bb4465956fbdf35b804e1d0e7e",
+  "familyKey": "reasoning:reasoning-m3-gap4-two-exterior-angles"
+ },
+ {
+  "id": "fac57d62-1f98-57a7-a3b7-e3dce9a24494",
+  "externalId": "reasoning:2e84b4daa72f834085cc10e338717f5b16f218328c6945d09a32400c513e1bbf",
+  "familyKey": "reasoning:reasoning-m3-gap4-trig-root-error"
+ },
+ {
+  "id": "02c3b494-2381-5da0-a18c-90f89b1da756",
+  "externalId": "reasoning:31626e2267e0b644603587fa10f63d725d7a3218ec92fd06b0277da6272cc6fe",
+  "familyKey": "reasoning:reasoning-m3-gap4-three-equal-areas"
+ },
+ {
+  "id": "93a35504-5f0b-5092-a9c7-e859086f55da",
+  "externalId": "reasoning:38f341272b6652e0a1cc1375a536be40f8b085c59820673899790bcb6c64aa52",
+  "familyKey": "reasoning:reasoning-m3-gap4-trapezoid-diameter"
+ },
+ {
+  "id": "abd10dd9-cf81-572d-ad1a-f0c1fccbee36",
+  "externalId": "reasoning:4eb72bd277696ec1076b18f722ee1ea9c370fbb7cc888d2837009129b60a0347",
+  "familyKey": "reasoning:reasoning-m3-gap4-trapezoid-diameter"
+ },
+ {
+  "id": "47687e8e-3ea4-5053-a930-04b318f8af42",
+  "externalId": "reasoning:672d70c5a1495210ed16c0a691245e5b4d6b21f9edff9a723a2c694937887658",
+  "familyKey": "reasoning:reasoning-m3-gap4-chord-altitude"
+ },
+ {
+  "id": "d1bfea48-ddc9-5a49-a63b-4da7d8d361bd",
+  "externalId": "reasoning:a71cbf2ca481a94e3704e11f25e751da941ca1b2ff009f71f50c4c252383c720",
+  "familyKey": "reasoning:reasoning-m3-gap4-chord-altitude"
+ },
+ {
+  "id": "bfe48fda-d9a3-5abb-af1a-a69151e5a34c",
+  "externalId": "reasoning:c1b3b0a6bbaa78de5eb37236d21e1eebe16f1448cfdb168c3a915ac31273894c",
+  "familyKey": "reasoning:reasoning-m3-gap4-alternating-chords"
+ },
+ {
+  "id": "40355a76-ac12-5ecc-a578-1259bfcaa5db",
+  "externalId": "reasoning:d1dc36f91444dddebb2a824168ab2390e8515961341004d2fbc864e77fe559ba",
+  "familyKey": "reasoning:reasoning-m3-gap4-alternating-chords"
+ }
+]

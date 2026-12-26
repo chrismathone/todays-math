@@ -1847,6 +1847,249 @@
       "rpmMinor": "원의 접선",
       "rpmType": "M3-154",
       "rpmTitle": "현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-155",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-155",
+      "rpmTitle": "지름에 대한 원주각과 현에 내린 수선"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-156",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-156",
+      "rpmTitle": "반원의 두 할선과 두 호의 비 · 원 안팎의 두 각과 같은 호의 원주각"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-157",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-157",
+      "rpmTitle": "접선과 평행한 현을 이용한 교각 · 내접하는 두 원의 각과 길이"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-158",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-158",
+      "rpmTitle": "한 점을 지나는 세 원과 세 내접사각형의 대각"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-159",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-159",
+      "rpmTitle": "내접사각형의 마주 보는 두 각과 넓이로 구하는 길이"
+    },
+    {
+      "key": "gap-20261222|대푯값과 산포도|M3-174",
+      "grade": "중3",
+      "unitSection": "대푯값과 산포도",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값과 산포도",
+      "rpmType": "M3-174",
+      "rpmTitle": "표준편차를 기준으로 한 산포도 비교와 두 반의 전체 분산"
+    },
+    {
+      "key": "gap-20261222|상자그림|M3-175",
+      "grade": "중3",
+      "unitSection": "상자그림",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "상자그림",
+      "rpmType": "M3-175",
+      "rpmTitle": "중앙값과 제3사분위수로 두 수 찾기와 도수분포표에 맞는 상자그림 고르기"
+    },
+    {
+      "key": "gap-20261222|산점도와 상관관계|M3-176",
+      "grade": "중3",
+      "unitSection": "산점도와 상관관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "산점도와 상관관계",
+      "rpmType": "M3-176",
+      "rpmTitle": "산점도에서 두 과목의 합계와 점수 차, 평균을 이용한 자료 해석"
+    },
+    {
+      "key": "gap-20261222|여러 가지 경우의 수|M2-132",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "여러 가지 경우의 수",
+      "rpmType": "M2-132",
+      "rpmTitle": "뽑은 수의 순위가 정해진 경우와 대표가 정해졌을 때 부대표 고르기"
+    },
+    {
+      "key": "gap-20261222|이등변삼각형의 성질|M2-133",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이등변삼각형의 성질",
+      "rpmType": "M2-133",
+      "rpmTitle": "밑변 위 한 점에서 두 등변까지의 거리와 삼각형의 높이"
+    },
+    {
+      "key": "gap-20261222|확률의 뜻과 성질|M2-134",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 뜻과 성질",
+      "rpmType": "M2-134",
+      "rpmTitle": "세 가족이 고른 연속한 여행 날짜가 겹칠 확률"
+    },
+    {
+      "key": "gap-20261222|확률의 뜻과 성질|M2-135",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 뜻과 성질",
+      "rpmType": "M2-135",
+      "rpmTitle": "두 장을 차례로 뽑아 백의 자리가 정해진 세 자리 수가 배수가 될 확률"
+    },
+    {
+      "key": "gap-20261222|여러 가지 경우의 수|M2-136",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "여러 가지 경우의 수",
+      "rpmType": "M2-136",
+      "rpmTitle": "지정한 세 사람 중 정확히 한 쌍만 이웃하는 줄의 수"
+    },
+    {
+      "key": "gap-20261222|확률의 계산|M2-137",
+      "grade": "중2",
+      "unitSection": "확률의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 계산",
+      "rpmType": "M2-137",
+      "rpmTitle": "둘 다 실패할 확률로 한 사람의 성공 확률을 거꾸로 구해 이용하기"
+    },
+    {
+      "key": "gap-20261222|여러 가지 경우의 수|M2-138",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "여러 가지 경우의 수",
+      "rpmType": "M2-138",
+      "rpmTitle": "두 분수에서 유한소수 조건을 만족하는 분자의 개수"
+    },
+    {
+      "key": "gap-20261222|확률의 뜻과 성질|M2-139",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 뜻과 성질",
+      "rpmType": "M2-139",
+      "rpmTitle": "두 주사위의 눈을 나타내는 점과 두 직선 및 좌표축이 만든 삼각형"
+    },
+    {
+      "key": "gap-20261222|경우의 수|M2-140",
+      "grade": "중2",
+      "unitSection": "경우의 수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "경우의 수",
+      "rpmType": "M2-140",
+      "rpmTitle": "두 눈의 홀짝과 크기 조건을 함께 만족하는 순서쌍 세기"
+    },
+    {
+      "key": "gap-20261222|여러 가지 경우의 수|M2-141",
+      "grade": "중2",
+      "unitSection": "여러 가지 경우의 수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "여러 가지 경우의 수",
+      "rpmType": "M2-141",
+      "rpmTitle": "한 교점으로 이어진 격자 길에서 갔던 전체 경로와 다른 최단 경로로 돌아오기"
+    },
+    {
+      "key": "gap-20261222|직각삼각형의 합동|M2-142",
+      "grade": "중2",
+      "unitSection": "직각삼각형의 합동",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "직각삼각형의 합동",
+      "rpmType": "M2-142",
+      "rpmTitle": "두 직각삼각형의 합동과 수선의 평행으로 대각선과 만나는 점까지의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|이등변삼각형의 성질|M2-143",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이등변삼각형의 성질",
+      "rpmType": "M2-143",
+      "rpmTitle": "이등변삼각형의 밑각 또는 꼭지각의 이등분선과 밑변 밖의 점이 만드는 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 외심|M2-144",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 외심",
+      "rpmType": "M2-144",
+      "rpmTitle": "직각삼각형의 빗변에 내린 수선과 외심을 이은 선분 사이의 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 외심|M2-145",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 외심",
+      "rpmType": "M2-145",
+      "rpmTitle": "나뉜 두 삼각형의 외심과 원래 외심을 이은 두 직선의 사잇각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 내심|M2-146",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-146",
+      "rpmTitle": "외심이 한 변 위에 있을 때 정삼각형과 합동으로 내심을 잇는 각 찾기"
+    },
+    {
+      "key": "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-147",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "등변사다리꼴, 여러 가지 사각형",
+      "rpmType": "M2-147",
+      "rpmTitle": "대각선이 직교하는 등변사다리꼴의 교점을 지나 한 옆변에 수직인 선분의 길이"
+    },
+    {
+      "key": "gap-20261222|평행사변형의 성질|M2-148",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행사변형의 성질",
+      "rpmType": "M2-148",
+      "rpmTitle": "평행사변형의 마주 보는 두 변의 중점을 지나 그은 두 직선으로 만든 큰 삼각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-149",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "등변사다리꼴, 여러 가지 사각형",
+      "rpmType": "M2-149",
+      "rpmTitle": "등변사다리꼴에서 대각선에 평행한 직선으로 만든 삼각형의 각"
+    },
+    {
+      "key": "gap-20261222|직사각형, 마름모, 정사각형|M2-150",
+      "grade": "중2",
+      "unitSection": "직사각형, 마름모, 정사각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "직사각형, 마름모, 정사각형",
+      "rpmType": "M2-150",
+      "rpmTitle": "마름모 안쪽 정삼각형에서 생기는 두 이등변삼각형의 밑각 차"
     }
   ]
 }
