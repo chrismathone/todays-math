@@ -174,7 +174,7 @@ export const commutingCount = spec<Args>({
         "모든 $x\\in X$에 대하여 $f(g(x))=g(f(x))$이다. 표에서 " +
           cells.map((v, i) => "$g(" + (i + 1) + ")=" + v + "$").join(", ") +
           "이다.",
-        ...(fixed.length
+        ...(fixed.length && !(cells.length === 6 && fixed.length === 1)
           ? [
               "$g(x)=x$인 원소는 " +
                 list([...fixed].sort((a, b) => a - b)) +
@@ -183,7 +183,15 @@ export const commutingCount = spec<Args>({
                   : "이다. 이때 $f(x)=g(f(x))$이므로 $f(x)$도 이들 중 하나로 정한다."),
             ]
           : []),
+        ...(cells.length === 6 && fixed.length === 1
+          ? [
+              "$x=6$을 대입하면 $g(f(6))=f(g(6))=f(6)$이다. 표에서 $g$가 입력을 그대로 내보내는 경우는 $6$뿐이므로 $f(6)=6$이다.",
+            ]
+          : []),
         ...text,
+        ...(cells.length === 6 && fixed.length === 1
+          ? ["처음 값으로 돌아오는 조건이 마지막 입력에서도 등식을 보장한다."]
+          : []),
         "표를 따라 처음 원소로 돌아올 때까지 만나는 원소들을 한 묶음으로 본다. 각 묶음에서 처음 정한 함숫값으로 나머지가 정해진다. 서로 다른 입력에 같은 값을 써도 되므로 각 묶음에서 독립적으로 고를 수 있다.",
         "따라서 구하는 함수의 개수는 $" +
           sizes.join("\\times ") +

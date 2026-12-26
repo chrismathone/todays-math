@@ -49,6 +49,31 @@ function solve(
     ],
   };
 }
+function integerSum(start: number, end: number, answer: number) {
+  const terms = (a: number, b: number) =>
+    span(a, b)
+      .filter(Boolean)
+      .map((t, i) => (i && t > 0 ? "+" + t : String(t)))
+      .join("");
+  if (end - start < 10)
+    return (
+      (start <= 0 && end >= 0 ? "$0$은 합에 영향을 주지 않으므로 " : "") +
+      "정수 $k$의 합은 $" +
+      terms(start, end) +
+      "=" +
+      answer
+    );
+  const m = Math.min(-start, end);
+  const tail = -start > end ? terms(start, -m - 1) : terms(m + 1, end);
+  return (
+    "$0$을 가운데 두고 $1$부터 $" +
+    m +
+    "$까지는 부호가 반대인 수와 짝지으면 각각 합이 $0$이다. 남은 정수의 합은 $" +
+    tail +
+    "=" +
+    answer
+  );
+}
 export const fitDomain = spec<A>({
   key: "integer-shifts-for-composition",
   title: "합성함수가 정의되도록 하는 정수의 합",
@@ -173,14 +198,8 @@ export const fitDomain = spec<A>({
           (lo + 1) +
           "\\le k\\le " +
           hi +
-          "$에서 정수 $k$의 합은 $\\dfrac{" +
-          (hi - lo) +
-          "\\times (" +
-          (lo + 1) +
-          (hi < 0 ? "-" : "+") +
-          Math.abs(hi) +
-          ")}{2}=" +
-          answer +
+          "$이다. " +
+          integerSum(lo + 1, hi, answer) +
           "$이다.",
       ],
     };

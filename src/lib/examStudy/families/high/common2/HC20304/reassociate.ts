@@ -1,3 +1,4 @@
+import { conclusionRule } from "./conclusionRule";
 import { E, at, eq, n, res, need } from "../../check";
 import { spec } from "../../spec";
 import { expr, read, ratio, tex, wrap } from "./kit";
@@ -152,12 +153,13 @@ export const reassociate = spec<A>({
       F = "f(" + t + ")",
       H = "h(" + x + ")";
     const alt =
-      "괄호를 바꾸거나 대응표로 이어도 된다. 앞 오류는 다시 깎지 않는다.";
+      "괄호를 바꾸거나 대응표로 이어도 된다. 대입식이 바르면 계산 실수와 따로 본다.";
     return {
       branch: branches[i]!,
       form: i,
       slots: [expr(a, b), expr(c, d), i ? t : x, i ? y : z, i ? x : t],
       answer: tex(answer),
+      answerError: "결론에 다른 값을 썼다. " + conclusionRule,
       steps: [
         "먼저 $h$, $g$, $f$의 차례로 값을 잇는다.",
         [

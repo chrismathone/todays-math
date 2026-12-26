@@ -1,3 +1,4 @@
+import { conclusionRule } from "./conclusionRule";
 import { eq, n, res, need } from "../../check";
 import { spec } from "../../spec";
 import { grid, read, tex, list, bounded } from "./kit";
@@ -53,8 +54,8 @@ function solve(
   };
 }
 const selected: Args[] = [
-  [[2, 4, 13, 2], 4, 13, 7, 2, 4],
-  [[2, 4, 4, 4], 7, 2, 4, 4, 7],
+  [[2, 2, 13, 7], 4, 7, 4, 2, 13],
+  [[4, 4, 2, 4], 7, 7, 13, 4, 13],
   [[2, 13, 2, 7], 2, 13, 4, 2, 13],
   [[2, 2, 7, 13], 4, 7, 2, 2, 13],
   [[2, 2, 7, 4], 7, 4, 13, 2, 17],
@@ -67,7 +68,7 @@ const prompts = [
   prompt.replace("$(f\\circ g)(@)=@$일 때", "$(f\\circ g)(@)+f(@)=@$이면"),
 ];
 const mode = (g: number[]) =>
-  g.join() === "2,2,7,13" ? 1 : g.join() === "2,2,7,4" ? 2 : 0;
+  g.join() === "2,2,13,7" ? 1 : g.join() === "2,2,7,4" ? 2 : 0;
 function trial([g, p, q, r, t, s]: Args, f: number[]) {
   const form = mode(g);
   if (form === 1)
@@ -100,7 +101,11 @@ export const fillTable = spec<Args>({
   more: {
     domain: "원소가 넷이고 한 값으로 두 원소 또는 세 원소가 가는 함수",
     when: "일대일 조건을 지우면 답이 여럿이고 차례를 바꾸어 읽은 조건은 정답을 주지 않는다.",
-    branch: branches.join(" / "),
+    branch: [
+      ...branches,
+      "안쪽 후보가 각각 하나와 둘",
+      "합 조건으로 입력 채우기",
+    ].join(" / "),
     load: "네 개의 대응을 확인한다.",
     each: () => selected,
     test: (...args) => {
@@ -147,7 +152,7 @@ export const fillTable = spec<Args>({
       const good = answers(bij);
       if (special)
         return good.size !== 1 ||
-          !good.has(special === 1 ? -5 : -3) ||
+          !good.has(special === 1 ? -11 : -3) ||
           answers(maps).size <= 1
           ? "대응 전수 검산"
           : "";
@@ -166,14 +171,17 @@ export const fillTable = spec<Args>({
       const first = form === 1;
       return {
         form,
-        branch: branches[Number(first)]!,
+        branch: first
+          ? "안쪽 후보가 각각 하나와 둘"
+          : "합 조건으로 입력 채우기",
         slots: [
           ...g,
           ...(first
-            ? [4, 2, 7, 13, 2, 4, 4, 13]
+            ? [4, 2, 7, 13, 4, 4, 4, 13]
             : [7, 2, 4, 2, 13, 7, 17, 7, 13]),
         ],
-        answer: tex(first ? -5 : -3),
+        answer: tex(first ? -11 : -3),
+        answerError: "결론에 다른 값을 썼다. " + conclusionRule,
         steps: [
           "주어진 대응을 이용하여 $f$의 값을 정한다.",
           [
@@ -181,13 +189,13 @@ export const fillTable = spec<Args>({
               xs.map((x) => "$g(" + x + ")=" + at(g, x) + "$").join(", ") +
               "이다. " +
               (first
-                ? "$g(f(7))=13$이고 $g$의 값이 $13$인 입력은 $13$뿐이므로 $f(7)=13$이다. $f(g(2))=4$에서 $f(2)=4$이다."
+                ? "$g(f(7))=13$이고 $g$의 값이 $13$인 입력은 $7$뿐이므로 $f(7)=7$이다. $f(g(4))=4$에서 $f(2)=4$이다."
                 : "$f(g(4))=2$이므로 $f(2)=2$이다. 또 $f(g(13))+f(7)=17$에서 $f(4)+f(7)=17$이다."),
             "두 관계 중 하나만 바르게 썼다.",
             "대응표나 값의 연결로도 인정한다. 여러 칸의 근거를 한꺼번에 보여도 된다.",
             first
-              ? "$g(f(7))=13$을 $f(7)=7$로 보았다."
-              : "$g$를 생략해 $f(4)=2$로 보았다.",
+              ? "$f(g(4))=4$에서 바로 $f(4)=4$로 썼다."
+              : "$g$를 생략해 $f(7)=4$, $f(13)=13$으로 보았다.",
             undefined,
             { evidence: "두 조건에서 얻는 관계" },
           ],
@@ -205,29 +213,32 @@ export const fillTable = spec<Args>({
           ],
           [
             first
-              ? "일대일대응에서 마지막 남은 값으로 $f(13)=7$이다."
+              ? "일대일대응에서 마지막 남은 값으로 $f(13)=13$이다."
               : "합 조건에서 $f(4)=13$이므로 일대일대응에서 남은 값은 $f(13)=7$이다.",
             "남은 입력은 찾았으나 출력을 잘못 골랐다.",
-            "표를 완성해도 된다. 앞의 오류는 다시 깎지 않는다.",
-            "이미 쓴 값을 써서 $f(13)=" + (first ? 13 : 4) + "$로 놓았다.",
+            "마지막 대응의 근거가 바르면 계산 실수와 따로 본다.",
+            "이미 쓴 값을 써서 $f(13)=" + (first ? 7 : 4) + "$로 놓았다.",
             undefined,
             { evidence: "마지막 대응" },
           ],
           "따라서 구하는 차는 $" +
             (first ? 2 : 4) +
-            "-7=" +
-            (first ? -5 : -3) +
+            (first ? "-13=" : "-7=") +
+            (first ? -11 : -3) +
             "$이다.",
         ],
       };
     }
     const { u, v, w, candidates, z, k, answer } = solve(...args);
     const i = candidates.length - 2;
+    const grading =
+      "여러 칸을 표나 식으로 한꺼번에 정해도 근거가 있으면 만점이다.";
     return {
       form: 0,
       slots: [...g, p, t, q, t, r, s, p, w],
       answer: tex(answer),
       branch: branches[i]!,
+      answerError: "결론에 다른 값을 썼다. " + conclusionRule,
       steps: [
         "$f$가 서로 다른 원소를 서로 다른 원소에 대응시킨다는 점을 이용한다.",
         [
@@ -252,8 +263,8 @@ export const fillTable = spec<Args>({
             s +
             "$이다.",
           "두 대응 중 하나만 바르게 구했다.",
-          "필요한 열만 써도 된다. 유일성이 보이는 대응표에서 여러 칸을 함께 채워도 만점이다.",
-          "$g$를 생략해 $f(" +
+          "필요한 열만 써도 된다. " + grading + "",
+          "$g$를 빠뜨려 $f(" +
             q +
             ")=" +
             t +
@@ -263,7 +274,7 @@ export const fillTable = spec<Args>({
             s +
             "$로 보았다.",
           undefined,
-          { evidence: "직접 정해지는 두 대응" },
+          { evidence: "조건에서 구한 두 대응" },
         ],
         [
           "$g(f(" +
@@ -284,7 +295,7 @@ export const fillTable = spec<Args>({
           "서로 다른 입력에 같은 값을 허용해 $f(" +
             p +
             ")=" +
-            t +
+            candidates.find((a) => a !== z)! +
             "$로 보았다.",
           undefined,
           { evidence: "겹치는 값 제외" },
@@ -298,7 +309,7 @@ export const fillTable = spec<Args>({
             k +
             "$이다.",
           "남은 입력을 찾았으나 남은 함숫값을 잘못 찾았다.",
-          "대응표로 확인해도 된다. 앞 실수는 다시 깎지 않는다.",
+          "마지막 대응의 근거가 바르면 계산 실수와 따로 본다.",
           "마지막 입력에 이미 사용한 값 $" + s + "$을 배정했다.",
           undefined,
           { evidence: "남은 대응" },
@@ -341,7 +352,7 @@ export const fillTable = spec<Args>({
         n(F(i!) - F((form === 1 ? m : h)!)),
         [
           ...(form === 1
-            ? [eq("f(" + j + ")", l!), eq("f(" + at(g, z!) + ")", v!)]
+            ? [eq("f(" + j + ")", F(j!)), eq("f(" + at(g, z!) + ")", v!)]
             : [
                 eq("f(" + at(g, j!) + ")", l!),
                 eq("f(" + at(g, z!) + ")+f(" + v + ")", c!),
