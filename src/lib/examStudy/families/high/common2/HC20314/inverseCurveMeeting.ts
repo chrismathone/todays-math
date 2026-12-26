@@ -8,7 +8,7 @@ import { ft } from "../HC20105/kit";
 
 const carry = " 앞의 오류는 다시 깎지 않는다.";
 const conclusion =
-  "앞에서 감점한 수치 오류만 이어졌고 그 값으로 마지막 계산이 바르면 결론 $1$점, 답만 쓴 경우는 정답일 때만 $1$점이다.";
+  "앞에서 감점한 계산 실수, 겹침이나 경계 판정 오류, 누락만 이어지고 그 결과를 바르게 정리하면 결론 $1$점이다. 답만 쓰면 정답일 때만 $1$점이다.";
 
 type Args = [
   form: number,
@@ -113,7 +113,7 @@ function solve(
   return { A, B, c, z, r, L, M, R, high, low, x, answer, slips };
 }
 function bad(...g: Args) {
-  const [f, a, p, q, h, j, k, dx] = g,
+  const [f, a, p, , h, j, k, dx] = g,
     { A, B, c, z, r, L, M, R, x, answer, slips } = solve(...g);
   if (
     !a ||
@@ -229,12 +229,12 @@ export const inverseCurveMeeting = spec<Args>({
       { evidence: "교점의 식과 인수분해" },
     ];
     const m3: Marked = [
-      `음의 근은 $t\\ge 0$에 어긋나므로 $t=${r}$ 또는 $t=${t1}$이다. 두 값 모두 $${f ? 2 : 0}$과 달라 분모가 $0$이 아니다.`,
+      `$t\\ge 0$이므로 $t=${r}$ 또는 $t=${t1}$이다. 둘 다 $t\\ne ${f ? 2 : 0}$이므로 분모는 $0$이 아니다. $x=${p}+${ratio("t^{2}", String(a))}$에서 두 $x$좌표는 ${answer}이다.`,
       "부호는 확인했으나 분모 확인이나 좌표 복원이 빠졌다.",
-      "두 원식에 대입해도 좋다." + carry,
+      `곱이 $${a * k}$이므로 $${u}\\ne 0$임을 보여도 된다.` + carry,
       "음의 근도 취했다.",
       undefined,
-      { evidence: "입력 복원과 검토" },
+      { evidence: "부호와 분모 검토, 좌표 복원" },
     ];
     return {
       form: 0,
@@ -246,9 +246,9 @@ export const inverseCurveMeeting = spec<Args>({
       steps: [
         "점근선은 $x=p$, $y=q$이다.",
         m1,
+        `교점에서는 $x${f ? "\\ge " : ">"}${p}$이다.`,
         m2,
         m3,
-        `$${inner}=t^{2}$에 대입하면 구하는 값은 ${answer}이다.`,
       ],
     };
   },

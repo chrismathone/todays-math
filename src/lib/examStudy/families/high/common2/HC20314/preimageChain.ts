@@ -1,6 +1,7 @@
 /** 14-4 이차함수의 두 영점을 무리함수의 출력과 대조한다. */
-import { need, res } from "../../check";
+import { need, res, E } from "../../check";
 import { spec } from "../../spec";
+import { ft } from "../HC20105/kit";
 import { minusText, linear, plusText, readLinear } from "../HC20311/kit";
 
 type Args = [
@@ -12,7 +13,7 @@ type Args = [
   v: number,
 ];
 const CASES: Args[] = [
-  [0, -6, 5, 4, -1, 7],
+  [0, -25 / 4, 5, 4, -1, 7],
   [1, -2, -4, 5, -4, 1],
 ];
 const BRANCH = [
@@ -22,7 +23,7 @@ const BRANCH = [
 const list = (xs: number[]) =>
   [...new Set(xs)]
     .sort((a, b) => a - b)
-    .map((x) => `$${x}$`)
+    .map((x) => `$${ft(x)}$`)
     .join(", ");
 function solve(
   f: number,
@@ -59,7 +60,8 @@ function bad(...g: Args) {
   )
     return "이차식의 근과 치역";
   if (
-    !roots.every(Number.isInteger) ||
+    !Number.isInteger(a * p) ||
+    !roots.every((x) => Number.isInteger(a * x)) ||
     ok.length !== 1 + f ||
     slips.some((k) => list(k) === list(ok))
   )
@@ -126,10 +128,10 @@ export const preimageChain = spec<Args>({
         f
           ? `$${rad}$는 $0$ 이상이므로 $t\\ge ${q}$이다. 두 값 모두 가능하다.`
           : `$${rad}\\ge 0$이므로 $t\\le ${q}$이다. $t=${v}$는 이 범위를 벗어난다.`,
-        `$f(x)=${u}$에서 $${rad}=${Math.abs(q - u)}$이므로 $${z}=${(q - u) ** 2}$에서 $x=${roots[0]}$이다.`,
+        `$f(x)=${u}$에서 $${rad}=${Math.abs(q - u)}$이므로 $${z}=${(q - u) ** 2}$에서 $x=${ft(roots[0]!)}$이다.`,
         ...(f
           ? [
-              `$f(x)=${v}$에서 $${rad}=${v - q}$이므로 $${z}=${(v - q) ** 2}$에서 $x=${roots[1]}$이다.`,
+              `$f(x)=${v}$에서 $${rad}=${v - q}$이므로 $${z}=${(v - q) ** 2}$에서 $x=${ft(roots[1]!)}$이다.`,
             ]
           : []),
         `따라서 구하는 값은 ${list(ok)}이다.`,
@@ -148,7 +150,9 @@ function independent(s: readonly string[], f: number) {
   need(a > 0 && !!q && Boolean(c) !== Boolean(f), "제곱근의 방향");
   const found: number[] = [],
     values: number[] = [];
-  for (let x = -75; x <= 75; x++) {
+  // 이차식의 정수근은 상수항의 약수다. 가능한 근호의 값을 차례로 원식에 대입한다.
+  for (let t = 0; t <= Math.abs(n) + Math.abs(q); t++) {
+    const x = (t * t - d) / a;
     const y = q + (f ? 1 : -1) * Math.sqrt(a * x + d);
     if (y * y + m * y + n === 0) {
       found.push(x);
@@ -156,5 +160,5 @@ function independent(s: readonly string[], f: number) {
     }
   }
   need(found.length === 1 + f, "두 후보의 원상");
-  return res(list(found), [...found, ...values, q]);
+  return res(list(found), [...found.map((x) => E(ft(x))), ...values, q]);
 }
