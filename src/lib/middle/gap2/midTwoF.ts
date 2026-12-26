@@ -529,14 +529,18 @@ const crescents = fixedCatalog(
               ["작은 반원 전체를 더함", 148],
             ] as [string, number][])
           : []),
-        ["가장 작은 조각 하나를 빼지 않음", k * (left + Math.min(...sq))],
         ds.length === 5
-          ? ["작은 반원 넓이의 합을 답함", k * cut]
+          ? ["작은 반원들의 넓이의 합을 답함", k * cut]
           : all
-            ? ["CD를 지름으로 하는 반원을 두 번 더 뺌", k * (left - 2 * sq[2]!)]
-            : ["가장 큰 조각을 빼지 않음", k * (left + Math.max(...sq))],
+            ? ["CD를 지름으로 하는 반원을 한 번 더 뺌", k * (left - sq[2]!)]
+            : ["가장 작은 조각을 빼지 않음", k * (left + Math.min(...sq))],
+        all
+          ? ["작은 반원들을 한 번 더 뺌", k * (n * n - 2 * cut)]
+          : ["가장 큰 조각을 빼지 않음", k * (left + Math.max(...sq))],
         ["두 번째 조각을 두 번 뺌", k * (left - sq[1]!)],
-        ["작은 반원들을 빼는 대신 두 번 뺌", k * (n * n - 2 * cut)],
+        all
+          ? ["두 번째 조각을 빼지 않음", k * (left + sq[1]!)]
+          : ["작은 반원들을 두 번 뺌", k * (n * n - 2 * cut)],
       ],
       semicircles(ds, reverse),
       "응용",
