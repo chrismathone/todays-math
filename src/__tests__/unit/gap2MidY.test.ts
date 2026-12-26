@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { GAP2_MID_Y, TRAP_CATALOG } from "@/lib/middle/gap2/midY";
+import { GAP2_MID_Y, TRAP_CATALOG, TWO_CATALOG } from "@/lib/middle/gap2/midY";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r20.json";
@@ -20,6 +20,7 @@ import { latexValue } from "../helpers/latexValue";
 
 const CATALOGS = {
   "M3-151": TRAP_CATALOG,
+  "M3-152": TWO_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
@@ -155,8 +156,50 @@ function solveTrap(c: string): number {
   return len(sub(A, D)) + len(sub(D, E)) + len(sub(E, A));
 }
 
+/** 맞닿은 두 원 — A 를 원점에 두고 접선의 각에서 T, 원 M 과 직선의 교점에서 P 를 세운다 */
+function solveTwo(c: string): number {
+  const geo = (a: number, b: number) => {
+    const M = [a, 0];
+    const N = [2 * a + b, 0];
+    const an = len(N);
+    const th = Math.asin(b / an);
+    const u = [Math.cos(th), Math.sin(th)];
+    const T = scale(u, Math.sqrt(an * an - b * b));
+    expect(len(sub(T, N))).toBeCloseTo(b, 9);
+    expect(dot(sub(T, N), u)).toBeCloseTo(0, 9);
+    // |t·u − M| = a 의 0 이 아닌 근
+    const P = scale(u, 2 * dot(u, M));
+    expect(len(sub(P, M))).toBeCloseTo(a, 9);
+    return {
+      AP: len(P),
+      AT: len(T),
+      PT: len(sub(T, P)),
+      AB: 2 * a + 2 * b,
+    };
+  };
+  let g: ReturnType<typeof geo>;
+  if (c.includes("$\\overline{AC}=")) {
+    g = geo(segOf("AC", c) / 2, segOf("CB", c) / 2);
+  } else if (c.includes("모두 $")) {
+    const r = numAt(/모두 \$([^$]+)\$/, c);
+    g = geo(r, r);
+  } else {
+    const one = geo(1, 1);
+    const k = c.includes("$\\overline{AB}=")
+      ? segOf("AB", c) / one.AB
+      : c.includes("$\\overline{AP}=")
+        ? segOf("AP", c) / one.AP
+        : segOf("AT", c) / one.AT;
+    g = geo(k, k);
+  }
+  const ask = grab(/선분 \$(AP|PT|AB)\$의 길이를 구하시오/, c)[1] as
+    "AP" | "PT" | "AB";
+  return g[ask];
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
   "M3-151": solveTrap,
+  "M3-152": solveTwo,
 };
 
 // ───────────── 시험 ─────────────
