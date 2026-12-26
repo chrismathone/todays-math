@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
+  EX_CATALOG,
   GAP2_MID_Y,
   RECT_CATALOG,
   TRAP_CATALOG,
@@ -27,6 +28,7 @@ const CATALOGS = {
   "M3-151": TRAP_CATALOG,
   "M3-152": TWO_CATALOG,
   "M3-153": RECT_CATALOG,
+  "M3-154": EX_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
@@ -244,10 +246,37 @@ function solveRect(c: string): number {
   return { CE: ce, DE: de, BE: e, AD: w }[ask]!;
 }
 
+function solveEx(c: string): number {
+  const a = numAt(/반지름의 길이가 \$([^$]+)\$/, c);
+  const angle = (numAt(/AOC=(\d+)\^/, c) * Math.PI) / 180;
+  const A = [a, 0],
+    C = [a * Math.cos(angle), a * Math.sin(angle)];
+  const d = sub(C, A);
+  const D = add(A, scale(d, a / (a - C[0]!)));
+  const out = c.includes("선분 $OA$를 $A$ 쪽");
+  if (!out) grab(/선분 \$AO\$를 \$O\$ 쪽/, c);
+  const center = (x: number) => [out ? x : -x, x];
+  const gap = (x: number) => distLine(center(x), A, C) - x;
+  const radius = bisect(gap, out ? len(D) : a * 1.0001, out ? 10 * a : len(D));
+  const I = center(radius);
+  const t = dot(sub(I, A), d) / dot(d, d);
+  const T = add(A, scale(d, t));
+  expect(len(sub(I, T))).toBeCloseTo(radius, 9);
+  expect(t).toBeGreaterThan(1);
+  expect(t < len(sub(D, A)) / len(d)).toBe(out);
+  expect(out ? radius > len(D) : radius < len(D)).toBe(true);
+  if (c.includes("선분 $OI$의 길이")) return len(I);
+  if (c.includes("선분 $AT$의 길이")) return len(sub(T, A));
+  if (c.includes("원 $I$의 넓이")) return Math.PI * radius ** 2;
+  grab(/원 \$I\$의 반지름의 길이/, c);
+  return radius;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
   "M3-151": solveTrap,
   "M3-152": solveTwo,
   "M3-153": solveRect,
+  "M3-154": solveEx,
 };
 
 // ───────────── 시험 ─────────────
@@ -303,6 +332,7 @@ describe("midY — 검토의 규칙", () => {
       for (const b of items(id)) {
         const s = b.body.solution;
         const all = b.body.content + s;
+        expect(all.split("$").length % 2, b.key).toBe(1);
         expect(s, b.key).not.toContain("켤레");
         expect(s, b.key).not.toMatch(/\(\d+\)\^\{2\}/);
         expect(s, b.key).not.toMatch(/\\sqrt\{\d+[+-]\d*\\sqrt/);
@@ -327,6 +357,17 @@ describe("midY — 검토의 규칙", () => {
       expect(new Set(keys).size, id).toBe(keys.length);
     }
   });
+});
+
+it("부채꼴의 반지름 조건을 바꾸면 답이 달라진다", () => {
+  for (const b of items("M3-154")) {
+    const c = b.body.content;
+    const a = numAt(/반지름의 길이가 \$(\d+)\$/, c);
+    expect(
+      solveEx(c.replace("$" + a + "$", "$" + (a + 1) + "$")),
+    ).not.toBeCloseTo(valOf(b.body.answer), 8);
+    expect(solveEx(c)).not.toBeCloseTo(a, 8);
+  }
 });
 
 describe("midY — 발문만 읽어 다시 푼다", () => {
@@ -373,6 +414,29 @@ describe("midY — 보기", () => {
       }
     },
   );
+});
+
+it("밑변의 비와 서로 다른 두 원의 반지름 비를 뒤집거나 늘인 문항은 하나만 둔다", () => {
+  for (const [id, tag] of [
+    ["M3-151", "trap"],
+    ["M3-152", "uneq"],
+  ] as const) {
+    const keys = items(id)
+      .filter((b) => b.tag === tag)
+      .map((b) => {
+        const parts = b.key.split("|");
+        const [a, b2] = parts.filter((x) => /^\d+$/.test(x)).map(Number) as [
+          number,
+          number,
+        ];
+        return [
+          tag === "trap" ? parts[1] : tag,
+          Math.min(a, b2) / Math.max(a, b2),
+        ].join("|");
+      });
+    expect(keys.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(keys).size).toBe(keys.length);
+  }
 });
 
 describe("midY — 그림", () => {
