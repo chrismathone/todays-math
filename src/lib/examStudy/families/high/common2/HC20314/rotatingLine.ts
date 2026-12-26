@@ -4,7 +4,7 @@ import { spec, type Marked } from "../../spec";
 import { linear, readLinear, minusText, plusText, ratio } from "../HC20311/kit";
 const carry = " 앞의 오류는 다시 깎지 않는다.";
 const conclusion =
-  "앞에서 감점한 수치 오류만 이어졌고 그 값으로 마지막 계산이 바르면 결론 $1$점, 답만 쓴 경우는 정답일 때만 $1$점이다.";
+  "앞에서 감점한 계산 실수, 겹침이나 경계 판정 오류, 누락만 이어지고 그 결과를 바르게 정리하면 결론 $1$점이다. 답만 쓰면 정답일 때만 $1$점이다.";
 
 type Args = [
   cut: number,

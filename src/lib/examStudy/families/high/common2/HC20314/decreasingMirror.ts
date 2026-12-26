@@ -1,10 +1,10 @@
 /** 14-8 감소하는 무리함수에서 서로 바뀌는 두 점은 대각선 밖에 놓인다. */
 import { need, res, E, poly } from "../../check";
 import { spec, type Marked } from "../../spec";
-import { linear, readLinear, plusText } from "../HC20311/kit";
+import { linear, readLinear } from "../HC20311/kit";
 const carry = " 앞의 오류는 다시 깎지 않는다.";
 const conclusion =
-  "앞에서 감점한 수치 오류만 이어졌고 그 값으로 마지막 계산이 바르면 결론 $1$점, 답만 쓴 경우는 정답일 때만 $1$점이다.";
+  "앞에서 감점한 계산 실수, 겹침이나 경계 판정 오류, 누락만 이어지고 그 결과를 바르게 정리하면 결론 $1$점이다. 답만 쓰면 정답일 때만 $1$점이다.";
 
 type Args = [end: number, a: number, b: number, q: number];
 const CASES: Args[] = [
@@ -122,14 +122,14 @@ export const decreasingMirror = spec<Args>({
     ];
     const m3: Marked = [
       `$u+v=${a}$이면 $u^{2}-${a}u${t ? "+" + t : ""}=0$이므로 $(u,v)=(${L},${R}),(${R},${L})$이다. $f(${x})=${y}$, $f(${y})=${x}$이므로 ${point(x, y)}, ${point(y, x)}도 교점이다.`,
-      "두 값은 구했으나 한 순서만 확인하거나 대입 근거가 빠졌다.",
-      "근의 합과 곱으로 후보를 정한 뒤 제곱 전의 두 식을 확인해도 된다." +
+      "두 값은 구했으나 한 순서만 확인하거나 두 순서 모두 근거가 빠졌다.",
+      "두 순서 모두 원식에 대입하거나 부호 조건 아래 제곱식과 원식이 동치임을 보이면 $2$점이다." +
         carry,
       end
         ? "근호 안이 $0$인 점을 빼서 두 점을 놓쳤다."
         : "서로 대칭인 두 점을 한 점으로 셌다.",
       undefined,
-      { evidence: "두 좌표가 다른 두 점과 원식 확인" },
+      { evidence: "두 순서의 좌표와 성립 근거" },
     ];
     return {
       branch: BRANCH[end]!,
