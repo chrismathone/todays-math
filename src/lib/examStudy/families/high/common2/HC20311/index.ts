@@ -12,6 +12,7 @@ import { sharedPoints } from "./sharedPoints";
 import { inverseInputs } from "./inverseInputs";
 import { compositionHoles } from "./compositionHoles";
 import { wholeInterval } from "./wholeInterval";
+import { branchRoots } from "./branchRoots";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20311",
   specs: [
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     inverseInputs,
     compositionHoles,
     wholeInterval,
+    branchRoots,
   ],
 };
