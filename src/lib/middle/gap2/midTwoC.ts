@@ -611,6 +611,126 @@ export const FOOT_CATALOG = fixedCatalog<MidFoot>(
   },
 );
 
+type Centers = {
+  b: number;
+  c: number;
+  condition: string;
+  reason: string[];
+  target: "둔각" | "밑각";
+  errors: [string, number][];
+};
+export const CENTERS_CATALOG = fixedCatalog<Centers>(
+  [
+    {
+      b: 48,
+      c: 73,
+      condition: "$\\angle ABC=48^\\circ$, $\\angle BCA=73^\\circ$일 때",
+      reason: [
+        "삼각형 $ABC$에서 $\\angle BAC=180^\\circ-48^\\circ-73^\\circ=59^\\circ$이다.",
+      ],
+      target: "둔각",
+      errors: [
+        ["예각을 구함", 59],
+        ["주어진 두 각의 차를 구함", 25],
+        ["큰 밑각과 꼭지각을 더함", 132],
+        ["두 직선이 서로 수직이라 생각함", 90],
+      ],
+    },
+    {
+      b: 54,
+      c: 72,
+      condition:
+        "$OP$와 $OQ$가 이루는 둔각이 $126^\\circ$이고 $\\angle ABC:\\angle BCA=3:4$일 때",
+      reason: [
+        "따라서 $\\angle BAC=180^\\circ-126^\\circ=54^\\circ$이다.",
+        "나머지 두 각의 합은 $126^\\circ$이므로 $\\angle BCA=126^\\circ\\times\\dfrac{4}{7}=72^\\circ$이다.",
+      ],
+      target: "밑각",
+      errors: [
+        ["반대쪽 밑각을 답함", 54],
+        ["두 밑각이 같다고 봄", 63],
+        ["두 밑각의 차를 묻는 것으로 봄", 18],
+        ["둔각의 크기를 그대로 답함", 126],
+      ],
+    },
+    {
+      b: 70,
+      c: 44,
+      condition: "$\\angle OBC=24^\\circ$, $\\angle AOC=140^\\circ$일 때",
+      reason: [
+        "$OB=OC$이므로 $\\angle OCB=24^\\circ$이고 $\\angle BOC=180^\\circ-2\\times24^\\circ=132^\\circ$이다.",
+        "점 $O$ 둘레에서 $\\angle AOB=360^\\circ-140^\\circ-132^\\circ=88^\\circ$이다.",
+        "$OA=OB$이므로 $\\angle BAO=(180^\\circ-88^\\circ)\\div2=46^\\circ$이다.",
+        "$OA=OC$이므로 $\\angle OAC=(180^\\circ-140^\\circ)\\div2=20^\\circ$이다.",
+        "따라서 $\\angle BAC=46^\\circ+20^\\circ=66^\\circ$이다.",
+      ],
+      target: "둔각",
+      errors: [
+        ["예각을 구함", 66],
+        ["각 AOC에서 직각을 뺀 값을 꼭지각으로 봄", 130],
+        ["AOB를 옮겨 적음", 88],
+        ["꼭지각의 절반을 직각에 더함", 123],
+      ],
+    },
+  ],
+  ({ b, c, condition, reason, target, errors }) => {
+    const m = tanD(b),
+      n = tanD(c),
+      x = n / (n + m),
+      h = x * m,
+      u = 0.5 / tanD(180 - b - c),
+      d = 0.5 + (u * (0.5 - x)) / (h - u),
+      p = d / 2,
+      q = (d + 1) / 2;
+    const image = marked({
+      pts: {
+        A: [x, h],
+        B: [0, 0],
+        C: [1, 0],
+        D: [d, 0],
+        O: [0.5, u],
+        P: [p, u + (0.5 - p) / m],
+        Q: [q, u + (q - 0.5) / n],
+      },
+      segs: [
+        "AB",
+        "AC",
+        "BC",
+        "AD",
+        "OP",
+        "OQ",
+        ...(b === 70 ? ["OB", "OC"] : []),
+      ],
+      names: "ABCDOPQ",
+      sides: { A: 90, B: 225, C: 315, D: 270, O: 315, P: 135, Q: 45 },
+      size: 227,
+    });
+    const reverse = target === "밑각",
+      answer = reverse ? c : b + c;
+    const proof = [
+      "두 점 $O,P$는 각각 $A,B$에서 같은 거리에 있으므로 $OP$는 변 $AB$의 수직이등분선이다.",
+      "$O$와 $Q$도 각각 $A,C$에서 같은 거리에 있으므로 $OQ$는 변 $AC$의 수직이등분선이다.",
+      "두 직선과 $AB,AC$의 교점을 각각 $M,N$이라 하면 사각형 $AMON$에서 $\\angle AMO=\\angle ANO=90^\\circ$이다.",
+      "따라서 $\\angle MON=180^\\circ-\\angle BAC$이고 삼각형 $ABC$가 예각삼각형이므로 이 각이 둔각이다.",
+    ];
+    return degreeTask(
+      target + b,
+      "세 외심",
+      answer,
+      `예각삼각형 $ABC$의 외심을 $O$라 하자. 반직선 $AO$가 변 $BC$와 만나는 점을 $D$라 하고, 삼각형 $ABD$와 $ACD$의 외심을 각각 $P,Q$라 하자. ${condition} ${reverse ? "$\\angle BCA$의 크기를" : "두 직선 $OP$와 $OQ$가 이루는 둔각의 크기를"} 구하시오.`,
+      reverse
+        ? [...proof, ...reason]
+        : [
+            ...reason,
+            ...proof.slice(0, 3),
+            `사각형의 내각의 합을 이용하면 $\\angle MON=180^\\circ-${degrees(180 - b - c)}=${degrees(answer)}$이고 이 각이 둔각이다.`,
+          ],
+      errors.map(([name, v]) => ({ name, v })),
+      image,
+    );
+  },
+);
+
 export const GAP2_MID_TWO_C: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -646,5 +766,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-144",
     "직각삼각형의 빗변에 내린 수선과 외심을 이은 선분 사이의 각",
     FOOT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형의 외심",
+    "M2-145",
+    "나뉜 두 삼각형의 외심과 원래 외심을 이은 두 직선의 사잇각",
+    CENTERS_CATALOG.pick,
   ),
 ];

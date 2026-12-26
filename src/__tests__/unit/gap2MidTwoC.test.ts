@@ -7,6 +7,7 @@ import {
   KITE_CATALOG,
   BISECT_CATALOG,
   FOOT_CATALOG,
+  CENTERS_CATALOG,
 } from "@/lib/middle/gap2/midTwoC";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -23,6 +24,7 @@ const catalogs = {
   "M2-142": KITE_CATALOG,
   "M2-143": BISECT_CATALOG,
   "M2-144": FOOT_CATALOG,
+  "M2-145": CENTERS_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -63,6 +65,35 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+it("세 중심에서 각각 해당 세 꼭짓점까지 거리를 맞추고 주어진 각이나 비를 바꾼다", () => {
+  for (const { body } of CENTERS_CATALOG.built()) {
+    const { points: p } = body.figureSpec as Drawing;
+    for (const [o, tri] of [
+      ["O", "ABC"],
+      ["P", "ABD"],
+      ["Q", "ACD"],
+    ]) {
+      for (const v of tri)
+        expect(lengthOf(p[o], p[v])).toBeCloseTo(lengthOf(p[o], p.A), 4);
+    }
+    expect(measured(p, "AOD")).toBeCloseTo(180, 3);
+    const verify = (c: string) => {
+      const beta = measured(p, "ABC"),
+        gamma = measured(p, "BCA");
+      for (const [, k, n] of c.matchAll(/angle ([A-Z]{3})=(\d+)\^/g))
+        expect(measured(p, k)).toBeCloseTo(Number(n), 4);
+      if (c.includes(":")) {
+        const [, first, second] = c.match(/=(\d+):(\d+)/)!;
+        expect(beta / gamma).toBeCloseTo(Number(first) / Number(second), 4);
+        expect(measured(p, "POQ")).toBeCloseTo(shown(c)[0], 4);
+      }
+      return c.includes(":") ? gamma : measured(p, "POQ");
+    };
+    expect(verify(body.content)).toBeCloseTo(shown(body.answer)[0], 4);
+    expect(() => verify(body.content.replace(/\d+/, "77"))).toThrow();
   }
 });
 
@@ -107,7 +138,7 @@ function readBisector(c: string, { points: p }: Drawing) {
   expect(ang("PDE")).toBeCloseTo(ang("EDC"), 4);
   expect(ang("AHB")).toBeCloseTo(90, 5);
   expect(ang("EDF")).toBeCloseTo(0, 3);
-  const angles = [...c.matchAll(/angle ([A-Z]{3})=(\d+)/g)];
+  const angles = [...c.matchAll(/angle ([A-Z]{3})=(\d+)\^/g)];
   expect(angles).toHaveLength(2);
   for (const [, k, n] of angles) expect(ang(k)).toBeCloseTo(Number(n), 4);
   return ang(c.match(/angle ([A-Z]{3})\$의 크기/)![1]);
