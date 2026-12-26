@@ -117,6 +117,11 @@ describe("어법과 어형의 다른 풀이", () => {
   ])("뒤의 명사를 꾸미는 분사를 동명사로 묻지 않는다 — %s", (text, right) => {
     expect(hit(text, right)).toBeUndefined();
   });
+  it("뒤에 주절 동사가 따로 있으면 동명사의 두 낱말 목적어를 다 읽는다", () => {
+    expect(
+      hit("The risk of losing school books remains high.", "losing")?.why,
+    ).toContain("(school books)");
+  });
   it("동명사의 목적어에 주절의 동사를 붙이지 않는다", () => {
     expect(
       hit("The work of choosing remains, although it moves.", "choosing")?.why,
