@@ -346,7 +346,9 @@ function formatEvidenceSql(
   // (형식 칸이 빈 6,717줄에 12.6초). 한 값에서 찾으면 표는 한 번 훑는 것으로 끝난다(2026-12-26).
   const known = JSON.stringify(Object.fromEntries(formats));
   return {
-    actual: Prisma.sql`COALESCE(${known}::jsonb ->> p.id::text, ${stored})`,
+    // 괄호 안의 SELECT 로 한 번만 푼다 — 그냥 두면 같은 글을 여섯 번째 부를 때부터(값을 모르는 계획)
+    // 문항마다 다시 풀어 50배 넘게 느려진다.
+    actual: Prisma.sql`COALESCE((SELECT ${known}::jsonb) ->> p.id::text, ${stored})`,
     // 늘 비어 있지만 자리는 둔다 — 셈 SQL 의 글이 한 글자라도 바뀌면 미리 세어 둔 셈의 판이 달라져
     // 전부 다시 센다(`bankScopePredicateVersion`).
     join: Prisma.empty,
