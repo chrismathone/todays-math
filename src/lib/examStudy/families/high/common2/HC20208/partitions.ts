@@ -46,7 +46,7 @@ export function partitionSpec(meta: Options, items: Task[]) {
     prompt: items.map((item) => item.prompt),
     args: [],
     more: {
-      domain: "발문에 쓰인 각 칸의 원소 수는 100 이하의 정수",
+      domain: "발문에 쓰인 각 칸의 원소 수는 120 이하의 정수",
       when: "각 칸에 놓을 수가 있고, 겹침이나 방향을 틀린 답이 바른 답과 다르다.",
       branch: items.map((it) => it.branch).join(" / "),
       load: "두 자리 수의 합과 차 또는 자연수의 비",
@@ -72,7 +72,7 @@ export function partitionSpec(meta: Options, items: Task[]) {
     },
     check(slots, form) {
       const args = slots.map(int);
-      need(args.every((x) => x > 0 && x <= 100));
+      need(args.every((x) => x > 0 && x <= 120));
       const item = items[form],
         result = only([...new Set(item.verify(...args))]);
       return res(
