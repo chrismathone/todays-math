@@ -5793,6 +5793,20 @@ export const ITEMS: PrintCheckItem[] = [
       "중2 피타고라스 정리의 활용의 새 유형 네 문항과 삼각형의 무게중심의 새 유형 두 문항을 담아 문제지와 정답지를 인쇄한다.",
   },
   {
+    id: "middle-gap4-fifteenth-20261226",
+    changedOn: "2026-12-26",
+    title: "중등 보강 15차 · 중2 2학기 서술형",
+    changed:
+      "중2 2학기 서술형 여섯 유형, 12문항과 채점 기준이 늘었다 — 내심, 마름모의 대각선과 조건, 이웃해 서는 경우의 수, 사면체의 중점, 네 거리의 합.",
+    look: "사면체 그림의 점선과 중점 이름표가 구별되는지, 서술형 채점표의 긴 기준이 쪽 안에 드는지 본다.",
+    lookFromSource: false,
+    evidence: ["src/lib/examStudy/families/reasoning/gap4e/index.ts"],
+    scale: "서술형 12문항 — 문제지 · 정답지 · 서술형 채점표",
+    status: "대기",
+    needs:
+      "사면체의 중점 두 문항과 마름모의 네 거리의 합 두 문항을 담아 문제지와 정답지, 서술형 채점표를 인쇄한다.",
+  },
+  {
     id: "answer-key-no-rubric-20261226",
     changedOn: "2026-12-26",
     title: "정답지 해설에서 채점 기준표 빼기",
