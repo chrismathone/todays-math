@@ -38,6 +38,7 @@ import {
   type FiveManifest,
 } from "../high-gap-audit/five/manifest";
 import {
+  COURSE_EDITIONS,
   entriesOf,
   EXPANSION,
   manifestFaults,
@@ -53,6 +54,8 @@ export const SOURCES = {
   recovery: RECOVERY_PATH,
   items: ITEMS_PATH,
   x1: EXPANSION.path,
+  /** 공통수학2 자체 문항(한 판). 행 지문의 판은 묶음의 `edition` 이 정한다. */
+  common2: COURSE_EDITIONS.common2!.path,
   /** 공통수학1 밖 다섯 과목의 보강 문항. 되돌리기용 정확 목록에는 없다. */
   gap: OPEN_PATH,
   /** 위 다섯 과목에서 막혔던 행을 대신하는 명부. 그대로 여는 행과 새 행이 같이 있다. */
