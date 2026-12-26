@@ -70,4 +70,9 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     sha256: "906a8b8843df5e6ed0db7d98ae047ba82b2b5baf86de66ca2f3e743ef698ef63",
     note: "공통수학1 보강 260행 — 12월 25일 92행 · 26일 168행",
   },
+  {
+    // 되돌리기용 정확 목록에는 없다.
+    sha256: "130dce21e131d78b2150c009e4e4a22d62aa7b90ca97625653f0574770dde670",
+    note: "공통수학2 원작 49차시 4,906행 — 2026-12-26",
+  },
 ];

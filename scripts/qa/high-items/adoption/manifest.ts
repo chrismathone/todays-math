@@ -119,6 +119,11 @@ export type ItemRow = {
   rowDigest: string;
   /** 표기 차이까지 지운 발문의 지문 */
   textDigest: string;
+  /**
+   * 그림(보기 그림 포함)의 지문. 공통수학2 부터, 그림이 있는 행에만 있다. 발문이 «그림과 같이»뿐이고 수가 그림에만
+   * 있는 문항은 글이 같아도 다른 문항이다. 공통수학1 의 두 판은 공개한 명부의 지문을 지키려고 이 칸을 두지 않는다.
+   */
+  figureDigest?: string;
 };
 /** 한 차시 · 한 형식. 저장과 승인의 거래 하나이다. */
 export type Batch = {
@@ -184,6 +189,8 @@ export const rowDigest = (r: Stored, version: string = ITEMS_VERSION) =>
     ),
   );
 export const textDigest = (content: string) => sha256(textKey(content));
+const seesFigures = (version: string) =>
+  Object.values(COURSE_EDITIONS).some((c) => c.version === version);
 export const storedOf = ({ unit, ...item }: PendingAdoptionItem): Stored => ({
   ...item,
   grade: unit.grade,
@@ -200,6 +207,12 @@ export const rowOf = (
   difficulty: item.difficulty,
   rowDigest: rowDigest(storedOf(item), version),
   textDigest: textDigest(item.content),
+  ...(seesFigures(version) &&
+    (item.figureSvg || item.figureUrls?.length) && {
+      figureDigest: sha256(
+        JSON.stringify([item.figureSvg ?? null, item.figureUrls ?? []]),
+      ),
+    }),
 });
 
 /**
@@ -298,7 +311,7 @@ export function manifestFaults(m: ItemManifest): string[] {
   for (const [name, values] of [
     ["묶음", m.batches.map((b) => b.key)],
     ["외부 ID", rows.map((r) => r.externalId)],
-    ["발문", rows.map((r) => r.textDigest)],
+    ["발문", rows.map((r) => r.textDigest + (r.figureDigest ?? ""))],
   ] as const)
     if (new Set(values).size !== values.length) out.push(`${name} 중복`);
   for (const b of m.batches) {
