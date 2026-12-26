@@ -12,6 +12,7 @@ import { quadraticSide } from "./quadraticSide";
 import { tableOrder } from "./tableOrder";
 import { cancelMiddle } from "./cancelMiddle";
 import { joinImage } from "./joinImage";
+import { countPair } from "./countPair";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
   specs: [
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     tableOrder,
     cancelMiddle,
     joinImage,
+    countPair,
   ],
 };
