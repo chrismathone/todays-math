@@ -136,3 +136,30 @@ it("마름모의 변과 각을 확인하고 각 조각을 좌표로 잰다", () 
     expect(a(c.includes("ABDE$의 넓이는") ? "EBC" : "DAB")).toBeCloseTo(y, 4);
     return a(c.includes("ABDE$의 넓이는") ? "ABC" : "EBC");
   }));
+
+it("네 변의 점과 주어진 넓이를 대조하고 오각형을 직접 잰다", () =>
+  verify(1, (c, p) => {
+    line(p, "AEB", "BFC", "CGD", "DHA");
+    parallel(p, "ABDC", "ADBC");
+
+    const vals = nums(c);
+    const keys =
+      c.includes("DGGC") || c.includes("DG}:")
+        ? ["ABCD", "DBEH", "DCF", "BEF"]
+        : c.includes("$AHE,")
+          ? ["AHE", "DFG", "ABF", "BEF", "ABCD"]
+          : c.includes(":")
+            ? ["DBEH", "DFG", "ABF"]
+            : ["DBEH", "DFG", "ABF", "BEF"];
+    const scale = vals[0] / area(p, keys[0]);
+    for (const [i, k] of keys.entries())
+      expect(area(p, k) * scale).toBeCloseTo(vals[i], 4);
+    if (c.includes(":")) {
+      const k = c.includes("DG}:") ? "DGGC" : "AEEB";
+      expect(len(p, k.slice(0, 2)) / len(p, k.slice(2))).toBeCloseTo(
+        vals.at(-2)! / vals.at(-1)!,
+        4,
+      );
+    }
+    return area(p, "HEFGD") * scale;
+  }));

@@ -151,7 +151,88 @@ const rhombi = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi];
+const pentagon = fixedCatalog(
+  [
+    { e: 4, f: 3, g: 6, h: 5, tag: "네 조각" },
+    { e: 6, f: 4, g: 5, h: 4, tag: "밑변의 비" },
+    { e: 3, f: 6, g: 4, h: 5, tag: "전체에서 한 조각" },
+    { e: 5, f: 4, g: 7, h: 6, tag: "남은 밑변" },
+  ],
+  ({ e, f, g, h, tag }) => {
+    // AB, BC, CD, DA를 각각 열 등분한 눈금. 평행사변형 넓이 200.
+    const A: XY = [0, 10],
+      B: XY = [15, 10],
+      C: XY = [12, 0],
+      D: XY = [-3, 0];
+    const image = marked({
+      pts: {
+        A,
+        B,
+        C,
+        D,
+        E: mix(A, B, e / 10),
+        F: mix(B, C, f / 10),
+        G: mix(C, D, g / 10),
+        H: mix(D, A, h / 10),
+      },
+      names: "ABCDEFGH",
+      segs: ["AB", "BC", "CD", "DA", "HE", "EF", "FG", "HB", "DB", "DF", "AF"],
+      sides: { A: 135, B: 45, C: 315, D: 225, E: 90, F: 0, G: 270, H: 180 },
+      size: 260,
+    });
+    const u = 100 - e * (10 - h),
+      v = (10 - g) * (10 - f),
+      w = f * 10,
+      t = (10 - e) * f,
+      ans = u + v + w - t;
+    const lines = [
+      "삼각형 $ABD$는 대각선이 나눈 두 부분 중 하나이므로 넓이가 전체의 절반이다. 따라서 삼각형 $AHE$의 넓이는 전체의 절반에서 사각형 $DBEH$의 넓이를 뺀 값이다.",
+      "삼각형 $ADF$는 평행사변형과 밑변과 높이가 같아 넓이가 전체의 절반이다.",
+      "나머지 절반은 두 삼각형 $ABF, DCF$이므로 그 넓이의 합도 전체의 절반이다.",
+      "따라서 삼각형 $CFG$의 넓이는 전체의 절반에서 삼각형 $ABF, DFG$의 넓이를 뺀 값이다.",
+      "평행사변형에서 세 삼각형 $AHE, CFG, BEF$를 잘라 내면 오각형 $HEFGD$가 남는다.",
+      "따라서 세 사각형 $DBEH$와 두 삼각형 $DFG, ABF$의 넓이의 합에서 삼각형 $BEF$의 넓이를 빼면 된다.",
+    ];
+
+    const setup =
+      "평행사변형 $ABCD$의 네 변 $AB, BC, CD, DA$ 위에 점 $E,F,G,H$를 각각 잡았다. ";
+    let data = `사각형 $DBEH$와 삼각형 $DFG, ABF, BEF$의 넓이가 차례로 $${u}, ${v}, ${w}, ${t}$`;
+    if (tag === "밑변의 비") {
+      data = `사각형 $DBEH$와 삼각형 $DFG, ABF$의 넓이가 차례로 $${u}, ${v}, ${w}$이고 $${ratio("AEEB")}=3:2$`;
+      lines.push(
+        `삼각형 $ABF$와 $BEF$의 높이가 같으므로 삼각형 $BEF$의 넓이는 $${w}\\times\\dfrac{2}{3+2}=${t}$이다.`,
+      );
+    }
+    if (tag === "전체에서 한 조각") {
+      data = `삼각형 $AHE, DFG, ABF, BEF$의 넓이가 차례로 $${100 - u}, ${v}, ${w}, ${t}$이고 평행사변형 $ABCD$의 넓이가 $200$`;
+      lines.push(`사각형 $DBEH$의 넓이는 $200\\div2-${100 - u}=${u}$이다.`);
+    }
+    if (tag === "남은 밑변") {
+      data = `평행사변형 $ABCD$의 넓이는 $200$이고 사각형 $DBEH$와 삼각형 $DCF, BEF$의 넓이가 차례로 $${u}, ${100 - w}, ${t}$이다. $${ratio("DGGC")}=3:7$`;
+      lines.push(
+        `삼각형 $ABF$의 넓이는 $200\\div2-${100 - w}=${w}$이다.`,
+        `삼각형 $DFG$와 $DFC$는 $F$에서 직선 $DC$까지의 높이가 같아 삼각형 $DFG$의 넓이는 $${100 - w}\\times\\dfrac{3}{10}=${v}$이다.`,
+      );
+    }
+    lines.push(`따라서 구하는 넓이는 $${u}+${v}+${w}-${t}=${ans}$이다.`);
+    return numeric(
+      tag,
+      "오각형",
+      ans,
+      setup + data + "일 때 오각형 $HEFGD$의 넓이를 구하시오.",
+      lines,
+      [
+        ["삼각형 BEF를 빼지 않음", u + v + w],
+        ["ABF를 더하지 않음", u + v - t],
+        ["BEF를 한 번 더 뺌", ans - t],
+        ["DFG를 빼먹음", u + w - t],
+      ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -159,5 +240,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-151",
     "두 마름모에서 합동과 평행선을 이용한 넓이 이동",
     rhombi.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "평행사변형의 성질",
+    "M2-152",
+    "평행사변형의 절반에서 공통 부분을 지워 남긴 오각형",
+    pentagon.pick,
   ),
 ];

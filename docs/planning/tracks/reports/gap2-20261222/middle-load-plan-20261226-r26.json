@@ -8,6 +8,13 @@
       "unitSection": "평행선과 삼각형의 넓이",
       "typeKeys": ["gap-20261222|평행선과 삼각형의 넓이|M2-151"],
       "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "typeKeys": ["gap-20261222|평행사변형의 성질|M2-152"],
+      "variants": 4
     }
   ]
 }
