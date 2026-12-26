@@ -5,6 +5,7 @@ import {
   PICK_CATALOG,
   HEIGHTS_CATALOG,
   TRIP_CATALOG,
+  DIGITS_CATALOG,
 } from "@/lib/middle/gap2/midTwoB";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -19,6 +20,7 @@ const catalogs = {
   "M2-132": PICK_CATALOG,
   "M2-133": HEIGHTS_CATALOG,
   "M2-134": TRIP_CATALOG,
+  "M2-135": DIGITS_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -59,6 +61,38 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
     expect(
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+function countCards(c: string) {
+  const values = numbers(c),
+    cards = values.slice(0, c.includes("아닐") ? -4 : -3),
+    h = values.at(c.includes("아닐") ? -3 : -2)!;
+  const wins = cards.flatMap((x) =>
+    cards.filter(
+      (y) =>
+        x !== y &&
+        (100 * h + 10 * x + y) % 6 === 0 &&
+        (!c.includes("바꾼 수") || (100 * h + 10 * y + x) % 6 === 0) &&
+        (!c.includes("보다 클") || x > y) &&
+        (!c.includes("아닐") || (100 * h + 10 * x + y) % 12 !== 0),
+    ),
+  );
+  return wins.length / (cards.length * (cards.length - 1));
+}
+it("발문의 카드로 만든 수를 직접 나누고 백의 자리를 바꾸어 본다", () => {
+  for (const { body } of DIGITS_CATALOG.built()) {
+    const c = body.content;
+    expect(c).toContain("다시 넣지 않고");
+    expect(c).toContain("가능성이 같다");
+    const p = countCards(c);
+    verifyProbability(body, p);
+    expect(
+      [1, 2, 3].some(
+        (d) =>
+          countCards(c.replace(/미리 숫자 \$\d\$/, `미리 숫자 $${d}$`)) !== p,
+      ),
+    ).toBe(true);
   }
 });
 
