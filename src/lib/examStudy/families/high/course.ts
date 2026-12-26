@@ -79,19 +79,12 @@ export function buildLessonFamilies(
   return out;
 }
 
-/** 인쇄하는 칸만 바꾼다. 조건값과 그림 사양에는 저작할 때 쓴 수식이 있을 수 있다. */
-function printedText({ content, answer, solution, rubric }: ExamStudyDraft) {
+/** 별책 높이를 위해 풀이까지만 키운다. 채점 기준은 저장할 때 해설 뒤에 저작본 그대로 붙는다. */
+function printedText({ content, answer, solution }: ExamStudyDraft) {
   return {
     content: formatFractions(content),
     answer: formatFractions(answer),
     solution: formatFractions(solution),
-    ...(rubric && {
-      rubric: JSON.parse(
-        JSON.stringify(rubric, (_, value) =>
-          typeof value === "string" ? formatFractions(value) : value,
-        ),
-      ) as typeof rubric,
-    }),
   };
 }
 
@@ -130,11 +123,7 @@ function withPrintedFractions(family: HighItemFamily): HighItemFamily {
       if (
         item.content !== printed.content ||
         item.answer !== printed.answer ||
-        item.solution !== printed.solution ||
-        (printed.rubric
-          ? stableStringify(item.rubric ?? null) !==
-            stableStringify(printed.rubric)
-          : item.rubric !== undefined)
+        item.solution !== printed.solution
       ) {
         return {
           valid: false,
@@ -147,7 +136,6 @@ function withPrintedFractions(family: HighItemFamily): HighItemFamily {
         content: raw.content,
         answer: raw.answer,
         solution: raw.solution,
-        rubric: raw.rubric,
       });
     },
   };

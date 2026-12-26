@@ -24,7 +24,10 @@ import {
   highLessonFamilies,
 } from "@/lib/examStudy/families/high/course";
 import { formatFractions } from "@/lib/examStudy/families/high/fractions";
-import { highFamilyKey } from "@/lib/examStudy/families/high/family";
+import {
+  createHighItemFamily,
+  highFamilyKey,
+} from "@/lib/examStudy/families/high/family";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { more, spec, type HighSpec } from "@/lib/examStudy/families/high/spec";
 import { HIGH_COURSE_TABLE } from "@/lib/examStudy/families/reasoning/high/courses";
@@ -193,23 +196,31 @@ for (const course of COURSES)
       const drafts = () =>
         (memo.items ??= made(highLessonFamilies(course, lesson)));
       const run = () => (memo.r ??= lessonFaults(course, lesson, drafts()));
-      it("발문과 보기 · 정답 · 해설 · 채점 기준 · 오답 설명에 작은 분수나 낮은 괄호가 남지 않는다", () => {
+      it("발문과 보기 · 정답 · 해설 · 오답 설명에 작은 분수나 낮은 괄호가 남지 않는다", () => {
         const remaining: string[] = [];
-        function checkText(id: string, value: unknown) {
-          if (typeof value === "string" && formatFractions(value) !== value)
+        function checkText(id: string, value: string) {
+          if (formatFractions(value) !== value)
             remaining.push(id + " " + value);
-          if (value && typeof value === "object") {
-            for (const field of Object.values(value)) checkText(id, field);
-          }
         }
+        // 별책의 높이를 지키기 위해 해설 뒤에 붙는 채점 기준은 원문 그대로 두고 따로 대조한다.
         for (const { f, items } of drafts()) {
-          for (const { content, answer, solution, rubric } of items) {
-            checkText(f.id, [content, answer, solution, rubric]);
+          for (const { content, answer, solution } of items) {
+            for (const field of [content, answer, solution])
+              checkText(f.id, field);
           }
           for (const { distractors } of f.high.notes.values())
-            checkText(f.id, distractors);
+            for (const text of distractors) checkText(f.id, text);
         }
         expect(remaining).toEqual([]);
+      });
+      it("서술형 채점 기준은 고른 조건으로 만든 저작본과 글자까지 같다", () => {
+        for (const { f, items } of drafts()) {
+          if (f.formats[0] !== "서술형") continue;
+          const original = createHighItemFamily(lesson, f.high.spec);
+          for (const [i, item] of items.entries()) {
+            expect(item.rubric, f.id).toEqual(original.generate(0, i).rubric);
+          }
+        }
       });
       for (const check of [
         "범위",
