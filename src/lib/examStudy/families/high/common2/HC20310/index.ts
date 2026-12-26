@@ -17,6 +17,8 @@ import { symmetricPair } from "./symmetricPair";
 import { lattice } from "./lattice";
 import { asymptoteBox } from "./asymptoteBox";
 import { sameBranch } from "./sameBranch";
+import { coefficientView } from "./coefficient-view";
+import { heightExceptions } from "./height-exceptions";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
@@ -33,5 +35,7 @@ export const lesson: HighLessonSpecs = {
     lattice,
     asymptoteBox,
     sameBranch,
+    coefficientView,
+    heightExceptions,
   ],
 };
