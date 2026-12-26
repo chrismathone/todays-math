@@ -6,10 +6,11 @@
 import type { HighLessonSpecs } from "../../spec";
 import { circleFlip } from "./circleFlip";
 import { lineFlip } from "./lineFlip";
+import { parabolaFlip } from "./parabolaFlip";
 import { pointFlip } from "./pointFlip";
 import { pointOn } from "./pointOn";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20119",
-  specs: [pointFlip, pointOn, lineFlip, circleFlip],
+  specs: [pointFlip, pointOn, lineFlip, circleFlip, parabolaFlip],
 };
