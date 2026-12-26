@@ -12,6 +12,7 @@ import { undoMove } from "./undoMove";
 import { readTwoPoints } from "./readTwoPoints";
 import { threeQuadrants } from "./threeQuadrants";
 import { cutRange } from "./cutRange";
+import { latticeWindow } from "./latticeWindow";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20313",
   specs: [
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     readTwoPoints,
     threeQuadrants,
     cutRange,
+    latticeWindow,
   ],
 };
