@@ -4,6 +4,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { crossBoundary } from "./cross-boundary";
 import { exactMembership } from "./exact-membership";
 import { movingCells } from "./moving-cells";
 import { surveyRatio } from "./survey-ratio";
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     surveyRatio,
     movingCells,
     exactMembership,
+    crossBoundary,
   ],
 };
