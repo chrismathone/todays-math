@@ -37,6 +37,7 @@ import WorkspacePageHeader from "./WorkspacePageHeader";
 import { formatDraftDate } from "./WorkroomHome";
 import WorkProgress from "./WorkProgress";
 import Icon from "./WorkspaceIcon";
+import ListPager, { LIST_PAGE_SIZE, pageCount } from "./ListPager";
 import { libraryDocumentInfo } from "./libraryDocumentInfo";
 import LibraryFilterBar, {
   type LibraryKindFilter,
@@ -642,6 +643,15 @@ function PrivateLibraryContent({
         }),
     [ofKind, activeTag, sort, tagMatches],
   );
+  // 한 쪽 20줄(원장님 2026-12-26). 거르기 · 정렬이 바뀌면 1쪽으로, 줄이 줄어 쪽이 사라지면 마지막 쪽으로.
+  const [page, setPage] = useState(1);
+  const pages = pageCount(filtered.length);
+  const currentPage = Math.min(page, pages);
+  const pageStart = (currentPage - 1) * LIST_PAGE_SIZE;
+  const pageRows = filtered.slice(pageStart, pageStart + LIST_PAGE_SIZE);
+  useEffect(() => {
+    setPage(1);
+  }, [query, kind, activeGroup, mineOnly, workingOnly, activeTag, sort]);
   const hasFilters =
     Boolean(query.trim()) ||
     kind !== "all" ||
@@ -765,13 +775,6 @@ function PrivateLibraryContent({
       <WorkspacePageHeader
         titleId={english ? headingId : undefined}
         title={workspaceLibraryLabel(branchId)}
-        description={
-          branchId
-            ? "내 자료와 같은 학원 선생님들이 공개한 자료를 함께 볼 수 있습니다."
-            : english
-              ? "내 계정에 저장한 영어 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요."
-              : "내 계정에 저장한 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요."
-        }
       >
         {/* 작업 파일(JSON) 내보내기 · 불러오기는 수학 시험지 형식뿐이다 — 영어에는 그 길이 없다 */}
         {!english && canExport && onImport && (
@@ -920,7 +923,8 @@ function PrivateLibraryContent({
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {filtered.map((entry, index) => {
+              {pageRows.map((entry, pageIndex) => {
+                const index = pageStart + pageIndex;
                 if (entry.extra)
                   return (
                     <ExtraItem
@@ -1034,6 +1038,14 @@ function PrivateLibraryContent({
           </div>
         )}
       </div>
+      {filtered.length > 0 && (
+        <ListPager
+          total={filtered.length}
+          page={currentPage}
+          shown={pageRows.length}
+          onPage={setPage}
+        />
+      )}
       {extras.map((source) =>
         source.notice ? (
           <p key={`${source.kind.id}:notice`} className={s.note}>

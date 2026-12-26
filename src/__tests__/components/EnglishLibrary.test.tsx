@@ -69,11 +69,12 @@ async function openLibrary(log = makeLog()) {
 describe("[EnglishLibrary] 내 시험지 — 수학과 같은 한 화면", () => {
   it("머리 · 거르기 줄 · 표가 수학과 같고, 옛 학교 칩 · 시험 고르기 · 세트 카드는 없다", async () => {
     await openLibrary();
+    // 보조 문장은 없다(원장님 2026-12-26 «보조멘트 제거»)
     expect(
-      screen.getByText(
+      screen.queryByText(
         "내 계정에 저장한 영어 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요.",
       ),
-    ).toBeVisible();
+    ).toBeNull();
     expect(screen.getByRole("button", { name: "새 시험지" })).toBeVisible();
     const bar = screen.getByRole("group", { name: "자료 거르기" });
     expect(
