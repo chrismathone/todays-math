@@ -9,7 +9,8 @@ import { movedPoint } from "./movedPoint";
 import { intercept } from "./intercept";
 import { mutualPoints } from "./mutualPoints";
 import { linePair } from "./linePair";
+import { pairCount } from "./pairCount";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20307",
-  specs: [movedPoint, intercept, mutualPoints, linePair],
+  specs: [movedPoint, intercept, mutualPoints, linePair, pairCount],
 };
