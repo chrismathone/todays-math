@@ -1,6 +1,6 @@
 import { int, need, range, res } from "../../check";
 import { spec } from "../../spec";
-import { askBounds, extremes, limit } from "./attain";
+import { askBounds, extremes, limit, quote } from "./attain";
 import { ratio } from "./cells";
 
 type Row = [u: number, a: number, b: number, k: number];
@@ -24,7 +24,7 @@ const prompt = [
     extra +
     expr +
     (i === 2
-      ? "의 가능한 값 중 $@$의 배수인 값의 개수를 구하시오. 그 값마다 배치를 보이고 다른 배수가 불가능한 까닭을 쓰시오."
+      ? "의 가능한 값 중 $@$의 배수를 모두 쓰고 그 개수를 구하시오. 각 배치를 보이고 다른 배수가 불가능한 까닭을 쓰시오."
       : "의 " + askBounds),
 );
 function calc(u: number, a: number, b: number, k: number) {
@@ -38,11 +38,14 @@ function slips(u: number, a: number, b: number, k: number) {
   const { s, big, small, lo } = calc(u, a, b, k);
   if (!(a < b && b < u && lo < a)) return "공통 칸";
   if (k === 2) {
-    const cnt = (xs: number[]) => xs.filter((x) => x % 5 === 0).length;
+    // 항목도 대조한다. 잘못 센 두 갈래도 배수의 개수만은 같다.
+    const cnt = (xs: number[]) => xs.filter((x) => x % 5 === 0).join(":");
     const vals = range(0, a).map((x) => u - s + 2 * x);
     return [
       cnt(range(small, big)),
       cnt([small]),
+      cnt(range(0, a).map((x) => u - s + x)),
+      cnt(range(0, a).map((x) => u - s + 3 * x)),
       cnt(vals.filter((x) => x !== small)),
     ].includes(cnt(vals))
       ? "간격 실수"
@@ -88,7 +91,9 @@ export const exclusiveRange = spec<Row>({
   make(u, a, b, k) {
     const { s, small, big, lo } = calc(u, a, b, k),
       m = k === 2;
-    const target = `$x=n(A\\cap B)$라 하면 전체는 $${u}$개이고 합집합 밖의 원소 수는 $${u}-(${s}-x)$이다. 구하는 합은 $${u}-${s}+2x$로 $x$가 하나 늘 때마다 둘씩 늘어난다.`;
+    const target = m
+      ? "따라서 합집합 밖의 원소 수는 $31-(21-x)=10+x$이다. 합은 $10+2x$이고 $0\\le x\\le 8$이므로 $10$ 이상 $26$ 이하의 짝수만 가능하다. 따라서 $15$와 $25$는 제외된다."
+      : `따라서 전체 $${u}$개 중 합집합 밖의 원소 수는 $${u}-(${s}-x)$이다. 구하는 합은 $${u}-${s}+2x$로 $x$가 하나 늘 때마다 둘씩 늘어난다.`;
     const bottom =
       k === 3
         ? `바깥이 $3$개 이상이므로 $x\\ge ${lo}$이다. $B$ 밖에서 $${a - lo}$개, 안에서 $${lo}$개로 $A$를 만들면 최솟값은 $${u}-${s}+2\\times ${lo}=${small}$이다.`
@@ -96,40 +101,41 @@ export const exclusiveRange = spec<Row>({
           ? `$${s}-x\\le ${u}$에서 $x\\ge ${lo}$이다. $B$ 밖의 $${u - b}$개와 안의 $${lo}$개로 $A$를 만들면 최솟값은 $${u}-${s}+2\\times ${lo}=${small}$이다.`
           : `$x\\ge 0$이고 $B$ 밖에 $${u - b}$개가 있어 $A$를 $B$와 겹치지 않게 놓으면 최솟값은 $${u}-${s}=${small}$이다.`;
     const top = `$x\\le ${a}$이고 $B$ 안의 $${a}$개로 $A$를 만들면 바깥에 $${u - b}$개가 남는다. 이때 최댓값은 $${u}-${s}+2\\times ${a}=${big}$이다.`;
-    const answer = m ? "$2$" : extremes(big, small);
+    const answer = m ? "$10$, $20$의 두 개" : extremes(big, small);
     return {
       form: k,
       branch: ["서로소 가능", "겹침 필수", "배수", "바깥 칸의 하한"][k],
       slots: [u, a, b, ...(m ? [5] : k === 3 ? [3] : [])],
       answer,
       answerError: m
-        ? "사이의 홀수도 넣어 $4$개로 셌다."
-        : `최댓값과 최솟값을 뒤바꾸어 ${extremes(small, big)}라고 썼다.`,
+        ? "범위 안의 배수 $10,15,20,25$를 모두 세어 $4$개로 답했다."
+        : `최댓값과 최솟값을 뒤바꾸어 ${extremes(small, big)}${quote(big)} 썼다.`,
       steps: [
-        `공통 원소의 수를 $x$라 하면 $n(A\\cup B)=${a}+${b}-x=${s}-x$이다.`,
+        `$x=n(A\\cap B)$라 하면 $n(A\\cup B)=${a}+${b}-x=${s}-x$이다. 전체는 $${u}$개이다.`,
         [
           target,
           "필요한 부분 하나는 옳게 나타냈지만 합이나 두 끝을 비교할 근거가 부족하다.",
-          "한쪽에만 속한 두 부분을 전체에서 빼거나 공통 부분과 바깥의 차가 일정함을 써도 된다.",
+          "정수인 네 칸을 열거하거나 한쪽에만 속한 두 부분을 전체에서 빼거나 공통 부분과 바깥의 차가 일정함을 써도 된다.",
           `공통 부분을 빼고 바깥만 세어 $${u}-(${s}-x)$를 썼다.`,
           [],
-          { points: 2, evidence: "공통 부분과 바깥의 합이 변하는 간격" },
+          {
+            points: 2,
+            evidence: "$x=n(A\\cap B)$일 때 바깥 원소 수와 합의 간격",
+          },
         ],
-        ...(m
-          ? [
-              `$0\\le x\\le ${a}$이고 $B$ 밖에 $${u - b}$개가 있어 어느 경우도 가능하다. 합은 $10,12,14,16,18,20,22,24,26$이다.`,
-            ]
-          : []),
+
         limit(
           "최솟값",
           m
             ? "가장 작은 배수는 $10$이다. $A$와 $B$를 겹치지 않게 두면 된다."
             : bottom,
-          k === 3
-            ? "바깥의 제한을 빼고 최솟값을 $6$으로 보았다."
-            : lo
-              ? `겹침을 무시하여 최솟값을 $${u - s}$로 두었다.`
-              : `공통 원소가 적어도 한 개라고 잘못 보아 $x=1$을 넣고 $${small + 2}$를 얻었다.`,
+          m
+            ? "$x=0$을 제외하여 $10$을 놓치고 $20$ 한 개만 셌다."
+            : k === 3
+              ? "바깥의 제한을 빼고 최솟값을 $6$으로 보았다."
+              : lo
+                ? `겹침을 무시하여 최솟값을 $${u - s}$로 두었다.`
+                : `공통 원소가 적어도 한 개라고 잘못 보아 $x=1$을 넣고 $${small + 2}$를 얻었다.`,
         ),
         limit(
           "최댓값",
@@ -140,9 +146,7 @@ export const exclusiveRange = spec<Row>({
             ? "합이 짝수라는 점을 놓쳐 $25$도 된다고 보았다."
             : `큰 집합의 크기까지 겹칠 수 있다고 보고 $${u - a + b}$를 얻었다.`,
         ),
-        m
-          ? "가능한 배수는 위의 두 수뿐이므로 답은 $2$개이다."
-          : `따라서 ${answer}이다.`,
+        m ? "가능한 배수는 $10$, $20$의 두 개이다." : `따라서 ${answer}이다.`,
       ],
     };
   },
@@ -158,13 +162,20 @@ export const exclusiveRange = spec<Row>({
         : [];
     });
     need(allowed.length > 0);
-    if (form === 2)
+    if (form === 2) {
+      const values = allowed
+        .filter((v) => v % extra === 0)
+        .sort((x, y) => x - y);
       return res(
-        allowed.filter((v) => v % extra === 0).length,
-        [u],
-        [Math.min(...allowed)],
-        [Math.max(...allowed.filter((v) => v % extra === 0))],
+        values.map((v) => `$${v}$`).join(", ") +
+          "의 " +
+          (values.length === 2 ? "두" : String(values.length)) +
+          " 개",
+        [Math.max(...allowed)],
+        [values[0]],
+        [values.at(-1)!],
       );
+    }
     const lo = Math.min(...allowed),
       hi = Math.max(...allowed);
     return res(extremes(hi, lo), [u], [lo], [hi]);
