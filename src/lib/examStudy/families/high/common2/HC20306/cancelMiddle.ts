@@ -1,3 +1,4 @@
+import { conclusionRule } from "../HC20304/conclusionRule";
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
 import { E, at } from "../../check";
@@ -117,11 +118,12 @@ export const cancelMiddle = spec<A>({
       branch: branches[i]!,
       slots: [expr(a, b), expr(c, d), k],
       answer: tex(answer),
-      answerError: "앞에서 얻은 $" + u + "$을 그대로 답하였다.",
+      answerError:
+        "앞에서 얻은 $" + u + "$을 그대로 답하였다. " + conclusionRule,
       steps: [
         "$h(" +
           k +
-          ")$를 $g$의 함숫값으로 나타낸다. $g$가 실수 전체의 집합에서 자기 자신으로의 일대일대응이므로 $g\\circ g^{-1}$과 $g^{-1}\\circ g$는 모두 실수 전체의 집합에서의 항등함수이다.",
+          ")$를 $g$의 함숫값으로 나타낸다. $g$가 실수 전체의 집합에서 자기 자신으로의 일대일대응이므로 $g(g^{-1}(y))=y$이다.",
         [
           "$" +
             gh +
@@ -201,7 +203,7 @@ export const cancelMiddle = spec<A>({
               answer +
               "$이다.",
           "마지막 식은 옳으나 계산을 마치지 못했다.",
-          "바깥 합성의 식을 먼저 구해도 된다. 앞의 값을 이어 맞게 계산하면 만점이다.",
+          "합성식을 문자로 먼저 정리한 뒤 대입해도 된다. 대입식이 바르면 계산 실수와 따로 본다.",
           i ? "역함수 식을 그대로 적용하였다." : "상수항을 빼먹었다.",
           undefined,
           { evidence: "바깥 합성의 계산" },

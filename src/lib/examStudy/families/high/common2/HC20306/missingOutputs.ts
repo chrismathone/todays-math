@@ -10,7 +10,7 @@ const forms = ["<", ">"].map(
     table(4, ["f(x)&@&@&b&@"]) +
     "\n\n$f$의 역함수가 존재하고 $f^{-1}(@)" +
     op +
-    "f^{-1}(@)$일 때, 상수 $a$, $b$에 대하여 $a-b$의 값을 구하시오.",
+    "f^{-1}(@)$일 때, $a-b$의 값을 구하시오.",
 );
 function solve(
   side: number,
@@ -98,7 +98,7 @@ export const missingOutputs = spec<A>({
           u +
           ")=" +
           (i ? 3 : 1) +
-          "$이다. 따라서 $f(1)=" +
+          "$이므로 $f(1)=" +
           p +
           "$, $f(3)=" +
           q +

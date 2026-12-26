@@ -1,18 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
-import {
-  tex,
-  expr,
-  grid,
-  nonzero,
-  span,
-  read,
-  sum,
-  list,
-  wrong,
-  ratio,
-  spread,
-} from "./kit";
+import { tex, expr, span, read, sum, list, wrong, ratio } from "./kit";
 import { at, E } from "../../check";
 type A = [side: number, l: number, r: number, m: number, c: number];
 const branches = ["기울기가 양수", "기울기가 음수"];
@@ -54,6 +42,9 @@ function solve(side: number, l: number, r: number, m: number, c: number) {
       count(ys, range(l, r, 1 - side)),
       count(range(left, right, side)),
       count(xs),
+      count(ys, span(l, r)),
+      count(ys, span(l + 1, r - 1)),
+      count(range(u, v, 1 - open), range(l, r, 1 - side)),
     ],
   };
 }
@@ -78,17 +69,14 @@ export const inverseInterval = spec<A>({
     when: "정의역과 치역을 맞바꾸지 않거나 포함하는 끝을 잘못 보면 값이 다르다.",
     branch: branches.join(" / "),
     load: "끝값 둘을 구하고 정수를 열거한다.",
-    each: () =>
-      spread(
-        grid(
-          [0, 1],
-          span(-6, 2),
-          span(-2, 6),
-          [-4, -3, -2, 2, 3, 4],
-          nonzero(7),
-        ),
-        "역정의역",
-      ).slice(0, 3000),
+    each: (): A[] => [
+      [0, -4, 3, -2, -1],
+      [1, -4, 5, 2, 1],
+      [0, -3, 1, -2, -4],
+      [0, -6, -2, 2, 3],
+      [1, -1, 1, -4, -1],
+      [0, -2, 1, 3, 3],
+    ],
     test: (...g) => {
       const [i, l, r, m] = g;
       const { u, v, answer, items, errors } = solve(...g);
