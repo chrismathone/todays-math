@@ -7,14 +7,17 @@ import path from "node:path";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { Prisma } from "@prisma/client";
 import { MIGRATION_PATH } from "../../../scripts/db/problem-actual-format";
+import {
+  withActualFormat,
+  classifyFact,
+} from "@/lib/problem/writeActualFormat";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
+import { assignProvenEngineQuestionGroups } from "../../../scripts/import/assignQuestionGroups";
 import { QUESTION_IDENTITY_FIELDS } from "@/lib/problem/questionPairProof";
 import {
   executeQuestionBackfill,
-  assignProvenEngineQuestionGroups,
   prepareQuestionBackfill,
   questionManifestSha,
-  questionPayloadDigest,
   protectedQuestionWrite,
   validateQuestionBackfillApproval,
   QUESTION_BACKFILL_CHUNK_SIZE,
@@ -59,10 +62,10 @@ function adapter(
     },
   } as QuestionOperatorClient;
 }
-const client = (observe?: ObserveSql) => ({
-  ...adapter(pg, observe),
+const client = (observe?: ObserveSql, db = pg) => ({
+  ...adapter(db, observe),
   $transaction: <T>(fn: (tx: QuestionOperatorClient) => Promise<T>) =>
-    pg.transaction((tx) => fn(adapter(tx, observe))),
+    db.transaction((tx) => fn(adapter(tx, observe))),
 });
 const receipt = (
   manifest: Awaited<ReturnType<typeof prepareQuestionBackfill>>,
@@ -96,10 +99,9 @@ async function seedPairs(count: number) {
     [count, "x+1=3", "x+1=3\n① 1\n② 2\n③ 3\n④ 4\n⑤ 5"],
   );
 }
-beforeAll(async () => {
-  pg = new PGlite();
+async function installIdentity(pg: PGlite) {
   await pg.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;
-    CREATE TABLE problem(id uuid PRIMARY KEY,unit_id uuid NOT NULL DEFAULT '00000000-0000-4000-8000-000000000001',source text NOT NULL DEFAULT 'manual',family_key text DEFAULT 'mid:unit|01',difficulty text NOT NULL DEFAULT '기본',problem_type text NOT NULL DEFAULT '계산',origin_problem_id uuid,source_material_id uuid,question_number integer,content text NOT NULL,answer text NOT NULL,solution text DEFAULT 'same',figure_svg text,figure_urls text[] NOT NULL DEFAULT '{}',figure_dims int[] NOT NULL DEFAULT '{}',figure_source_mm double precision[] NOT NULL DEFAULT '{}',choice_figure_index int[] NOT NULL DEFAULT '{}',figure_source text,external_id text UNIQUE,question_type text,problem_code text,review_status text NOT NULL DEFAULT 'approved',direct_use_allowed boolean NOT NULL DEFAULT true,pool text NOT NULL DEFAULT 'shared',created_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z',updated_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z');
+    CREATE TABLE problem(id uuid PRIMARY KEY,unit_id uuid NOT NULL DEFAULT '00000000-0000-4000-8000-000000000001',source text NOT NULL DEFAULT 'manual',family_key text DEFAULT 'mid:unit|01',difficulty text NOT NULL DEFAULT '기본',problem_type text NOT NULL DEFAULT '계산',origin_problem_id uuid,source_material_id uuid,content text NOT NULL,answer text NOT NULL,solution text DEFAULT 'same',figure_svg text,figure_urls text[] NOT NULL DEFAULT '{}',figure_dims int[] NOT NULL DEFAULT '{}',figure_source_mm double precision[] NOT NULL DEFAULT '{}',choice_figure_index int[] NOT NULL DEFAULT '{}',figure_source text,external_id text UNIQUE,question_type text,problem_code text,review_status text NOT NULL DEFAULT 'approved',direct_use_allowed boolean NOT NULL DEFAULT true,pool text NOT NULL DEFAULT 'shared',created_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z',updated_at timestamptz NOT NULL DEFAULT '2026-10-18T00:00:00Z');
     CREATE TABLE problem_outer_wall_quarantine(problem_id uuid PRIMARY KEY REFERENCES problem(id));
     CREATE FUNCTION problem_code_freeze() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.problem_code IS DISTINCT FROM OLD.problem_code THEN RAISE EXCEPTION 'frozen code'; END IF; RETURN NEW; END; $$;
     CREATE TRIGGER problem_code_freeze BEFORE UPDATE ON problem FOR EACH ROW EXECUTE FUNCTION problem_code_freeze();
@@ -110,7 +112,10 @@ beforeAll(async () => {
     GRANT SELECT ON problem_outer_wall_quarantine TO anon,authenticated,service_role;
   `);
   await pg.exec(ddl);
-  await pg.exec(readFileSync(MIGRATION_PATH, "utf8"));
+}
+beforeAll(async () => {
+  pg = new PGlite();
+  await installIdentity(pg);
 }, 60000);
 afterAll(async () => {
   await pg?.close();
@@ -200,7 +205,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
   it("loader assigns persisted exact pairs only, then remains idempotent", async () => {
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     expect(
@@ -209,13 +214,6 @@ describe("additive key invalidation and protected backfill on real local Postgre
       ]),
     ).toEqual({ proved: 1, unproved: 0, unchanged: 0 });
     expect(
-      (
-        await pg.query(
-          "SELECT count(*)::int AS n FROM problem WHERE question_group_key IS NOT NULL AND actual_format_digest IS NOT NULL",
-        )
-      ).rows,
-    ).toEqual([{ n: 2 }]);
-    expect(
       await assignProvenEngineQuestionGroups(client(), [
         "engine-mid:unit|01|s1|v0|객관식",
       ]),
@@ -223,7 +221,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -364,128 +362,13 @@ describe("additive key invalidation and protected backfill on real local Postgre
       validateQuestionBackfillApproval(m, a, ddlSha, undefined),
     ).toThrow();
   });
-  it("1판 명세는 형식 열이 NULL이던 행의 옛 지문 그대로 적용·재개·되돌린다", async () => {
-    const m = await prepareQuestionBackfill(client(), ddlSha);
-    m.version = 1;
-    const old = await pg.query<{ id: string; body: Record<string, null> }>(
-      "SELECT id,to_jsonb(p)-'question_group_key' AS body FROM problem p",
-    );
-    for (const row of m.pairs[0]!.rows) {
-      const body = old.rows.find((r) => r.id === row.id)!.body;
-      const ordered = Object.fromEntries(
-        Object.keys(body)
-          .sort()
-          .map((k) => [k, body[k]]),
-      );
-      row.digest = createHash("sha256")
-        .update(JSON.stringify(ordered))
-        .digest("hex");
-      expect(questionPayloadDigest(body, 1)).toEqual(row.digest);
-    }
-    const r = receipt(m);
-    const sha = questionManifestSha(m);
-    r.pendingChunk = m.pairs.map((pair) => pair.key);
-    const operator = client();
-    const options = { mode: "apply" as const, receipt: r, persist: () => {} };
-    // 1판은 후속 보정기가 처리할 세 열이 조금이라도 바뀌면 문항 변경으로 본다.
-    await pg.query(
-      "UPDATE problem SET actual_format='unknown',actual_format_version='stale',actual_format_digest=repeat('a',64)",
-    );
-    await expect(executeQuestionBackfill(operator, m, options)).rejects.toThrow(
-      /Unsettled/,
-    );
-    expect(r.pendingChunk).toHaveLength(1);
-    await pg.query(
-      "UPDATE problem SET actual_format=NULL,actual_format_version=NULL,actual_format_digest=NULL",
-    );
-    for (const mode of ["apply", "apply", "revert"] as const) {
-      await executeQuestionBackfill(client(), m, {
-        mode,
-        receipt: r,
-        persist: () => {},
-      });
-      expect(r.pendingChunk).toEqual([]);
-      expect(r.manifestSha256).toEqual(sha);
-      expect(
-        (
-          await pg.query(
-            "SELECT id FROM problem WHERE actual_format IS NOT NULL",
-          )
-        ).rows,
-      ).toHaveLength(0);
-    }
-    expect(r.applied).toHaveLength(1);
-    expect(r.reverted).toHaveLength(1);
-  });
-
-  it("2판은 이미 짝지은 행의 틀린 지문과 형식도 재실행할 때 검증한다", async () => {
-    const m = await prepareQuestionBackfill(client(), ddlSha);
-    const r = receipt(m);
-    const run = () =>
-      executeQuestionBackfill(client(), m, {
-        mode: "apply",
-        receipt: r,
-        persist: () => {},
-      });
-    await run();
-    const facts = () =>
-      pg
-        .query(
-          "SELECT actual_format,actual_format_version,actual_format_digest FROM problem ORDER BY id",
-        )
-        .then((r) => r.rows);
-    const initial = await facts();
-    await pg.query(
-      "UPDATE problem SET actual_format='unknown',actual_format_version='stale',actual_format_digest=repeat('b',64)",
-    );
-    await run();
-    expect(await facts()).toEqual(initial);
-    expect(m.version).toBe(2);
-    expect(r.completed).toBe(true);
-    expect(r.applied).toHaveLength(1);
-  });
-
-  it("형식 쓰기가 거절되면 키 영수증을 보존하고 별도 거래만 재시도한다", async () => {
-    const m = await prepareQuestionBackfill(client(), ddlSha);
-    const r = receipt(m);
-    const run = () =>
-      executeQuestionBackfill(client(), m, {
-        mode: "apply",
-        receipt: r,
-        persist: () => {},
-      });
-    await pg.exec(`CREATE FUNCTION block_fact() RETURNS trigger LANGUAGE plpgsql AS $guard$ BEGIN NEW.actual_format_digest := repeat('c',64); RETURN NEW; END; $guard$;
-      CREATE TRIGGER break_fact BEFORE UPDATE OF actual_format ON problem FOR EACH ROW EXECUTE FUNCTION block_fact();`);
-    try {
-      await expect(run()).rejects.toThrow("Incorrect derived format");
-      expect(r.completed).toBe(false);
-      expect(r.pendingChunk).toEqual([]);
-      expect(r.applied).toHaveLength(1);
-      expect(
-        (
-          await pg.query(
-            "SELECT id FROM problem WHERE question_group_key IS NOT NULL AND actual_format IS NULL",
-          )
-        ).rows,
-      ).toHaveLength(2);
-    } finally {
-      await pg.exec("ALTER TABLE problem DISABLE TRIGGER break_fact");
-    }
-    await run();
-    expect(r.completed).toBe(true);
-    expect(
-      (await pg.query("SELECT id FROM problem WHERE actual_format IS NOT NULL"))
-        .rows,
-    ).toHaveLength(2);
-  });
-
   it("keys-only apply/readback, idempotent rerun and receipt-only CAS revert preserve every other field", async () => {
     const m = await prepareQuestionBackfill(client(), ddlSha);
     expect(m.preflight.targetRows).toBe(2);
     const r = receipt(m);
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     await executeQuestionBackfill(client(), m, {
@@ -503,7 +386,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -527,7 +410,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -646,14 +529,10 @@ describe("additive key invalidation and protected backfill on real local Postgre
       },
     };
     const updates = () =>
-      statements.filter((s) =>
-        s.sql.text.startsWith(
-          "UPDATE public.problem AS p SET question_group_key",
-        ),
-      );
+      statements.filter((s) => s.sql.text.startsWith("UPDATE public.problem"));
     const before = (
       await pg.query(
-        "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+        "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
       )
     ).rows;
     await executeQuestionBackfill(host, m, {
@@ -675,33 +554,21 @@ describe("additive key invalidation and protected backfill on real local Postgre
       );
       expect(sql.text).not.toContain("x+1=3");
     }
-    const locks = statements.filter(
-      (s) =>
-        s.sql.text.endsWith("FOR UPDATE") && s.sql.text.includes("to_jsonb(p)"),
-    );
+    const locks = statements.filter((s) => s.sql.text.endsWith("FOR UPDATE"));
     expect(locks.map((s) => s.sql.values.length)).toEqual([200, 200, 2]);
-    expect(
-      statements
-        .filter(
-          (s) =>
-            s.sql.text.includes("p.actual_format AS format") &&
-            s.sql.text.endsWith("FOR UPDATE"),
-        )
-        .map((s) => JSON.parse(String(s.sql.values[0])).length),
-    ).toEqual([200, 200, 2]);
     for (const { sql } of locks)
       expect(sql.values).toEqual([...sql.values].sort());
     expect(transactionOptions).toEqual(
-      Array.from({ length: 6 }, () => ({ timeout: 20000 })),
+      Array.from({ length: 3 }, () => ({ timeout: 20000 })),
     );
     expect(
       statements.filter((s) => s.sql.text === "SET LOCAL lock_timeout='3s'"),
-    ).toHaveLength(6);
+    ).toHaveLength(3);
     expect(
       statements.filter(
         (s) => s.sql.text === "SET LOCAL statement_timeout='15s'",
       ),
-    ).toHaveLength(6);
+    ).toHaveLength(3);
     expect(r.applied).toHaveLength(201);
     statements.length = 0;
     await executeQuestionBackfill(host, m, {
@@ -714,7 +581,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -728,7 +595,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     expect(
       (
         await pg.query(
-          "SELECT to_jsonb(p)-'question_group_key'-'actual_format'-'actual_format_version'-'actual_format_digest' AS row FROM problem p ORDER BY id",
+          "SELECT to_jsonb(p)-'question_group_key' AS row FROM problem p ORDER BY id",
         )
       ).rows,
     ).toEqual(before);
@@ -754,12 +621,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
       await expect(
         executeQuestionBackfill(
           client((_, sql) => {
-            if (
-              sql.text.startsWith(
-                "UPDATE public.problem AS p SET question_group_key",
-              )
-            )
-              updates++;
+            if (sql.text.startsWith("UPDATE public.problem")) updates++;
           }),
           m,
           { mode: "apply", receipt: receipt(m), persist: () => {} },
@@ -781,9 +643,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     const r = receipt(m);
     const checkpoints: QuestionBackfillReceipt[] = [];
     const host = client((_, sql) => {
-      if (
-        sql.text.startsWith("UPDATE public.problem AS p SET question_group_key")
-      ) {
+      if (sql.text.startsWith("UPDATE public.problem")) {
         // Tamper only one bound preimage after proof. The real payload is intact;
         // exactly three of four SQL CAS predicates would otherwise match.
         sql.values[3] = JSON.stringify({
@@ -878,12 +738,7 @@ describe("additive key invalidation and protected backfill on real local Postgre
     await expect(
       executeQuestionBackfill(
         client((_, sql) => {
-          if (
-            sql.text.startsWith(
-              "UPDATE public.problem AS p SET question_group_key",
-            )
-          )
-            updates++;
+          if (sql.text.startsWith("UPDATE public.problem")) updates++;
         }),
         m,
         { mode: "apply", receipt: receipt(m), persist: () => {} },
@@ -1050,3 +905,97 @@ describe("additive key invalidation and protected backfill on real local Postgre
     }
   });
 });
+
+it("엔진 적재 뒤 짝을 증명하면 최종 키의 형식 세 칸이 맞고 재적재해도 그대로다", async () => {
+  const db = new PGlite();
+  try {
+    await installIdentity(db);
+    await db.exec("ALTER TABLE problem ADD COLUMN question_number integer");
+    await db.exec(readFileSync(MIGRATION_PATH, "utf8"));
+    const host = client(undefined, db);
+    const pair = [
+      {
+        id: SA,
+        questionType: "단답형",
+        content: "x+1=3",
+        answer: "2",
+        code: "S-A",
+      },
+      {
+        id: MC,
+        questionType: "객관식",
+        content: "x+1=3\n① 1\n② 2\n③ 3\n④ 4\n⑤ 5",
+        answer: "②",
+        code: "M-C",
+      },
+    ].map((row) => ({
+      ...row,
+      externalId: "engine-mid:unit|01|s1|v0|" + row.questionType,
+      familyKey: "mid:unit|01",
+      problemType: "계산",
+    }));
+    const load = async () => {
+      for (const item of pair) {
+        const r = withActualFormat(item);
+        await db.query(
+          `INSERT INTO problem(id,external_id,question_type,content,answer,problem_code,family_key,problem_type,actual_format,actual_format_version,actual_format_digest)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(external_id) DO NOTHING`,
+          [
+            r.id,
+            r.externalId,
+            r.questionType,
+            r.content,
+            r.answer,
+            r.code,
+            r.familyKey,
+            r.problemType,
+            r.actualFormat,
+            r.actualFormatVersion,
+            r.actualFormatDigest,
+          ],
+        );
+      }
+      return assignProvenEngineQuestionGroups(
+        host,
+        pair.map((r) => r.externalId),
+      );
+    };
+    const read = () =>
+      db
+        .query<{
+          id: string;
+          questionGroupKey: string;
+          actualFormat: string;
+          actualFormatDigest: string;
+          actualFormatVersion: string;
+        }>(
+          `SELECT id, question_group_key AS "questionGroupKey",actual_format AS "actualFormat",actual_format_digest AS "actualFormatDigest",actual_format_version AS "actualFormatVersion" FROM problem ORDER BY id`,
+        )
+        .then((result) => result.rows);
+    expect(await load()).toEqual({ proved: 1, unproved: 0, unchanged: 0 });
+    const saved = await read();
+    expect(saved).toHaveLength(2);
+    expect(saved[0]!.questionGroupKey).toMatch(/^q:v1:[a-f0-9]{64}$/);
+    for (const row of saved) {
+      const item = pair.find((r) => r.id === row.id)!;
+      expect(row.questionGroupKey).toBe(saved[0]!.questionGroupKey);
+      expect(row).toMatchObject(
+        classifyFact({ ...item, questionGroupKey: row.questionGroupKey }),
+      );
+      expect(row.actualFormatDigest).not.toBe(
+        classifyFact(item).actualFormatDigest,
+      );
+    }
+    expect(await load()).toEqual({ proved: 0, unproved: 0, unchanged: 1 });
+    expect(await read()).toEqual(saved);
+    // 키 거래 직후 끊겨 한쪽만 빈 경우, 이미 키가 같아도 현재 행으로 재시도한다.
+    await db.query(
+      "UPDATE problem SET actual_format=NULL,actual_format_version=NULL,actual_format_digest=NULL WHERE id=$1",
+      [SA],
+    );
+    expect(await load()).toEqual({ proved: 0, unproved: 0, unchanged: 1 });
+    expect(await read()).toEqual(saved);
+  } finally {
+    await db.close();
+  }
+}, 60000);

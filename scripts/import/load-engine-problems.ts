@@ -46,10 +46,8 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import { classifyFormat } from "@/lib/problem/provenance";
-import {
-  assignProvenEngineQuestionGroups,
-  type QuestionTransactionHost,
-} from "./question-group-backfill";
+import { assignProvenEngineQuestionGroups } from "./assignQuestionGroups";
+import type { QuestionTransactionHost } from "./question-group-backfill";
 import {
   generateNativeDescriptive,
   nativeDescriptiveDefinition,
@@ -1628,7 +1626,7 @@ export async function applyEnginePlan(
     return;
   }
   // Keys are assigned only AFTER persisted content, rendered figures and provenance
-  // have been read back. The key writer refreshes the format digest in its own transaction.
+  // have been read back. Format refill runs separately after each key transaction commits.
   const questionGroups = await assignProvenEngineQuestionGroups(
     db as unknown as QuestionTransactionHost,
     created.map((row) => row.externalId),

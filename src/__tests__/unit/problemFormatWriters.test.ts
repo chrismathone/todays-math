@@ -129,6 +129,32 @@ it("묶음 키를 지울 수 있는 그림 도구 네 곳을 전수 표에 분�
     expect(row?.[3]).toContain("묶음 키");
   }
 });
+it("10월 18일 일괄 보정 명령의 실행 파일은 승인본과 바이트까지 같다", () => {
+  const approval = JSON.parse(
+    readFileSync(
+      "docs/planning/tracks/reports/math-question-formats-20261018/claude-backfill-approval.json",
+      "utf8",
+    ),
+  ) as { operatorPath: string; operatorSha256: string };
+  expect(approval.operatorPath).toBe(
+    "scripts/import/question-group-backfill.ts",
+  );
+  expect(approval.operatorSha256).toBe(
+    "66194f3dcf0ca0b7d4d0069250e2648745efbe3ab3838e9a95e3f3b2f902421a",
+  );
+  expect(
+    createHash("sha256")
+      .update(readFileSync(approval.operatorPath))
+      .digest("hex"),
+  ).toBe(approval.operatorSha256);
+  expect(table.get(approval.operatorPath)).toBe("안 채움");
+  expect(table.get("scripts/import/assignQuestionGroups.ts")).toBe("뒤에 채움");
+  expect(
+    readFileSync("scripts/import/load-engine-problems.ts", "utf8"),
+  ).toContain(
+    'import { assignProvenEngineQuestionGroups } from "./assignQuestionGroups"',
+  );
+});
 it("승인 명세가 고정한 여덟 도구의 원본 해시를 지킨다", () => {
   const manifest = readFileSync(
     "docs/planning/tracks/reports/math-question-formats-20261018/bounded-final-r3/manifest.json",

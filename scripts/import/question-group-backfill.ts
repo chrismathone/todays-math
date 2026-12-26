@@ -1,12 +1,7 @@
-/** Protected key operator. Derived format fields follow the final key. Preparing is read-only; applying/reverting requires
+/** Protected, keys-only operator. Preparing is read-only; applying/reverting requires
  * a separate Gate 2 approval bound to the exact manifest and DDL SHA-256.
  * Never run --apply/--revert merely to test this implementation on a shared DB.
  */
-import {
-  fillMissingActualFormats,
-  refreshActualFormats,
-  classifyFact,
-} from "../../src/lib/problem/writeActualFormat";
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
@@ -43,7 +38,7 @@ type PairManifest = {
 };
 export interface QuestionBackfillManifest {
   kind: "math-question-backfill";
-  version: 1 | 2;
+  version: 1;
   planSha256: string;
   ddlSha256: string;
   preparedAt: string;
@@ -92,18 +87,9 @@ function canonical(value: unknown): string {
       .join(",")}}`;
   return JSON.stringify(value);
 }
-export function questionPayloadDigest(
-  payload: Record<string, Json>,
-  version: 1 | 2 = 1,
-): string {
+export function questionPayloadDigest(payload: Record<string, Json>): string {
   const copy = { ...payload };
   delete copy.question_group_key;
-  // 승인된 1판은 NULL인 형식 열까지 원문에 포함했다. 2판은 세 값을 따로 검증한다.
-  if (version === 2) {
-    delete copy.actual_format;
-    delete copy.actual_format_version;
-    delete copy.actual_format_digest;
-  }
   return createHash("sha256").update(canonical(copy)).digest("hex");
 }
 export function questionManifestSha(value: unknown): string {
@@ -185,7 +171,7 @@ export async function prepareQuestionBackfill(
           rows: group
             .map((r) => ({
               id: r.id,
-              digest: questionPayloadDigest(r.payload, 2),
+              digest: questionPayloadDigest(r.payload),
               beforeKey:
                 (r.payload.question_group_key as string | null) ?? null,
             }))
@@ -209,7 +195,7 @@ export async function prepareQuestionBackfill(
         );
       return {
         kind: "math-question-backfill",
-        version: 2,
+        version: 1,
         planSha256: QUESTION_PLAN_SHA,
         ddlSha256,
         preparedAt: new Date().toISOString(),
@@ -238,7 +224,7 @@ export function validateQuestionBackfillApproval(
   const a = approval as Record<string, unknown>;
   if (
     manifest.kind !== "math-question-backfill" ||
-    (manifest.version !== 1 && manifest.version !== 2) ||
+    manifest.version !== 1 ||
     manifest.planSha256 !== QUESTION_PLAN_SHA ||
     manifest.ddlSha256 !== ddlSha256 ||
     manifest.preflight.quarantineOverlap !== 0 ||
@@ -332,55 +318,7 @@ async function casChunk(
       `Chunk row CAS failed: expected ${updates.length}, got ${n}`,
     );
 }
-/** 2판의 완료 조건. 이미 같은 키인 행까지 잠가 읽고 저장된 입력과 세 칸을 대조한다. */
-async function verifyChunkFormats(
-  client: QuestionTransactionHost,
-  pairs: PairManifest[],
-  mode: "apply" | "revert",
-) {
-  const expected = new Map(
-    pairs.flatMap((pair) =>
-      pair.rows.map(
-        (row) =>
-          [
-            row.id,
-            { digest: row.digest, key: mode === "apply" ? pair.key : null },
-          ] as const,
-      ),
-    ),
-  );
-  const ids = [...expected.keys()].sort();
-  await client.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SET LOCAL lock_timeout='3s'`;
-      await tx.$executeRaw`SET LOCAL statement_timeout='15s'`;
-      await refreshActualFormats(tx, ids);
-      const rows = await tx.$queryRaw<RawQuestionRow[]>(
-        Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) ORDER BY p.id`,
-      );
-      for (const row of rows) {
-        const wanted = expected.get(row.id);
-        if (
-          !wanted ||
-          questionPayloadDigest(row.payload, 2) !== wanted.digest ||
-          keyOf(row) !== wanted.key
-        )
-          throw new Error("Format readback changed payload or key");
-        const fact = classifyFact(rawQuestionPairRow(row));
-        if (
-          row.payload.actual_format !== fact.actualFormat ||
-          row.payload.actual_format_version !== fact.actualFormatVersion ||
-          row.payload.actual_format_digest !== fact.actualFormatDigest
-        )
-          throw new Error("Incorrect derived format");
-      }
-      if (rows.length !== ids.length)
-        throw new Error("Incomplete format readback");
-    },
-    { timeout: 20000 },
-  );
-}
-
+/** Short, sorted row-lock transactions; key is the ONLY SET column. */
 export async function executeQuestionBackfill(
   client: QuestionTransactionHost,
   manifest: QuestionBackfillManifest,
@@ -391,8 +329,6 @@ export async function executeQuestionBackfill(
     persist: (receipt: QuestionBackfillReceipt) => void;
   },
 ): Promise<QuestionBackfillReceipt> {
-  if (manifest.version !== 1 && manifest.version !== 2)
-    throw new Error("Unsupported manifest version");
   await assertQuestionDdlReady(client);
   const { receipt } = options;
   const sha = questionManifestSha(manifest);
@@ -401,7 +337,7 @@ export async function executeQuestionBackfill(
     receipt.ddlSha256 !== manifest.ddlSha256
   )
     throw new Error("Receipt belongs to another manifest");
-  if (receipt.pendingChunk.length && manifest.version !== 1)
+  if (receipt.pendingChunk.length)
     throw new Error(
       "Unsettled prior chunk: preserve the receipt for explicit reconciliation",
     );
@@ -432,7 +368,6 @@ export async function executeQuestionBackfill(
       throw new Error("Receipt contains foreign/duplicate reverted keys");
     reverted.add(key);
   }
-  const previouslyReverted = new Set(reverted);
   const pairs =
     options.mode === "revert"
       ? receipt.applied.filter((p) => !reverted.has(p.key))
@@ -444,38 +379,6 @@ export async function executeQuestionBackfill(
     chunkSize > QUESTION_BACKFILL_CHUNK_SIZE
   )
     throw new Error("Invalid short transaction chunk size");
-  // 1판 해시 비교에서 중단된 원장은 쓰기 전 값이 모두 남아 있을 때만 재개한다.
-  // 커밋 여부가 모호하면 종전대로 명시적 정산을 요구한다.
-  if (receipt.pendingChunk.length) {
-    const pending = new Set(receipt.pendingChunk);
-    const chunk = pairs.filter((pair) => pending.has(pair.key));
-    if (
-      !chunk.length ||
-      chunk.length !== receipt.pendingChunk.length ||
-      chunk.length > QUESTION_BACKFILL_CHUNK_SIZE
-    )
-      throw new Error("Unsettled prior chunk");
-    const ids = chunk.flatMap((pair) => pair.rows.map((r) => r.id));
-    const rows = await client.$queryRaw<RawQuestionRow[]>(
-      Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})`,
-    );
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    for (const pair of chunk)
-      for (const input of pair.rows) {
-        const row = byId.get(input.id);
-        if (
-          !row ||
-          (options.mode === "apply" && applied.has(pair.key)) ||
-          keyOf(row) !==
-            (options.mode === "apply" ? input.beforeKey : pair.key) ||
-          questionPayloadDigest(row.payload, 1) !== input.digest
-        )
-          throw new Error("Unsettled prior chunk");
-      }
-    receipt.pendingChunk = [];
-    options.persist(receipt);
-  }
-  if (manifest.version === 2) receipt.completed = false;
   for (let i = 0; i < pairs.length; i += chunkSize) {
     const chunk = pairs.slice(i, i + chunkSize);
     const ids = chunk.flatMap((p) => p.rows.map((r) => r.id)).sort();
@@ -502,11 +405,7 @@ export async function executeQuestionBackfill(
         for (const pair of chunk) {
           const actual = pair.rows.map((expected) => {
             const row = byId.get(expected.id);
-            if (
-              !row ||
-              questionPayloadDigest(row.payload, manifest.version) !==
-                expected.digest
-            )
+            if (!row || questionPayloadDigest(row.payload) !== expected.digest)
               throw new Error(`Payload changed: ${expected.id}`);
             return row;
           });
@@ -538,7 +437,6 @@ export async function executeQuestionBackfill(
           }
         }
         await casChunk(tx, updates);
-
         const after = await tx.$queryRaw<RawQuestionRow[]>(
           Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) ORDER BY p.id`,
         );
@@ -546,8 +444,7 @@ export async function executeQuestionBackfill(
           after.length !== ids.length ||
           after.some(
             (r) =>
-              questionPayloadDigest(r.payload, manifest.version) !==
-                expected.get(r.id)?.digest ||
+              questionPayloadDigest(r.payload) !== expected.get(r.id)?.digest ||
               keyOf(r) !== expected.get(r.id)?.key,
           )
         )
@@ -573,21 +470,6 @@ export async function executeQuestionBackfill(
     }
     receipt.pendingChunk = [];
     options.persist(receipt);
-    // 키의 소유권을 먼저 기록한다. 뒤의 검증이 실패해도 같은 영수증으로 다시 실행한다.
-    if (manifest.version === 2)
-      await verifyChunkFormats(client, chunk, options.mode);
-  }
-  // 되돌린 청크는 다음 --revert의 키 쓰기 목록에서 빠지므로 형식은 다시 검사한다.
-  if (manifest.version === 2 && options.mode === "revert") {
-    const previous = receipt.applied.filter((pair) =>
-      previouslyReverted.has(pair.key),
-    );
-    for (let i = 0; i < previous.length; i += chunkSize)
-      await verifyChunkFormats(
-        client,
-        previous.slice(i, i + chunkSize),
-        options.mode,
-      );
   }
   receipt.completed = true;
   options.persist(receipt);
@@ -649,7 +531,6 @@ export async function assignProvenEngineQuestionGroups(
   for (const external of [...groups.values()].sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
-    const touched: string[] = [];
     const outcome = await client.$transaction(
       async (tx) => {
         await tx.$executeRaw`SET LOCAL lock_timeout='3s'`;
@@ -670,14 +551,12 @@ export async function assignProvenEngineQuestionGroups(
             throw new Error("Loader cannot replace an existing key");
           return "unproved";
         }
-        touched.push(...rows.map((r) => r.id));
         if (rows.every((r) => keyOf(r) === proof.key)) return "unchanged";
         const expected = new Map(
-          rows.map((r) => [r.id, questionPayloadDigest(r.payload, 2)]),
+          rows.map((r) => [r.id, questionPayloadDigest(r.payload)]),
         );
         for (const row of rows)
           if (keyOf(row) !== proof.key) await casKey(tx, row, proof.key);
-
         const after = await tx.$queryRaw<RawQuestionRow[]>(
           Prisma.sql`SELECT p.id::text,to_jsonb(p) AS payload FROM public.problem p WHERE p.external_id IN (${Prisma.join(external)}) ORDER BY p.id`,
         );
@@ -685,7 +564,7 @@ export async function assignProvenEngineQuestionGroups(
           after.length !== 2 ||
           after.some(
             (r) =>
-              questionPayloadDigest(r.payload, 2) !== expected.get(r.id) ||
+              questionPayloadDigest(r.payload) !== expected.get(r.id) ||
               keyOf(r) !== proof.key,
           )
         )
@@ -694,7 +573,6 @@ export async function assignProvenEngineQuestionGroups(
       },
       { timeout: 15000 },
     );
-    await fillMissingActualFormats(client, touched);
     if (outcome === "proved") proved++;
     else if (outcome === "unchanged") unchanged++;
     else unproved++;
