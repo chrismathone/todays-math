@@ -953,40 +953,56 @@ export const RECT_CATALOG = fixedCatalog(
 // 바깥쪽은 A-C-T-D, 왼쪽은 A-C-D-T 순서다.
 type ExRow = {
   kind: "out" | "side";
-  ask: "r" | "OI" | "area" | "AT";
   a: number;
+  ask: "r" | "OI" | "area";
+  d?: number;
 };
 const EX_ROWS: readonly ExRow[] = [
-  { kind: "out", ask: "r", a: 4 },
-  { kind: "out", ask: "OI", a: 6 },
-  { kind: "out", ask: "area", a: 2 },
-  { kind: "out", ask: "AT", a: 8 },
-  { kind: "side", ask: "r", a: 6 },
-  { kind: "side", ask: "OI", a: 8 },
-  { kind: "side", ask: "area", a: 4 },
-  { kind: "side", ask: "AT", a: 2 },
+  { kind: "out", a: 4, ask: "r" },
+  { kind: "side", a: 4, ask: "area" },
+  { kind: "side", a: 8, d: 15, ask: "r" },
+  { kind: "out", a: 5, d: 12, ask: "OI" },
+  { kind: "out", a: 20, d: 21, ask: "area" },
+  { kind: "side", a: 12, d: 35, ask: "OI" },
 ];
-
-function exFig({ kind }: ExRow) {
-  const out = kind === "out";
-  const h = Math.sqrt(3);
-  const r = ((out ? 3 : 1) + h) / 2;
-  const x = out ? r : -r;
-  const at = out ? r - 1 : r + 1;
+function exFig({ kind, a, d }: ExRow) {
+  const out = kind === "out",
+    h = d === undefined ? Math.sqrt(3) : d / a;
+  const ad = Math.hypot(1, h);
+  const r = (ad + (out ? 1 : -1) + h) / 2;
+  const x = out ? r : -r,
+    at = out ? r - 1 : r + 1;
   const pts: Record<string, XY> = {
     O: [0, 0],
     A: [1, 0],
-    B: [0, 1],
-    C: [0.5, h / 2],
     D: [0, h],
-    I: [x, r],
     P: [x, 0],
     Q: [0, r],
-    T: [1 - at / 2, (at * h) / 2],
+    I: [x, r],
+    T: [1 - at / ad, (at * h) / ad],
     U: [x + (out ? 0.22 : -0.22), 0],
     V: [0, out ? r + 0.2 : h],
-    ...(!out && { W: [-0.235, 1.235 * h] as XY }),
+    ...(!out && { W: [-0.24, 1.24 * h] as XY }),
   };
+  if (d !== undefined) {
+    const spec = fig({
+      pts,
+      segs: out ? ["OU", "OV", "AD"] : ["UA", "OV", "AW"],
+      names: "OADIPQT",
+      sides: out
+        ? { O: 225, A: 270, D: 180, I: 90, P: 270, Q: 180, T: 30 }
+        : { O: 315, A: 315, D: 45, I: 90, P: 270, Q: 0, T: 90 },
+      rights: [["A", "O", "D"]],
+      size: 350,
+    });
+    const fitted = fit(withCircles(spec, [["I", "P"]]));
+    return ["A", "D", "P", "Q", "T", "O", "I"].reduce<Record<string, unknown>>(
+      dot,
+      fitted,
+    );
+  }
+  pts.B = [0, 1];
+  pts.C = [0.5, h / 2];
   // 왼쪽에 접할 때는 시계 방향으로 90° 돌려 호의 끝 B와 접점 Q를 잇는 선분 아래에 이름을 놓는다.
   if (!out) {
     for (const [key, [u, v]] of Object.entries(pts)) pts[key] = [v, -u];
@@ -1059,90 +1075,95 @@ function exFig({ kind }: ExRow) {
 }
 
 function exItem(row: ExRow): Built {
-  const { kind, a, ask } = row;
-  const out = kind === "out";
-  const od = R(a, 1, 3);
-  const halfOD = mul(od, R(1, 2));
-  const r = add(R((out ? 3 : 1) * a, 2), halfOD);
-  const value = (v: Rad) => {
-    if (ask === "area") return mul(v, v);
-    if (ask === "OI") return mul(v, R(1, 1, 2));
-    if (ask === "AT") return out ? sub(v, R(a)) : add(v, R(a));
-    return v;
-  };
-  const ans = value(r);
-  const core = out ? "AT를 OP로 봄" : "OD를 AD로 봄";
-  const mis: Mis[] = out
+  const { kind, a, d, ask } = row;
+  const out = kind === "out",
+    isPi = ask === "area";
+  const od = d === undefined ? R(a, 1, 3) : R(d);
+  const ad = d === undefined ? 2 * a : Math.hypot(a, d);
+  const rad = mul(add(R(ad + (out ? a : -a)), od), R(1, 2));
+  const transform = (r: Rad) =>
+    isPi ? mul(r, r) : ask === "OI" ? mul(r, R(1, 1, 2)) : r;
+  const ans = transform(rad);
+  const half = (n: number) => mul(add(R(n), od), R(1, 2));
+  const errors: [string, Rad][] = out
     ? [
-        {
-          name: core,
-          x: ask === "AT" ? add(R(a), halfOD) : value(add(R(a), halfOD)),
-        },
-        { name: "OD를 OA로 봄", x: value(R(2 * a)) },
-        { name: "OD를 AD로 봄", x: value(R(5 * a, 2)) },
-        { name: "BD를 AC의 절반으로 봄", x: value(R(9 * a, 4)) },
+        ["AT를 AP 대신 OP로 봄", half(ad)],
+        ["OD를 AD로 봄", R(2 * ad + a, 2)],
+        ["AD를 OD로 봄", add(od, R(a, 2))],
+        ["피타고라스를 쓰지 않고 AD를 OA와 OD의 합으로 봄", add(od, R(a))],
+        ["BD를 AC의 절반으로 봄", R(9 * a, 4)],
       ]
     : [
-        { name: core, x: value(R(3 * a, 2)) },
-        {
-          name: "OD를 BD로 보고 OB를 또 더함",
-          x: value(add(R(a), halfOD)),
-        },
-        {
-          name: "AT를 OP+OA 대신 OP-OA로 봄",
-          x:
-            ask === "AT"
-              ? add(R(a, 2), halfOD)
-              : value(add(R(3 * a, 2), halfOD)),
-        },
-        { name: "BD를 AC의 절반으로 봄", x: value(R(5 * a, 4)) },
+        ["OD를 AD로 봄", R(2 * ad - a, 2)],
+        ["AD를 OD로 봄", add(od, R(-a, 2))],
+        ["AD에서 OA만 빼고 반지름으로 답함", R(ad - a)],
+        ["BD를 AC의 절반으로 봄", R(5 * a, 4)],
+        ["AT에 OP+OA 대신 OP-OA를 씀", half(ad + a)],
+        ["OD를 BD로 보고 OB를 다시 더함", half(ad)],
       ];
-  const position = out
-    ? "점 $P$는 선분 $OA$를 $A$ 쪽으로, 점 $Q$는 선분 $OD$를 $D$ 쪽으로 연장한 부분에 있다. 점 $T$는 선분 $CD$ 위에 있다."
-    : "점 $P$는 선분 $AO$를 $O$ 쪽으로 연장한 부분에 있고, 점 $Q$는 선분 $BD$ 위에 있다. 점 $T$는 선분 $AD$를 $D$ 쪽으로 연장한 부분에 있다.";
+  const mis = errors
+    .filter(([name]) => d === undefined || !name.includes("BD"))
+    .map(([name, r]) =>
+      isPi ? piMis(name, transform(r)) : { name, x: transform(r) },
+    );
+  const sector = d === undefined;
+  const head = sector
+    ? `반지름의 길이가 $${a}$이고 중심각이 직각인 부채꼴 $OAB$의 호 $AB$ 위에 $\\angle AOC=60^\\circ$인 점 $C$가 있다. 두 반직선 $AC$, $OB$의 교점을 $D$라 하자.`
+    : `$\\angle AOD=90^\\circ$인 직각삼각형 $OAD$에서 $${ol("OA")}=${a}$, $${ol("OD")}=${d}$이다.`;
+  const placement = out ? "선분 $OA$를 $A$ 쪽으로" : "선분 $AO$를 $O$ 쪽으로";
   const question = {
     r: "원 $I$의 반지름의 길이",
     OI: "선분 $OI$의 길이",
     area: "원 $I$의 넓이",
-    AT: "선분 $AT$의 길이",
   }[ask];
-  const data = `반지름의 길이가 $${a}$이고 중심각이 직각인 부채꼴 $OAB$의 호 $AB$ 위에 $\\angle AOC=60^\\circ$인 점 $C$가 있다. 두 반직선 $AC$, $OB$의 교점을 $D$라 하자.`;
-  const circle =
-    "원 $I$가 세 직선 $OA$, $OB$, $AD$에 각각 점 $P$, $Q$, $T$에서 접한다.";
-  const last = {
-    r: [],
-    OI: [
-      `정사각형 $OPIQ$의 대각선의 길이는 $${ol("OI")}=(${T(r)})\\times\\sqrt{2}=${T(ans)}$이다.`,
-    ],
-    area: [`따라서 원 $I$의 넓이는 $\\pi\\times${pw(T(r))}=${piT(ans)}$이다.`],
-    AT: [
-      `따라서 $${ol("AT")}=${ol("AP")}=(${T(r)})${out ? "-" : "+"}${a}=${T(ans)}$이다.`,
-    ],
-  }[ask];
-  const isPi = ask === "area";
+  const prompt = `${head} 원 $I$는 세 직선 $OA$, $OD$, $AD$에 각각 점 $P$, $Q$, $T$에서 접한다. 점 $P$가 ${placement} 연장한 부분에 있을 때, ${question}를 구하시오.`;
+  const first = sector
+    ? [
+        `$${ol("OA")}=${ol("OC")}$이고 $\\angle AOC=60^\\circ$이므로 $\\triangle OAC$는 정삼각형이다. 따라서 $\\angle OAD=60^\\circ$이다.`,
+        `직각삼각형 $OAD$에서 $${ol("AD")}=\\dfrac{${a}}{\\cos 60^\\circ}=${ad}$, $${ol("OD")}=${ad}\\times\\sin 60^\\circ=${T(od)}$이다.`,
+      ]
+    : [
+        `피타고라스 정리에 의하여 $${ol("AD")}=\\sqrt{${a}^{2}+${d}^{2}}=${ad}$이다.`,
+      ];
+  const order = out
+    ? [
+        `$Q$가 $O$ 너머라면 $${ol("DT")}-${ol("AT")}=${ol("OD")}+${ol("OA")}>${ol("AD")}$가 되어 불가능하다. $Q$가 선분 $OD$ 위에 있어도 $${ol("AT")}+${ol("DT")}=${ol("OD")}-${ol("OA")}<${ol("AD")}$가 된다.`,
+        `따라서 $O$, $D$, $Q$는 이 순서로 놓인다. $${ol("AT")}$와 $${ol("DT")}$의 차가 $${ol("AD")}$보다 작으므로 $A$, $T$, $D$가 이 순서로 놓인다.`,
+      ]
+    : [
+        `$${ol("AT")}+${ol("DT")}\\ge ${ol("OA")}+${ol("OD")}>${ol("AD")}$이고 $${ol("AT")}-${ol("DT")}\\ge ${ol("OA")}-${ol("OD")}>-${ol("AD")}$이므로 $A$, $D$, $T$가 이 순서로 놓인다.`,
+        `$Q$가 $O$ 너머이면 $${ol("AT")}-${ol("DT")}=${ol("OA")}-${ol("OD")}$이고 $D$ 너머이면 두 길이의 차가 $${ol("OA")}+${ol("OD")}$가 된다. 둘 다 $${ol("AD")}$와 다르므로 $Q$는 선분 $OD$ 위에 있다.`,
+      ];
+  const last =
+    ask === "OI"
+      ? [
+          `정사각형 $OPIQ$에서 $${ol("OI")}=${T(rad)}\\times\\sqrt{2}=${T(ans)}$이다.`,
+        ]
+      : isPi
+        ? [`원 $I$의 넓이는 $\\pi\\times${pw(T(rad))}=${piT(ans)}$이다.`]
+        : [];
   const b = bw(
-    `${kind}|${ask}|${a}`,
-    kind,
+    `${kind}|${ask}|${a}|${d ?? "sector"}`,
+    sector ? "sector" : "triangle",
     ans,
-    isPi ? mis.map((m) => piMis(m.name, m.x)) : mis,
-    core,
-    `${data} ${circle} ${position} ${question}를 구하시오.`,
+    mis,
+    mis[0]!.name,
+    prompt,
     [
-      `$${ol("OA")}=${ol("OC")}$이고 $\\angle AOC=60^\\circ$이므로 $\\triangle OAC$는 정삼각형이다. 따라서 $\\angle OAD=60^\\circ$이다.`,
-      `직각삼각형 $OAD$에서 $${ol("AD")}=\\dfrac{${a}}{\\cos 60^\\circ}=${2 * a}$, $${ol("OD")}=${2 * a}\\times\\sin 60^\\circ=${T(od)}$이다.`,
-      `접점 $P$, $Q$에서 반지름은 접선에 수직이므로 사각형 $OPIQ$는 세 각이 직각이고 $${ol("IP")}=${ol("IQ")}$인 정사각형이다. 원 $I$의 반지름의 길이를 $x$라 하면 $${ol("OP")}=${ol("OQ")}=x$이다.`,
-      `원 밖의 한 점에서 그은 두 접선의 길이가 같으므로 $${ol("AT")}=${ol("AP")}=x${out ? "-" : "+"}${a}$, $${ol("DT")}=${ol("DQ")}=${out ? `x-${T(od)}` : `${T(od)}-x`}$이다.`,
+      ...first,
+      `두 반지름 $IP$, $IQ$는 각각 $OA$, $OD$에 수직이고 길이가 같으므로 사각형 $OPIQ$는 정사각형이다. 원 $I$의 반지름의 길이를 $x$라 하면 $${ol("OP")}=${ol("OQ")}=x$이다.`,
+      `원 밖의 한 점에서 그은 두 접선의 길이가 같으므로 $${ol("AT")}=${ol("AP")}=x${out ? "-" : "+"}${a}$, $${ol("DT")}=${ol("DQ")}$이다.`,
+      ...order,
       out
-        ? `$${ol("AD")}=${ol("AT")}+${ol("DT")}$이므로 $2x=${ol("AD")}+${ol("OA")}+${ol("OD")}$이다.`
-        : `$${ol("AD")}=${ol("AT")}-${ol("DT")}$이므로 $2x=${ol("AD")}-${ol("OA")}+${ol("OD")}$이다.`,
-      `따라서 $x=\\dfrac{${2 * a}${out ? "+" : "-"}${a}+${T(od)}}{2}=${T(r)}$이다.`,
+        ? `$${ol("AD")}=${ol("AT")}+${ol("DT")}$이므로 $${ad}=(x-${a})+(x-${T(od)})$이다.`
+        : `$${ol("AD")}=${ol("AT")}-${ol("DT")}$이므로 $${ad}=(x+${a})-(${T(od)}-x)$이다.`,
+      `따라서 $x=\\dfrac{${ad}${out ? "+" : "-"}${a}+${T(od)}}{2}=${T(rad)}$이다.`,
       ...last,
     ],
     { fig: exFig(row), ...(isPi && { ansTex: piT(ans) }) },
   );
   return isPi ? withPi(b) : b;
 }
-
 export const EX_CATALOG = fixedCatalog(EX_ROWS, exItem);
 
 // ───────────────────────────── 등록 ─────────────────────────────
@@ -1173,7 +1194,7 @@ export const GAP2_MID_Y: TypeEntry[] = [
     "중3",
     "원의 접선",
     "M3-154",
-    "직각인 부채꼴의 현과 두 반지름의 연장선에 접하는 원",
+    "현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
     EX_CATALOG.pick,
   ),
 ];
