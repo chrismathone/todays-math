@@ -55,6 +55,15 @@
         "gap-20261222|삼각형의 외심|M2-145"
       ],
       "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 내심|M2-146"
+      ],
+      "variants": 1
     }
   ]
 }

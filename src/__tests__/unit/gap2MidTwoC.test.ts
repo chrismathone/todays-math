@@ -8,6 +8,7 @@ import {
   BISECT_CATALOG,
   FOOT_CATALOG,
   CENTERS_CATALOG,
+  TWO_CENTERS_CATALOG,
 } from "@/lib/middle/gap2/midTwoC";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -16,7 +17,7 @@ import {
   buildTargetRows,
   type Target,
 } from "../../../scripts/import/load-engine-problems";
-import { describeGapPages, type GapProblem } from "../helpers/gapPage";
+import { describeGapPages } from "../helpers/gapPage";
 
 const catalogs = {
   "M2-140": ORDER_CATALOG,
@@ -25,6 +26,7 @@ const catalogs = {
   "M2-143": BISECT_CATALOG,
   "M2-144": FOOT_CATALOG,
   "M2-145": CENTERS_CATALOG,
+  "M2-146": TWO_CENTERS_CATALOG,
 };
 const ids = Object.keys(catalogs) as (keyof typeof catalogs)[];
 describeGapPages(
@@ -66,6 +68,28 @@ it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) =
       new Set([b.body.answer, ...(b.body.distractors ?? [])]),
     ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
   }
+});
+
+it("서로 다른 두 중심과 합동인 삼각형의 조건을 되읽고 밑각을 바꾼다", () => {
+  const { body } = TWO_CENTERS_CATALOG.built()[0]!;
+  const { points: p } = body.figureSpec as Drawing;
+  const ang = (k: string) => measured(p, k);
+  expect(lengthOf(p.O, p.I)).toBeGreaterThan(1);
+  expect(ang("BOC")).toBeCloseTo(180, 3);
+  for (const k of ["B", "C"])
+    expect(lengthOf(p.O, p[k])).toBeCloseTo(lengthOf(p.O, p.A), 5);
+  for (const [a, b] of [
+    ["BAI", "IAC"],
+    ["ABI", "IBC"],
+    ["BCI", "ICA"],
+  ])
+    expect(ang(a)).toBeCloseTo(ang(b), 4);
+  expect(ang("ABC")).toBeCloseTo(shown(body.content)[0], 4);
+  expect(ang("ABC")).not.toBeCloseTo(
+    shown(body.content.replace("30", "35"))[0],
+    4,
+  );
+  expect(ang("IOC")).toBeCloseTo(shown(body.answer)[0], 4);
 });
 
 it("세 중심에서 각각 해당 세 꼭짓점까지 거리를 맞추고 주어진 각이나 비를 바꾼다", () => {

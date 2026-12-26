@@ -731,6 +731,43 @@ export const CENTERS_CATALOG = fixedCatalog<Centers>(
   },
 );
 
+export const TWO_CENTERS_CATALOG = fixedCatalog([30], (b) => {
+  const x = Math.cos(rad(2 * b)),
+    y = Math.sin(rad(2 * b)),
+    z = tanD(b);
+  // B의 이등분선 y=(x+1)tan15°와 C의 이등분선 y=(1-x)tan30°의 교점
+  const t = tanD(b / 2),
+    u = (z - t) / (z + t);
+  const image = marked({
+    pts: { A: [x, y], B: [-1, 0], C: [1, 0], O: [0, 0], I: [u, (1 - u) * z] },
+    segs: ["AB", "AC", "BC", "AO", "AI", "CI", "OI"],
+    names: "ABCOI",
+    sides: { A: 90, B: 225, C: 315, O: 270, I: 135 },
+    size: 256,
+  });
+  return degreeTask(
+    "두 중심",
+    "두 중심",
+    45,
+    "삼각형 $ABC$의 외심 $O$가 변 $BC$ 위에 있다. 삼각형 $ABC$의 내심을 $I$라 하자. $\\angle ABC=30^\\circ$일 때 $\\angle IOC$의 크기를 구하시오.",
+    [
+      "$\\overline{OA}=\\overline{OB}=\\overline{OC}$이므로 $\\angle BAO=\\angle ABO=30^\\circ$이고 $\\angle OAC=\\angle ACO$이다.",
+      "삼각형 $ABC$의 내각의 합에서 $2\\times30^\\circ+2\\times\\angle OAC=180^\\circ$이므로 $\\angle OAC=60^\\circ$이다.",
+      "따라서 $\\angle BAC=90^\\circ$이고 삼각형 $OAC$는 정삼각형이다.",
+      "$I$는 내심이므로 $\\angle IAC=45^\\circ$이고 $\\angle OCI=\\angle ACI$이다.",
+      "삼각형 $OCI$와 삼각형 $ACI$는 $\\overline{OC}=\\overline{AC}$이고 $CI$가 공통이며 끼인각이 같으므로 합동이다.",
+      "따라서 대응각의 크기가 같아 $\\angle IOC=\\angle IAC=45^\\circ$이다.",
+    ],
+    [
+      { name: "정삼각형의 한 각으로 답함", v: 60 },
+      { name: "C에서 이등분된 각으로 답함", v: 30 },
+      { name: "두 선분 AO와 AI 사이 각을 답함", v: 15 },
+      { name: "정삼각형의 한 각에 OAI를 더함", v: 75 },
+    ],
+    image,
+  );
+});
+
 export const GAP2_MID_TWO_C: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -773,5 +810,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-145",
     "나뉜 두 삼각형의 외심과 원래 외심을 이은 두 직선의 사잇각",
     CENTERS_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형의 내심",
+    "M2-146",
+    "외심이 한 변 위에 있을 때 정삼각형과 합동으로 내심을 잇는 각 찾기",
+    TWO_CENTERS_CATALOG.pick,
   ),
 ];
