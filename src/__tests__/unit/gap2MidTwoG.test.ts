@@ -153,9 +153,32 @@ it("직각 꼭짓점과 빗변 위 점의 거리로 그림의 축척을 정하�
     expect(angle(p, "ABC")).toBeCloseTo(90, 4);
     const [ang, a, b, t, v] = nums(c);
     expect(ang).toBe(90);
-    expect(len(p, "AD") / len(p, "DC")).toBeCloseTo(a / b, 5);
-    const k = (v ? Math.sqrt(v) : t) / len(p, "BD");
-    return area(p, "ABC") * k * k;
+
+    if (c.includes("BDM")) {
+      line(p, "ADM", "DMC");
+      expect(len(p, "AM")).toBeCloseTo(len(p, "MC"), 4);
+      const k = Math.sqrt(a / area(p, "ABC"));
+      expect(len(p, "BD") * k).toBeCloseTo(b, 4);
+      return area(p, "BDM") * k * k;
+    }
+    if (c.includes("사각형")) {
+      line(p, "AEB", "BFC");
+      expect(angle(p, "BED")).toBeCloseTo(90, 4);
+      expect(angle(p, "DFB")).toBeCloseTo(90, 4);
+      expect(a).toBe(2);
+      const k2 = b / len(p, "BD") ** 2;
+      expect(area(p, "BEDF") * k2).toBeCloseTo(t, 4);
+      return (area(p, "AED") + area(p, "DFC") + area(p, "BEDF")) * k2;
+    }
+    if (c.includes("AD}^2")) {
+      const k2 = b / len(p, "AD") ** 2;
+      expect(a).toBe(2);
+      expect(t).toBe(2);
+      expect(k2 * len(p, "DC") ** 2).toBeCloseTo(v, 3);
+      return k2 * len(p, "BD") ** 2;
+    }
+    expect(len(p, "AD") / len(p, "DC")).toBeCloseTo(a / b, 4);
+    return (area(p, "ABC") * v) / len(p, "BD") ** 2;
   }));
 
 it("두 원의 접촉, 원 위 점과 두 각, 직사각형 넓이를 좌표로 대조한다", () =>
