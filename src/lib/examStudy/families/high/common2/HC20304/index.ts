@@ -16,6 +16,7 @@ import { fillTable } from "./fillTable";
 import { commutingCount } from "./commutingCount";
 import { identityPair } from "./identityPair";
 import { commonPoint } from "./commonPoint";
+import { readGraph } from "./readGraph";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20304",
   specs: [
@@ -30,5 +31,6 @@ export const lesson: HighLessonSpecs = {
     commutingCount,
     identityPair,
     commonPoint,
+    readGraph,
   ],
 };
