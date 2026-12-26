@@ -5,4 +5,32 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20304", specs: [] };
+import { orderDiff } from "./orderDiff";
+import { pieceCoefficient } from "./pieceCoefficient";
+import { tableSum } from "./tableSum";
+import { equalComposites } from "./equalComposites";
+import { mixedValues } from "./mixedValues";
+import { reassociate } from "./reassociate";
+import { fitDomain } from "./fitDomain";
+import { fillTable } from "./fillTable";
+import { commutingCount } from "./commutingCount";
+import { identityPair } from "./identityPair";
+import { commonPoint } from "./commonPoint";
+import { readGraph } from "./readGraph";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20304",
+  specs: [
+    orderDiff,
+    pieceCoefficient,
+    tableSum,
+    equalComposites,
+    mixedValues,
+    reassociate,
+    fitDomain,
+    fillTable,
+    commutingCount,
+    identityPair,
+    commonPoint,
+    readGraph,
+  ],
+};

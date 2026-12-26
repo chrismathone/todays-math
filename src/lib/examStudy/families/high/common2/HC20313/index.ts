@@ -5,4 +5,24 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20313", specs: [] };
+import { selectInput } from "./selectInput";
+import { imageIntegers } from "./imageIntegers";
+import { axisShift } from "./axisShift";
+import { undoMove } from "./undoMove";
+import { readTwoPoints } from "./readTwoPoints";
+import { threeQuadrants } from "./threeQuadrants";
+import { cutRange } from "./cutRange";
+import { latticeWindow } from "./latticeWindow";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20313",
+  specs: [
+    selectInput,
+    imageIntegers,
+    axisShift,
+    undoMove,
+    readTwoPoints,
+    threeQuadrants,
+    cutRange,
+    latticeWindow,
+  ],
+};

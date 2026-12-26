@@ -5,4 +5,20 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20309", specs: [] };
+import { pairedFractions } from "./pairedFractions";
+import { threePoles } from "./threePoles";
+import { inversePower } from "./inversePower";
+import { zeroTriple } from "./zeroTriple";
+import { adjacentTriple } from "./adjacentTriple";
+import { twoInputs } from "./twoInputs";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20309",
+  specs: [
+    pairedFractions,
+    threePoles,
+    inversePower,
+    zeroTriple,
+    adjacentTriple,
+    twoInputs,
+  ],
+};

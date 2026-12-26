@@ -5,4 +5,20 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20308", specs: [] };
+import { validDivision } from "./validDivision";
+import { cancelCoeff } from "./cancelCoeff";
+import { absentLinear } from "./absentLinear";
+import { integerQuotient } from "./integerQuotient";
+import { absoluteCancel } from "./absoluteCancel";
+import { noParameter } from "./noParameter";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20308",
+  specs: [
+    validDivision,
+    cancelCoeff,
+    absentLinear,
+    integerQuotient,
+    absoluteCancel,
+    noParameter,
+  ],
+};

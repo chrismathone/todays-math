@@ -5,4 +5,24 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20306", specs: [] };
+import { twoLookups } from "./twoLookups";
+import { missingOutputs } from "./missingOutputs";
+import { inverseInterval } from "./inverseInterval";
+import { quadraticSide } from "./quadraticSide";
+import { tableOrder } from "./tableOrder";
+import { cancelMiddle } from "./cancelMiddle";
+import { joinImage } from "./joinImage";
+import { countPair } from "./countPair";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20306",
+  specs: [
+    twoLookups,
+    missingOutputs,
+    inverseInterval,
+    quadraticSide,
+    tableOrder,
+    cancelMiddle,
+    joinImage,
+    countPair,
+  ],
+};

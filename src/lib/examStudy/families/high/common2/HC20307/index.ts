@@ -5,4 +5,22 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20307", specs: [] };
+import { movedPoint } from "./movedPoint";
+import { intercept } from "./intercept";
+import { mutualPoints } from "./mutualPoints";
+import { linePair } from "./linePair";
+import { pairCount } from "./pairCount";
+import { triangleRead } from "./triangleRead";
+import { shiftOrder } from "./shiftOrder";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20307",
+  specs: [
+    movedPoint,
+    intercept,
+    mutualPoints,
+    linePair,
+    pairCount,
+    triangleRead,
+    shiftOrder,
+  ],
+};
