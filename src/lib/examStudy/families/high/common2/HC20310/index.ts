@@ -7,8 +7,9 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { normalForm } from "./normalForm";
 import { missingInput } from "./missingInput";
+import { givenRange } from "./givenRange";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20310",
-  specs: [normalForm, missingInput],
+  specs: [normalForm, missingInput, givenRange],
 };
