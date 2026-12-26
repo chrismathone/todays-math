@@ -9,7 +9,7 @@ type Args = [
   t: number,
   s: number,
 ];
-const xs = [2, 3, 6, 9];
+const xs = [2, 4, 7, 13];
 const maps = grid(xs, xs, xs, xs);
 const bij = maps.filter((f) => new Set(f).size === 4);
 const branches = ["안쪽의 값이 두 후보", "안쪽의 값이 세 후보"];
