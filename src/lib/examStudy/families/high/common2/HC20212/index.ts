@@ -4,10 +4,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { reverseShift } from "./reverse-shift";
 import { contraParts } from "./contra-parts";
 import { reverseWitness } from "./reverse-witness";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20212",
-  specs: [reverseWitness, contraParts],
+  specs: [reverseWitness, contraParts, reverseShift],
 };
