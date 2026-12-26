@@ -1,25 +1,14 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
 import { E, at } from "../../check";
-import {
-  grid,
-  spread,
-  nonzero,
-  expr,
-  tex,
-  read,
-  ratio,
-  signed,
-  wrong,
-  span,
-} from "./kit";
+import { expr, tex, read, ratio, signed, wrong, span } from "./kit";
 type A = [m: number, j: number, h: number, c: number, t: number, d: number];
 const branches = [
   "입력이 커질 때 출력도 커지는 방향",
   "입력이 커질 때 출력이 작아지는 방향",
 ];
 const prompt =
-  "실수 전체의 집합에서 실수 전체의 집합으로의 일대일대응 $f$가\n\n$f(x)=\\begin{cases} @ & (x<@) \\\\ @ & (x\\ge @)\\end{cases}$\n\n일 때, $f^{-1}(f(@)@)$의 값을 구하는 과정을 서술하시오.";
+  "실수 전체의 집합에서 실수 전체의 집합으로의 일대일대응 $f$가\n\n$f(x)=\\begin{cases} @ & (x<@) \\\\ @ & (x\\ge @)\\end{cases}$\n\n일 때, $f^{-1}(x)$의 식을 구간별로 구하고 이를 이용하여 $f^{-1}(f(@)@)$의 값을 구하는 과정을 서술하시오.";
 function solve(
   m: number,
   j: number,
@@ -51,7 +40,7 @@ function solve(
 }
 export const joinImage = spec<A>({
   key: "inverse-across-two-pieces",
-  title: "이음매를 넘어가는 역함수의 입력",
+  title: "경계점을 넘어가는 역함수의 입력",
   format: "서술형",
   difficulty: "심화하",
   ability: "reasoning",
@@ -64,22 +53,16 @@ export const joinImage = spec<A>({
   args: [],
   more: {
     domain:
-      "기울기의 절댓값은 2 또는 3이며 부호가 같다. 이음매의 좌표의 절댓값은 5 이하이다.",
+      "기울기의 절댓값은 2 또는 3이며 부호가 같다. 경계점의 좌표의 절댓값은 5 이하이다.",
     when: "처음 식을 계속 쓰거나 입력을 바꿀 양의 부호를 뒤집으면 답이 다르다.",
     branch: branches.join(" / "),
     load: "두 구간의 값 비교와 일차방정식 하나",
-    each: () =>
-      spread(
-        grid(
-          [-3, -2, 2, 3],
-          [-3, -2, 2, 3],
-          nonzero(4),
-          nonzero(5),
-          nonzero(5),
-          nonzero(15),
-        ),
-        "이음매",
-      ).slice(0, 9400),
+    each: (): A[] => [
+      [-3, -2, 3, -1, -1, -14],
+      [3, 2, 4, -3, 1, 13],
+      [-2, -3, 3, 1, 1, -10],
+      [3, 2, -3, 4, -2, -8],
+    ],
     test: (...g) => {
       const [m, j, h, c, t, d] = g;
       const { a, b, u, y, answer, errors } = solve(...g);
@@ -113,7 +96,10 @@ export const joinImage = spec<A>({
       const [m, j, h, c, t, d] = g;
       const { answer, errors, u, y, old } = solve(...g);
       const alt = (answer < h ? m : j) * (answer - h) + c;
-      return alt !== y ||
+      return m * j <= 0 ||
+        solve(...g).a + m * h !== c ||
+        solve(...g).b + j * h !== c ||
+        alt !== y ||
         y !== u + d ||
         Math.abs(errors[0]! - t - d / old) > 1e-8 ||
         errors[2] !== t ||
@@ -140,6 +126,24 @@ export const joinImage = spec<A>({
       back +
       c +
       "$이다.";
+    const backExpr = (s: number, d: number) =>
+      "\\dfrac{" +
+      expr(s > 0 ? 1 : -1, s > 0 ? -d : d) +
+      "}{" +
+      Math.abs(s) +
+      "}";
+    const inv =
+      "$f^{-1}(x)=\\begin{cases}" +
+      backExpr(m, a) +
+      " & (x" +
+      op +
+      c +
+      ") \\\\ " +
+      backExpr(j, b) +
+      " & (x" +
+      back +
+      c +
+      ")\\end{cases}$이다.";
     const first = expr(m, a),
       second = expr(j, b),
       line = answer < h ? first : second;
@@ -171,37 +175,30 @@ export const joinImage = spec<A>({
           undefined,
           { evidence: "역함수의 입력" },
         ],
-        "두 식에 $x=" +
+        "두 직선에서 $x=" +
           h +
-          "$을 대입하면 모두 $" +
+          "$일 때의 값은 모두 $" +
           c +
           "$이다. 두 기울기가 모두 " +
           (i ? "음수" : "양수") +
           "이므로 " +
-          range,
+          range +
+          " 각 구간에서 기울기는 영이 아니며 전체 치역은 실수 전체의 집합이고 양쪽 치역은 겹치지 않는다.",
         [
-          "$f(" +
-            h +
-            ")=" +
-            c +
-            "$이고 $" +
-            y +
-            (y < c ? "<" : ">") +
-            c +
-            "$이므로 $f(x)=" +
-            y +
-            "$의 해는 $x" +
-            (answer < h ? "<" : "\\ge ") +
-            h +
-            "$에 있다.",
-          "경계에서의 값을 구했으나 해가 속하는 구간을 정하지 못했다.",
-          "두 식을 풀고 입력 범위로 걸러도 된다. 앞의 실수는 다시 깎지 않는다.",
-          "처음 입력이 속한 쪽의 식을 그대로 선택했다.",
+          "$f(" + h + ")=" + c + "$이다. 각 식을 입력에 대하여 풀면 " + inv,
+          "두 식을 풀었으나 범위를 생략하거나 원래 구간을 썼다.",
+          "두 구간의 순서를 바꿔 적어도 된다. 앞 오류는 다시 깎지 않는다.",
+          "역함수의 입력 범위를 처음 구간과 같다고 보았다.",
           undefined,
-          { evidence: "치역에 따른 식 선택" },
+          { evidence: "구간을 포함한 역함수의 식" },
         ],
         [
           "$" +
+            y +
+            (y < c ? "<" : ">") +
+            c +
+            "$이므로 " +
+            "$" +
             line +
             "=" +
             y +
@@ -212,8 +209,8 @@ export const joinImage = spec<A>({
             "$이므로 $x=" +
             answer +
             "$이다.",
-          "방정식은 세웠으나 계산이 틀렸다.",
-          "선택한 식으로 바르게 계산하면 앞 실수는 다시 깎지 않는다.",
+          "입력 범위에 맞는 식을 택했으나 계산이 틀렸다.",
+          "선택한 식으로 바르게 계산하면 앞 오류는 다시 깎지 않는다.",
           "상수항을 반대편에 옮길 때 부호를 그대로 두었다.",
           undefined,
           { evidence: "선택한 일차식으로 풀이" },

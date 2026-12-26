@@ -119,7 +119,9 @@ export const cancelMiddle = spec<A>({
       answer: tex(answer),
       answerError: "앞에서 얻은 $" + u + "$을 그대로 답하였다.",
       steps: [
-        "$h(" + k + ")$를 $g$의 함숫값으로 나타낸다.",
+        "$h(" +
+          k +
+          ")$를 $g$의 함숫값으로 나타낸다. $g$가 실수 전체의 집합에서 자기 자신으로의 일대일대응이므로 $g\\circ g^{-1}$과 $g^{-1}\\circ g$는 모두 실수 전체의 집합에서의 항등함수이다.",
         [
           "$" +
             gh +

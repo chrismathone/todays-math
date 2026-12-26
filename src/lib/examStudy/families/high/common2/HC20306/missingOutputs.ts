@@ -83,7 +83,7 @@ export const missingOutputs = spec<A>({
       slots: ["a" + signed(k), r, s, u, r],
       answer: tex(answer),
       steps: [
-        "$f$의 역함수가 존재하므로 $f$는 일대일대응이다. $f(2)=" +
+        "$f$의 역함수가 존재하므로 $f$는 일대일대응이다. 즉, 서로 다른 입력의 함숫값은 서로 다르고 치역은 공역 전체이다. $f(2)=" +
           r +
           "$, $f(4)=" +
           s +

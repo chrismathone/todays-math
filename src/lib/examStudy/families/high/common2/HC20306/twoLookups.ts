@@ -4,7 +4,7 @@ import { read, grid, span, perms, spread, table, tex, row, wrong } from "./kit";
 type A = [mode: number, f: number[], a: number, b: number];
 const xs = span(1, 6);
 const branches = ["원래 값과 역함숫값", "두 역함숫값"];
-const forms = ["f(@)-f^{-1}(@)", "2f^{-1}(@)-f^{-1}(@)"].map(
+const forms = ["f(@)+f^{-1}(@)", "f^{-1}(@)\\times f^{-1}(@)"].map(
   (ask) =>
     "집합 $X=\\{1,2,3,4,5,6\\}$에서 $X$로의 일대일대응 $f$가 다음 표와 같다.\n\n" +
     table(6, ["f(x)&@&@&@&@&@&@"]) +
@@ -16,26 +16,16 @@ function solve(mode: number, f: number[], a: number, b: number) {
   const A = f.indexOf(a) + 1,
     B = f.indexOf(b) + 1,
     u = f[a - 1]!,
-    v = f[b - 1]!,
-    x = mode ? 2 * A : u;
+    v = f[b - 1]!;
   return {
     A,
     B,
     u,
     v,
-    x,
-    answer: x - B,
-    errors: [
-      (mode ? 2 * u : u) - v,
-      x - v,
-      (mode ? 2 * u : A) - B,
-      B - x,
-      x + B,
-      x,
-      B,
-      A - B,
-      ...(mode ? [u - B] : []),
-    ],
+    answer: mode ? A * B : u + B,
+    errors: mode
+      ? [u * v, u * B, A * v, A + B, A, B, a * b]
+      : [u + v, A + B, A + v, u, B, u * B],
   };
 }
 function shape(mode: number, f: number[], a: number, b: number) {
@@ -69,29 +59,31 @@ export const twoLookups = spec<A>({
   args: [],
   more: {
     domain: "여섯 원소의 일대일대응과 서로 다른 두 입력",
-    when: "아랫줄의 값을 그대로 읽거나 차의 순서를 바꿔도 같은 값이 나오지 않는다.",
+    when: "아랫줄의 값을 그대로 읽거나 합과 곱을 바꾸어도 같은 값이 나오지 않는다.",
     branch: branches.join(" / "),
-    load: "표 두 칸을 찾아 뺀다.",
+    load: "표의 두 칸을 읽고 계산한다.",
     each: () =>
       spread(grid([0, 1], perms(xs), xs, xs), "대응읽기").slice(0, 1300),
     test: (...args) => {
-      const [mode, , a, b] = args;
+      const [, , a, b] = args;
       const { A, B, u, v, answer, errors } = solve(...args);
       if (
         a === b ||
         A === u ||
         B === v ||
         !answer ||
-        (!mode && Math.abs(answer) < 3) ||
+        Math.abs(answer) < 2 ||
         xs.includes(answer)
       )
         return "입력과 정답";
-      return wrong(
-        answer,
-        errors.filter((_, i) => mode || i !== 7),
-      );
+      return wrong(answer, errors);
     },
-    same: (...g) => ["유한역:" + shape(...g)],
+    same: (...g) => [
+      "유한역:" +
+        (g[0]
+          ? [shape(...g), shape(g[0], g[1], g[3], g[2])].sort()[0]
+          : shape(...g)),
+    ],
     twin: (...g) => g.flat().join("|"),
     count: 6,
     drop: (...g) => tex(solve(...g).errors[0]!),
@@ -121,8 +113,7 @@ export const twoLookups = spec<A>({
           B +
           "$이다.",
         "따라서 구하는 값은 $" +
-          (mode ? "2\\times " + A : u) +
-          "-" +
+          (mode ? A + "\\times " : u + "+") +
           B +
           "=" +
           answer +
@@ -138,7 +129,7 @@ export const twoLookups = spec<A>({
     need(xs.includes(a) && xs.includes(b), "입력");
     const inv = (k: number) => xs.find((x) => f[x - 1] === k)!;
     return res(
-      n((form ? 2 * inv(a) : f[a - 1]!) - inv(b)),
+      n(form ? inv(a) * inv(b) : f[a - 1]! + inv(b)),
       ...f.map((v, i) => [eq("f(" + (i + 1) + ")", v)]),
     );
   },
