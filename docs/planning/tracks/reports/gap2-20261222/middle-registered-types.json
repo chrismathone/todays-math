@@ -1811,6 +1811,15 @@
       "rpmMinor": "원과 현",
       "rpmType": "M3-150",
       "rpmTitle": "중심에 오게 접은 호와 동심원 사이의 넓이"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-151",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-151",
+      "rpmTitle": "원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레"
     }
   ]
 }

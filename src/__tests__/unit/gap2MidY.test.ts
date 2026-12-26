@@ -1,0 +1,319 @@
+/**
+ * 중학 보강 4차 r20 — 중3-2 원의 접선 M3-151 ~ (3회 B묶음).
+ *
+ * 정답은 **발문의 글자만** 읽어 생성기와 다른 길로 구해 견준다 — 점에 좌표를 주고
+ * «원의 중심에서 직선까지의 거리 = 반지름» 을 이분법으로 맞춰 접하는 원을 세운다.
+ */
+import { describe, expect, it } from "vitest";
+
+import { collectDistinctVariants } from "@/lib/engine/variants";
+import { GAP2_MID_Y, TRAP_CATALOG } from "@/lib/middle/gap2/midY";
+import { generateMiddleProblem } from "@/lib/middle/generate";
+import { hasChoices } from "@/lib/problem/choiceCountRule";
+import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r20.json";
+import {
+  buildTargetRows,
+  type Target,
+} from "../../../scripts/import/load-engine-problems";
+import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
+import { latexValue } from "../helpers/latexValue";
+
+const CATALOGS = {
+  "M3-151": TRAP_CATALOG,
+} as const;
+type Id = keyof typeof CATALOGS;
+const IDS = Object.keys(CATALOGS) as Id[];
+const capOf = (id: Id) => CATALOGS[id].built().length;
+describeGapPages(
+  "midY",
+  GAP2_MID_Y,
+  [...IDS],
+  Object.fromEntries(IDS.map((id) => [id, Math.ceil(capOf(id) * 0.8)])),
+);
+
+const entryOf = (id: string) => {
+  const e = GAP2_MID_Y.find((x) => x.rpmType === id);
+  if (!e) throw new Error(`유형이 없다: ${id}`);
+  return e;
+};
+const targetOf = (id: string) => {
+  const t = plan.targets.find((x) => x.typeKeys.includes(entryOf(id).key));
+  if (!t) throw new Error(`적재 계획에 없다: ${id}`);
+  return t;
+};
+const SEEDS = Array.from({ length: 30 }, (_, i) => i * 37 + 1);
+const planned = (id: string): GapProblem[] =>
+  collectDistinctVariants(
+    (v) => generateMiddleProblem(entryOf(id).key, plan.seedBase, v),
+    targetOf(id).variants,
+  ) as GapProblem[];
+
+type Item = {
+  key: string;
+  tag: string;
+  answer: number;
+  named: { name: string; v: number }[];
+  core: string[];
+  body: {
+    content: string;
+    answer: string;
+    solution: string;
+    distractors?: string[];
+    figureSpec?: Record<string, unknown>;
+  };
+};
+const items = (id: Id) => CATALOGS[id].built() as unknown as Item[];
+const hasPi = (b: Item) => b.body.answer.includes("\\pi");
+const unit = (b: Item) => (hasPi(b) ? Math.PI : 1);
+
+// ───────────── 글자 읽기 · 좌표 ─────────────
+
+const strip = (s: string) => s.replace(/^\$|\$$/g, "");
+const valOf = (s: string) => latexValue(strip(s));
+const grab = (re: RegExp, s: string) => {
+  const m = re.exec(s);
+  if (!m) throw new Error(`${re} 가 없다:\n${s}`);
+  return m;
+};
+const numAt = (re: RegExp, s: string) => latexValue(grab(re, s)[1]!);
+const segOf = (name: string, c: string) =>
+  numAt(new RegExp(`\\\\overline\\{${name}\\}=([^$]+)\\$`), c);
+type V = number[];
+const sub = (a: V, b: V) => a.map((x, i) => x - b[i]!);
+const add = (a: V, b: V) => a.map((x, i) => x + b[i]!);
+const scale = (a: V, k: number) => a.map((x) => x * k);
+const dot = (a: V, b: V) => a.reduce((s, x, i) => s + x * b[i]!, 0);
+const len = (a: V) => Math.sqrt(dot(a, a));
+const shoelace = (pts: V[]) =>
+  Math.abs(
+    pts.reduce((s, p, i) => {
+      const q = pts[(i + 1) % pts.length]!;
+      return s + p[0]! * q[1]! - q[0]! * p[1]!;
+    }, 0),
+  ) / 2;
+/** 점 p 에서 직선 ab 까지의 거리 */
+const distLine = (p: V, a: V, b: V) => {
+  const d = sub(b, a);
+  const w = sub(p, a);
+  return Math.abs(d[0]! * w[1]! - d[1]! * w[0]!) / len(d);
+};
+/** f 가 lo → hi 로 부호가 바뀌는 근 */
+const bisect = (f: (x: number) => number, lo0: number, hi0: number) => {
+  let lo = lo0;
+  let hi = hi0;
+  const s = Math.sign(f(lo));
+  for (let i = 0; i < 200; i += 1) {
+    const m = (lo + hi) / 2;
+    if (Math.sign(f(m)) === s) lo = m;
+    else hi = m;
+  }
+  return (lo + hi) / 2;
+};
+
+// ───────────── 발문만 읽고 푸는 길 ─────────────
+
+function solveTrap(c: string): number {
+  if (c.includes("등변사다리꼴")) {
+    const a = segOf("AD", c);
+    const b = segOf("BC", c);
+    // 높이 h 의 사다리꼴에서 중심 (0, h/2) · 반지름 h/2 인 원이 다리에 접하는 h
+    const gap = (h: number) =>
+      distLine([0, h / 2], [-a / 2, h], [-b / 2, 0]) - h / 2;
+    const h = bisect(gap, 1e-6, 100);
+    expect(Math.abs(gap(h))).toBeLessThan(1e-9);
+    if (c.includes("원 $O$의 넓이를")) return Math.PI * (h / 2) ** 2;
+    return shoelace([
+      [-a / 2, h],
+      [a / 2, h],
+      [b / 2, 0],
+      [-b / 2, 0],
+    ]);
+  }
+  const ab = segOf("AB", c);
+  const bc = segOf("BC", c);
+  const ca = segOf("CA", c);
+  const ax = (ab * ab - ca * ca + bc * bc) / (2 * bc);
+  const A = [ax, Math.sqrt(ab * ab - ax * ax)];
+  const B = [0, 0];
+  const C = [bc, 0];
+  // 내심 — 세 변에 같은 거리인 점을 이분법으로(BC 위 높이 r · 각 B 의 이등분선 위)
+  const bis = add(scale(sub(A, B), 1 / ab), scale(sub(C, B), 1 / bc));
+  const I = (t: number) => scale(bis, t);
+  // B 에서 이등분선을 따라가면 AC 까지의 거리는 줄고 BC 까지의 거리(y)는 는다 — AC 를 넘기 전까지만 찾는다
+  // 이등분선 B + t·bis 가 직선 AC 와 만나는 t
+  const dAC = sub(C, A);
+  const hit =
+    (dAC[0]! * (A[1]! - B[1]!) - dAC[1]! * (A[0]! - B[0]!)) /
+    (dAC[0]! * bis[1]! - dAC[1]! * bis[0]!);
+  const t = bisect((x) => distLine(I(x), A, C) - I(x)[1]!, 1e-6, hit);
+  const r = I(t)[1]!;
+  expect(distLine(I(t), A, B)).toBeCloseTo(r, 9);
+  // 원의 위쪽에서 BC 와 평행하게 접하는 선분 DE
+  const k = (2 * r) / A[1]!;
+  const D = scale(A, k);
+  const E = add(C, scale(sub(A, C), k));
+  return len(sub(A, D)) + len(sub(D, E)) + len(sub(E, A));
+}
+
+const SOLVE: Record<Id, (c: string) => number> = {
+  "M3-151": solveTrap,
+};
+
+// ───────────── 시험 ─────────────
+
+describe("midY — 싣는 수와 목록", () => {
+  it.each(IDS)(
+    "%s — 꼴마다 4 ~ 6 · 유형 12 이하 · 적재기가 모두 모은다 · 지면 문항은 목록 안",
+    (id) => {
+      const cap = capOf(id);
+      expect(cap).toBeLessThanOrEqual(12);
+      const perTag = new Map<string, number>();
+      for (const b of items(id))
+        perTag.set(b.tag, (perTag.get(b.tag) ?? 0) + 1);
+      for (const [tag, n] of perTag) {
+        expect(n, tag).toBeGreaterThanOrEqual(4);
+        expect(n, tag).toBeLessThanOrEqual(6);
+      }
+      expect(targetOf(id).variants).toBe(cap);
+      expect(planned(id)).toHaveLength(cap);
+      const listed = new Set(items(id).map((b) => b.body.content));
+      for (const s of SEEDS) {
+        const p = makeGap(entryOf(id), s);
+        expect(listed.has(p.content), p.content).toBe(true);
+      }
+    },
+  );
+  it("소단원 · 학년", () => {
+    for (const id of IDS) {
+      expect(entryOf(id).grade).toBe("중3");
+      expect(entryOf(id).unitSection).toBe("원의 접선");
+    }
+  });
+  it("적재기가 내는 행 — 보기가 넷이라 한 문항이 객관식 · 단답 두 행", () => {
+    let total = 0;
+    for (const t of plan.targets) {
+      const id = IDS.find((i) => t.typeKeys.includes(entryOf(i).key))!;
+      const rows = buildTargetRows(t as Target, plan.seedBase);
+      expect(rows).toHaveLength(capOf(id) * 2);
+      expect(
+        rows.filter((r) => hasChoices(r.content)),
+        id,
+      ).toHaveLength(capOf(id));
+      total += rows.length;
+    }
+    expect(total).toBe(IDS.reduce((s, id) => s + capOf(id) * 2, 0));
+  });
+});
+
+describe("midY — 검토의 규칙", () => {
+  it.each(IDS)(
+    "%s — 이중근호 · «켤레» · 자연수의 괄호 제곱 · 겹분수 · 원주각이 없다 · 조사",
+    (id) => {
+      for (const b of items(id)) {
+        const s = b.body.solution;
+        const all = b.body.content + s;
+        expect(s, b.key).not.toContain("켤레");
+        expect(s, b.key).not.toMatch(/\(\d+\)\^\{2\}/);
+        expect(s, b.key).not.toMatch(/\\sqrt\{\d+[+-]\d*\\sqrt/);
+        expect(s, b.key).not.toMatch(/(^|[^t])\(\\dfrac/);
+        expect(s, b.key).not.toMatch(/\\dfrac\{\\dfrac/);
+        expect(s, b.key).not.toMatch(/\\dfrac\{[^{}]*\}\{\\dfrac/);
+        // 원주각은 다음 소단원에서 배운다
+        expect(all, b.key).not.toMatch(/원주각/);
+        expect(all, b.key).not.toMatch(/\$[LMNRlmnr]\$(라|와|는|가|를) /);
+        for (const m of s.matchAll(/\$([^$]+)\$/g)) {
+          const parts = m[1]!.split("=");
+          for (let i = 1; i < parts.length; i += 1)
+            expect(parts[i], `${b.key} ${m[1]}`).not.toBe(parts[i - 1]);
+        }
+        expect(s, b.key).not.toMatch(/(^|[^\\a-z])angle [A-Z]/);
+      }
+    },
+  );
+  it("같은 그림의 이름만 바꾼 문항이 없다 — 꼴 안의 수 조합 · 정답이 서로 다르다", () => {
+    for (const id of IDS) {
+      const keys = items(id).map((b) => b.key);
+      expect(new Set(keys).size, id).toBe(keys.length);
+    }
+  });
+});
+
+describe("midY — 발문만 읽어 다시 푼다", () => {
+  it.each(IDS)("%s — 좌표로 따로 구한 값이 정답", (id) => {
+    for (const b of items(id)) {
+      const want = SOLVE[id](b.body.content);
+      const got = valOf(b.body.answer);
+      expect(got, b.key).toBeCloseTo(want, 9);
+      expect(got, b.key).toBeCloseTo(b.answer * unit(b), 9);
+    }
+  });
+});
+
+describe("midY — 보기", () => {
+  it.each(IDS)(
+    "%s — 오답 넷은 모두 이름 붙은 실수 · 서로 다르고 정답과 다르다 · 바로 지워지는 값은 하나까지",
+    (id) => {
+      for (const b of items(id)) {
+        const ds = b.body.distractors ?? [];
+        expect(ds, b.key).toHaveLength(4);
+        const u = unit(b);
+        const vals = ds.map((d) => valOf(d) / u);
+        let silly = 0;
+        for (const [i, v] of vals.entries()) {
+          expect(ds[i]!.includes("\\pi"), `${b.key} ${ds[i]}`).toBe(hasPi(b));
+          expect(Math.abs(v - b.answer), `${b.key} ${v}`).toBeGreaterThan(1e-9);
+          expect(
+            b.named.some((m) => Math.abs(m.v - v) < 1e-6),
+            `${b.key} ${v} 는 이름 붙은 실수가 아니다`,
+          ).toBe(true);
+          if (v <= 1e-9) silly += 1;
+        }
+        expect(silly, b.key).toBeLessThanOrEqual(1);
+        for (let i = 0; i < vals.length; i += 1)
+          for (let j = i + 1; j < vals.length; j += 1)
+            expect(Math.abs(vals[i]! - vals[j]!), b.key).toBeGreaterThan(1e-9);
+        const core = b.named.find((m) => m.name === b.core[0]);
+        expect(core, b.key).toBeDefined();
+        expect(
+          vals.some((v) => Math.abs(v - core!.v) < 1e-6),
+          b.key,
+        ).toBe(true);
+        expect(Math.abs(core!.v - b.answer), b.key).toBeGreaterThan(1e-9);
+      }
+    },
+  );
+});
+
+describe("midY — 그림", () => {
+  it("모든 문항에 그림 · 캔버스 300 · 치수와 각은 발문에 있는 값만", () => {
+    for (const id of IDS)
+      for (const b of items(id)) {
+        const f = b.body.figureSpec as
+          | {
+              canvas?: { width: number };
+              angles?: Record<string, { label?: string }>;
+              dimensions?: Record<string, { label: string }>;
+            }
+          | undefined;
+        expect(f, b.key).toBeDefined();
+        expect(f!.canvas?.width, b.key).toBe(300);
+        const labels = [
+          ...Object.values(f!.angles ?? {}).map((x) => x.label ?? ""),
+          ...Object.values(f!.dimensions ?? {}).map((x) => x.label),
+        ];
+        for (const l of labels) {
+          if (!l) continue;
+          const bare = l.replace(/\^\\circ|\$/g, "").replace(/°/g, "");
+          expect(b.body.content, `${b.key} ${l}`).toContain(bare);
+        }
+      }
+  });
+  it("해설은 9줄 이하 · 사인법칙 · 코사인법칙 · 헤론을 쓰지 않는다", () => {
+    for (const id of IDS)
+      for (const b of items(id)) {
+        const s = b.body.solution;
+        expect(s.split("\n").length, b.key).toBeLessThanOrEqual(9);
+        expect(s, b.key).not.toMatch(/사인법칙|코사인법칙|덧셈 정리|헤론/);
+      }
+  });
+});
