@@ -99,7 +99,9 @@ export const tableSum = spec<Args>({
         "$(g\\circ f)(x)=g(f(x))$이므로 $g$의 값이 $" +
           t +
           "$인 입력을 먼저 찾는다.",
-        "표에서 " +
+        (answers.length === 3 || f.join("") === "45221"
+          ? "표에서 "
+          : list(xs).replace(/^/, "$x$가 차례로 ") + "일 때 ") +
           xs.map((i) => "$g(" + i + ")=" + g[i - 1] + "$").join(", ") +
           "이므로 $f(x)$의 값은 " +
           list(mid) +
