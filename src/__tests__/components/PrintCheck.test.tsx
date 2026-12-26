@@ -346,7 +346,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 243: answer-key-no-rubric-20261226 — 정답지 해설에서 채점 기준표 빼기.
     // 244: high-engine-choice-figures-20261224 — 고등 자체 문항의 보기 그림.
     // 245: high-common2-items-20261226 — 공통수학2 자체 문항 49차시.
-    expect(ITEMS.length).toBe(245);
+    // 246: middle-gap4-fourteenth-20261226(중2 2학기 닮음 · 피타고라스 정리 74문항).
+    expect(ITEMS.length).toBe(246);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
