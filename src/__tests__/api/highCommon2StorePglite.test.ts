@@ -29,6 +29,7 @@ import {
   type Batch,
   type ItemManifest,
 } from "../../../scripts/qa/high-items/adoption/manifest";
+import { plan, readWanted } from "../../../scripts/qa/engine-approval/rows";
 
 const manifest = JSON.parse(
   gunzipSync(readFileSync(manifestPath("common2"))).toString(),
@@ -105,4 +106,36 @@ it.each(batches.map((b) => [b.key, b] as const))(
     ).rejects.toBeInstanceOf(PendingAdoptionConflict);
   },
   600_000,
+);
+
+it.runIf(!parts)(
+  "승인 표 도구는 보기 그림까지 견주고, 그림의 차례가 바뀌면 거절한다",
+  async () => {
+    const tx = {
+      $queryRaw: (sql: Prisma.Sql) =>
+        bindPrismaPglite(pg).query(sql.text, sql.values),
+    } as unknown as Parameters<typeof plan>[0];
+    const wanted = readWanted(
+      "common2",
+      batches.map((b) => b.key),
+    );
+    const ids = wanted.map((w) => w.externalId);
+    const { rows } = await pg.query<{ id: string }>(
+      `SELECT external_id AS id FROM problem
+       WHERE cardinality(figure_urls) > 0 AND external_id = ANY($1::text[])`,
+      [ids],
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    const before = await plan(tx, wanted);
+    expect(before.faults).toEqual([]);
+    expect(before.ready).toHaveLength(wanted.length);
+    await pg.query(
+      `UPDATE problem SET figure_urls = figure_urls[2:5] || figure_urls[1:1] WHERE external_id = $1`,
+      [rows[0]!.id],
+    );
+    expect((await plan(tx, wanted)).faults).toEqual([
+      { externalId: rows[0]!.id, why: ["행 지문"] },
+    ]);
+  },
+  120_000,
 );

@@ -74,6 +74,8 @@ type Row = Omit<Stored, "metadata"> & {
   figureSource: string | null;
   solutionSource: string;
   plain: boolean;
+  /** 발문 그림 없이 보기마다 그림인 객관식의 온전한 꼴. 이때 `plain` 은 거짓이다. */
+  choiceFigures?: boolean;
   metadata: ProblemMetadata | null;
   /** 이미 있는 승인 */
   approvedSha: string | null;
@@ -83,6 +85,8 @@ type Row = Omit<Stored, "metadata"> & {
 export type Wanted = HighEngineEntry & {
   manifestSha: string;
   rowDigest: string;
+  /** 보기 그림이 든 행을 받는 명부인가. 행 지문이 보기 그림의 두 칸까지 보는 명부만 참이다. */
+  choiceFigures?: true;
   /** 명부의 문항과 다른 까닭. 같으면 빈 배열이다. */
   faults: (r: Row) => string[];
 };
@@ -194,9 +198,11 @@ export function wantedOf(
           ...entry,
           manifestSha,
           rowDigest: digest,
+          choiceFigures: true as const,
           faults: (r: Row) => [
             ...(r.unitId === entry.unitId ? [] : ["차시"]),
-            ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
+            ...(r.figureSource ===
+              (r.figureSvg === null && !r.figureUrls ? null : "engine") &&
             r.solutionSource === "original"
               ? []
               : ["그림 · 해설 출처"]),
@@ -234,21 +240,24 @@ export async function readApprovalRows(
   approvals: boolean,
 ) {
   const rows = await tx.$queryRaw<
-    (Row & { actualFormatVersion: string | null })[]
+    (Omit<Row, "figureUrls" | "choiceFigureIndex"> & {
+      actualFormatVersion: string | null;
+      figureUrls: string[];
+      choiceFigureIndex: number[];
+    })[]
   >(Prisma.sql`
     SELECT p.id::text AS id, p.external_id AS "externalId", p.family_key AS "familyKey",
       p.unit_id::text AS "unitId", u.grade, u.chapter, u.section, p.difficulty::text AS difficulty,
       p.problem_type AS "problemType", p.question_type AS "questionType",
       p.content, p.answer, p.solution, p.figure_svg AS "figureSvg",
+      p.figure_urls AS "figureUrls", p.choice_figure_index AS "choiceFigureIndex",
       p.actual_format AS "actualFormat", p.actual_format_version AS "actualFormatVersion", p.actual_format_digest AS "actualFormatDigest",
       p.question_group_key AS "groupKey", p.figure_source AS "figureSource",
       p.solution_source::text AS "solutionSource",
       (p.review_status = 'approved' AND p.direct_use_allowed) AS eligible,
       (p.source = 'manual' AND p.pool = 'shared' AND p.user_id IS NULL
         AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
-        AND p.source_file IS NULL AND p.exam_id IS NULL
-        AND cardinality(p.figure_urls) = 0
-        AND cardinality(p.choice_figure_index) = 0) AS plain,
+        AND p.source_file IS NULL AND p.exam_id IS NULL) AS plain,
       CASE WHEN m.problem_id IS NOT NULL THEN jsonb_build_object(
         'schemaVersion', m.schema_version, 'contentDomain', m.content_domain,
         'abilityDomain', m.ability_domain, 'typeKey', m.type_key,
@@ -262,7 +271,25 @@ export async function readApprovalRows(
     LEFT JOIN public.problem_metadata m ON m.problem_id = p.id
     ${approvals ? Prisma.sql`LEFT JOIN public.problem_engine_approval a ON a.problem_id = p.id` : Prisma.empty}
     WHERE p.external_id = ANY(${[...ids]}::text[])`);
-  return new Map(rows.map((r) => [r.externalId, r]));
+  // 보기 그림의 두 칸은 있는 행에만 둔다 — 없는 행은 전과 같은 꼴이라 행 지문이 그대로다.
+  return new Map(
+    rows.map(({ figureUrls, choiceFigureIndex, plain, ...r }) => {
+      const none = !figureUrls.length && !choiceFigureIndex.length;
+      return [
+        r.externalId,
+        {
+          ...r,
+          ...(none ? {} : { figureUrls, choiceFigureIndex }),
+          plain: plain && none,
+          choiceFigures:
+            plain &&
+            r.figureSvg === null &&
+            figureUrls.length > 0 &&
+            figureUrls.length === choiceFigureIndex.length,
+        },
+      ] as const;
+    }),
+  );
 }
 
 export type Plan = {
@@ -296,7 +323,8 @@ export async function plan(tx: Tx, wanted: readonly Wanted[]): Promise<Plan> {
         out.missing.push(want.externalId);
         continue;
       }
-      const why = [...(r.plain ? [] : ["출처 칸"]), ...want.faults(r)];
+      const plain = r.plain || (want.choiceFigures && r.choiceFigures);
+      const why = [...(plain ? [] : ["출처 칸"]), ...want.faults(r)];
       if (r.approvedDigest !== null && r.approvedDigest !== want.rowDigest)
         why.push("다른 지문으로 이미 승인됨");
       if (why.length) out.faults.push({ externalId: want.externalId, why });
