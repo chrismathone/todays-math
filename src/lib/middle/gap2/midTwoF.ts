@@ -182,12 +182,12 @@ const solid = fixedCatalog(
     }
     if (tag === "한 면의 둘레") {
       data =
-        "사면체 $ABCD$의 한 면 $ABD$의 세 변의 길이의 합은 $46$이고 $AB+BD=32$, $BC=18$이다.";
+        "사면체 $ABCD$의 한 면 $ABD$의 세 변의 길이의 합은 $46$이고 $\\overline{AB}+\\overline{BD}=32$, $\\overline{BC}=18$이다.";
       prep.push("$AD=46-32=14$이다.");
     }
     if (tag === "모서리의 합") {
       data =
-        "사면체 $ABCD$의 여섯 모서리의 길이의 합은 $94$이고 $AB+BD+DC+CA=64$, $BC=12$이다.";
+        "사면체 $ABCD$의 여섯 모서리의 길이의 합은 $94$이고 $\\overline{AB}+\\overline{BD}+\\overline{DC}+\\overline{CA}=64$, $\\overline{BC}=12$이다.";
       prep.push("$AD=94-64-12=18$이다.");
     }
     return numeric(
