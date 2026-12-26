@@ -1,6 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
-import { grid, perms, read, span, table, spread, wrong, tex } from "./kit";
+import { span, perms, read, table, wrong, tex } from "./kit";
 const xs = span(1, 5);
 type A = [i: number, f: number[], g: number[], p: number, w: number];
 const permsX = perms(xs);
@@ -23,7 +23,21 @@ function solve(i: number, f: number[], g: number[], p: number, w: number) {
     answer,
     errors: i
       ? [A(B(p)) + A(r), w + A(r), B(p) + A(r), G(p) + A(r), v + A(r)]
-      : [B(A(r)) + G(p), B(r) + G(p), A(r) + G(p), G(F(r)) + G(p), A(B(r)) + t],
+      : [
+          B(A(r)) + G(p),
+          B(r) + G(p),
+          A(r) + G(p),
+          G(F(r)) + G(p),
+          A(B(r)) + t,
+          p + G(p),
+          F(G(r)) + G(p),
+          F(B(r)) + G(p),
+          A(G(r)) + G(p),
+          1 / G(F(r)) + G(p),
+          A(B(r)) + G(w),
+          2 * G(p),
+          2 * A(B(r)),
+        ],
   };
 }
 const head =
@@ -48,7 +62,7 @@ export const tableOrder = spec<A>({
   ability: "reasoning",
   title: "합성함수의 역함수와 미지의 대응",
   plan: "역함수의 값을 원래 합성함수의 대응으로 바꾸고 두 빈칸을 완성하여 물음의 값을 계산한다.",
-  why: "안쪽과 바깥쪽 중 어느 쪽이 미정인지에 따라 표를 따라가는 방향이 달라진다.",
+  why: "조건에서 $g$의 빈칸을 채우고 물음에서 $g$, $f$ 순으로 거슬러 올라가야 한다.",
   concepts: [4],
   pre: [],
   bundle: "대응 읽기",
@@ -59,21 +73,15 @@ export const tableOrder = spec<A>({
     when: "빈칸을 바꾸거나 합성 순서를 뒤집은 답이 다르다.",
     branch: branches.join(" / "),
     load: "두 칸과 두 번의 표 읽기",
-    each: () =>
-      spread(
-        grid(
-          [0, 1],
-          permsX.slice(18, 49),
-          permsX.slice(45, 75),
-          [1, 2, 3, 4],
-          [2, 3, 4, 5],
-        ),
-        "역순",
-      ).slice(0, 1200),
+    each: (): A[] => [
+      [0, [2, 4, 5, 3, 1], [3, 1, 4, 5, 2], 4, 5],
+      [0, [1, 5, 4, 2, 3], [4, 3, 1, 5, 2], 2, 3],
+    ],
     test: (...args) => {
       const [i, f, g, p, w] = args;
       const { answer, errors, t, u, v } = solve(...args);
       if (
+        (!i && [p, w].includes(f[p - 1]!)) ||
         (i ? f[g[p - 1]! - 1] : g[f[p - 1]! - 1]) === t ||
         p === w ||
         u === v ||
@@ -173,7 +181,9 @@ export const tableOrder = spec<A>({
             ")=" +
             k +
             "$이다.") +
-          " 대응표에서 차례대로 확인해도 같은 결과를 얻는다. 따라서 구하는 값은 $" +
+          " 따라서 구하는 값은 $" +
+          (i ? b + "+" + k : k + "+" + a) +
+          "=" +
           answer +
           "$이다.",
       ],
