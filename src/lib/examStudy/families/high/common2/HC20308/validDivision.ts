@@ -37,7 +37,7 @@ export const validDivision = spec<A>({
     why: "나누어지는 식의 분자는 나눗셈이 가능한지에 영향을 주지 않는다.",
   },
   prompt:
-    "다음 식이 정의되지 않는 실수 $x$의 값을 모두 쓰시오.\\n\\n$\\dfrac{@}{@}\\div\\dfrac{@}{@}$",
+    "다음 식이 정의되지 않는 실수 $x$의 값을 모두 쓰시오.\n\n$\\dfrac{@}{@}\\div\\dfrac{@}{@}$",
   args: [],
   more: {
     domain: "분모는 일차식 또는 실근 두 개를 갖는 이차식",
