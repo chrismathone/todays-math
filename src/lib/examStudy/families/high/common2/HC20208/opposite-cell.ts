@@ -22,8 +22,8 @@ export const oppositeCell = partitionSpec(
           value,
           errors: [c + b - a, a - c, c + a, c],
           steps: [
-            `두 집합의 원소 수에는 교집합의 원소 수가 똑같이 들어 있으므로 $n(B-A)-n(A-B)=n(B)-n(A)$이다.`,
-            `$n(B)-n(A)=n(A^C)-n(B^C)=${a}-${b}=${a - b}$이다.`,
+            `$n(B)$와 $n(A)$에는 $n(A\\cap B)$가 똑같이 들어 있으므로 $n(B)-n(A)=n(B-A)-n(A-B)$이다.`,
+            `$n(B)-n(A)=\\{n(U)-${b}\\}-\\{n(U)-${a}\\}=25-18=${a - b}$이다.`,
             `따라서 $n(B-A)=${c}+${a - b}=${value}$이다.`,
           ],
         };
