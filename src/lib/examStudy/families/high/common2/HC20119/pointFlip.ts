@@ -30,19 +30,26 @@ type Args = [form: number, e: number, f: number, p: number, q: number];
 const BRANCH = ["한 번", "두 번 잇달아"] as const;
 type P2 = [number, number];
 
-/** 무리(0 한 번 · 바로 · 1 한 번 · 조건 · 2 두 번 · 바로 · 3 두 번 · 되돌리기) · 대칭 k(두 번이면 축 0 · 1) · 차례(두 번 — 0 축 먼저) · 물음(0 a + b · 1 ab) */
+/** 무리(0 한 번 · 바로 · 1 한 번 · 조건 · 2 두 번 · 바로 · 3 두 번 · 되돌리기) · 대칭 k(두 번이면 축 0 · 1) · 차례(두 번 — 0 축 먼저) · 물음(0 a + b · 1 ab · 2 2a + b) */
 type Form = { fam: number; k: number; order: number; ask: number };
 const FORMS: Form[] = [];
+/**
+ * 두 번 · 바로는 2a + b 만 묻는다: a + b · ab 는 두 좌표를 맞바꿔도 같아, 마지막의 y = x 대칭이동을 빼먹거나 원점으로 읽어도
+ * 값이 같다(그래서 이 무리가 한 문항도 남지 않았다). a − b 는 y = −x 대칭이동에 같아 원점으로 읽은 실수를 못 가른다.
+ * 두 번 · 되돌리기도 y = x 를 먼저 한 꼴(차례 1)은 a + b · ab 로는 같은 까닭으로 다 빠져 2a + b 를 더 둔다.
+ * 한 번 · 바로의 ab 는 x축 · y축 대칭이 같은 곱을 내고(원점 · y = x 는 처음 점과 같은 곱) 늘 빠져 2a + b 로 바꾼다.
+ */
+const ASK_OF = [[0, 2], [0, 1], [2], [0, 1, 2]];
 for (const fam of [0, 1, 2, 3])
   for (const k of fam < 2 ? [0, 1, 2, 3] : [0, 1])
     for (const order of fam < 2 ? [0] : [0, 1])
-      for (const ask of [0, 1]) FORMS.push({ fam, k, order, ask });
+      for (const ask of ASK_OF[fam]!) FORMS.push({ fam, k, order, ask });
 
 /** 두 번 잇달아의 먼저 · 이어서 */
 const steps2 = (k: number, order: number): [number, number] =>
   order === 0 ? [k, 3] : [3, k];
 const askOf = (ask: number, a: number, b: number) =>
-  ask === 0 ? a + b : a * b;
+  ask === 0 ? a + b : ask === 1 ? a * b : 2 * a + b;
 /** y = −x 대칭(직선 y = x 를 잘못 읽은 값) */
 const anti = (x: number, y: number): P2 => [-y, -x];
 const go = (k: number, [x, y]: P2) => flip(k, x, y);
@@ -129,16 +136,17 @@ export const all = () =>
       pick(
         list.filter((g) => {
           const F = FORMS[g[0]]!;
-          return F.fam === fam && F.ask === ask;
+          // 두 번은 물음 대신 차례로 가른다(두 번 · 바로는 물음이 하나)
+          return F.fam === fam && (fam < 2 ? F.ask : F.order) === ask;
         }),
         `${KEY}:${tag}`,
         30,
       );
-    // 조건 · 되돌리기를 앞에 — 바로 묻는 꼴은 절반
+    // 네 무리를 고르게 — 갈래(한 번 · 두 번 잇달아)마다 바로 · 조건(되돌리기)이 번갈아 온다
     const lanes = [
       lane(1, 0, "c0"),
       lane(3, 1, "d1"),
-      lane(0, 1, "o1"),
+      lane(0, 2, "o1"),
       lane(2, 0, "t0"),
       lane(1, 1, "c1"),
       lane(3, 0, "d0"),
@@ -158,7 +166,11 @@ function slotsOf(...g: Args): string[] {
   return [pt(e, f)];
 }
 
-const ASKS = ["$a+b$의 값을 구하시오.", "$ab$의 값을 구하시오."];
+const ASKS = [
+  "$a+b$의 값을 구하시오.",
+  "$ab$의 값을 구하시오.",
+  "$2a+b$의 값을 구하시오.",
+];
 const PROMPTS = FORMS.map(({ fam, k, order, ask }) => {
   const [k1, k2] = steps2(k, order);
   const head = [
@@ -259,7 +271,9 @@ export const pointFlip = spec<Args>({
     steps.push(
       ask === 0
         ? `따라서 $a+b=${s.a}+${par(s.b)}=${s.answer}$이다.`
-        : `따라서 $ab=${s.a}\\times ${par(s.b)}=${s.answer}$이다.`,
+        : ask === 1
+          ? `따라서 $ab=${s.a}\\times ${par(s.b)}=${s.answer}$이다.`
+          : `따라서 $2a+b=2\\times ${par(s.a)}+${par(s.b)}=${s.answer}$이다.`,
     );
     return scrub({
       branch: BRANCH[fam < 2 ? 0 : 1],
@@ -301,5 +315,9 @@ function byText(form: number, slots: string[]) {
   } else if (fam === 2) ab = move(k2, move(k1, point(slots[0]!)));
   else ab = move(k1, move(k2, point(slots[0]!)));
   const [a, b] = ab;
-  return { a, b, answer: ask === 0 ? a + b : a * b };
+  return {
+    a,
+    b,
+    answer: ask === 0 ? a + b : ask === 1 ? a * b : 2 * a + b,
+  };
 }
