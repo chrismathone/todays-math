@@ -44,7 +44,6 @@ function marked(input: Parameters<typeof fig>[0], dots = input.names) {
 }
 
 const tri = (key: string) => `삼각형 $${key}$`;
-const ratio = (key: string) => ol(key.slice(0, 2)) + ":" + ol(key.slice(2));
 const mix = ([x, y]: XY, [u, v]: XY, t = 0.5): XY => [
   x + (u - x) * t,
   y + (v - y) * t,

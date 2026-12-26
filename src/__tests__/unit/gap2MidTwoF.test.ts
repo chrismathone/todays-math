@@ -96,13 +96,6 @@ function parallel(p: Points, ...pairs: string[]) {
         (p[d].x - p[c].x) * (p[b].y - p[a].y),
     ).toBeCloseTo(0, 2);
 }
-function angle(p: Points, [a, b, c]: string) {
-  const x = p[a].x - p[b].x,
-    y = p[a].y - p[b].y,
-    u = p[c].x - p[b].x,
-    v = p[c].y - p[b].y;
-  return (Math.atan2(Math.abs(x * v - y * u), x * u + y * v) * 180) / Math.PI;
-}
 function verify(i: number, solve: (c: string, p: Points) => number) {
   const seen = new Set<string>();
   for (const { body } of catalogs[i]!.built()) {
@@ -157,7 +150,7 @@ it("투영된 네 중점과 별도로 공간에서 네 선분의 길이를 구�
       expect(len(p, a + e)).toBeCloseTo(len(p, e + b), 5);
     }
     parallel(p, "EFAD", "FGBC", "GHAD", "HEBC");
-    const [x, y, z, w] = nums(c);
+    const [x, y, z] = nums(c);
     const a = c.includes("정사면체")
       ? x
       : c.includes("여섯")
