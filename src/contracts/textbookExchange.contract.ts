@@ -230,6 +230,8 @@ export const textbookConfigSchema = z
      */
     academy: textbookAcademyConfigSchema.optional(),
     insertLectureQr: z.boolean().optional(),
+    /** 일일테스트 연계로 만든 교재 — 켰을 때만 적는다(이 키가 든 판본은 이 키를 모르는 옛 배포판이 거절한다). */
+    linkDailyTests: z.boolean().optional(),
     /** First free-recall block of each matched lesson → stable curriculum codes in print order. */
     lectureQrBlocks: z
       .record(

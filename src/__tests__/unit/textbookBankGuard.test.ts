@@ -62,6 +62,18 @@ const ALLOWED: Array<{ file: string; marker: string; reason: string }> = [
       "발행본의 배치로 시험지를 다시 출제한다 — 교재가 은행에서 고르는 길이 아니라 학습지 · 시험지 출제 쪽이다",
   },
   {
+    file: "src/lib/textbook/server/quickCreate/dailyTestLink.ts",
+    marker: `ORDER BY s."round", i."position"`,
+    reason:
+      "일일테스트 연계 — 차시의 미리 만든 시험지 문항과 그 유형만 읽는다(교재 후보에서 빼고 유형을 안다). 고르기는 엔진 조건이 든 appendProblemStages 질의가 한다",
+  },
+  {
+    file: "src/lib/textbook/server/quickCreate/dailyTestLink.ts",
+    marker: `JOIN "problem" q ON q."question_group_key" = p."question_group_key"`,
+    reason:
+      "일일테스트 연계 — 시험지 문항과 같은 문항의 다른 형식을 교재 후보에서 빼려고 id 만 읽는다. 더하는 것이 아니라 빼는 목록이다",
+  },
+  {
     file: "src/lib/textbook/server/lectureChecks.ts",
     marker: `p.external_id LIKE 'lecture:%'`,
     reason:

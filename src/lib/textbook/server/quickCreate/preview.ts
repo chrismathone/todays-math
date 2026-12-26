@@ -372,6 +372,7 @@ export async function previewQuickCreateLesson(
       ...(input.insertLectureQr
         ? { insertLectureQr: true, lectureQrBlocks }
         : {}),
+      ...(input.linkDailyTests ? { linkDailyTests: true } : {}),
     }),
     edition: {
       editionId,
