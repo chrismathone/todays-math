@@ -15,6 +15,7 @@
  */
 import { normalizeTaskText } from "../../identity";
 import { E, answerKey } from "./check";
+import { choiceFigureKey, figureKey } from "./figureKey";
 import {
   FILLED,
   fitJosa,
@@ -204,7 +205,13 @@ export const vague = (because: string): boolean =>
 
 /** 인쇄되면 안 되는 기계 표기. 수식 안만 본다(이차함수 차시의 시험과 같은 규칙). */
 const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
-  ["문자 하나에 괄호", /(?<![a-zA-Z])\([a-zA-Z]\)/],
+  // 합성함수 · 거듭 합성 · 역함수의 표기 뒤 (x)만 통과시킨다(HC20305 — 총괄 허락): «\circ 함수이름(^{-1})» 뒤에
+  // 닫는 괄호가 하나 이상(^{-1} 이 붙어도 된다) 이어진 바로 뒤, 그리고 함수 이름 f · g · h 에 지수(n · 자연수 ·
+  // n+1 · n−1 · −1)가 붙은 바로 뒤. 3(x) · (a+b)(x) · x^{2}(x) 는 그대로 잡는다.
+  [
+    "문자 하나에 괄호",
+    /(?<![a-zA-Z])(?<!\\circ\s*[fgh](?:\^\{-1\})?\)+(?:\^\{-1\})?)(?<!(?<![a-zA-Z\\])[fgh]\^(?:\{(?:-1|n|n[+-]1|[1-9]\d*)\}|[1-9]|n))\([a-zA-Z]\)/,
+  ],
   ["0에서 뺌", /(?<![\d.])0-[a-zA-Z(\\]/],
   ["0의 제곱", /(?<![\d.])0\^2/],
   ["0을 더함", /[+-]0(?![\d.])/],
@@ -553,13 +560,25 @@ export function lookAt(
   try {
     const item = s.make(...args);
     const stem = forms[item.form ?? 0].print(item.slots);
+    // 그림이 있으면 그림의 내용을 세 열쇠에 붙인다(`figureKey.ts`) — 발문이 «그림과 같이»뿐이어도 그림이 다르면 다른
+    // 문항이다. 그림이 없으면 발문의 열쇠 그대로.
+    const fig = item.figure ? figureKey(item.figure) : "";
+    // 보기마다 그림인 문항은 보기 그림(정답의 것과 나머지 모음)도 붙인다 — 보기 글이 모두 «[그림]»이다.
+    const choices = item.choiceFigures?.map(choiceFigureKey);
+    const tail =
+      (fig && `§그림${fig}`) +
+      (choices
+        ? `§보기그림${choices[0]}|${[...choices.slice(1)].sort().join("|")}`
+        : "");
+    const scaled = scaledKey(stem);
     return {
       item,
       stem,
-      answer: answerKey(fitJosa(item.answer)),
-      exact: stemKey(stem),
-      scaled: scaledKey(stem),
-      shape: shapeKey(stem),
+      // 보기마다 그림인 문항의 정답은 이름이 아니라 정답 그림으로 센다.
+      answer: choices ? choices[0] : answerKey(fitJosa(item.answer)),
+      exact: stemKey(stem) + tail,
+      scaled: tail ? { ...scaled, key: scaled.key + tail } : scaled,
+      shape: shapeKey(stem) + tail,
     };
   } catch {
     return undefined;
@@ -593,6 +612,8 @@ export function pickMore(
    * 다른 유형이라도 열쇠가 같은 조건은 고르지 않는다.
    */
   lessonSame?: Set<string>,
+  /** `more.count`를 상한으로 본다(공통수학2 부터). 없으면 모자랄 때 던진다(공통수학1 의 두 판). */
+  upTo?: boolean,
 ): unknown[][] {
   const more = s.more;
   if (!more) throw Error(`${s.key} 확장 조건이 없습니다.`);
@@ -697,10 +718,13 @@ export function pickMore(
       picked = true;
       if (picked) break;
     }
-    if (!picked)
+    if (!picked) {
+      // 한 판으로 만드는 과목(공통수학2 부터)은 `count`가 상한이다 — 모자라면 고른 데까지 낸다(빈 유형만 막는다).
+      if (upTo && out.length) break;
       throw Error(
         `${s.key} 확장 조건이 모자랍니다. ${out.length}/${more.count} ${JSON.stringify(Object.fromEntries(branches))}`,
       );
+    }
   }
   // 뺀 문항의 정답 번호(`More.keepMarks` — 5f3de374b)를 차시 전체의 수에 더한다.
   if (places) for (const m of more.keepMarks ?? []) add(places, m);

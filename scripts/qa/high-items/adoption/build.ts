@@ -3,16 +3,15 @@
  *   npx tsx --conditions=react-server --env-file=<env> scripts/qa/high-items/adoption/build.ts [--write]
  *
  * --write 가 없으면 저장된 명부와 같은지만 본다. `--edition x1`은 확장 판의 명부(`EXPANSION.path`)를 다룬다.
+ * `--edition common2`처럼 과목의 폴더 이름을 주면 그 과목의 명부(`COURSE_EDITIONS`)를 다룬다.
  * `--offline`이면 단원 ID를 DB 대신 저장된 명부에서 읽는다(차시는 그대로이고 글만 고쳤을 때).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
-import { highItemFamilies } from "@/lib/examStudy/families/high";
 import {
   X1_PINS,
-  x1Families,
   type FrozenBatch,
 } from "@/lib/examStudy/families/high/expansion";
 import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
@@ -26,12 +25,12 @@ import {
   sha256,
 } from "../../../db/problem-actual-format";
 import {
-  COURSE,
-  EXPANSION,
+  courseOf,
   FORMATS,
-  ITEMS_VERSION,
   MANIFEST_PATH,
   manifestFaults,
+  poolOf,
+  versionOf,
   manifestPath,
   replay,
   rowOf,
@@ -103,9 +102,10 @@ export async function buildManifest(
   } = {},
 ): Promise<ItemManifest> {
   const families =
-    given.families ?? (edition ? x1Families() : highItemFamilies());
-  const frozen = given.frozen ?? (edition ? X1_PINS.batches : {});
-  const version = edition ? EXPANSION.version : ITEMS_VERSION;
+    given.families ?? poolOf({ edition });
+  const frozen = given.frozen ?? (edition === "x1" ? X1_PINS.batches : {});
+  const version = versionOf({ edition });
+  const course = courseOf({ edition });
   const batches: Batch[] = [];
   for (const lesson of new Set(families.map((f) => f.high.lesson)))
     if (!only || only.has(lesson))
@@ -146,6 +146,7 @@ export async function buildManifest(
               format,
               seed,
               families,
+              course,
             );
             // 별책 풀이가 한 쪽을 넘어 이번 공개에서 뺀 문항(`withheld.json`)은 행을 두지 않는다. 씨앗의 지문은 그대로다.
             const items = made.filter((i) => !WITHHELD.has(i.externalId));
@@ -166,7 +167,7 @@ export async function buildManifest(
       }
   const manifest: ItemManifest = {
     version,
-    course: COURSE,
+    course,
     formatVersion: ACTUAL_FORMAT_VERSION,
     batches,
   };
@@ -292,7 +293,7 @@ async function main() {
       )
         throw new Error("형식 판이 다르다");
       return tx.$queryRaw<{ id: string; chapter: string; section: string }[]>`
-        SELECT id::text AS id, chapter, section FROM public.unit WHERE grade = ${COURSE}`;
+        SELECT id::text AS id, chapter, section FROM public.unit WHERE grade = ${courseOf({ edition: edition as Edition | undefined })}`;
     });
   } finally {
     await client.$disconnect();

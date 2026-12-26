@@ -136,6 +136,7 @@ export function prepareReasoningText(
     return first.text;
   };
   checkSolutionProse(task.steps);
+  // 선택 칸(배점 · 근거)은 있을 때만 옮긴다 — 없으면 고친 기준이 전과 글자까지 같다.
   const methods = task.methods.map((m, i): MethodMark => ({
     // 앞 기준(`after`)도 있을 때만 옮긴다. 전에는 여기서 빠져 buildRubric 이 «앞의 모든 기준»으로 읽었다
     // (2026-12-24 고침 — 그때 공개한 판에는 after 를 쓴 문항이 없었다).
@@ -144,6 +145,10 @@ export function prepareReasoningText(
     partial: print(`부분점수 ${i + 1}`, m.partial),
     alternative: print(`다른 풀이 ${i + 1}`, m.alternative),
     error: print(`오류 ${i + 1}`, m.error),
+    ...(m.points !== undefined && { points: m.points }),
+    ...(m.evidence !== undefined && {
+      evidence: print(`채점 근거 ${i + 1}`, m.evidence),
+    }),
   }));
   const corrected: ReasoningCase = {
     ...task,
@@ -151,6 +156,9 @@ export function prepareReasoningText(
     answer: print("정답", task.answer),
     steps: task.steps.map((s, i) => print(`풀이 ${i + 1}`, s)),
     methods: [methods[0], methods[1], ...methods.slice(2)],
+    ...(task.answerError !== undefined && {
+      answerError: print("답 오류 예시", task.answerError),
+    }),
   };
   const insight = print("난도 근거", author.insight);
   checkReasoningScope(author, corrected, insight);
@@ -209,7 +217,9 @@ export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
     for (const s of [m.full, m.partial, m.alternative])
       check(`채점 기준 ${i + 1}`, s, "criterion");
     check(`오류 예시 ${i + 1}`, m.error);
+    if (m.evidence !== undefined) check(`채점 근거 ${i + 1}`, m.evidence);
   });
+  if (task.answerError !== undefined) check("답 오류 예시", task.answerError);
   return numericLinks;
 }
 

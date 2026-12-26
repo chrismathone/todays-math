@@ -10,6 +10,7 @@ import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManife
 import { OPEN_MANIFESTS } from "./engineApprovalManifests";
 import highEngineEntries from "./highEngineEntries.json";
 import highItemEntries from "./highItemEntries.json";
+import highItemEntriesCommon2 from "./highItemEntries.common2.json";
 import {
   ENGINE_FAMILY_PREFIXES,
   engineProblemWhere as legacyEngineProblemWhere,
@@ -77,6 +78,8 @@ export type HighEngineEntry = {
 export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = [
   ...(highEngineEntries.groups as readonly HighEngineGroup[]),
   ...(highItemEntries.groups as readonly HighEngineGroup[]),
+  // 공통수학2 부터는 과목마다 목록이 따로다(`entries.ts --edition common2`). 공개하기 전에는 비어 있다.
+  ...(highItemEntriesCommon2.groups as readonly HighEngineGroup[]),
 ].flatMap(({ externalIds, ...rest }) =>
   externalIds.map((externalId) => ({ externalId, ...rest })),
 );

@@ -1,5 +1,6 @@
 """Run: python -m unittest discover -s scripts/figure -p test_graph_native.py -v"""
 import copy
+import hashlib
 import json
 import math
 import os
@@ -22,7 +23,7 @@ def exponential(**changes):
 
 
 def scene(curves, **changes):
-    return dict(version='graph-1', xRange=[-10, 10], yRange=[-10, 100], curves=curves, **changes)
+    return {**dict(version='graph-1', xRange=[-10, 10], yRange=[-10, 100], curves=curves), **changes}
 
 
 def band_scene(decreasing=False):
@@ -92,7 +93,7 @@ class NativeSemantics(unittest.TestCase):
                         dict(dashed=1), dict(type='exp'), dict(type='log')]:
             with self.assertRaises(ValueError):
                 render_graph(scene([{**exponential(), **changes}]))
-        for curve in [dict(coefficients=[1, 0], base=2), dict(type='inverse', k=2, xShift=1)]:
+        for curve in [dict(coefficients=[1, 0], base=2), dict(type='inverse', k=2, xScale=1)]:
             with self.assertRaises(ValueError):
                 render_graph(scene([curve]))
         with self.assertRaises(ValueError):
@@ -206,6 +207,83 @@ class GridAndSine(unittest.TestCase):
         ]:
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, error):
                 render_graph(dict(version="graph-1", xRange=[0, 8], yRange=[0, 20], **changes))
+
+
+class RadicalAndTranslatedInverse(unittest.TestCase):
+    def test_four_directions_include_the_endpoint_and_follow_the_formula(self):
+        for scale in [2, -2]:
+            for amplitude in [1.5, -1.5]:
+                bounds = sorted([1, 1 + 8 / scale])
+                spec = scene([dict(type='radical', xScale=scale, amplitude=amplitude,
+                                   xShift=1, yShift=-1, domain=bounds)], axes=False,
+                             xRange=[-5, 7], yRange=[-6, 6])
+                root = ET.fromstring(sanitize_svg(render_graph(spec)))
+                paths = root.findall('{http://www.w3.org/2000/svg}path')
+                self.assertTrue(paths)
+                points = []
+                for path in paths:
+                    coords = path.attrib['d'].split()
+                    for j in range(0, len(coords), 3):
+                        u, v = map(float, coords[j+1:j+3])
+                        x = (u - 48) / 424 * 12 - 5
+                        y = 6 - (v - 48) / 364 * 12
+                        self.assertAlmostEqual(x, 1 + ((y + 1) / amplitude) ** 2 / scale, delta=0.0001)
+                        self.assertGreaterEqual((y + 1) * amplitude, -0.0001)
+                        points.append((x, y))
+                self.assertGreater(len(points), 4)
+                self.assertEqual([round(x, 4) for x in (points[0][0], points[-1][0])], bounds)
+                self.assertAlmostEqual(points[0 if scale > 0 else -1][1], -1, delta=0.0001)
+
+    def test_radical_closed_interval_and_invalid_parameters(self):
+        def radical(**changes):
+            return dict(dict(type='radical', domain=[0, 4]), **changes)
+        # 꼭짓점을 뺀 작은 구간도 허용한다.
+        render_graph(scene([radical(domain=[1, 4])]))
+        for invalid in [dict(domain=[-1, 1]), dict(domain=[0, 1], xScale=-1),
+                        dict(domain=[0, 11]), dict(domain=[2, 2]), dict(domain=[1, 0]),
+                        dict(base=2), dict(k=2), dict(coefficients=[1, 0]),
+                        dict(xScale=0), dict(amplitude=0), dict(xShift=True),
+                        dict(xScale=math.inf), dict(yShift=math.nan), dict(amplitude=100),
+                        dict(amplitude=-8), dict(yShift=-11), dict(xShift=2)]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                render_graph(scene([radical(**invalid)]))
+        with self.assertRaises(ValueError):
+            render_graph(scene([dict(type='radical')]))
+
+    def test_translated_inverse_never_connects_across_the_pole(self):
+        for pole, shift in [(1.25, 3), (-1, -2)]:
+            curve = dict(type='inverse', k=-3, xShift=pole, yShift=shift, domain=[-6, 6])
+            root = ET.fromstring(sanitize_svg(render_graph(scene([curve], axes=False, yRange=[-10, 10]))))
+            paths = root.findall('{http://www.w3.org/2000/svg}path')
+            self.assertEqual(len(paths), 2)
+            for path in paths:
+                xs = []
+                coords = path.attrib['d'].split()
+                for i in range(0, len(coords), 3):
+                    u, v = map(float, coords[i+1:i+3])
+                    x = (u - 48) / 424 * 20 - 10
+                    y = 10 - (v - 48) / 364 * 20
+                    # 옛 반비례 경로의 화면 좌표는 0.1 픽셀 단위이다.
+                    error = .05 * 20 * (abs(y - shift) / 424 + abs(x - pole) / 364)
+                    self.assertAlmostEqual((x - pole) * (y - shift), -3, delta=error + .00001)
+                    xs.append(x)
+                self.assertFalse(min(xs) < pole < max(xs))
+        for bad in [dict(xShift=True), dict(yShift=math.inf), dict(xShift=12000)]:
+            with self.assertRaises(ValueError):
+                render_graph(scene([dict(type='inverse', k=2, **bad)]))
+
+    def test_legacy_svg_bytes(self):
+        inverse = dict(type='inverse', k=2, domain=[-5, 5])
+        polynomial = dict(coefficients=[1, 0, 0], domain=[-5, 5])
+        for curves, expected in [
+            ([inverse], '8b224fef4e40b51fd7be1ecc6e559249a2c19c5aa994942158ba1cbb3948f340'),
+            ([polynomial], '7e482be51e2c8a18005dd4961c6fd846e62b0798004bcbab53b9521e8b9b51db'),
+            ([inverse, polynomial], 'f2d253cd9f66b69fb95938806de787ab513df5078a4b067ef57480ff77ac6105'),
+        ]:
+            before = render_graph(scene(curves, axes=False))
+            self.assertEqual(hashlib.sha256(before.encode()).hexdigest(), expected)
+        self.assertEqual(render_graph(scene([inverse])),
+                         render_graph(scene([{**inverse, 'xShift': 0, 'yShift': 0}])))
 
 
 class ActualRender(unittest.TestCase):

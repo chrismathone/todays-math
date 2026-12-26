@@ -3,6 +3,7 @@
  *
  * 운영 등록부, 공개 학년, 출제 자격 목록 어디에서도 부르지 않는다. 검수와 로컬 채택 시험만 쓴다.
  */
+import { choiceFigureKey } from "./figureKey";
 import { p01 } from "./common1/p01";
 import { p02 } from "./common1/p02";
 import { p03 } from "./common1/p03";
@@ -201,7 +202,7 @@ export function highItemFamilies(): readonly HighItemFamily[] {
 
 /** 제품의 검산까지 지나는 조건인가. 조건 하나로 유형을 만들어 생성과 검산을 그대로 지난다. */
 /** 검산과 표기 검사를 지나면 객관식은 정답 번호를, 그 밖은 `true`를 돌려준다. */
-function passes(
+export function passes(
   lesson: string,
   s: HighSpec,
   args: readonly unknown[],
@@ -232,9 +233,16 @@ function passes(
   }
 }
 /** 객관식의 보기 다섯과 정답의 열쇠. 보기의 차례는 보지 않는다. */
-export function choiceTwin(d: { content: string; answer: string }): string {
+export function choiceTwin(d: {
+  content: string;
+  answer: string;
+  choiceFigureSpecs?: readonly unknown[];
+}): string {
   const { choices: raw } = parseProblemContent(d.content);
-  const choices = raw.map((c) => answerKey(c.trim()));
+  // 보기마다 그림인 문항은 보기 글이 모두 «[그림]»이라 그림의 내용으로 견준다.
+  const choices = d.choiceFigureSpecs?.length
+    ? d.choiceFigureSpecs.map(choiceFigureKey)
+    : raw.map((c) => answerKey(c.trim()));
   const at = "①②③④⑤".indexOf(d.answer.trim());
   // ㄱㄴㄷ 문항은 보기가 늘 같은 글자 묶음이어서, 참인 묶음과 진술의 식이 함께 같아야 같은 문항이다.
   const statements = raw.every((c) => /^[ㄱ-ㅎ](,\s*[ㄱ-ㅎ])*$/.test(c.trim()))

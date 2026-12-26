@@ -10,6 +10,7 @@ import { verifyDraft } from "@/lib/examStudy/evidence";
 import { normalizeTaskText } from "@/lib/examStudy/identity";
 import { highFamilyKey } from "@/lib/examStudy/families/high/family";
 import { X1_PINS, x1Families } from "@/lib/examStudy/families/high/expansion";
+import { stemWithFigure } from "@/lib/examStudy/families/high/figureKey";
 import {
   HIGH_EXPANSIONS,
   HIGH_LESSON_SPECS,
@@ -297,6 +298,46 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
     expect(machine("$kA+ -6B$")).not.toEqual([]);
     expect(machine("$kA-6B$")).toEqual([]);
   });
+  it("«문자 하나에 괄호»는 합성함수 · 거듭 합성 · 역함수 표기의 (x)만 통과시킨다(HC20305 — 총괄 허락)", () => {
+    const passes = [
+      "$(g\\circ h)(x)$",
+      "$(h\\circ (g\\circ f))(x)$",
+      "$((h\\circ g)\\circ f)(x)$",
+      "$(g\\circ f)^{-1}(x)$",
+      "$(f\\circ g^{-1})(x)$",
+      "$f^{-1}(x)$",
+      "$f^{n}(x)$",
+      "$f^{n+1}(x)$",
+      "$f^{n-1}(x)$",
+      "$f^{10}(x)$",
+      "$f^2(x)$",
+      "$g^{3}(x)$",
+    ];
+    for (const t of passes)
+      expect(
+        machine(t).filter((m) => m.startsWith("문자 하나에 괄호")),
+        t,
+      ).toEqual([]);
+    const caught = [
+      "$3(x)$",
+      "$(a+b)(x)$",
+      "$x^{2}(x)$",
+      "$x^2(x)$",
+      "$k^{n}(x)$",
+      "$(x+1)\\circ (x)$",
+    ];
+    for (const t of caught)
+      expect(
+        machine(t).some((m) => m.startsWith("문자 하나에 괄호")),
+        t,
+      ).toBe(true);
+    // 같은 수식 안에서 합성 표기는 통과해도 뒤쪽의 3(a+b)(x)는 걸린다.
+    expect(
+      machine("$(g\\circ h)(x)+3(a+b)(x)$").filter((m) =>
+        m.startsWith("문자 하나에 괄호"),
+      ),
+    ).toHaveLength(1);
+  });
   it("확장 판의 검산은 발문이 성립 조건을 어기면 던진다(two-misread-factors: 두 괄호의 계수가 같음)", () => {
     const f = wide.find((w) => w.id.endsWith("two-misread-factors~2"))!;
     const spec = f.high.spec;
@@ -410,11 +451,22 @@ describe("확장 문항", () => {
   it("발문이 공개한 문항 · 다른 확장 문항과 겹치지 않고, 수를 배수로 바꾼 것도 겹침으로 본다", () => {
     const seen = new Set<string>();
     for (const { items } of v1Drafts)
-      for (const d of items) seen.add(normalizeTaskText(d.content));
+      for (const d of items)
+        seen.add(
+          stemWithFigure(
+            normalizeTaskText(d.content),
+            d.figureSpec,
+            d.choiceFigureSpecs,
+          ),
+        );
     for (const { f, items } of xDrafts)
       for (const d of items) {
         if (WITHHELD_STEMS.has(`${f.id} ${d.content}`)) continue;
-        const t = normalizeTaskText(d.content);
+        const t = stemWithFigure(
+          normalizeTaskText(d.content),
+          d.figureSpec,
+          d.choiceFigureSpecs,
+        );
         expect(seen.has(t), `${f.id} ${d.content}`).toBe(false);
         seen.add(t);
       }

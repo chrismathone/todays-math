@@ -12,9 +12,30 @@ import { coef, degree, rat, Q, type Sum } from "./check";
 import { glyphFaults } from "./glyphs";
 import { isShape, readShape, shapeFaults, shapeSvgFaults } from "./shapeCheck";
 import { isLine, lineFaults, readLine, type ReadSpan } from "./lineCheck";
+import {
+  isMapping,
+  mappingFaults,
+  mappingSvgFaults,
+  readMapping,
+  type Mapping,
+} from "./mapping";
+import { isVenn, readVenn, vennFaults, type ReadVenn, type Venn } from "./venn";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
+
+type Equation =
+  | {
+      type: "radical";
+      amplitude?: number;
+      xScale?: number;
+      xShift?: number;
+      yShift?: number;
+    }
+  | { type: "inverse"; k: number; xShift?: number; yShift?: number };
+type PrintedCurve = (
+  { coefficients: number[]; type?: "polynomial" } | Equation
+) & { domain: Pt };
 type Raw = {
   version: string;
   axes?: boolean;
@@ -22,12 +43,18 @@ type Raw = {
   height: number;
   xRange: Pt;
   yRange: Pt;
-  curves?: { coefficients: number[]; domain: Pt }[];
-  segments?: { from: Pt; to: Pt; dashed?: boolean }[];
+  curves?: PrintedCurve[];
+  segments?: { from: Pt; to: Pt; dashed?: boolean; strokeWidth?: number }[];
   polygons?: { points: Pt[] }[];
   points?: { at: Pt; open?: boolean }[];
   labels: { at: Pt; text: string; dx: number; dy: number; anchor: string }[];
+  circles?: { center: Pt; radius: number }[];
+  rightAngles?: { vertex: Pt; points: Pt[]; size?: number }[];
+  angleArcs?: { vertex: Pt; from: Pt; to: Pt; radius?: number }[];
 };
+/** 같은 길이 빗금의 굵기(`plot.ts`의 `TICK_WIDTH`). 이 굵기의 선분은 선분이 아니라 표시다. */
+const TICK = 1.2;
+const isTick = (g: { strokeWidth?: number }) => g.strokeWidth === TICK;
 /** 그림에서 읽은 것 */
 export type Graph = {
   /** 좌표축에 적힌 수. 작은 것부터 */
@@ -47,15 +74,18 @@ export type Graph = {
   points: (readonly [number, number])[];
   /** 수직선에 나타낸 해. 아래에 그은 것부터. 수직선 그림에서만 온다(`lineCheck.ts`). */
   spans?: ReadSpan[];
+  /** 대응 그림에서 다시 세운 대응. 대응 그림에서만 온다(`mapping.ts`). */
+  mapping?: Mapping;
+  /** 벤 그림에서 다시 읽은 칸 · 빗금. 벤 그림에서만 온다(`venn.ts`). */
+  venn?: ReadVenn;
 };
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
 export type Drawn = {
-  curves?: readonly {
-    f: Sum;
-    on?: readonly [Value, Value];
-    name?: string;
-  }[];
+  curves?: readonly ((
+    | { f: Sum; type?: never; on?: readonly [Value, Value] }
+    | (Equation & { on: readonly [Value, Value] })
+  ) & { name?: string })[];
   dots?: readonly {
     at: readonly [Value, Value];
     open?: boolean;
@@ -75,6 +105,32 @@ export type Drawn = {
   y?: readonly number[];
   /** 수직선에 있어야 하는 해. 아래에 긋는 것부터 */
   spans?: readonly ReadSpan[];
+  /** 공통수학2 의 표시. `plot.ts`의 같은 이름 칸과 뜻이 같다. */
+  equal?: boolean;
+  /** 대응 그림이 나타내야 하는 대응(`mapping.ts`) */
+  mapping?: Mapping;
+  /** 벤 그림이 나타내야 하는 것(`venn.ts`) */
+  venn?: Venn;
+  dashed?: readonly (readonly [
+    readonly [Value, Value],
+    readonly [Value, Value],
+  ])[];
+  circles?: readonly { center: readonly [Value, Value]; r: Value }[];
+  right?: readonly (readonly [
+    readonly [Value, Value],
+    readonly [Value, Value],
+    readonly [Value, Value],
+  ])[];
+  angles?: readonly {
+    at: readonly [Value, Value];
+    from: readonly [Value, Value];
+    to: readonly [Value, Value];
+    arcs?: number;
+  }[];
+  ticks?: readonly {
+    on: readonly [readonly [Value, Value], readonly [Value, Value]];
+    count?: number;
+  }[];
 };
 export type CheckedFigure = Checked & { drawn: Drawn };
 export const withGraph = (c: Checked, drawn: Drawn): CheckedFigure => ({
@@ -93,6 +149,53 @@ const numeric = (text: string) => {
 };
 const height = (c: readonly number[], x: number) =>
   c.reduce((s, k) => s * x + k, 0);
+
+function graphY(g: PrintedCurve, x: number) {
+  if (g.type === "radical")
+    return (
+      (g.yShift ?? 0) +
+      (g.amplitude ?? 1) * Math.sqrt((g.xScale ?? 1) * (x - (g.xShift ?? 0)))
+    );
+  if (g.type === "inverse")
+    return (g.yShift ?? 0) + g.k / (x - (g.xShift ?? 0));
+  return height(g.coefficients, x);
+}
+function matchesCurve(c: PrintedCurve, e: Equation) {
+  if (
+    c.type !== e.type ||
+    "coefficients" in c ||
+    !near(c.xShift ?? 0, e.xShift ?? 0) ||
+    !near(c.yShift ?? 0, e.yShift ?? 0)
+  )
+    return false;
+  if (c.type === "inverse" && e.type === "inverse")
+    return near(c.k, e.k) && c.k !== 0;
+  return (
+    c.type === "radical" &&
+    e.type === "radical" &&
+    near(c.amplitude ?? 1, e.amplitude ?? 1) &&
+    near(c.xScale ?? 1, e.xScale ?? 1) &&
+    (c.amplitude ?? 1) !== 0 &&
+    (c.xScale ?? 1) !== 0
+  );
+}
+function visible(c: Equation & { domain: Pt }, sheet: Raw) {
+  if (!Array.isArray(c.domain) || c.domain.length !== 2) return false;
+  const [a, b] = c.domain,
+    h = c.xShift ?? 0;
+  if (!(a < b && a >= sheet.xRange[0] && b <= sheet.xRange[1])) return false;
+  if (
+    c.type === "inverse" &&
+    (c.k === 0 ||
+      (a <= h && b >= h) ||
+      Math.min(Math.abs(a - h), Math.abs(b - h)) <= 1e-8)
+  )
+    return false;
+  return [a, b].every((x) => {
+    const y = graphY(c, x);
+    return y >= sheet.yRange[0] && y <= sheet.yRange[1];
+  });
+}
 const sorted = (list: readonly number[]) => [...list].sort((a, b) => a - b);
 
 export function readGraph(spec: unknown): Graph {
@@ -110,6 +213,22 @@ export function readGraph(spec: unknown): Graph {
     const { sides, names, points } = readShape(spec);
     return { ...out, sides, names, points };
   }
+  if (isMapping(spec)) {
+    const s = spec as Raw;
+    return {
+      ...out,
+      names: s.labels.map((l) => l.text),
+      mapping: readMapping(spec).mapping,
+    };
+  }
+  if (isVenn(spec)) {
+    const s = spec as Raw;
+    return {
+      ...out,
+      names: s.labels.map((l) => l.text),
+      venn: readVenn(spec).venn,
+    };
+  }
   if (isLine(spec)) {
     const { x, spans } = readLine(spec);
     return { ...out, x, spans };
@@ -117,7 +236,7 @@ export function readGraph(spec: unknown): Graph {
   const s = spec as Raw | null | undefined;
   if (!s || s.version !== "graph-1" || !Array.isArray(s.labels))
     throw Error("풀이에 필요한 그림이 없습니다.");
-  out.bars = (s.segments ?? []).filter((g) => !g.dashed).length;
+  out.bars = (s.segments ?? []).filter((g) => !g.dashed && !isTick(g)).length;
   for (const { at: p, text } of s.labels) {
     const v = numeric(text);
     if (v === null) out.names.push(text);
@@ -156,6 +275,8 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
       })),
     });
   if (isLine(spec)) return lineFaults(spec, want);
+  if (isMapping(spec)) return mappingFaults(spec, want.mapping);
+  if (isVenn(spec)) return vennFaults(spec, want.venn);
   const out: string[] = [];
   const same = (name: string, a: readonly number[], b: readonly number[]) => {
     if (sorted(a).join() !== sorted(b).join())
@@ -170,9 +291,31 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
   const curves = s.curves ?? [];
   const wanted = want.curves ?? [];
   if (curves.length !== wanted.length) out.push("곡선의 수가 다릅니다.");
-  wanted.forEach(({ f, on }, i) => {
+  wanted.forEach((wantedCurve, i) => {
     const c = curves[i];
     if (!c) return;
+    if (wantedCurve.type) {
+      if (!matchesCurve(c, wantedCurve))
+        out.push(i + 1 + "번째 그래프의 식이 다릅니다.");
+      if (c.type !== "inverse" && c.type !== "radical") return;
+      if (
+        !Array.isArray(c.domain) ||
+        c.domain.length !== 2 ||
+        !c.domain.every((x, k) => near(x, size(wantedCurve.on[k]!))) ||
+        !visible(c, s)
+      )
+        out.push(i + 1 + "번째 그래프의 범위가 다릅니다.");
+      return;
+    }
+    if (
+      c.type === "inverse" ||
+      c.type === "radical" ||
+      !Array.isArray(c.coefficients)
+    ) {
+      out.push(i + 1 + "번째 그래프의 식이 다릅니다.");
+      return;
+    }
+    const { f, on } = wantedCurve;
     const d = Math.max(1, degree(f));
     const k = Array.from({ length: d + 1 }, (_, e) =>
       size(coef(f, "x", d - e)),
@@ -203,6 +346,14 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
   /* 점과 끝점 */
   const dots = s.points ?? [];
   const marks = want.dots ?? [];
+  // 점과 이름표를 함께 옮겨도, 좌표로 적힌 이름은 실제 점의 위치와 같아야 한다.
+  for (const label of s.labels) {
+    const pair = /^\$\((-?\d+),\s*(-?\d+)\)\$$/.exec(label.text);
+    if (!pair) continue;
+    const location: Pt = [Number(pair[1]), Number(pair[2])];
+    if (!at(label.at, location) || !dots.some((d) => at(d.at, location)))
+      out.push(`점과 이름표에 적힌 좌표가 다릅니다. ${label.text}`);
+  }
   if (dots.length !== marks.length) out.push("표시한 점의 수가 다릅니다.");
   for (const m of marks) {
     const p = spot(m.at);
@@ -225,21 +376,31 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
     )
   )
     out.push("도형의 꼭짓점이 다릅니다.");
-  const solid = (s.segments ?? []).filter((g) => !g.dashed);
+  const solid = (s.segments ?? []).filter((g) => !g.dashed && !isTick(g));
   const lines = (want.lines ?? []).map((l) => l.map(spot));
   if (
     solid.length !== lines.length ||
     !lines.every(([a, b]) => solid.some((g) => at(g.from, a) && at(g.to, b)))
   )
     out.push("선분이 다릅니다.");
+  const dashed = (want.dashed ?? []).map((l) => l.map(spot));
+  const isDashed = (g: { from: Pt; to: Pt }) =>
+    dashed.some(([a, b]) => at(g.from, a) && at(g.to, b));
+  if (
+    !dashed.every(([a, b]) =>
+      (s.segments ?? []).some((g) => g.dashed && at(g.from, a) && at(g.to, b)),
+    )
+  )
+    out.push("점선 선분이 다릅니다.");
   for (const g of s.segments ?? []) {
-    if (!g.dashed) continue;
+    if (!g.dashed || isDashed(g)) continue;
     const [p, foot] = [g.from, g.to];
     const known = marks.some((m) => at(spot(m.at), p));
     const down = near(p[0], foot[0]) && near(foot[1], 0);
     const side = near(p[1], foot[1]) && near(foot[0], 0);
     if (!known || !(down || side)) out.push("점선이 좌표를 가리키지 않습니다.");
   }
+  out.push(...markFaults(s, want));
   /* 글자 */
   const allowed = new Set([
     ...(s.axes === false ? [] : ["O"]),
@@ -249,10 +410,7 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
     if (numeric(l.text) !== null || allowed.has(l.text)) continue;
     const i = wanted.findIndex((c) => c.name && `$${c.name}$` === l.text);
     if (i < 0) out.push(`까닭 없는 이름표 ${l.text}`);
-    else if (
-      curves[i] &&
-      !near(height(curves[i].coefficients, l.at[0]), l.at[1])
-    )
+    else if (curves[i] && !near(graphY(curves[i], l.at[0]), l.at[1]))
       out.push(`그래프의 이름이 다른 곳에 있습니다. ${l.text}`);
   }
   const texts = s.labels.map((l) => l.text);
@@ -261,6 +419,121 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
     ...wanted.flatMap((c) => (c.name ? [`$${c.name}$`] : [])),
   ])
     if (texts.filter((v) => v === t).length !== 1) out.push(`이름표 ${t}`);
+  return out;
+}
+
+/**
+ * 같은 축척 · 원 · 직각 · 각 · 같은 길이 표시(공통수학2). 발문에서 다시 구한 것과 견주고,
+ * 같은 표시끼리 정말 같은지(같은 수의 호는 같은 각, 같은 수의 빗금은 같은 길이)도 그림에서 다시 잰다.
+ */
+function markFaults(s: Raw, want: Drawn): string[] {
+  const out: string[] = [];
+  const ticks = (s.segments ?? []).filter(isTick);
+  const marked =
+    !!s.circles?.length ||
+    !!s.rightAngles?.length ||
+    !!s.angleArcs?.length ||
+    ticks.length > 0;
+  const [u, v] = [
+    (s.xRange[1] - s.xRange[0]) / (s.width - 96),
+    (s.yRange[1] - s.yRange[0]) / (s.height - 96),
+  ];
+  if ((want.equal || marked) && Math.abs(u - v) > 1e-9 * Math.max(u, v))
+    out.push("가로와 세로의 축척이 다릅니다.");
+  const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
+  const dot = (a: Pt, b: Pt) => a[0] * b[0] + a[1] * b[1];
+  const cross = (a: Pt, b: Pt) => a[0] * b[1] - a[1] * b[0];
+  const len = (a: Pt) => Math.hypot(a[0], a[1]);
+  /* 원 */
+  const circles = (want.circles ?? []).map((c) => ({
+    center: spot(c.center),
+    r: size(c.r),
+  }));
+  if (
+    (s.circles ?? []).length !== circles.length ||
+    !circles.every((c) =>
+      (s.circles ?? []).some(
+        (d) => at(d.center, c.center) && near(d.radius, c.r),
+      ),
+    )
+  )
+    out.push("원이 다릅니다.");
+  /* 직각 */
+  const right = (want.right ?? []).map((r) => r.map(spot));
+  if (
+    (s.rightAngles ?? []).length !== right.length ||
+    !right.every(([c, a, b]) =>
+      (s.rightAngles ?? []).some(
+        (m) =>
+          at(m.vertex, c) &&
+          m.points.length === 2 &&
+          ((at(m.points[0], a) && at(m.points[1], b)) ||
+            (at(m.points[0], b) && at(m.points[1], a))),
+      ),
+    )
+  )
+    out.push("직각 표시가 다릅니다.");
+  for (const m of s.rightAngles ?? []) {
+    const [a, b] = m.points.map((q) => sub(q, m.vertex));
+    if (!a || !b || Math.abs(dot(a, b)) > 1e-6 * len(a) * len(b))
+      out.push("직각이 아닌 곳에 직각 표시가 있습니다.");
+  }
+  /* 각 */
+  const arcs = s.angleArcs ?? [];
+  const angles = (want.angles ?? []).map((m) => ({
+    at: spot(m.at),
+    from: spot(m.from),
+    to: spot(m.to),
+    arcs: m.arcs ?? 1,
+  }));
+  const same = (m: (typeof angles)[number]) => (a: (typeof arcs)[number]) =>
+    at(a.vertex, m.at) && at(a.from, m.from) && at(a.to, m.to);
+  if (
+    arcs.length !== angles.reduce((n, m) => n + m.arcs, 0) ||
+    !angles.every((m) => arcs.filter(same(m)).length === m.arcs)
+  )
+    out.push("각 표시가 다릅니다.");
+  const measure = (m: (typeof angles)[number]) => {
+    const [a, b] = [sub(m.from, m.at), sub(m.to, m.at)];
+    const t = Math.atan2(cross(a, b), dot(a, b));
+    return t < 0 ? t + 2 * Math.PI : t;
+  };
+  for (const k of new Set(angles.map((m) => m.arcs))) {
+    const list = angles.filter((m) => m.arcs === k).map(measure);
+    if (list.some((t) => !near(t, list[0], 1e-6)))
+      out.push("같은 표시의 각이 크기가 다릅니다.");
+  }
+  /* 같은 길이 */
+  const want6 = (want.ticks ?? []).map((t) => ({
+    on: t.on.map(spot) as [Pt, Pt],
+    count: t.count ?? 1,
+  }));
+  const across =
+    ([a, b]: [Pt, Pt]) =>
+    (g: { from: Pt; to: Pt }) => {
+      const d = sub(b, a);
+      const m: Pt = [(g.from[0] + g.to[0]) / 2, (g.from[1] + g.to[1]) / 2];
+      const t = dot(sub(m, a), d) / dot(d, d);
+      const e = 1e-3 * len(d);
+      return (
+        Math.abs(cross(sub(m, a), d)) / len(d) < e &&
+        t > 0.3 &&
+        t < 0.7 &&
+        Math.abs(dot(sub(g.to, g.from), d)) < e * len(sub(g.to, g.from))
+      );
+    };
+  if (
+    ticks.length !== want6.reduce((n, t) => n + t.count, 0) ||
+    !want6.every((t) => ticks.filter(across(t.on)).length === t.count)
+  )
+    out.push("같은 길이 표시가 다릅니다.");
+  for (const k of new Set(want6.map((t) => t.count))) {
+    const list = want6
+      .filter((t) => t.count === k)
+      .map((t) => len(sub(t.on[1], t.on[0])));
+    if (list.some((l) => !near(l, list[0])))
+      out.push("같은 표시의 선분이 길이가 다릅니다.");
+  }
   return out;
 }
 
@@ -317,17 +590,64 @@ export function svgFaults(spec: unknown, svg: string): string[] {
     )
       out.push("원점의 자리가 다릅니다.");
   }
-  /* 곡선 */
-  const paths = (body.match(/<path\b[^>]*>/g) ?? []).map((tag) =>
-    [
-      ...(/\sd="([^"]*)"/.exec(tag)?.[1] ?? "").matchAll(
-        /(-?[\d.]+) (-?[\d.]+)/g,
-      ),
-    ].map((m): Pt => [Number(m[1]), Number(m[2])]),
-  );
+  /* 곡선. 각 표시의 호(` A `가 든 경로)는 곡선이 아니다. */
+  const tags = body.match(/<path\b[^>]*>/g) ?? [];
+  const arcTags = tags.filter((tag) => /\sd="M [^"]* A /.test(tag));
+  const paths = tags
+    .filter((tag) => !arcTags.includes(tag))
+    .map((tag) =>
+      [
+        ...(/\sd="([^"]*)"/.exec(tag)?.[1] ?? "").matchAll(
+          /(-?[\d.]+) (-?[\d.]+)/g,
+        ),
+      ].map((m): Pt => [Number(m[1]), Number(m[2])]),
+    );
   if (paths.length !== (s.curves ?? []).length) out.push("곡선이 빠졌습니다.");
-  (s.curves ?? []).forEach(({ coefficients, domain }, i) => {
+  (s.curves ?? []).forEach((curve, i) => {
     const path = paths[i];
+    if (curve.type === "radical" || curve.type === "inverse") {
+      if (!path || path.length < 2 || !visible(curve, s))
+        return out.push("곡선이 끊겼습니다.");
+      const [start, end] = curve.domain;
+      const first = px([start, graphY(curve, start)]),
+        last = px([end, graphY(curve, end)]);
+      if (!close(first, path[0]) || !close(last, path[path.length - 1]))
+        out.push("곡선의 끝이 다릅니다.");
+      // 표본을 지면에서 다시 읽는다. 수직에 가까운 곳은 가로 오차로도 확인한다.
+      const high = curve.yShift ?? 0,
+        shift = curve.xShift ?? 0;
+      // 표본이 빠져 두 끝만 잇는 현상도 확인한다.
+      const probes: Pt[] = [path[0]];
+      for (let j = 1; j < path.length; j++) {
+        const [u, v] = path[j - 1],
+          [s, t] = path[j];
+        probes.push([(u + s) / 2, (v + t) / 2], path[j]);
+      }
+      let prev = first[0];
+      for (const [u, v] of probes) {
+        const x =
+          s.xRange[0] + ((u - x0) / (x1 - x0)) * (s.xRange[1] - s.xRange[0]);
+        const y =
+          s.yRange[0] + ((v - y0) / (y1 - y0)) * (s.yRange[1] - s.yRange[0]);
+        const root =
+          curve.type === "radical" ? (y - high) / (curve.amplitude ?? 1) : 0;
+        const back =
+          curve.type === "radical"
+            ? shift + (root * root) / (curve.xScale ?? 1)
+            : shift + curve.k / (y - high);
+        const vertical = Math.abs(px([x, graphY(curve, x)])[1] - v);
+        const horizontal = Math.abs(px([back, y])[0] - u);
+        if (
+          u < prev - TOL ||
+          u > last[0] + TOL ||
+          !(vertical <= TOL || (root >= 0 && horizontal <= TOL))
+        )
+          return out.push("곡선이 식과 다릅니다.");
+        prev = u;
+      }
+      return;
+    }
+    const { coefficients, domain } = curve;
     if (!path || path.length < 100) return out.push("곡선이 끊겼습니다.");
     for (const [u, v] of path) {
       const x =
@@ -385,6 +705,65 @@ export function svgFaults(spec: unknown, svg: string): string[] {
     if (!points.every((p, j) => shapes[i]?.[j] && close(px(p), shapes[i][j])))
       out.push("도형의 꼭짓점 자리가 다릅니다.");
   });
+  /* 원 · 직각 · 각 표시 */
+  const ellipses = (body.match(/<ellipse\b[^>]*>/g) ?? []).map((tag) => ({
+    at: [attr(tag, "cx"), attr(tag, "cy")] as Pt,
+    rx: attr(tag, "rx"),
+    ry: attr(tag, "ry"),
+  }));
+  if (ellipses.length !== (s.circles ?? []).length)
+    out.push("원이 빠졌습니다.");
+  for (const c of s.circles ?? []) {
+    // 데이터 단위의 원. 가로와 세로의 축척이 다르면 타원이 된다(대응 그림 — `mapping.ts`).
+    const rx = (c.radius / (s.xRange[1] - s.xRange[0])) * (x1 - x0);
+    const ry = (c.radius / (s.yRange[1] - s.yRange[0])) * Math.abs(y1 - y0);
+    if (
+      !ellipses.some(
+        (e) =>
+          close(e.at, px(c.center)) &&
+          near(e.rx, rx, TOL) &&
+          near(e.ry, ry, TOL),
+      )
+    )
+      out.push("원의 자리나 크기가 다릅니다.");
+  }
+  const corners = (body.match(/<polyline\b[^>]*>/g) ?? []).map((tag) =>
+    [...tag.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m): Pt => [
+      Number(m[1]),
+      Number(m[2]),
+    ]),
+  );
+  if (corners.length !== (s.rightAngles ?? []).length)
+    out.push("직각 표시가 빠졌습니다.");
+  for (const m of s.rightAngles ?? []) {
+    const c = px(m.vertex);
+    const d = (q: Pt) => Math.hypot(q[0] - c[0], q[1] - c[1]);
+    if (
+      !corners.some(
+        (q) =>
+          q.length === 3 && d(q[0]) < 13 && d(q[2]) < 13 && d(q[1]) > d(q[0]),
+      )
+    )
+      out.push("직각 표시의 자리가 다릅니다.");
+  }
+  const arcStarts = arcTags.map((tag) => {
+    const m = /\sd="M (-?[\d.]+) (-?[\d.]+) A ([\d.]+)/.exec(tag);
+    return { at: [Number(m?.[1]), Number(m?.[2])] as Pt, r: Number(m?.[3]) };
+  });
+  if (arcStarts.length !== (s.angleArcs ?? []).length)
+    out.push("각 표시가 빠졌습니다.");
+  for (const a of s.angleArcs ?? []) {
+    const c = px(a.vertex);
+    const r = a.radius ?? 18;
+    if (
+      !arcStarts.some(
+        (q) =>
+          near(q.r, r, 0.01) &&
+          near(Math.hypot(q.at[0] - c[0], q.at[1] - c[1]), r, TOL),
+      )
+    )
+      out.push("각 표시의 자리가 다릅니다.");
+  }
   /* 글자의 모양, 자리와 겹침 */
   out.push(...glyphFaults(svg));
   const labels = svgLabels(svg);
@@ -434,7 +813,14 @@ export function svgFaults(spec: unknown, svg: string): string[] {
         a[1] + ((b[1] - a[1]) * i) / 11,
       ]),
     ),
+    ...ellipses.flatMap((e) =>
+      Array.from({ length: 120 }, (_, i): Pt => [
+        e.at[0] + e.rx * Math.cos((i * Math.PI) / 60),
+        e.at[1] + e.ry * Math.sin((i * Math.PI) / 60),
+      ]),
+    ),
     ...[
+      ...corners.flatMap((q) => q.slice(1).map((b, i) => [q[i], b] as const)),
       ...lines.map((l) => [l.a, l.b] as const),
       ...shapes.flatMap((p) =>
         p.map((a, i) => [a, p[(i + 1) % p.length]] as const),
@@ -465,6 +851,7 @@ export function svgFaults(spec: unknown, svg: string): string[] {
         out.push(`이름표끼리 겹칩니다. ${text} ${o.text}`);
   });
   if (s.axes !== false) out.push(...reading(s, px, paths, boxes));
+  if (isMapping(spec)) out.push(...mappingSvgFaults(svg));
   return [...new Set(out)];
 }
 
@@ -499,8 +886,12 @@ function reading(
     const { box } = label;
     const mid = (box[0] + box[2]) / 2;
     if (plain(l.text).includes("=")) {
-      const own = (s.curves ?? []).findIndex((c) =>
-        near(height(c.coefficients, l.at[0]), l.at[1]),
+      const own = (s.curves ?? []).findIndex(
+        (c) =>
+          (!c.type ||
+            c.type === "polynomial" ||
+            (l.at[0] >= c.domain[0] && l.at[0] <= c.domain[1])) &&
+          near(graphY(c, l.at[0]), l.at[1]),
       );
       const list = paths.map((p) => away(p, box));
       if (own < 0 || list.some((d, i) => i !== own && d < list[own] + 3))

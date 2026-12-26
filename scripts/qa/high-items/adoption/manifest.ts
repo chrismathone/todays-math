@@ -11,7 +11,9 @@ import { highItemAdoptionRequestSchema } from "@/contracts/reasoningAdoption.con
 import { prepareHighAdoption } from "@/lib/examStudy/adoptHigh";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { x1Families } from "@/lib/examStudy/families/high/expansion";
+import { highCourseFamilies } from "@/lib/examStudy/families/high/course";
 import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
+import { HIGH_COURSE_TABLE } from "@/lib/examStudy/families/reasoning/high/courses";
 import { generate } from "@/lib/examStudy/serve";
 import type { PendingAdoptionItem } from "@/lib/examStudy/storePendingAdoption";
 import type { HighEngineEntry } from "@/lib/problem/engineProvenance";
@@ -31,17 +33,56 @@ export const EXPANSION = {
   version: "high-common1-items-x1",
   path: "scripts/qa/reports/high-common1-items-x1/manifest.json.gz",
 } as const;
-export type Edition = typeof EXPANSION.edition;
+/**
+ * 한 판으로 만드는 과목(공통수학2 부터)의 명부. 과목마다 따로 두고 판 이름이 과목의 폴더 이름이다
+ * (`--edition common2`). 공통수학1 의 두 명부(공개한 판 · `x1`)와 그 지문은 이 표와 상관없이 그대로다.
+ */
+export const COURSE_EDITIONS = Object.fromEntries(
+  HIGH_COURSE_TABLE.flatMap((c) =>
+    c.folder
+      ? [
+          [
+            c.folder,
+            {
+              course: c.course,
+              version: `high-${c.folder}-items-v1`,
+              path: `scripts/qa/reports/high-${c.folder}-items/manifest.json.gz`,
+              entries: `src/lib/problem/highItemEntries.${c.folder}.json`,
+            },
+          ] as const,
+        ]
+      : [],
+  ),
+) as Readonly<
+  Record<
+    string,
+    { course: string; version: string; path: string; entries: string }
+  >
+>;
+export type Edition = typeof EXPANSION.edition | (string & {});
+const courseEdition = (edition?: string) =>
+  edition === undefined || edition === EXPANSION.edition
+    ? undefined
+    : COURSE_EDITIONS[edition];
 export function manifestPath(edition?: string): string {
   if (edition === undefined) return MANIFEST_PATH;
   if (edition === EXPANSION.edition) return EXPANSION.path;
+  const c = courseEdition(edition);
+  if (c) return c.path;
   throw new Error(`모르는 판: ${edition}`);
 }
 export const versionOf = (b: { edition?: Edition }) =>
-  b.edition ? EXPANSION.version : ITEMS_VERSION;
-export const poolOf = (b: { edition?: Edition }) =>
-  b.edition ? x1Families() : highItemFamilies();
+  courseEdition(b.edition)?.version ??
+  (b.edition ? EXPANSION.version : ITEMS_VERSION);
+export const poolOf = (b: { edition?: Edition }) => {
+  const c = courseEdition(b.edition);
+  if (c) return highCourseFamilies(c.course);
+  return b.edition ? x1Families() : highItemFamilies();
+};
 export const COURSE = "공통수학1";
+/** 묶음 · 명부의 과목. 공통수학1 의 두 판은 `COURSE`다. */
+export const courseOf = (b: { edition?: Edition }) =>
+  courseEdition(b.edition)?.course ?? COURSE;
 export const FORMATS = {
   객관식: "multiple_choice",
   단답형: "short_answer",
@@ -63,6 +104,9 @@ export type Stored = {
   answer: string;
   solution: string;
   figureSvg: string | null;
+  /** 보기마다 그림인 객관식만. 없는 행에는 두 칸이 없다(행 지문이 전과 같다). */
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
   actualFormat: string | null;
   actualFormatDigest: string | null;
   metadata: ProblemMetadata | null;
@@ -105,8 +149,9 @@ export type Batch = {
   edition?: Edition;
 };
 export type ItemManifest = {
-  version: typeof ITEMS_VERSION | typeof EXPANSION.version;
-  course: typeof COURSE;
+  /** 공통수학1 은 `ITEMS_VERSION` · `EXPANSION.version`, 그 뒤 과목은 `COURSE_EDITIONS`의 판 이름 */
+  version: string;
+  course: string;
   formatVersion: string;
   batches: Batch[];
 };
@@ -132,6 +177,8 @@ export const rowDigest = (r: Stored, version: string = ITEMS_VERSION) =>
           r.actualFormat,
           r.actualFormatDigest,
           r.metadata,
+          // 보기마다 그림인 객관식만 — 없는 행의 지문은 이 칸이 생기기 전과 같다.
+          ...(r.figureUrls ? [r.figureUrls, r.choiceFigureIndex] : []),
         ]),
       ),
     ),
@@ -164,6 +211,7 @@ export async function replay(
   format: Format,
   seed: number,
   pool: readonly HighItemFamily[] = highItemFamilies(),
+  course: string = COURSE,
 ) {
   const families = familyIds.map((id) => {
     const family = pool.find((f) => f.id === id);
@@ -173,7 +221,7 @@ export async function replay(
   const current = await generate(
     new Request("http://localhost/high"),
     {
-      course: COURSE,
+      course: course as typeof COURSE,
       familyIds: [...familyIds],
       seed,
       count: familyIds.length,
@@ -207,6 +255,7 @@ export async function replayBatch(
       b.format,
       recipe.seed,
       pool,
+      courseOf(b),
     );
     if (made.digest !== recipe.digest)
       throw new Error(
@@ -234,9 +283,14 @@ export async function replayBatch(
 /** 명부 안의 앞뒤가 맞는가. DB도 생성 코드도 부르지 않는다. */
 export function manifestFaults(m: ItemManifest): string[] {
   const out: string[] = [];
+  const own = Object.values(COURSE_EDITIONS).find(
+    (c) => c.version === m.version,
+  );
   if (
-    ![ITEMS_VERSION, EXPANSION.version].includes(m.version) ||
-    m.course !== COURSE ||
+    ![ITEMS_VERSION, EXPANSION.version, ...(own ? [own.version] : [])].includes(
+      m.version,
+    ) ||
+    m.course !== (own?.course ?? COURSE) ||
     m.batches.some((b) => versionOf(b) !== m.version)
   )
     out.push("명부의 판이나 과목이 다르다");

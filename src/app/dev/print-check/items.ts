@@ -5156,6 +5156,29 @@ export const ITEMS: PrintCheckItem[] = [
       "문항을 은행에 실은 뒤 세 차시의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 인쇄한다. 싣기 전에는 별책 조판 PDF 로 본다.",
   },
   {
+    id: "high-engine-choice-figures-20261224",
+    changedOn: "2026-12-24",
+    title:
+      "고등 자체 문항 — 보기마다 엔진이 그린 그래프(«다음 중 함수의 그래프인 것은?»)",
+    changed:
+      "보기 다섯이 모두 엔진이 그린 좌표평면 그래프인 객관식이 생겼다. 보기 글은 «[그림]»이고, 그림은 은행의 보기 그림 칸에 " +
+      "SVG(data URL)로 실려 번호 칸 안에 두 열로 선다(스캔 그림 보기와 같은 조판 — bank-choice-figures). 그림 하나는 칸 폭에 맞춘다.",
+    look: "①~⑤ 번호가 각 그래프의 왼쪽 위에 있고 그림과 겹치지 않는지, 다섯 그래프의 곡선 · 선분 · 원 · 축 글자가 칸 폭에서도 또렷한지, 다섯째가 홀로 남는 행과 쪽 끝에서 번호와 그림이 갈라지지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/__tests__/helpers/highChoiceFigureSample.ts",
+      "scripts/qa/high-items/choice-figure-sample.tsx",
+      "src/__tests__/unit/highChoiceFigures.test.ts",
+      "src/__tests__/api/highChoiceFiguresPglite.test.ts",
+      "src/components/math/ProblemContent.tsx",
+    ],
+    scale:
+      "본보기 문항 하나(시험용) — 보기 그림 유형을 저작해 실은 뒤 그 문항들",
+    status: "대기",
+    needs:
+      "보기 그림 유형의 문항을 은행에 실은 뒤 학습지 · 시험지 · 교사용으로 인쇄한다. 싣기 전에는 본보기 지면(choice-figure-sample.tsx paper)으로 본다 — 화면 탐침으로는 통과(2026-12-24, 겹침 0).",
+  },
+  {
     id: "english-reading-result-sheet",
     changedOn: "2026-12-23",
     title: "영어 지문 과제 — 반별 결과 A4",

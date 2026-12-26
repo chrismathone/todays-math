@@ -12,6 +12,7 @@ import {
   inspectSpec,
   type HighItemFamily,
 } from "@/lib/examStudy/families/high/family";
+import { choiceFigureKey } from "@/lib/examStudy/families/high/figureKey";
 import { template } from "@/lib/examStudy/families/high/spec";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { circledValueRaw } from "@/lib/math/circledNumber";
@@ -125,12 +126,21 @@ export function changedFigures(spec: unknown): [string, unknown][] {
   });
   s.curves?.forEach((curve, i) => {
     alter("곡선 지움", (c) => c.curves.splice(i, 1));
-    (curve.coefficients as number[]).forEach((_, k) =>
-      alter(
-        "계수 바꿈",
-        (c) => ((c.curves[i].coefficients as number[])[k] += 1),
-      ),
-    );
+    if (curve.type === "radical" || curve.type === "inverse") {
+      const keys = curve.type === "radical" ? ["amplitude", "xScale"] : ["k"];
+      for (const key of [...keys, "xShift", "yShift"])
+        alter("곡선의 " + key + " 바꿈", (c) => {
+          const value = Number(curve[key]);
+          c.curves[i][key] = value === -1 ? 1 : value + 1;
+        });
+    } else {
+      (curve.coefficients as number[]).forEach((_, k) =>
+        alter(
+          "계수 바꿈",
+          (c) => ((c.curves[i].coefficients as number[])[k] += 1),
+        ),
+      );
+    }
     for (const k of [0, 1])
       alter("범위 바꿈", (c) => {
         const d = c.curves[i].domain as number[];
@@ -218,7 +228,11 @@ export function mutations(
       const wrong = { ...item, answer: item.answer + "$0$" };
       if (f.verify(wrong).valid) out.push("바꾼 답을 통과시킴");
     }
-    if (choices.length && new Set(choices.map(answerKey)).size !== 5)
+    // 보기마다 그림인 문항은 보기 글이 모두 «[그림]»이라 그림의 내용으로 견준다.
+    const values = item.choiceFigureSpecs?.length
+      ? item.choiceFigureSpecs.map(choiceFigureKey)
+      : choices.map(answerKey);
+    if (choices.length && new Set(values).size !== 5)
       out.push("값이 같은 보기");
   }
   return out;

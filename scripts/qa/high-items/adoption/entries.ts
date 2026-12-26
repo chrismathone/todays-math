@@ -7,12 +7,13 @@
  *    공개하기로 정한 뒤에 쓴다. --clear 는 빈 목록으로 돌린다.
  * 고쳐 바꾼 문항의 옛 행(`published.ts`)도 --write 한 목록에 함께 든다(`withRetired`).
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { X1_PINS } from "@/lib/examStudy/families/high/expansion";
 import { sha256 } from "../../../db/problem-actual-format";
 import {
   COURSE,
+  COURSE_EDITIONS,
   entriesOf,
   manifestFaults,
   manifestPath,
@@ -97,7 +98,7 @@ function entriesFrom(json: string, keys?: readonly string[]) {
   if (unknown.length) throw new Error(`명부에 없는 묶음: ${unknown.join(", ")}`);
   const groups = groupsOf(keys ? m.batches.filter((b) => keys.includes(b.key)) : m.batches);
   return {
-    course: COURSE,
+    course: m.course as typeof COURSE,
     source: {
       version: m.version,
       sha256: sha256(json),
@@ -107,7 +108,32 @@ function entriesFrom(json: string, keys?: readonly string[]) {
   };
 }
 
-if (process.argv[1]?.endsWith("adoption/entries.ts")) {
+/**
+ * 한 판으로 만드는 과목(`--edition common2`)의 목록. 과목마다 파일이 따로다(`COURSE_EDITIONS[판].entries`) —
+ * 공통수학1 의 `highItemEntries.json`은 건드리지 않는다. 공개한 뒤 고쳐 바꾼 옛 행은 아직 없다.
+ */
+function courseEntries(edition: string) {
+  const c = COURSE_EDITIONS[edition];
+  if (!c) throw new Error(`모르는 판: ${edition}`);
+  const empty = { course: c.course, source: null, groups: [] };
+  const made = existsSync(c.path)
+    ? entriesFrom(gunzipSync(readFileSync(c.path)).toString("utf8"))
+    : empty;
+  if (process.argv.includes("--write")) writeFileSync(c.entries, render(made));
+  if (process.argv.includes("--clear")) writeFileSync(c.entries, render(empty));
+  const saved = readFileSync(c.entries, "utf8");
+  console.log(
+    JSON.stringify({
+      ...made.source,
+      groups: made.groups.length,
+      saved: saved === render(made) ? "열림" : saved === render(empty) ? "비어 있음" : "다름",
+    }),
+  );
+}
+const courseAt = process.argv.indexOf("--edition");
+if (process.argv[1]?.endsWith("adoption/entries.ts") && courseAt >= 0)
+  courseEntries(process.argv[courseAt + 1]!);
+else if (process.argv[1]?.endsWith("adoption/entries.ts")) {
   // `--with x1`: 확장 판의 명부 가운데 운영에 올린(얼린) 묶음까지 함께 목록에 올린다.
   const at = process.argv.indexOf("--with");
   const json = readItemManifest();
