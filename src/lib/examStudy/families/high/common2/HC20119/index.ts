@@ -11,6 +11,7 @@ import { parabolaFlip } from "./parabolaFlip";
 import { pointFlip } from "./pointFlip";
 import { pointOn } from "./pointOn";
 import { seqMove } from "./seqMove";
+import { twinCircles } from "./twinCircles";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20119",
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     parabolaFlip,
     seqMove,
     lineAndFigure,
+    twinCircles,
   ],
 };
