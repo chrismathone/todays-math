@@ -6,12 +6,38 @@ import { conclusionRule } from "../HC20304/conclusionRule";
 import { ratio, tex, wrong, read } from "./kit";
 type A = [i: number, a: number, c: number, b: number];
 const branches = ["대칭축에 놓인 꼭짓점", "가로축에 놓인 꼭짓점"];
+function extra(a: number): [number, number][] {
+  switch (a) {
+    case -2:
+      return [
+        [-4, 2],
+        [2, -2],
+      ];
+    case 2:
+      return [
+        [-5, 2],
+        [4, -2],
+      ];
+    case 5:
+      return [
+        [-3, -4],
+        [2, 3],
+      ];
+    case 1:
+      return [
+        [-4, 2],
+        [3, -5],
+      ];
+    default:
+      throw Error("점의 입력");
+  }
+}
 const prompts = [
   "직선 $y=x$ 위에서 $y$좌표가 $f(0)$인 점을 $\\mathrm{R}$이라 하자.",
   "$y=f^{-1}(x)$의 그래프가 $x$축과 만나는 점을 $x$축의 방향으로 $2$만큼 평행이동한 점을 $\\mathrm{R}$이라 하자.",
 ].map(
   (t) =>
-    "두 집합 $X$, $Y$에 대하여 일대일대응 $f:X\\to Y$의 그래프가 다음 그림과 같다. 이 그래프 위에서 $x$좌표가 $@$인 점 $\\mathrm{P}$를 직선 $y=x$에 대하여 대칭이동한 점을 $\\mathrm{Q}$라 하자. " +
+    "두 집합 $X$, $Y$에 대하여 일대일대응 $f:X\\to Y$의 그래프는 다음 그림의 네 점 전체이다. 이 그래프 위에서 $x$좌표가 $@$인 점 $\\mathrm{P}$를 직선 $y=x$에 대하여 대칭이동한 점을 $\\mathrm{Q}$라 하자. " +
     t +
     " 삼각형 $\\mathrm{PQR}$의 넓이를 구하는 과정을 서술하시오.",
 );
@@ -54,7 +80,7 @@ export const triangleRead = spec<A>({
   concepts: [1],
   pre: [],
   bundle: "대응점",
-  figure: { only: "두 점의 좌표" },
+  figure: { only: "네 점의 좌표" },
   prompt: prompts,
   args: [],
   more: {
@@ -85,7 +111,15 @@ export const triangleRead = spec<A>({
       const area = (y: number, x = b) =>
         Math.abs((a - y) * (a - x) - (c - y) * (c - x)) / 2;
       const { answer, errors } = solve(...g);
-      return area(t, i ? b + 2 : b) !== answer ||
+      const readWrong = extra(a).some(
+        ([x, y]) =>
+          (Math.abs(a - c) * Math.abs(a + c - (i ? y + 2 : 2 * y))) / 2 ===
+            answer ||
+          (Math.abs(x - y) * Math.abs(x + y - (i ? b + 2 : 2 * b))) / 2 ===
+            answer,
+      );
+      return readWrong ||
+        area(t, i ? b + 2 : b) !== answer ||
         area(0) === answer ||
         area(i ? b : 0) === answer ||
         errors[0] !== 0 ||
@@ -102,6 +136,7 @@ export const triangleRead = spec<A>({
     const [i, a, c, b] = g,
       { t, d, h, answer } = solve(...g);
     const R = "\\mathrm{R}(" + (i ? b + 2 : b) + ", " + t + ")";
+    const rest = extra(a);
     return {
       form: i,
       branch: branches[i]!,
@@ -109,13 +144,17 @@ export const triangleRead = spec<A>({
       answer: tex(answer),
       figure: plot({
         equal: true,
-        dots: [{ at: [a, c], guide: "xy" }, { at: [0, b] }],
-        x: [a],
-        y: [b, c].sort((u, v) => u - v),
+        dots: [
+          { at: [a, c], guide: "xy" },
+          { at: [0, b] },
+          ...rest.map((at) => ({ at, guide: "xy" as const })),
+        ],
+        x: [a, ...rest.map((p) => p[0])].sort((u, v) => u - v),
+        y: [b, c, ...rest.map((p) => p[1])].sort((u, v) => u - v),
       }),
       answerError: "넓이를 다른 값으로 썼다. " + conclusionRule,
       steps: [
-        "그림에서 두 점의 좌표를 읽는다.",
+        "그림에서 구하는 데 필요한 두 점을 찾는다.",
         [
           "그림에서 $f(" +
             a +
@@ -189,13 +228,16 @@ export const triangleRead = spec<A>({
       c = find(a),
       b = find(0);
     need(
-      dots.length === 2 &&
+      dots.length === 4 &&
+        new Set(dots.map((p) => p.at[0])).size === 4 &&
+        new Set(dots.map((p) => p.at[1])).size === 4 &&
         a !== 0 &&
         c !== undefined &&
         b !== undefined &&
         b !== c,
-      "두 점",
+      "네 점의 일대일대응",
     );
+    const rest = dots.filter((p) => p.at[0] !== a && p.at[0] !== 0);
     const t = i ? 0 : b!,
       r = i ? b! + 2 : b!;
     const area = Math.abs((a - r) * (a - t) - (c! - t) * (c! - r)) / 2;
@@ -207,10 +249,14 @@ export const triangleRead = spec<A>({
         [eq("x+y", a + c!)],
       ),
       {
-        dots: [{ at: [a, c!] }, { at: [0, b!] }],
+        dots: [
+          { at: [a, c!] },
+          { at: [0, b!] },
+          ...rest.map((p) => ({ at: [p.at[0]!, p.at[1]!] as const })),
+        ],
         equal: true,
-        x: [a],
-        y: [b!, c!].sort((u, v) => u - v),
+        x: [a, ...rest.map((p) => p.at[0]!)].sort((u, v) => u - v),
+        y: [b!, c!, ...rest.map((p) => p.at[1]!)].sort((u, v) => u - v),
       },
     );
   },
