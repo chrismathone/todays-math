@@ -345,6 +345,55 @@ describe("학생 화면 — 문제풀이 단계", () => {
     expect(await screen.findByText("받아쓰기 없음")).toBeInTheDocument();
   });
 
+  it("다른 창이 다음 다시 듣기 칸까지 진행했다면 이전 칸의 [다시 보내기]가 새 칸을 넘기지 않는다", async () => {
+    let other!: PracticeSource;
+    let net!: ReturnType<typeof flaky>;
+    const t = await open(
+      steps(
+        ["a", "b"].map((id) => ({
+          id,
+          kind: "relisten",
+          who: "wrong",
+          text: "en",
+          advance: "auto",
+        })),
+      ),
+      (base) => {
+        other = base;
+        net = flaky(base);
+        net.fail("heard", 4, "network");
+        return net.source;
+      },
+    );
+    await t.pick(1);
+    await t.finish();
+    for (const ms of [1000, 2000, 4000])
+      await act(async () => t.clock.tick(ms));
+    const retry = await screen.findByRole("button", { name: "다시 보내기" });
+    const runId = net.sent.find((event) => event.type === "heard")!.id;
+    let view = await other.getRun(runId);
+    const first = view.steps!.turn;
+    for (const sentence of [0, 1, 2]) {
+      t.clock.advance(2000);
+      view = await other.runEvent(runId, view.revision, {
+        type: "heard",
+        sentence,
+      });
+    }
+    view = await other.runEvent(runId, view.revision, { type: "next" });
+    expect(view.steps!.turn).toBe(first + 1);
+    t.clock.advance(2000);
+    await other.runEvent(runId, view.revision, { type: "heard", sentence: 0 });
+    const plays = t.audio.plays.length;
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    await act(async () => t.clock.tick(32_000));
+    expect(net.count("heard")).toBe(5);
+    expect(t.audio.plays).toHaveLength(plays);
+    expect(await net.heard()).toEqual([0]);
+  });
+
   it("받아쓰기 칸 둘이 이어져도 — 둘째 칸은 처음부터(«다시» 화면이 아니다) · 끝은 다시 듣기 없음", async () => {
     const block = (id: string, form: "basic" | "advanced"): PracticeBlock => ({
       id,
