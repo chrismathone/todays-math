@@ -110,7 +110,7 @@ export const missingCase = spec<Row>({
       slots,
       answer: statement(u, v),
       answerError:
-        "예만 들거나 고칠 명제를 근거로 쓴 순환 논증은 $0$점이다. 결론만 적어도 $0$점이다. 같은 계산 오류는 다시 감점하지 않는다.",
+        "반례만 타당하면 $2$점이고 일반 증명은 $0$점이다. 정답만 쓰면 $0$점이다. 순환 논증이나 고친 결론만으로는 증명 점수를 주지 않는다. 같은 계산 오류는 다시 감점하지 않는다.",
       steps: [
         [
           flaw,
@@ -123,7 +123,7 @@ export const missingCase = spec<Row>({
         [
           compare,
           "가정만 대입해 확인했다.",
-          "좌변과 우변을 따로 구해도 된다.",
+          "앞서 구한 해를 이용해 원래 결론이 거짓임을 밝혀도 $2$점이다.",
           "가정과 결론이 모두 거짓인 수를 반례로 들었다.",
           undefined,
           { points: 2, evidence: "가정이 참이고 결론이 거짓인 반례" },
@@ -132,10 +132,10 @@ export const missingCase = spec<Row>({
         [
           fix,
           "",
-          "모든 해를 빠짐없이 구한 다른 풀이도 만점이다.",
+          "대우·귀류법·경우 나누기로 다른 해가 없음을 보여도 $1$점이다.",
           "반례 한 개만으로 다른 해가 없다고 결론지었다.",
           undefined,
-          { points: 1, evidence: "모든 해를 얻는 동치 변형" },
+          { points: 1, evidence: "모든 해를 구하고 다른 해가 없음을 증명" },
         ],
         `고친 결론은 ‘${statement(u, v)}’이다.`,
       ],
