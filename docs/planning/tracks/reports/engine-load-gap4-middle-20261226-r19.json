@@ -1,0 +1,359 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r19",
+      "at": "2026-12-26T03:36:10.687Z",
+      "count": 58
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v0|단답형",
+      "problemId": "17975160-83fd-4148-abcc-66da2a67addc",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v0|객관식",
+      "problemId": "85c5c5d7-d781-4458-9d21-e0989cfc5f5a",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v1|단답형",
+      "problemId": "c551f0de-c837-42a8-bcf8-3dd7c1530ab5",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v1|객관식",
+      "problemId": "f07abc37-6712-4805-8c95-2f709c20bda8",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v2|단답형",
+      "problemId": "3d181e5c-9bce-4028-be0c-7836149d8663",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v2|객관식",
+      "problemId": "e4b329bc-5d11-4fd1-b7e5-30fcf3de39bc",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v3|단답형",
+      "problemId": "9374dd13-f233-4059-b547-e933e79d1d4c",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v3|객관식",
+      "problemId": "8303cd94-4651-462c-8e08-a538e0481ef2",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v5|단답형",
+      "problemId": "772631d3-1032-4df8-8b3a-2af4a7aae732",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v5|객관식",
+      "problemId": "d5f23459-3156-472c-bd5c-3db8887c8961",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v7|단답형",
+      "problemId": "06d92af0-3df0-4028-b620-2640c60df2c6",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v7|객관식",
+      "problemId": "b327f291-3b3d-42e7-857a-39b6bce75858",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v10|단답형",
+      "problemId": "3dcbeb9b-8cd6-4558-909f-02fdb44420d5",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v10|객관식",
+      "problemId": "5628043f-a7a1-4e33-9082-1bf8d9693d8f",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v12|단답형",
+      "problemId": "ac390de8-1e07-48ff-a89d-b026e77783a0",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v12|객관식",
+      "problemId": "13c6d283-8bb6-4cb7-8343-e88e1cea6173",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v33|단답형",
+      "problemId": "8fa5452a-f2a6-406d-b493-e01b2ca32b5b",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-148|s20261226|v33|객관식",
+      "problemId": "5def11dc-dc84-4f1e-afae-e991d0b0f69b",
+      "origin": "중등 gap-20261222|원과 현|M3-148 두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v0|단답형",
+      "problemId": "7c179452-b941-4fc2-9203-ab320cb7df54",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v0|객관식",
+      "problemId": "e68fa144-9991-4d96-9bb8-442aa30e13ea",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v1|단답형",
+      "problemId": "94f0f7b7-d60f-43fa-a758-9684817e908a",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v1|객관식",
+      "problemId": "da970935-09a9-4fe4-9384-e2aee5edcf09",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v4|단답형",
+      "problemId": "c9a606b8-9260-4309-9194-d3cca123808d",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v4|객관식",
+      "problemId": "6df64ee0-6345-4dbd-8182-16d6900c9560",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v5|단답형",
+      "problemId": "f93ccd8c-6469-4322-9ba7-6401dac361b0",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v5|객관식",
+      "problemId": "679bd9b5-aebe-4b7e-913e-fe75c737ce1c",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v6|단답형",
+      "problemId": "b2742f58-1a6f-483c-b7ed-7c67104a3678",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v6|객관식",
+      "problemId": "1222aa3c-0597-44f2-baa6-07abfce4def8",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v8|단답형",
+      "problemId": "828dbc75-39e3-4017-8f0f-1a09f7fc6e47",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v8|객관식",
+      "problemId": "0fc595a8-5052-4464-9693-00fa0fe7b6fd",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v14|단답형",
+      "problemId": "756917cd-8628-484e-9f65-17170a8f077d",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v14|객관식",
+      "problemId": "ed053501-26ef-4f85-a203-3d97c9ccb6a5",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v21|단답형",
+      "problemId": "f438c93c-1d0a-4b60-8ebf-704277d5fc0e",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-149|s20261226|v21|객관식",
+      "problemId": "18f75e5c-aeb4-4ff3-9782-f3ed67c3ff2c",
+      "origin": "중등 gap-20261222|원과 현|M3-149 중심에서 변까지의 거리로 구하는 삼각형의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v0|단답형",
+      "problemId": "60431990-cab3-45c6-ad3b-2bd68b18fb80",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v0|객관식",
+      "problemId": "aeba7dd8-6720-413f-a163-7ac94c316a8f",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v1|단답형",
+      "problemId": "b1747af8-03d4-408f-b80b-c071489b9e52",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v1|객관식",
+      "problemId": "547ea379-a13b-4656-af2f-61ed3995335f",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v2|단답형",
+      "problemId": "f03c774a-28cf-4017-9679-e5ee004ce09c",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v2|객관식",
+      "problemId": "d7f0f020-2295-4f26-b8da-4bcd841e10ee",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v3|단답형",
+      "problemId": "ffc1e779-fe45-4bfb-8382-f4367a6bb8df",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v3|객관식",
+      "problemId": "ff6215b4-d426-4fd0-8833-5f0e3525f457",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v4|단답형",
+      "problemId": "ce4cb3dc-d2dd-4a38-a062-3dc7f6e9ddee",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v4|객관식",
+      "problemId": "48a8a3b7-42d9-498d-87a0-47f258808566",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v5|단답형",
+      "problemId": "b9edb96f-cf3c-467b-b56c-ac1f831774b9",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v5|객관식",
+      "problemId": "ce0feb4f-03fd-40bf-92e5-b5b68caf3856",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v12|단답형",
+      "problemId": "177001f2-ded7-4be7-8952-234662beb991",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v12|객관식",
+      "problemId": "1305732d-1cf2-400c-b5d4-a1e487dcb756",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v13|단답형",
+      "problemId": "42f29d1f-ceb5-4f20-8854-baa73efa993e",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v13|객관식",
+      "problemId": "431ce0ea-0872-4572-940d-278c2bca9a21",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v17|단답형",
+      "problemId": "d7384ca5-6236-4f2e-8f73-a479d846d7c3",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v17|객관식",
+      "problemId": "b110f17c-3fcb-4e51-9b1e-6a058ebab4d8",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v26|단답형",
+      "problemId": "d879f9f4-3f70-4c6a-8e8c-a141e6673ca2",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v26|객관식",
+      "problemId": "a7e8e4f7-2b90-4e3a-bb8a-272e05028dfe",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v34|단답형",
+      "problemId": "f50e5e75-a9c6-4b86-a20f-ff2d38cbaf4b",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v34|객관식",
+      "problemId": "42483a94-20d6-454b-994b-9508b9b952c3",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v44|단답형",
+      "problemId": "5d330939-d870-44c8-b931-794496a06c9b",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 현|M3-150|s20261226|v44|객관식",
+      "problemId": "b3e34ffc-6ef1-43eb-8914-e506349f5697",
+      "origin": "중등 gap-20261222|원과 현|M3-150 중심에 오게 접은 호와 동심원 사이의 넓이",
+      "unitKey": "중3 / 원과 현"
+    }
+  ]
+}
