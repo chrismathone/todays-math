@@ -34,7 +34,7 @@ function extra(a: number): [number, number][] {
 }
 const prompts = [
   "직선 $y=x$ 위에서 $y$좌표가 $f(0)$인 점을 $\\mathrm{R}$이라 하자.",
-  "$y=f^{-1}(x)$의 그래프가 $x$축과 만나는 점을 $x$축의 방향으로 $2$만큼 평행이동한 점을 $\\mathrm{R}$이라 하자.",
+  "$y=f^{-1}(x)$의 그래프가 $x$축과 만나는 점의 $x$좌표를 $k$라 하고, 점 $(2k+2,0)$을 $\\mathrm{R}$이라 하자.",
 ].map(
   (t) =>
     "두 집합 $X$, $Y$에 대하여 일대일대응 $f:X\\to Y$의 그래프는 다음 그림의 네 점 전체이다. 이 그래프 위에서 $x$좌표가 $@$인 점 $\\mathrm{P}$를 직선 $y=x$에 대하여 대칭이동한 점을 $\\mathrm{Q}$라 하자. " +
@@ -43,7 +43,7 @@ const prompts = [
 );
 function solve(i: number, a: number, c: number, b: number) {
   const t = i ? 0 : b,
-    r = i ? b + 2 : b;
+    r = i ? 2 * b + 2 : b;
   const d = Math.abs(a - c),
     h = Math.abs(a + c - r - t),
     answer = (d * h) / 2;
@@ -55,7 +55,7 @@ function solve(i: number, a: number, c: number, b: number) {
     errors: [
       0,
       ...(i
-        ? [(d * Math.abs(a + c - b)) / 2, (d * Math.abs(a + c - b + 2)) / 2]
+        ? [(d * Math.abs(a + c - b)) / 2, (d * Math.abs(a + c - b - 2)) / 2]
         : []),
       answer / 2,
       2 * answer,
@@ -92,7 +92,7 @@ export const triangleRead = spec<A>({
       [0, -2, 4, 5],
       [1, 2, -4, 6],
       [0, 5, 1, -2],
-      [1, 1, 5, -3],
+      [1, 1, 7, -3],
     ],
     test: (...g) => {
       const [, a, c, b] = g,
@@ -113,13 +113,13 @@ export const triangleRead = spec<A>({
       const { answer, errors } = solve(...g);
       const readWrong = extra(a).some(
         ([x, y]) =>
-          (Math.abs(a - c) * Math.abs(a + c - (i ? y + 2 : 2 * y))) / 2 ===
+          (Math.abs(a - c) * Math.abs(a + c - (i ? 2 * y + 2 : 2 * y))) / 2 ===
             answer ||
-          (Math.abs(x - y) * Math.abs(x + y - (i ? b + 2 : 2 * b))) / 2 ===
+          (Math.abs(x - y) * Math.abs(x + y - (i ? 2 * b + 2 : 2 * b))) / 2 ===
             answer,
       );
       return readWrong ||
-        area(t, i ? b + 2 : b) !== answer ||
+        area(t, i ? 2 * b + 2 : b) !== answer ||
         area(0) === answer ||
         area(i ? b : 0) === answer ||
         errors[0] !== 0 ||
@@ -135,7 +135,7 @@ export const triangleRead = spec<A>({
   make(...g) {
     const [i, a, c, b] = g,
       { t, d, h, answer } = solve(...g);
-    const R = "\\mathrm{R}(" + (i ? b + 2 : b) + ", " + t + ")";
+    const R = "\\mathrm{R}(" + (i ? 2 * b + 2 : b) + ", " + t + ")";
     const rest = extra(a);
     return {
       form: i,
@@ -182,9 +182,11 @@ export const triangleRead = spec<A>({
             (i
               ? "$f^{-1}(" +
                 b +
-                ")=0$이다. $(" +
+                ")=0$에서 $k=" +
                 b +
-                ",0)$의 $x$좌표에 $2$를 더한다. "
+                "$이고 $2k+2=" +
+                (2 * b + 2) +
+                "$이다. "
               : "$\\mathrm{R}$의 두 좌표는 모두 $" + b + "$이다. ") +
             "따라서 $" +
             R +
@@ -239,7 +241,7 @@ export const triangleRead = spec<A>({
     );
     const rest = dots.filter((p) => p.at[0] !== a && p.at[0] !== 0);
     const t = i ? 0 : b!,
-      r = i ? b! + 2 : b!;
+      r = i ? 2 * b! + 2 : b!;
     const area = Math.abs((a - r) * (a - t) - (c! - t) * (c! - r)) / 2;
     return withGraph(
       res(
