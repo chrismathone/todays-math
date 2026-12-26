@@ -254,6 +254,30 @@ export function wideSame(
 }
 
 /**
+ * 늘린 판의 글을 고친다 — 해설 줄 · 채점 줄의 네 칸 · 오답 설명에 같은 바꾸기를 건다(`patch` 에서 쓴다).
+ * 바꾸기가 맞지 않는 글은 그대로 남는다.
+ */
+export function retext(item: HighCase, f: (t: string) => string): HighCase {
+  return {
+    ...item,
+    steps: item.steps.map((l) =>
+      typeof l === "string"
+        ? f(l)
+        : ([
+            f(l[0]),
+            f(l[1]),
+            f(l[2]),
+            f(l[3]),
+            ...l.slice(4),
+          ] as unknown as typeof l),
+    ),
+    ...(item.wrong
+      ? { wrong: item.wrong.map(([v, why]) => [v, f(why)] as const) }
+      : {}),
+  };
+}
+
+/**
  * 칸(난이도 · 형식)마다 고르게 늘릴 수 — 칸의 첫 유형은 `hi`, 나머지는 `lo`.
  * 공개한 판은 칸마다 두 유형 × 다섯이라, 4 · 3 이면 칸마다 일곱씩(서른 유형이면 105) 늘어 차시가 250 남짓이 된다.
  */

@@ -23,8 +23,11 @@ type Item = {
 };
 const items = WIDE as Item[];
 
-/** 해 보지 못한 다른 풀이의 수(2026-12-26) — 줄이면 고친다, 늘면 안 된다 */
-const UNREAD = 91;
+/**
+ * 해 보지 못한 다른 풀이의 수(2026-12-26) — 줄이면 고친다, 늘면 안 된다. 독립 검토로 문항을 뺀 판(서술형 85 → 58)에서
+ * 91 → 71 이다(다른 풀이 176 가운데 105 를 해 보고 173 번 견줌).
+ */
+const UNREAD = 71;
 
 const ctx = (it: Item) =>
   [it.content, it.solution, ...it.criteria.map((c) => c.expected)].join("\n");
@@ -54,11 +57,11 @@ describe("늘린 판 x1 서술형의 다른 풀이를 그 풀이대로 해 본�
   it("해 본 다른 풀이는 모두 맞고, 해 보지 못한 것은 늘지 않는다", () => {
     const { bad, unread, did } = run(items);
     expect(bad).toEqual([]);
-    expect(did).toBeGreaterThan(200);
+    expect(did).toBeGreaterThan(160);
     expect(unread.length).toBeLessThanOrEqual(UNREAD);
   });
   it("다른 풀이의 수 하나를 바꾸면 대부분 «틀림»으로 잡힌다(읽는 법이 도장이 아니다)", () => {
-    // 전수로는 109/155(2026-12-26). 시간 때문에 세 문항에 하나만 본다.
+    // 전수로는 74/102(2026-12-26 독립 검토 뒤의 판 · 그 앞은 109/155). 시간 때문에 세 문항에 하나만 본다(24/32).
     let tried = 0;
     let caught = 0;
     for (const it of items.filter((_, i) => i % 3 === 0))

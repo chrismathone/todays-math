@@ -290,7 +290,15 @@ export function tryAlt(
         ...base.map(not),
         ...(B.length > 1 ? [meet(B)] : []),
       ];
-      const fits = (a: Range) => cands.some((b) => !sameSet(a, b));
+      const direct = (a: Range) => cands.some((b) => !sameSet(a, b));
+      // 아는 범위를 다른 풀이가 함께 적은 범위(짝이 있는 것)로 잘라 낸 것도 짝이 있다 — «첫째 부등식의 해 가운데
+      // $x<0$인 쪽 $-7<x<0$» (HC10230 given-solution 기준 2 의 다른 풀이).
+      const fits = (a: Range) =>
+        direct(a) ||
+        A.some(
+          (c) =>
+            c !== a && direct(c) && base.some((b) => !sameSet(a, meet([b, c]))),
+        );
       const lone = A.filter((a) => !fits(a));
       did += 1;
       if (lone.length && !(A.length > 1 && fits(meet(A))))

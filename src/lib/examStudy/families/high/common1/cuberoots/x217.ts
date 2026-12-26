@@ -29,8 +29,9 @@ const CAP: Record<string, number> = {
   // 정답 자리가 값의 차례로 정해지는 객관식 — 셋을 늘리면 자리가 두 곳에만 놓인다(④③④ · ①⑤① · ②①②).
   // 둘로 줄이면 갈래를 고르게 하느라 하나만 고른다(«확장 조건이 모자랍니다 1/2»). 하나에서 멈춘다.
   "constant-term-of-cubic-whose-roots-are-sums-of-two-reciprocals": 1,
-  "cubic-coefficient-and-quadratic-constant-when-both-roots-are-shared": 1,
-  "product-of-roots-after-substituting-a-linear-expression": 1,
+  // 독립 검토(HC10217x · 2026-12-26)에서 하나뿐인 문항을 뺐다.
+  "cubic-coefficient-and-quadratic-constant-when-both-roots-are-shared": 0,
+  "product-of-roots-after-substituting-a-linear-expression": 0,
   // 운영 길(얼린 앞 차시의 열쇠 뒤)에서 다시 잰 것
   "cubic-from-an-integer-root-and-two-conjugate-irrational-roots": 3,
   "two-coefficients-of-rational-cubic-with-a-given-irrational-root": 3,

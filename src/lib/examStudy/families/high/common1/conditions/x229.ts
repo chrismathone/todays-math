@@ -4,8 +4,8 @@
  * 공개한 서른 유형(`c29a` ~ `c29e`)은 고치지 않는다. 공개한 유형마다 공개한 다섯 조건의 수를 조금 옮긴 조건을 골라
  * `<키>~2` 로 늘린다(`../xwide.ts` — HC10228 확장 판과 같은 고르는 법). 늘릴 수와 까닭은 `COUNT` 에 적는다.
  */
-import type { HighExpansion } from "../../spec";
-import { capped, cellCounts, wideTable } from "../xwide";
+import type { HighCase, HighExpansion } from "../../spec";
+import { capped, cellCounts, retext, wideTable } from "../xwide";
 import { conditionLessons } from ".";
 
 const LESSON = conditionLessons.find((l) => l.lesson === "HC10229")!;
@@ -17,7 +17,10 @@ const LESSON = conditionLessons.find((l) => l.lesson === "HC10229")!;
  * (범위의 끝 · 축의 자리가 한 칸만 움직여도 갈래가 바뀌거나 평행이동으로 같은 문항이 된다).
  */
 const CAP: Record<string, number> = {
-  "half-line-constant-minimum": 1,
+  // 독립 검토(HC10229x · 2026-12-26)에서 남은 문항이 없는 유형 — 공개 문항과 셈까지 같음 · 정답지 한 쪽을 넘음
+  "half-line-constant-minimum": 0,
+  "letter-leading-has-solution-closed-range-written": 0,
+  "line-through-origin-between-parabolas-written": 0,
   "has-solution-closed-range-integer-minimum": 0,
   "downward-closed-range-written": 0,
   "open-range-endpoint-extreme": 0,
@@ -45,5 +48,30 @@ export const x229: HighExpansion = {
   lesson: "HC10229",
   same: {},
   extra: [],
-  more: wideTable(LESSON, { salt: 2290, count: COUNT }),
+  more: wideTable(LESSON, {
+    salt: 2290,
+    count: COUNT,
+    // 독립 검토(HC10229x · 2026-12-26 «생성기의 글»). 늘린 판에서만 고친다 — 공개한 판의 글은 그대로.
+    patch: {
+      // 15 · 39 · 41: 분수를 감싼 괄호가 분수보다 작게 찍힌다.
+      "two-variables-max-below-min-extreme": ((item: HighCase) =>
+        retext(item, (t) =>
+          t.replace(
+            /([a-z])\((-?\\dfrac\{\d+\}\{\d+\})\)/g,
+            "$1\\left($2\\right)",
+          ),
+        )) as never,
+      // 59: 양 끝의 값이 같으면 «$3\le t\le 3$» 대신 한 값으로 적는다.
+      "substitution-quadratic-in-quadratic-written": ((item: HighCase) =>
+        retext(item, (t) =>
+          t.replace(
+            /\$t\$의 범위를 양 끝에서의 값만으로 잡아 \$([^$]+?)\\le t\\le ([^$]+?)\$로 보았다\./g,
+            (all, lo: string, hi: string) =>
+              lo === hi
+                ? `양 끝에서의 값만 보아 $t$의 값을 $${lo}$ 하나로 보았다.`
+                : all,
+          ),
+        )) as never,
+    },
+  }),
 };
