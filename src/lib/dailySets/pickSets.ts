@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import type { Difficulty } from "@/contracts/common.contract";
 import { questionIdOf } from "@/lib/problem/questionIdentity";
 
-export const DAILY_SET_BUILDER = "daily-sets-v1";
+export const DAILY_SET_BUILDER = "daily-sets-v2";
 export const ROUNDS = 4;
 export const POSITIONS = 5;
 
@@ -36,6 +36,8 @@ export interface SetCandidate {
   familyKey: string;
   difficulty: Difficulty;
   questionGroupKey?: string | null;
+  /** 답의 형식(객관식 · 단답형 …) — 네 회차가 같은 형식이면 그쪽을 고른다 */
+  questionType?: string | null;
 }
 
 export type UnitSetsResult =
@@ -82,12 +84,21 @@ export function pickUnitSets(
         const [familyKey, level] = key.split("\u0000");
         if (level !== difficulty || usedFamilies.has(familyKey)) continue;
         if (questions.size < ROUNDS) continue;
-        const ids = [...questions.values()]
-          .map((q) => q.id)
-          .sort((a, b) =>
-            hash(`${unitId}:${a}`).localeCompare(hash(`${unitId}:${b}`)),
-          )
-          .slice(0, ROUNDS);
+        // 네 회차는 같은 답 형식으로(1회는 단답, 2회는 객관식 — 처럼 갈리지 않게). 넷이 되는 형식이 없으면 섞는다.
+        const ranked = [...questions.values()].sort((a, b) =>
+          hash(`${unitId}:${a.id}`).localeCompare(hash(`${unitId}:${b.id}`)),
+        );
+        const byFormat = new Map<string, SetCandidate[]>();
+        for (const q of ranked) {
+          const f = q.questionType ?? "";
+          byFormat.set(f, [...(byFormat.get(f) ?? []), q]);
+        }
+        const sameFormat = [...byFormat.values()]
+          .filter((list) => list.length >= ROUNDS)
+          .sort(
+            (a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id),
+          )[0];
+        const ids = (sameFormat ?? ranked).slice(0, ROUNDS).map((q) => q.id);
         options.push({ familyKey, ids, order: hash(`${unitId}:${familyKey}`) });
       }
       if (options.length) {

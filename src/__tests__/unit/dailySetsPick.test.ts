@@ -73,3 +73,28 @@ describe("진도별 고정 일일테스트 — 회차 넷 고르기(원장님 20
     });
   });
 });
+
+describe("네 회차의 답 형식", () => {
+  it("넷이 되는 형식이 있으면 그 형식으로만 — 섞이지 않는다", () => {
+    const mixed: SetCandidate[] = [
+      ...[0, 1, 2, 3].map((i) => ({
+        id: `b-short-${i}`,
+        familyKey: "b",
+        difficulty: "기본" as const,
+        questionType: "단답형",
+      })),
+      ...[0, 1].map((i) => ({
+        id: `b-mcq-${i}`,
+        familyKey: "b",
+        difficulty: "기본" as const,
+        questionType: "객관식",
+      })),
+    ];
+    const pool = [...full.filter((c) => c.familyKey !== "b"), ...mixed];
+    const r = pickUnitSets("u1", pool);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const column = r.rounds.map((round) => round[1]);
+    expect(column.every((id) => id.startsWith("b-short-"))).toBe(true);
+  });
+});

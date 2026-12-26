@@ -74,6 +74,7 @@ async function main() {
           familyKey: true,
           difficulty: true,
           questionGroupKey: true,
+          questionType: true,
         },
       }),
     );
