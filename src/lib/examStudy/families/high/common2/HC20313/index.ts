@@ -10,7 +10,15 @@ import { imageIntegers } from "./imageIntegers";
 import { axisShift } from "./axisShift";
 import { undoMove } from "./undoMove";
 import { readTwoPoints } from "./readTwoPoints";
+import { threeQuadrants } from "./threeQuadrants";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20313",
-  specs: [selectInput, imageIntegers, axisShift, undoMove, readTwoPoints],
+  specs: [
+    selectInput,
+    imageIntegers,
+    axisShift,
+    undoMove,
+    readTwoPoints,
+    threeQuadrants,
+  ],
 };
