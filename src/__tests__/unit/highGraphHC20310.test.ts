@@ -10,6 +10,7 @@ import { passes } from "@/lib/examStudy/families/high";
 import { pieceOf } from "@/lib/examStudy/families/high/check";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 import { coefficientView } from "@/lib/examStudy/families/high/common2/HC20310/coefficient-view";
+import { heightExceptions } from "@/lib/examStudy/families/high/common2/HC20310/height-exceptions";
 
 function suite(s: HighSpec, answers: string[]) {
   const rows = Array.from(s.more!.each());
@@ -64,3 +65,4 @@ suite(coefficientView, [
   "양수, 음수, 양수",
   "$c<b<a$",
 ]);
+suite(heightExceptions, ["$10$", "$-9$", "$-6$", "$6$"]);
