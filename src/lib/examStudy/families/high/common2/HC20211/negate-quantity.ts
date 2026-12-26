@@ -10,7 +10,9 @@ const bases = [
 ];
 function limits(d: number, k: number) {
   const U = bases[k],
-    values = U.map((x) => Math.abs(x * (k >= 2 ? x + 1 : x) - d)),
+    values = U.map((x) =>
+      Math.abs((k === 2 ? (x - 6) * (x - 5) : x * (k === 3 ? x + 1 : x)) - d),
+    ),
     lo = Math.min(...values),
     hi = Math.max(...values),
     v = k % 2 ? lo : hi;
@@ -41,7 +43,7 @@ export const negateQuantity = spec<Row>({
       "$이고 $m$은 자연수이다. 다음 명제의 부정이 참이 되도록 하는 자연수 $m$의 합을 구하시오.\n$U$의 " +
       (k % 2 ? "어떤" : "모든") +
       " 원소 $x$에 대하여 $|" +
-      (k < 2 ? "x^2" : "x(x+1)") +
+      (k === 2 ? "(x-6)(x-5)" : k === 3 ? "x(x+1)" : "x^2") +
       "-@|<m$이다.",
   ),
   args: [],
@@ -78,7 +80,7 @@ export const negateQuantity = spec<Row>({
       answer: `$${ans}$`,
       steps: [
         "거짓인 명제의 부정은 참이다. 한정어와 부등호를 함께 바꾸어 원래 명제가 거짓이 되는 경우를 찾는다.",
-        `부정은 다음과 같다. ‘$U$의 ${k % 2 ? "모든" : "어떤"} 원소 $x$에 대하여 $|${k < 2 ? "x^2" : "x(x+1)"}-${d}|\\ge m$이다.’`,
+        `부정은 다음과 같다. ‘$U$의 ${k % 2 ? "모든" : "어떤"} 원소 $x$에 대하여 $|${k === 2 ? "(x-6)(x-5)" : k === 3 ? "x(x+1)" : "x^2"}-${d}|\\ge m$이다.’`,
         `$U$의 작은 원소부터 계산한 절댓값은 차례로 $${values.join(", ")}$이다.`,
         `${k % 2 ? "다섯 값이 모두" : "다섯 값 중 하나라도"} $m$ 이상이어야 하므로 $m$은 ${k % 2 ? "가장 작은 값" : "가장 큰 값"} $${v}$ 이하이다.`,
         `따라서 자연수 $m$의 합은 $\\dfrac{${v}\\times ${v + 1}}{2}=${ans}$이다.`,
@@ -92,7 +94,7 @@ export const negateQuantity = spec<Row>({
     for (let m = 1; m <= 200; m++) {
       let hits = 0;
       for (const x of U) {
-        const t = x * x + (form >= 2 ? x : 0);
+        const t = x * x + (form === 2 ? 30 - 11 * x : form === 3 ? x : 0);
         if (d - m < t && t < d + m) hits++;
       }
       if (form % 2 ? hits === 0 : hits !== U.length) ans += m;
