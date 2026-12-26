@@ -13,8 +13,17 @@ import { linePoint } from "./linePoint";
 import { findAxis } from "./findAxis";
 import { twoCenters } from "./twoCenters";
 import { twiceLine } from "./twiceLine";
+import { imageOnCircle } from "./imageOnCircle";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
-  specs: [centerPair, centerOn, linePoint, findAxis, twoCenters, twiceLine],
+  specs: [
+    centerPair,
+    centerOn,
+    linePoint,
+    findAxis,
+    twoCenters,
+    twiceLine,
+    imageOnCircle,
+  ],
 };
