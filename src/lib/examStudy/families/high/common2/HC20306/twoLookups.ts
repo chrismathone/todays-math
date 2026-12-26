@@ -1,6 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
-import { read, grid, span, perms, spread, table, tex, row, wrong } from "./kit";
+import { read, span, table, tex, wrong } from "./kit";
 type A = [mode: number, f: number[], a: number, b: number];
 const xs = span(1, 6);
 const branches = ["원래 값과 역함숫값", "두 역함숫값"];
@@ -25,7 +25,7 @@ function solve(mode: number, f: number[], a: number, b: number) {
     answer: mode ? A * B : u + B,
     errors: mode
       ? [u * v, u * B, A * v, A + B, A, B, a * b]
-      : [u + v, A + B, A + v, u, B, u * B],
+      : [u + v, A + B, A + v, u, B, u * B, 2 * u, 2 * B],
   };
 }
 function shape(mode: number, f: number[], a: number, b: number) {
@@ -62,8 +62,14 @@ export const twoLookups = spec<A>({
     when: "아랫줄의 값을 그대로 읽거나 합과 곱을 바꾸어도 같은 값이 나오지 않는다.",
     branch: branches.join(" / "),
     load: "표의 두 칸을 읽고 계산한다.",
-    each: () =>
-      spread(grid([0, 1], perms(xs), xs, xs), "대응읽기").slice(0, 1300),
+    each: (): A[] => [
+      [1, [1, 3, 5, 2, 6, 4], 5, 4],
+      [0, [1, 3, 4, 5, 2, 6], 3, 2],
+      [1, [5, 4, 6, 3, 2, 1], 3, 1],
+      [0, [3, 5, 4, 2, 6, 1], 4, 6],
+      [1, [2, 5, 1, 4, 6, 3], 6, 3],
+      [0, [2, 6, 1, 4, 3, 5], 1, 5],
+    ],
     test: (...args) => {
       const [, , a, b] = args;
       const { A, B, u, v, answer, errors } = solve(...args);
@@ -97,9 +103,6 @@ export const twoLookups = spec<A>({
       slots: [...f, a, b],
       answer: tex(answer),
       steps: [
-        "$f^{-1}(y)$는 $f(x)=y$를 만족시키는 $x$의 값이다. 표에서 " +
-          row("f", f) +
-          "이다.",
         (mode
           ? "$f(" + A + ")=" + a + "$이므로 $f^{-1}(" + a + ")=" + A + "$이고 "
           : "$f(" + a + ")=" + u + "$이고 ") +
@@ -130,7 +133,8 @@ export const twoLookups = spec<A>({
     const inv = (k: number) => xs.find((x) => f[x - 1] === k)!;
     return res(
       n(form ? inv(a) * inv(b) : f[a - 1]! + inv(b)),
-      ...f.map((v, i) => [eq("f(" + (i + 1) + ")", v)]),
+      [eq("f(" + (form ? inv(a) : a) + ")", form ? a : f[a - 1]!)],
+      [eq("f(" + inv(b) + ")", b)],
     );
   },
 });
