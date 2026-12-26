@@ -9,7 +9,8 @@ import { inverseWindow } from "./inverseWindow";
 import { splitInverse } from "./splitInverse";
 import { inputOrder } from "./inputOrder";
 import { preimageChain } from "./preimageChain";
+import { rotatingLine } from "./rotatingLine";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20314",
-  specs: [inverseWindow, splitInverse, inputOrder, preimageChain],
+  specs: [inverseWindow, splitInverse, inputOrder, preimageChain, rotatingLine],
 };
