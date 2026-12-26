@@ -71,7 +71,8 @@ type Item = {
 };
 const items = (id: Id) => CATALOGS[id].built() as unknown as Item[];
 const hasPi = (b: Item) => b.body.answer.includes("\\pi");
-const unit = (b: Item) => (hasPi(b) ? Math.PI : 1);
+/** π 의 계수만 값으로 지닌 문항은 π 를 곱해 견준다 — «a + bπ» 꼴(semi)은 값이 이미 π 를 품는다 */
+const unit = (b: Item) => (hasPi(b) && b.tag !== "semi" ? Math.PI : 1);
 
 // ───────────── 글자 읽기 · 좌표 ─────────────
 
@@ -204,7 +205,28 @@ function solveTwo(c: string): number {
 }
 
 /** 직사각형 — B 를 원점에. O(r, r) 에서 직선 DE 까지가 r 인 E(또는 D)를 이분법으로 */
+/**
+ * 반원 — 지름 AB 를 x 축에(O 원점). 반지름 r 을 모르는 채로, 점 C(−r, AC) · D(r, BD) 를 이은 직선이
+ * 원점에서 r 만큼 떨어지는 r 을 이분법으로 찾고, 넓이는 다각형 − 부채꼴을 각도로 직접 잰다.
+ */
+function solveSemi(c: string): number {
+  const ac = segOf("AC", c);
+  const bd = segOf("BD", c);
+  const gap = (r: number) => distLine([0, 0], [-r, ac], [r, bd]) - r;
+  const r = bisect(gap, 1e-6, ac + bd);
+  const C = [-r, ac];
+  const D = [r, bd];
+  const d = sub(D, C);
+  const P = add(C, scale(d, -dot(C, d) / dot(d, d)));
+  if (c.includes("세 선분 $CA$, $CD$, $DB$와 호 $AB$"))
+    return shoelace([[-r, 0], [r, 0], D, C]) - (Math.PI * r * r) / 2;
+  grab(/두 선분 \$CA\$, \$CP\$와 호 \$AP\$/, c);
+  const th = Math.acos(dot([-r, 0], P) / (r * r));
+  return shoelace([[0, 0], [-r, 0], C, P]) - (th / 2) * r * r;
+}
+
 function solveRect(c: string): number {
+  if (c.includes("반원")) return solveSemi(c);
   const ab = segOf("AB", c);
   const r = ab / 2;
   const O = [r, r];
