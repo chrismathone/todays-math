@@ -1,0 +1,34 @@
+{
+  "label": "gap4-middle-20261226-r20",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "typeKeys": ["gap-20261222|원의 접선|M3-151"],
+      "variants": 11
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "typeKeys": ["gap-20261222|원의 접선|M3-152"],
+      "variants": 9
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "typeKeys": ["gap-20261222|원의 접선|M3-153"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "typeKeys": ["gap-20261222|원의 접선|M3-154"],
+      "variants": 6
+    }
+  ]
+}

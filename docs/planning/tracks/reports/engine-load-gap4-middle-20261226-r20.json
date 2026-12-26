@@ -1,0 +1,467 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r20",
+      "at": "2026-12-26T03:36:22.979Z",
+      "count": 76
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v0|단답형",
+      "problemId": "e658f676-3abf-4e01-abb6-bf146f1687c0",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v0|객관식",
+      "problemId": "41bfd4e5-f69b-44e9-971d-ccb6cd3e90af",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v1|단답형",
+      "problemId": "d79a545a-27fb-4dad-aea7-d93d309d3034",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v1|객관식",
+      "problemId": "5f7418ce-98e8-4c91-a770-9bfba07a8947",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v3|단답형",
+      "problemId": "5cec8775-46fb-4278-9b5c-c84f7ffb7d4f",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v3|객관식",
+      "problemId": "3b7523ac-6da5-484a-8f91-4329cee24a4f",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v4|단답형",
+      "problemId": "aecfcb0e-d2fa-43b5-8bde-f968dabe9318",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v4|객관식",
+      "problemId": "2c327594-ac70-49e8-9d11-106d9a592232",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v5|단답형",
+      "problemId": "18ab9891-cb74-4e89-83c0-f7e533bf3fff",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v5|객관식",
+      "problemId": "9aeb0dc3-282a-4bfc-ac1c-e708fdcf59a9",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v6|단답형",
+      "problemId": "3f2dafb0-c536-4cfe-b33e-661c63b1d901",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v6|객관식",
+      "problemId": "139a3f62-6464-4ae6-a5d8-cbe8b9dafc91",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v7|단답형",
+      "problemId": "425fad96-c9e0-4b77-9b32-f1db4e2465b5",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v7|객관식",
+      "problemId": "d0cdd8d4-b90e-4331-b8dc-cf5dbeb4ef54",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v10|단답형",
+      "problemId": "d4d13693-958e-488d-ae15-54bc062ce1a5",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v10|객관식",
+      "problemId": "eb8baf0d-d697-4a11-a7a5-ca4709474d44",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v12|단답형",
+      "problemId": "6c64ac90-702a-4c57-b1ce-b142c1958e24",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v12|객관식",
+      "problemId": "0174961b-dc80-4f76-94ce-b00298350bf1",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v19|단답형",
+      "problemId": "1d7933c4-e239-467d-be64-b1e18643ea34",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v19|객관식",
+      "problemId": "71f7dc17-3ace-4e23-bca5-1ea9321ad660",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v21|단답형",
+      "problemId": "22b5e354-ad2d-459f-97a8-e7affe9c1aa1",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-151|s20261226|v21|객관식",
+      "problemId": "e5796a76-59c1-4490-b6b8-d99969c9384c",
+      "origin": "중등 gap-20261222|원의 접선|M3-151 원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v0|단답형",
+      "problemId": "63033d44-61dd-4ab5-98be-b984e1d617b5",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v0|객관식",
+      "problemId": "fe671771-994d-4479-aaac-97622c7c9f1f",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v1|단답형",
+      "problemId": "1a37d66d-47ff-4acc-b0a3-fa115d20f6c0",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v1|객관식",
+      "problemId": "830cafe5-4b8a-42da-8cad-f6cb206488bb",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v2|단답형",
+      "problemId": "31cb80eb-85c6-4939-8210-49d800df30e8",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v2|객관식",
+      "problemId": "faab1ad4-620a-4cb2-913b-ab52611ea6d5",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v3|단답형",
+      "problemId": "e0cf5c95-34f0-4544-94fb-e0060b158052",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v3|객관식",
+      "problemId": "6b9455f1-1887-4af4-a64b-5bec5040f5a9",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v4|단답형",
+      "problemId": "09defad3-e620-42a7-9b96-c34c2e4d4321",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v4|객관식",
+      "problemId": "49408430-42e6-4442-8fab-6cc64536c756",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v7|단답형",
+      "problemId": "fe9f43b9-140a-45ae-b7cd-99b9e8e3e0cf",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v7|객관식",
+      "problemId": "44aa9261-9ed9-4936-b40a-0881bfd4dc9f",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v10|단답형",
+      "problemId": "16c34709-2074-468d-8f9e-5d2d0e570435",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v10|객관식",
+      "problemId": "f8eb75ee-2308-43e2-ad91-eb0e3188b15b",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v12|단답형",
+      "problemId": "fb5d31e9-e631-44ba-b8ca-cff9ce31a9e3",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v12|객관식",
+      "problemId": "5e37736e-68ca-446a-9157-e9a4c3602fe7",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v22|단답형",
+      "problemId": "3c069767-c89d-4609-af97-de7a60cf8734",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-152|s20261226|v22|객관식",
+      "problemId": "7e01db22-f0fe-43f8-9fe6-1cf0c06528c8",
+      "origin": "중등 gap-20261222|원의 접선|M3-152 맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v0|단답형",
+      "problemId": "8fc4c0c4-589a-4a6e-9109-3fa951a4c150",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v0|객관식",
+      "problemId": "d9d4fe81-2d33-4b94-9301-0822f387d311",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v1|단답형",
+      "problemId": "a94c542e-9770-4468-90ab-e821168e35a6",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v1|객관식",
+      "problemId": "ee263308-7e2c-4787-ba38-52548d2fb7f5",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v2|단답형",
+      "problemId": "a25e4239-9929-4bc8-aaeb-334c509be51c",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v2|객관식",
+      "problemId": "044efd77-3aa7-42f5-8b0e-2951df797ff7",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v3|단답형",
+      "problemId": "df94bf8e-c9fa-43f6-9136-04bca97ad95c",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v3|객관식",
+      "problemId": "a68b53d8-88ee-475b-8e5f-30d2be6453f4",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v4|단답형",
+      "problemId": "578c586f-f89c-4692-8ba8-fa6116c3d012",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v4|객관식",
+      "problemId": "6d46526b-24b6-46ec-a705-7c061b17358b",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v5|단답형",
+      "problemId": "a83d25d5-d234-4bfa-bc5a-c1cf25f246af",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v5|객관식",
+      "problemId": "c2202161-1ff7-47e0-a87b-e59c871ddebc",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v6|단답형",
+      "problemId": "d8d69824-3890-494d-9abd-d074db8c2522",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v6|객관식",
+      "problemId": "b84bb42a-945e-444c-96fa-1cf74b6ea926",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v7|단답형",
+      "problemId": "8b0d1443-54a7-47f5-b547-c739d9b1f390",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v7|객관식",
+      "problemId": "bedffdb0-c94e-4be5-9ba9-fbe7c55d7986",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v15|단답형",
+      "problemId": "d63bcb4c-d1b4-44e8-943f-87b040c2a10f",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v15|객관식",
+      "problemId": "7c4e9adb-8439-4c4b-a7f0-9b231d98c730",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v18|단답형",
+      "problemId": "57cd0d05-d8b6-4e30-88cd-beb634aa49b0",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v18|객관식",
+      "problemId": "e67f1072-afd8-4bf2-b7a7-b06395c0fd6b",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v27|단답형",
+      "problemId": "9baa754c-0b35-4f16-b360-28d20fc435a4",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v27|객관식",
+      "problemId": "37da858d-ebb3-475a-ab4d-106f8c4bb848",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v28|단답형",
+      "problemId": "32280ca2-c7c3-442b-8f02-e1901678dfc1",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-153|s20261226|v28|객관식",
+      "problemId": "865a7f50-5520-4669-b9a9-271eed3f38b3",
+      "origin": "중등 gap-20261222|원의 접선|M3-153 직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v0|단답형",
+      "problemId": "0cb1046e-88e8-44bc-a2cb-89be89dfc56e",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v0|객관식",
+      "problemId": "8290f4e0-d90b-450c-986c-d8ec5b57fadd",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v2|단답형",
+      "problemId": "4d613dcc-42e4-40cf-a052-bf5a525e6c30",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v2|객관식",
+      "problemId": "6559d37d-81f5-419d-9292-8efef03f8376",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v3|단답형",
+      "problemId": "8546ee8e-798b-4b22-9610-0d488c550ba5",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v3|객관식",
+      "problemId": "278aa2ee-8af0-433a-85cf-2eb2b2909a40",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v4|단답형",
+      "problemId": "2482ad9d-205f-4103-a3e7-6c2bcb0c69a7",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v4|객관식",
+      "problemId": "cd568f61-5f4e-423a-b494-cfd00c7a00f7",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v5|단답형",
+      "problemId": "bc6484ab-f417-4fa3-a12c-67f99a3c006f",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v5|객관식",
+      "problemId": "8aaed9c9-f7d4-4621-85ae-6f6980df1eed",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v7|단답형",
+      "problemId": "3dfeceac-358e-4809-b151-bedc1010dd5a",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-154|s20261226|v7|객관식",
+      "problemId": "c4213a48-14cc-4af2-aeac-8b9e772694a5",
+      "origin": "중등 gap-20261222|원의 접선|M3-154 현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원",
+      "unitKey": "중3 / 원의 접선"
+    }
+  ]
+}

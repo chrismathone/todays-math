@@ -1784,6 +1784,69 @@
       "rpmMinor": "삼각비의 활용",
       "rpmType": "M3-173",
       "rpmTitle": "정육면체의 꼭짓점에서 내린 수선과 삼각뿔의 부피"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-148",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-148",
+      "rpmTitle": "두 길이의 변이 번갈아 있는 내접 팔각형의 반지름과 넓이"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-149",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-149",
+      "rpmTitle": "중심에서 변까지의 거리로 구하는 삼각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-150",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-150",
+      "rpmTitle": "중심에 오게 접은 호와 동심원 사이의 넓이"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-151",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-151",
+      "rpmTitle": "원에 외접하는 등변사다리꼴과 접선이 잘라 낸 삼각형의 둘레"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-152",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-152",
+      "rpmTitle": "맞닿은 두 원에서 한 끝점에서 그은 접선이 자르는 현의 길이"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-153",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-153",
+      "rpmTitle": "직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-154",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-154",
+      "rpmTitle": "현을 연장한 직각 부채꼴과 직각삼각형의 세 직선에 접하는 원"
     }
   ]
 }
