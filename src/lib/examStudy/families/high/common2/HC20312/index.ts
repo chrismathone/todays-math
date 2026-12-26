@@ -12,6 +12,7 @@ import { radicalCancel } from "./radicalCancel";
 import { conjugateTerms } from "./conjugateTerms";
 import { squareBounds } from "./squareBounds";
 import { radicalPair } from "./radicalPair";
+import { radicalIdentity } from "./radicalIdentity";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20312",
   specs: [
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     conjugateTerms,
     squareBounds,
     radicalPair,
+    radicalIdentity,
   ],
 };
