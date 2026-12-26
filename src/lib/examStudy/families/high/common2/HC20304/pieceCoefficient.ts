@@ -1,6 +1,6 @@
 import { E, coef, int, eq, n, res } from "../../check";
 import { spec } from "../../spec";
-import { expr, grid, nonzero, spread, bounded, ratio } from "./kit";
+import { expr, bounded, ratio } from "./kit";
 type Args = [
   side: number,
   a: number,
@@ -27,17 +27,18 @@ function solve(
     k,
     p,
     q,
-    answer: p + q + 2 * u * v,
+    answer: q + p - 2 * u * v,
     errors: [
-      p + q,
-      4 * u * v + v * v + c,
-      4 * m * k + q,
-      p + v * v + c + 2 * u * v,
-      m * k + q + u * v,
-      p + 2 * u * v,
-      p + q + u * v,
-      m * k + q + 2 * u * v,
-      m + u + m * c + k,
+      q,
+      p - 2 * u * v,
+      q - p + 2 * u * v,
+      v * v + c + p - 2 * u * v,
+      q + m * k - u * v,
+      q + p - u * v,
+      q + m * k - 2 * u * v,
+      k * k + p - 2 * u * v,
+      v * v + c - p + 2 * u * v,
+      q + p + 2 * u * v,
     ],
   };
 }
@@ -47,9 +48,9 @@ const forms = ["x\\le 0", "x\\ge 0"].map(
     (i ? "x<0" : "x\\le 0") +
     ") \\\\ @ & (" +
     (i ? "x\\ge 0" : "x>0") +
-    ") \\end{cases}$, $g(x)=@$에 대하여 $" +
+    ") \\end{cases}$, $g(x)=@$에 대하여 $H(x)=(g\\circ f)(x)$라 하자. $" +
     range +
-    "$일 때 $(g\\circ f)(x)=ax^2+bx+c$이고 나머지 구간에서 $(g\\circ f)(x)=dx^2+ex+h$이다. 상수 $b$, $c$, $e$에 대하여 $b+c+e$의 값을 구하시오.",
+    "$에서 $H(x)$의 일차항의 계수를 $b$, 나머지 구간에서 $H(x)$의 일차항의 계수를 $e$라 하자. $H(0)+b-e$의 값을 구하시오.",
 );
 export const pieceCoefficient = spec<Args>({
   key: "coefficient-on-half-line",
@@ -70,18 +71,10 @@ export const pieceCoefficient = spec<Args>({
     when: "다른 식을 쓰거나 일차항의 두 배를 빠뜨리거나 바깥 식을 먼저 대입하면 답이 다르다.",
     branch: branches.join(" / "),
     load: "두 일차식을 각각 제곱하고 상수를 더한다.",
-    each: () =>
-      spread(
-        grid(
-          [0, 1],
-          [-3, -2, 2, 3],
-          nonzero(5),
-          [-3, -2, 2, 3],
-          nonzero(5),
-          nonzero(5),
-        ),
-        "조각 계수",
-      ),
+    each: (): Args[] => [
+      [0, -3, 4, 2, 3, 5],
+      [1, 2, 4, 3, 5, -4],
+    ],
     test: (...g) => {
       const [side, a, b, d, e, c] = g;
       const s = solve(...g);
@@ -145,13 +138,15 @@ export const pieceCoefficient = spec<Args>({
           "=" +
           expr(u * u, 2 * u * v, v * v + c) +
           "$이다.",
-        "계수를 비교하면 $b=" +
-          p +
-          "$, $c=" +
+        "$x=0$은 $" +
+          range +
+          "$에 속하므로 $H(0)=" +
           q +
+          "$이다. $b=" +
+          p +
           "$, $e=" +
           2 * u * v +
-          "$이므로 $b+c+e=" +
+          "$이므로 $H(0)+b-e=" +
           answer +
           "$이다.",
       ],
@@ -171,8 +166,8 @@ export const pieceCoefficient = spec<Args>({
           result[2]! * k * k +
           result[1]! * k +
           result[0]! +
-          2 * int(coef(j, "x", 1)) * int(coef(j, "x", 0)) * result[2]! +
-          result[1]! * int(coef(j, "x", 1)),
+          -2 * int(coef(j, "x", 1)) * int(coef(j, "x", 0)) * result[2]! +
+          -result[1]! * int(coef(j, "x", 1)),
       ),
       [eq("f(x)", h)],
       [eq("f(x)", j)],

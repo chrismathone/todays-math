@@ -1,31 +1,29 @@
 import { E, at, coef, int, eq, n, res, need } from "../../check";
 import { spec } from "../../spec";
-import {
-  expr,
-  signed,
-  grid,
-  spread,
-  nonzero,
-  ratio,
-  bounded,
-  tex,
-} from "./kit";
+import { expr, signed, ratio, bounded, tex } from "./kit";
 type A = [a: number, b: number, c: number, d: number, e: number];
 const lanes = ["일차항이 양수", "일차항이 음수"];
 function solve(a: number, b: number, c: number, d: number, e: number) {
   const m = (a * a) / (d * d),
     p = (2 * a * b - 2 * m * d * e) / d,
     q = b * b + c - m * e * e - p * e;
-  const value = (v: number) => v + b * b + c - m * e * e - v * e;
+  const value = (v: number) => 4 * m - 2 * v + b * b + c - m * e * e - v * e;
   return {
     m,
     p,
     q,
-    answer: p + q,
+    answer: 4 * m - 2 * p + q,
     errors: [
       p,
       q,
-      b * b + c + 2 * a * b,
+      p + q,
+      4 * m + 2 * p + q,
+      -2 * p + q,
+      4 * m - 2 * p,
+      4 * m + q,
+      4 * m - p + q,
+      4 * m - 2 * p + b * b + c,
+      ((a * (-2 - e)) / d + b) ** 2,
       value((2 * a * b) / d),
       value(p / 2),
       value(2 * a * b - 2 * m * d * e),
@@ -48,7 +46,7 @@ export const equalComposites = spec<A>({
   pre: [],
   bundle: "계수 조건",
   prompt:
-    "네 함수 $f(x)=@$, $g(x)=@$, $h(x)=@$, $k(x)=mx^2+px+q$에 대하여 모든 실수 $x$에서 $(g\\circ f)(x)=(k\\circ h)(x)$이다. 상수 $m$, $p$, $q$에 대하여 $p+q$의 값을 구하시오.",
+    "네 함수 $f(x)=@$, $g(x)=@$, $h(x)=@$, $k(x)=mx^2+px+q$에 대하여 모든 실수 $x$에서 $(g\\circ f)(x)=(k\\circ h)(x)$이다. 상수 $m$, $p$, $q$에 대하여 $k(-2)$의 값을 구하시오.",
   args: [],
   more: {
     domain:
@@ -56,17 +54,10 @@ export const equalComposites = spec<A>({
     when: "같은 문자끼리만 견주거나 제곱의 전개에서 두 배를 빠뜨린 값이 정답과 다르다.",
     branch: lanes.join(" / "),
     load: "이차식 두 개를 전개하고 세 계수를 차례로 구한다.",
-    each: () =>
-      spread(
-        grid(
-          [-6, -4, 4, 6],
-          nonzero(5),
-          nonzero(5),
-          [-3, -2, 2, 3],
-          nonzero(4),
-        ),
-        "두 합성 비교",
-      ),
+    each: (): A[] => [
+      [6, 5, -2, -3, -4],
+      [-4, -3, 4, 2, 2],
+    ],
     test: (...g) => {
       const [a, b, c, d, e] = g;
       const s = solve(...g);
@@ -130,7 +121,7 @@ export const equalComposites = spec<A>({
           "$에서 $q=" +
           q +
           "$이다.",
-        "따라서 $p+q=" + answer + "$이다.",
+        "따라서 $k(-2)=4m-2p+q=" + answer + "$이다.",
       ],
     };
   },
@@ -145,6 +136,11 @@ export const equalComposites = spec<A>({
     const m = (t(1) + t(-1) - 2 * t(0)) / (2 * u * u);
     const p = (t(1) - t(-1)) / (2 * u) - 2 * m * v;
     const q = t(0) - m * v * v - p * v;
-    return res(n(p + q), [eq("m", m), eq("p", p), eq("q", q)]);
+    const x = (-2 - v) / u;
+    const directly =
+      ((at(F, "x", 1) - at(F, "x", 0)) * x + at(F, "x", 0)) ** 2 +
+      at(G, "x", 0);
+    need(Math.abs(directly - (4 * m - 2 * p + q)) < 1e-8, "직접 대입");
+    return res(n(4 * m - 2 * p + q), [eq("m", m), eq("p", p), eq("q", q)]);
   },
 });
