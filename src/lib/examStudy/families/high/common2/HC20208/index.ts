@@ -4,6 +4,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { restrictedOverlap } from "./restricted-overlap";
 import { crossBoundary } from "./cross-boundary";
 import { exactMembership } from "./exact-membership";
 import { movingCells } from "./moving-cells";
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     movingCells,
     exactMembership,
     crossBoundary,
+    restrictedOverlap,
   ],
 };
