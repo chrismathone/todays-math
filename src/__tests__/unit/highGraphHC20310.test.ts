@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { it, expect } from "vitest";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import { svgLabels } from "@/lib/figure/svgLabels";
 import {
   readGraph,
   graphFaults,
@@ -34,6 +35,9 @@ function suite(s: HighSpec, answers: string[]) {
       const spec = item.figure as unknown as {
         points: { at: number[] }[];
         curves: { domain: [number, number] }[];
+        width: number;
+        xRange: [number, number];
+        segments: { from: number[]; to: number[]; dashed?: boolean }[];
       };
       const x = spec.points[0].at[0];
       expect(spec.curves.some(({ domain: [a, b] }) => a < x && x < b)).toBe(
@@ -45,6 +49,24 @@ function suite(s: HighSpec, answers: string[]) {
       );
       if (!made.ok) throw Error(made.error);
       expect(svgFaults(item.figure, made.svg)).toEqual([]);
+      if (s === heightExceptions && x === -2) {
+        // 인쇄된 좌표의 오른쪽 끝부터 두 가지와 점선의 맨 왼쪽까지 반 글자 이상 확보한다.
+        const tag = svgLabels(made.svg).find((label) =>
+          label.text.includes("("),
+        )!;
+        expect(tag.anchor).toBe("end");
+        const [low, high] = spec.xRange;
+        const left = Math.min(
+          ...spec.curves.map(({ domain }) => domain[0]),
+          ...spec.segments
+            .filter((line) => line.dashed)
+            .flatMap((line) => [line.from[0], line.to[0]]),
+        );
+        const boundary = 48 + ((left - low) * (spec.width - 96)) / (high - low);
+        expect(boundary - tag.x - tag.halo).toBeGreaterThanOrEqual(
+          tag.fontSize / 2,
+        );
+      }
       const renamed = structuredClone(item.figure!) as unknown as {
         labels: { text: string }[];
       };
