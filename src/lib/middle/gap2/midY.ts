@@ -4,14 +4,15 @@
  * | 번호 | 꼴 |
  * | M3-151 | 원에 외접하는 등변사다리꼴(대변의 합 → 높이 = 지름) · 내접원에 접하는 선분이 잘라 낸 삼각형의 둘레 |
  * | M3-152 | 지름 위에 맞닿은 두 원 — 한 끝점에서 다른 원에 그은 접선이 자르는 현(닮음) |
- * | M3-153 | 직사각형의 세 변에 접하는 원 — 꼭짓점 D 에서 그은 접선과 직각삼각형 DEC |
+ * | M3-153 | 직사각형의 세 변에 접하는 원 — 꼭짓점 D 에서 그은 접선과 직각삼각형 DEC · 반원의 세 접선과 호로 둘러싸인 넓이 |
  *
  * 🔴 중3 도구만 — 원주각은 이 단원 뒤에 배운다. 접선의 길이 · 접선 ⊥ 반지름 · 피타고라스 · 닮음만 쓴다.
  * 🔴 오답은 이름 붙은 실수를 끝까지 계산한 값만 쓴다(bw — midW 와 같은 규칙).
  */
+import { M } from "../chooseShared";
 import type { TypeEntry } from "../types";
-import { add, mul, type Rad } from "./midD";
-import { type Built, fixedCatalog } from "./midKit";
+import { add, mul, neg, type Rad } from "./midD";
+import { type Built, fixedCatalog, type Named, near } from "./midKit";
 import {
   div,
   dl,
@@ -25,9 +26,9 @@ import {
   T,
   type XY,
 } from "./midV";
-import { bw, fit } from "./midW";
+import { bw, co, fit } from "./midW";
 import { piMis, piT, pw, withCircles, withPi } from "./midX";
-import { midGapEntry } from "./shared";
+import { midGapEntry, type MidGapBody } from "./shared";
 
 type Spec = Record<string, unknown> & {
   points: Record<string, { x: number; y: number }>;
@@ -449,7 +450,6 @@ const RECT_ROWS: readonly RectRow[] = [
   { kind: "len", r: 6, w: 15, ask: "DE" },
   { kind: "len", r: 12, w: 28, ask: "BE" },
   { kind: "len", r: 4, w: 20, ask: "DE" },
-  { kind: "len", r: 3, w: 12, ask: "CE" },
   { kind: "more", r: 5, w: 30, ask: "S" },
   { kind: "more", r: 15, w: 40, ask: "L" },
   // AD 를 거꾸로 구하는 꼴은 실수의 값이 모두 BE 보다 작아 풀지 않고 지워졌다 — 삼각형 ABE 의 넓이로
@@ -669,7 +669,220 @@ function rectItem(row: RectRow): Built {
   );
 }
 
-export const RECT_CATALOG = fixedCatalog(RECT_ROWS, rectItem);
+// ─── 반원의 세 접선(처분표 084) ───
+//
+// 지름 AB(중심 O · 반지름 r)의 두 끝에서 그은 접선과 호 위의 점 P 에서 그은 접선이 C, D 에서 만난다.
+// CA = CP · DB = DP 라 CD = AC + BD, D 에서 CA 에 내린 수선으로 AB = √(CD² − (AC − BD)²) = 2√(AC·BD).
+//   all — 세 선분 CA, CD, DB 와 호 AB 로 둘러싸인 넓이 = 사다리꼴 ABDC − 반원
+//   C   — 두 선분 CA, CP 와 호 AP 로 둘러싸인 넓이 = 사각형 OACP − 부채꼴 OAP (AC = 3BD 일 때 ∠AOC = 60°)
+// 답이 «a√3 − bπ» 처럼 π 와 다른 수가 섞여 Rad 하나로 못 적는다 — 이 꼴만 아래 mixBuilt 로 짓는다.
+
+type SemiRow = { kind: "semi"; ac: number; bd: number; ask: "all" | "C" };
+const SEMI_ROWS: readonly SemiRow[] = [
+  // AC : BD 가 3 : 1 일 때만 ∠AOC 가 특수각이다(1 : 1 은 P 가 꼭대기라 넓이가 덜 갈린다)
+  { kind: "semi", ac: 6, bd: 2, ask: "C" },
+  { kind: "semi", ac: 8, bd: 2, ask: "all" },
+  // 9 : 1 은 D 쪽이 좁아 이름표 · 치수가 호에 붙었다 — 16 : 9(CH 7 · AB 24 · CD 25)로
+  { kind: "semi", ac: 16, bd: 9, ask: "all" },
+  { kind: "semi", ac: 9, bd: 4, ask: "all" },
+];
+
+/** a + bπ */
+type Mix = { r: Rad; p: Rad };
+const mixV = (x: Mix) => num(x.r) + num(x.p) * Math.PI;
+function mixT(x: Mix): string {
+  if (T(x.p) === "0") return T(x.r);
+  if (T(x.r) === "0") return piT(x.p);
+  const minus = num(x.p) < 0;
+  return `${T(x.r)}${minus ? "-" : "+"}${co(minus ? neg(x.p) : x.p, "\\pi")}`;
+}
+/** midV.built 와 같은 규칙(같은 값 건너뜀 · 0 이하는 하나까지 · 넷이 안 되면 던짐)으로 a + bπ 의 보기를 짓는다 */
+function mixBuilt(
+  key: string,
+  tag: string,
+  ans: Mix,
+  mis: readonly { name: string; x: Mix }[],
+  core: string,
+  content: string,
+  solution: readonly string[],
+  figureSpec: unknown,
+): Built {
+  if (solution.length > 9) throw new Error(`해설이 길다 ${key}`);
+  const a = mixV(ans);
+  const keep = mis.filter((m) => !near(mixV(m.x), a));
+  if (!keep.some((m) => m.name === core))
+    throw new Error(`핵심 실수가 정답과 같다 ${key}`);
+  const seen = [a];
+  const out: string[] = [];
+  let bad = 0;
+  for (const m of keep) {
+    const v = mixV(m.x);
+    if (seen.some((s) => near(s, v))) continue;
+    if (v <= 1e-9) {
+      if (bad >= 1) continue;
+      bad += 1;
+    }
+    seen.push(v);
+    out.push(M(mixT(m.x)));
+    if (out.length === 4) break;
+  }
+  if (out.length < 4) throw new Error(`${key}: 보기가 모자란다`);
+  const named: Named[] = keep.map((m) => ({ name: m.name, v: mixV(m.x) }));
+  return {
+    key,
+    tag,
+    answer: a,
+    named,
+    core: [core],
+    body: {
+      content,
+      answer: M(mixT(ans)),
+      distractors: out,
+      solution: solution.join("\n"),
+      difficulty: "응용",
+      facts: { ans: Math.round(a * 1e6) / 1e6 },
+      figureSpec,
+    } as MidGapBody,
+  };
+}
+
+function semiFig(ac: number, bd: number, ask: SemiRow["ask"]) {
+  const r = Math.sqrt(ac * bd);
+  const C: XY = [-r, ac];
+  const D: XY = [r, bd];
+  const d = [D[0] - C[0], D[1] - C[1]];
+  const t = -(C[0] * d[0]! + C[1] * d[1]!) / (d[0]! ** 2 + d[1]! ** 2);
+  const pts: Record<string, XY> = {
+    A: [-r, 0],
+    B: [r, 0],
+    O: [0, 0],
+    C,
+    D,
+    P: [C[0] + d[0]! * t, C[1] + d[1]! * t],
+  };
+  const spec = fig({
+    pts,
+    segs: ["AB", "AC", "BD", "CD"],
+    names: ask === "C" ? "ABCDOP" : "ABCDO",
+    sides: { A: 225, B: -45, C: 135, D: 45, O: -90, P: 60 },
+    dims: [
+      { a: "A", b: "C", label: dl(ac) },
+      { a: "D", b: "B", label: dl(bd) },
+    ],
+    size: 200,
+  });
+  // 반원은 맞춘 뒤에 — fit 은 원 전체의 아래쪽까지 자리를 잡는다
+  const s = fit(spec) as Spec;
+  const o = s.points.O!;
+  const a = s.points.A!;
+  return dot(
+    {
+      ...s,
+      circles: {
+        c: {
+          center: "O",
+          radius: Math.round(Math.hypot(o.x - a.x, o.y - a.y) * 1e4) / 1e4,
+          draw: false,
+        },
+      },
+      arcs: { q: { circle: "c", from: "B", to: "A", dir: "ccw" } },
+    },
+    "O",
+  );
+}
+
+function semiItem(row: SemiRow): Built {
+  const { ac, bd } = row;
+  const rr = ac * bd; // r²
+  const r = root(R(rr));
+  const cd = ac + bd;
+  const head = `선분 $AB$를 지름으로 하고 중심이 $O$인 반원이 있다. 두 점 $A$, $B$에서 각각 그은 반원의 접선이 호 $AB$ 위의 한 점 $P$에서 그은 접선과 만나는 점을 각각 $C$, $D$라 하자.`;
+  const given = `$${ol("AC")}=${ac}$, $${ol("BD")}=${bd}$일 때,`;
+  const ab = mul(r, R(2));
+  const lines = [
+    `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("CP")}=${ol("CA")}=${ac}$, $${ol("DP")}=${ol("DB")}=${bd}$이고 $${ol("CD")}=${cd}$이다.`,
+    `점 $D$에서 선분 $CA$에 내린 수선의 발을 $H$라 하면 $${ol("CH")}=${ac}-${bd}=${ac - bd}$, $${ol("DH")}=${ol("AB")}$이므로 $${ol("AB")}=\\sqrt{${cd}^{2}-${ac - bd}^{2}}=${T(ab)}$이다.`,
+  ];
+  const fg = semiFig(ac, bd, row.ask);
+  if (row.ask === "C") {
+    if (ac !== 3 * bd) throw new Error("∠AOC 가 60° 가 아니다");
+    // 사각형 OACP = 2 × △OAC = r·AC · 부채꼴 OAP 의 중심각 120°
+    const ans: Mix = { r: mul(r, R(ac)), p: R(-rr, 3) };
+    const r2 = R(cd, 2); // AB 를 CD 로 본 반지름
+    return mixBuilt(
+      `semi|C|${ac}|${bd}`,
+      "semi",
+      ans,
+      [
+        { name: "∠AOP를 ∠AOC로 봄", x: { r: ans.r, p: R(-rr, 6) } },
+        {
+          name: "AB를 CD로 봄",
+          x: { r: mul(r2, R(ac)), p: mul(mul(r2, r2), R(-1, 3)) },
+        },
+        { name: "중심각을 ∠COD로 봄", x: { r: ans.r, p: R(-rr, 4) } },
+        { name: "부채꼴 대신 반원을 뺌", x: { r: ans.r, p: R(-rr, 2) } },
+        { name: "부채꼴의 넓이를 더함", x: { r: ans.r, p: R(rr, 3) } },
+        {
+          name: "사각형 OACP를 삼각형 OAC 하나로 셈",
+          x: { r: mul(r, R(ac, 2)), p: R(-rr, 3) },
+        },
+      ],
+      "∠AOP를 ∠AOC로 봄",
+      `${head} ${given} 두 선분 $CA$, $CP$와 호 $AP$로 둘러싸인 부분의 넓이를 구하시오.`,
+      [
+        ...lines,
+        `반지름의 길이는 $${T(r)}$이고, 직각삼각형 $OAC$에서 $\\tan(\\angle AOC)=\\dfrac{${ac}}{${T(r)}}=\\sqrt{3}$이므로 $\\angle AOC=60^\\circ$이다.`,
+        `$\\triangle OAC\\equiv\\triangle OPC$(RHS 합동)이므로 $\\angle AOP=2\\angle AOC=120^\\circ$이다.`,
+        `따라서 구하는 넓이는 사각형 $OACP$의 넓이에서 부채꼴 $OAP$의 넓이를 뺀 $2\\times\\dfrac{1}{2}\\times${T(r)}\\times${ac}-\\pi\\times${pw(T(r))}\\times\\dfrac{120}{360}=${mixT(ans)}$이다.`,
+      ],
+      fg,
+    );
+  }
+  // 사다리꼴 ABDC − 반원
+  const trapR = (abx: Rad) => mul(abx, R(cd, 2));
+  const semiP = (abx: Rad) => mul(mul(abx, abx), R(-1, 8));
+  const ans: Mix = { r: trapR(ab), p: semiP(ab) };
+  const abP = root(R(cd * cd + (ac - bd) ** 2));
+  return mixBuilt(
+    `semi|all|${ac}|${bd}`,
+    "semi",
+    ans,
+    [
+      // 수선을 내리지 않고 비스듬한 CD 를 사다리꼴의 높이 · 반원의 지름으로 씀
+      { name: "AB를 CD로 봄", x: { r: trapR(R(cd)), p: semiP(R(cd)) } },
+      {
+        name: "AC×BD를 지름 AB의 제곱으로 봄",
+        x: { r: trapR(r), p: semiP(r) },
+      },
+      {
+        name: "사다리꼴의 넓이에서 ½을 빠뜨림",
+        x: { r: mul(trapR(ab), R(2)), p: ans.p },
+      },
+      {
+        name: "피타고라스에서 CH²을 더함",
+        x: { r: trapR(abP), p: semiP(abP) },
+      },
+      {
+        name: "반원 대신 원 전체를 뺌",
+        x: { r: ans.r, p: mul(ans.p, R(2)) },
+      },
+    ],
+    "AB를 CD로 봄",
+    `${head} ${given} 세 선분 $CA$, $CD$, $DB$와 호 $AB$로 둘러싸인 부분의 넓이를 구하시오.`,
+    [
+      ...lines,
+      `반지름의 길이는 $${T(r)}$이고, 사각형 $ABDC$는 $${ol("AC")}\\parallel${ol("BD")}$인 사다리꼴이다.`,
+      `따라서 구하는 넓이는 사다리꼴 $ABDC$의 넓이에서 반원의 넓이를 뺀 $\\dfrac{1}{2}\\times(${ac}+${bd})\\times${T(ab)}-\\dfrac{1}{2}\\times\\pi\\times${pw(T(r))}=${mixT(ans)}$이다.`,
+    ],
+    fg,
+  );
+}
+
+export const RECT_CATALOG = fixedCatalog(
+  [...RECT_ROWS, ...SEMI_ROWS],
+  (row: RectRow | SemiRow) =>
+    row.kind === "semi" ? semiItem(row) : rectItem(row),
+);
 
 // ───────────────────────────── 등록 ─────────────────────────────
 
@@ -692,7 +905,7 @@ export const GAP2_MID_Y: TypeEntry[] = [
     "중3",
     "원의 접선",
     "M3-153",
-    "직사각형의 세 변에 접하는 원과 꼭짓점에서 그은 접선",
+    "직사각형의 세 변에 접하는 원 · 반원의 세 접선으로 둘러싸인 넓이",
     RECT_CATALOG.pick,
   ),
 ];
