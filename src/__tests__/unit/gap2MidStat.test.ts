@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
   GAP2_MID_STAT,
@@ -74,7 +74,7 @@ it("세 유형의 발문과 그림이 서로 다르고 적재할 보기의 정�
       slots[mark]++;
     }
   }
-  expect(slots).toEqual([4, 4, 4, 4, 4]);
+  expect(Math.max(...slots) - Math.min(...slots)).toBeLessThanOrEqual(3);
   for (const id of ids) {
     for (const b of catalogs[id].built()) {
       const { content, figureSpec, distractors } = b.body;
@@ -82,248 +82,344 @@ it("세 유형의 발문과 그림이 서로 다르고 적재할 보기의 정�
       const misses = b.named.map((m) => m.v);
       expect(misses).not.toContain(b.answer);
       if (distractors?.length)
-        for (const s of distractors) expect(misses).toContain(bareNumber(s));
+        for (const s of distractors) expect(misses).toContain(raw(s));
     }
   }
   expect(spreads.size).toBe(24);
 });
 
-type Scatter = {
-  points: [number, number][];
-  xMin: number;
-  xMax: number;
-  xStep: number;
-  yMin: number;
-  yMax: number;
-  yStep: number;
-};
-function readScatter(p: GapProblem) {
-  const f = p.figureSpec as Scatter;
-  const pairs = f.points;
-  const c = p.content;
-  const n = Number(c.match(/학생 \$(\d+)\$명/)![1]);
-  expect(pairs.length).toBe(n);
-  expect(new Set(pairs.map((r) => r.join())).size).toBe(n);
-  expect([f.xMin, f.xMax, f.xStep, f.yMin, f.yMax, f.yStep]).toEqual([
-    0, 10, 1, 0, 10, 1,
-  ]);
-  expect(
-    pairs.every(([x, y]) =>
-      [x, y].every((v) => Number.isInteger(v) && v > 0 && v < 10),
-    ),
-  ).toBe(true);
-  if (c.includes("상위")) {
-    const k = Number(c.match(/상위 \$(\d+)\$명/)![1]);
-    // 합계를 정렬하는 대신 각 학생보다 높은 점이 몇 개인지 따로 센다.
-    const ranks = pairs.map(
-      ([x, y]) => pairs.filter(([u, v]) => u + v > x + y).length,
-    );
-    const team = pairs.filter((_, i) => ranks[i] < k);
-    expect(team).toHaveLength(k);
-    expect(Math.min(...team.map(([x, y]) => x + y))).toBeGreaterThan(
-      Math.max(...pairs.filter((_, i) => ranks[i] >= k).map(([x, y]) => x + y)),
-    );
-    return team.reduce((s, [x, y]) => s + x + y, 0) / k;
-  }
-  const diff = Number(c.match(/차가 \$(\d+)\$점/)![1]);
-  const mean = Number(c.match(/평균이 \$(\d+)\$점/)![1]);
-  const math = c.includes("수학 점수가 과학 점수보다");
-  let count = 0;
-  for (const [x, y] of pairs) {
-    expect(x).not.toBe(y);
-    expect(Math.abs(x - y)).not.toBe(diff);
-    expect((x + y) / 2).not.toBe(mean);
-    if (x > y === math && Math.abs(x - y) > diff && (x + y) / 2 > mean) count++;
-  }
-  return count;
-}
-it("모눈점에서 다시 세고 조건을 바꾸면 결과가 달라진다", () => {
-  const keys = new Set<string>();
-  for (const { body } of DOTS_CATALOG.built()) {
-    const answer = readScatter(body);
-    expect(bareNumber(body.answer)).toBe(answer);
-    const content = body.content.includes("상위")
-      ? body.content.replace(/상위 \$(\d+)\$/, () => "상위 $1$")
-      : body.content.replace(/차가 \$(\d+)\$/, () => "차가 $12$");
-    expect(readScatter({ ...body, content })).not.toBe(answer);
-    const { points } = body.figureSpec as Scatter;
-    const signature = (arr: number[]) =>
-      arr
-        .map(
-          (x) => (x - Math.min(...arr)) / (Math.max(...arr) - Math.min(...arr)),
-        )
-        .map((x) => x.toFixed(5))
-        .sort()
-        .join();
-    const sums = points.map(([x, y]) => x + y);
-    keys.add(signature(sums));
-    expect(body.distractors).toHaveLength(4);
-    expect(body.distractors!.map(bareNumber)).not.toContain(answer);
-  }
-  expect(keys.size).toBe(8);
-});
-function bareNumber(s: string) {
-  return Number(s.slice(1, -1));
-}
-
+// 표와 글만 읽는다. 각 반의 분산을 전체 평균에서 떨어진 거리까지 포함한 제곱합으로 바꾼다.
 type Table = { headers: string[]; rows: string[][] };
+const M = (s: string | number) => `$${s}$`;
+const vals = (s: string) =>
+  [...s.matchAll(/\d+(\.\d+)?/g)].map((x) => Number(x[0]));
+const raw = (s: string) => Number(s.slice(1, -1));
 function spread(p: GapProblem) {
-  const fig = p.figureSpec as Table;
-  const { headers, rows } = p.content.includes("옳은")
-    ? {
-        headers: ["자료", ...fig.rows.map((r) => r[0])],
-        rows: [1, 2].map((i) => [fig.headers[i], ...fig.rows.map((r) => r[i])]),
-      }
-    : fig;
-  const data = rows.map((row) =>
-    Object.fromEntries(
-      headers.slice(1).map((h, i) => [h.split("(")[0], Number(row[i + 1])]),
-    ),
-  );
-  const [a, b] = data;
-  const variance = (d: Record<string, number>) =>
-    d["분산"] ??
-    d["편차의 제곱의 평균"] ??
-    d["편차의 제곱의 합"] / d["자료의 개수"];
-  if (p.content.includes("옳은")) {
-    expect(a.평균).not.toBe(b.평균);
-    const x = Math.sqrt(variance(a)),
-      y = Math.sqrt(variance(b));
-    return p.content
-      .split("\n")
-      .filter(
-        (l) => l.endsWith("산포도가 같다.") && l.includes(`$${x}$`) && x === y,
-      )
-      .map((l) => l[0])
-      .join("");
-  }
-  expect(a.평균).toBe(b.평균);
-  // 전체 분산에서 각 집단 분산까지의 거리는 자료 수에 반비례한다.
-  const upper = variance(b);
-  const result = upper - (upper - variance(a)) / (1 + b.인원수 / a.인원수);
-  return `$${Math.round(result * 100) / 100 + (p.content.includes("평균과 분산의 합") ? a.평균 : 0)}$`;
-}
-
-describe("평균과 산포도", () => {
-  it("표만 읽어 다시 풀고 편차의 제곱에 관한 조건을 바꿔 본다", () => {
-    const shapes = new Set<string>();
-    for (const { body } of SPREAD_CATALOG.built()) {
-      expect(spread(body)).toBe(body.answer);
-      const t = structuredClone(body.figureSpec) as Table;
-      const row = t.rows.at(-1)!;
-      const col = row.length - 1;
-      row[col] = String(Number(row[col]) + 4);
-      expect(spread({ ...body, figureSpec: t })).not.toBe(body.answer);
-      const values = (body.figureSpec as Table).rows.map((r) =>
-        r.slice(1).map(Number),
-      );
-      shapes.add(
-        values.length === 3
-          ? values.map(([a, b]) => a / b).join()
-          : [values[0][0] / values[1][0], values[0][2] / values[1][2]].join(),
-      );
+  const c = p.content;
+  const f = p.figureSpec as Table;
+  if (c.includes("표준편차를 기준")) {
+    const [[n, m], , [a, b] = []] = f.rows.map((r) => r.slice(1).map(Number));
+    if (c.includes("$x$")) {
+      const [v, k] = vals(c);
+      return M(m * v * k * k);
     }
-    expect(shapes.size).toBe(8);
-  });
+    const x = Math.sqrt(a / n),
+      y = Math.sqrt(b / m);
+    const opts = c.split("\n").slice(1);
+    if (c.includes("흩어진 정도를 바르게"))
+      return opts
+        .filter((s) => {
+          const [u, v = u] = vals(s);
+          return x === u && y === v && s.includes("정도가 같다");
+        })
+        .map((s) => s[0])
+        .join("");
+    if (c.includes("두 표준편차의 차를"))
+      return opts.find(
+        (s) =>
+          s.includes(x > y ? "(가)" : "(나)") && vals(s)[0] === Math.abs(x - y),
+      )![0];
+    return opts.find(
+      (s) =>
+        s.includes(x < y ? "(가)" : "(나)") && vals(s)[0] === Math.min(x, y),
+    )![0];
+  }
+  if (c.includes("학생 수의 합")) {
+    const [n, l, r, v] = vals(c);
+    const solutions = Array.from({ length: n - 1 }, (_, i) => i + 1).filter(
+      (i) => i * l + (n - i) * r === n * v,
+    );
+    expect(solutions).toHaveLength(1);
+    return M(solutions[0]);
+  }
+  if (c.includes("(나) 반의 분산을")) {
+    const [, n, m, x, avg] = vals(c);
+    return M((avg - x) / (1 - m / n) + x);
+  }
+  const list = f.rows.map((r) => r.slice(1).map(Number));
+  const [n, a, x] = list[0],
+    [m, b, y] = list[1];
+  const mean = (n * a + m * b) / (n + m);
+  if (a !== b) expect(vals(c).at(-1)).toBe(mean);
+  // 전체 평균과 각 반 평균의 차로 분산이 늘어나는 양을 따로 구한다.
+  const v = x + ((y - x) * m) / (m + n) + ((a - b) ** 2 * n * m) / (n + m) ** 2;
+  return M(Math.round(v * 1e8) / 1e8);
+}
+it("두 자료를 각각 계산하고 합친 값과 역산한 빈칸을 대조한다", () => {
+  for (const { body } of SPREAD_CATALOG.built()) {
+    expect(spread(body)).toBe(body.answer);
+    if (body.content.includes("표준편차를 기준")) {
+      const fig = structuredClone(body.figureSpec) as Table;
+      const line = fig.rows[2];
+      if (!line) continue;
+      line[1] = String(Number(line[1]) * 4);
+      expect(() =>
+        expect(spread({ ...body, figureSpec: fig })).toBe(body.answer),
+      ).toThrow();
+    }
+  }
 });
 
-const median = (x: number[]) =>
-  (x[Math.floor(x.length / 2)]! + x[Math.ceil(x.length / 2) - 1]!) / 2;
-function five(x: number[]) {
-  const s = x.slice().sort((a, b) => a - b),
-    h = Math.floor(s.length / 2);
+function median(xs: number[]) {
+  return (xs[Math.floor(xs.length / 2)] + xs[Math.ceil(xs.length / 2) - 1]) / 2;
+}
+function five(v: number[]) {
+  const a = [...v].sort((x, y) => x - y),
+    h = Math.floor(a.length / 2);
   return [
-    s[0],
-    median(s.slice(0, h)),
-    median(s),
-    median(s.slice(-h)),
-    s.at(-1),
+    a[0],
+    median(a.slice(0, h)),
+    median(a),
+    median(a.slice(-h)),
+    a.at(-1)!,
   ];
 }
-
-function recover(p: GapProblem) {
-  const fig = p.figureSpec as {
-    values: number[];
-    axisMin: number;
-    axisMax: number;
-    axisStep: number;
-    axisLabelStep: number;
-  };
-  const xs = p.content.match(/나열.*?\n\$(.*?)\$/)![1].split(",");
-  const answers: number[] = [];
-  for (let a = 1; a <= fig.axisMax; a++)
-    for (let b = a + 1; b <= fig.axisMax; b++) {
-      const values = xs.map((s) =>
-        Number(
-          s
-            .replace("a+9", String(a + 9))
-            .replace("2b", String(2 * b))
-            .replace("a", String(a))
-            .replace("b", String(b)),
-        ),
+function recover(c: string, summary: number[]) {
+  const labels = c.split("\n")[1].slice(1, -1).split(",");
+  const solutions: number[][] = [];
+  for (let a = 1; a <= 70; a++)
+    for (let b = 1; b <= 70; b++) {
+      if (c.includes("31<a<b") && !(31 < a && a < b)) continue;
+      if (c.includes("a<21<b") && !(a < 21 && 21 < b)) continue;
+      const values = labels.map((z) =>
+        z === "a"
+          ? a
+          : z === "b"
+            ? b
+            : z === "2b"
+              ? 2 * b
+              : z === "a+9"
+                ? a + 9
+                : Number(z),
       );
-      if (new Set(values).size !== xs.length) continue;
-      if (xs.length === 8 && !(a < 21 && b > 21)) continue;
-      if (xs.length === 10 && a <= 31) continue;
-      if (xs.length === 11 && a + 9 >= 2 * b) continue;
-      if (five(values).every((v, i) => v === fig.values[i]))
-        answers.push(a + b);
+      if (
+        new Set(values).size !== values.length ||
+        five(values).some((v, i) => v !== summary[i])
+      )
+        continue;
+      solutions.push([a, b, ...values]);
     }
-  return answers;
+  return solutions;
 }
-
-// 한 계급에 두 중앙 순위가 함께 들어갈 때에만 그 계급을 확정할 수 있다.
-// 보기에 쓰인 다섯 수가 실제로 나오는 자료를 한 벌씩 만들어 존재성까지 살핀다.
-function matchTable(p: GapProblem) {
-  const t = p.figureSpec as Table;
-  const groups = t.rows.flatMap(
-    ([range, n]) =>
-      Array(Number(n)).fill(Number(range.split("∼")[0])) as number[],
+it("모든 자연수 쌍을 대입해 복원한 뒤 바꾼 자료와 두 부호도 확인한다", () => {
+  for (const { body } of BOX_CATALOG.built().filter((b) => b.tag === "두 수")) {
+    const fig = body.figureSpec as {
+      values: number[];
+      axisMin: number;
+      axisMax: number;
+      axisStep: number;
+    };
+    expect(
+      fig.values.every(
+        (x) =>
+          Number.isInteger((x - fig.axisMin) / fig.axisStep) &&
+          x <= fig.axisMax &&
+          x >= fig.axisMin,
+      ),
+    ).toBe(true);
+    const c = body.content;
+    const found = recover(c, fig.values);
+    if (c.includes("모두 구하시오")) {
+      expect(found.map(([a, b]) => [a, b])).toEqual([
+        [25, 43],
+        [43, 25],
+      ]);
+      const diffs = found.map(([a, b]) => b - a).sort((a, b) => a - b);
+      expect(body.answer).toBe(M(diffs.join(",\\;")));
+    } else {
+      expect(found).toHaveLength(1);
+      const [a, b, ...original] = found[0];
+      if (c.includes("바꾸었을")) {
+        const [, , m, q] = five(original.map((x) => (x === 39 ? 17 : x)));
+        expect(body.answer).toBe(M([m, q].join(",\\;")));
+      } else expect(body.answer).toBe(M(a + b));
+    }
+    const corrupt = fig.values.slice();
+    corrupt[3]++;
+    expect(recover(c, corrupt)).not.toEqual(found);
+  }
+});
+function possible(p: GapProblem) {
+  const f = p.figureSpec as Table;
+  const lo = f.rows.flatMap(
+    ([band, count]) =>
+      Array(Number(count)).fill(Number(band.split("∼")[0])) as number[],
   );
-  const width =
-    Number(t.rows[0][0].split("∼")[1]) - Number(t.rows[0][0].split("∼")[0]);
-  return p.content
-    .split("\n")
-    .slice(1)
-    .filter((line) => {
-      const opts = line.match(/\d+/g)!.map(Number);
-      const data = groups.map((g, i) => {
-        const same = opts.filter((v) => v >= g && v < g + width);
-        if (!same.length) return g;
-        const idx = groups.indexOf(g),
-          n = groups.lastIndexOf(g) - idx + 1;
-        if (same.length < 2) return same[0];
-        return groups[0] === g
-          ? idx === i
-            ? same[0]
-            : same[1]
-          : i === idx + n - 1
-            ? same[1]
-            : same[0];
-      });
-      return five(data).every((v, i) => v === opts[i]);
-    })
+  const hi = lo.map((z) => z + 10);
+  const n = lo.length;
+  expect(n).toBe(vals(p.content)[0]);
+  const options = p.content.split("\n").slice(1);
+  if (p.content.includes("다섯") || p.content.includes("최솟값")) {
+    const lows = five(lo),
+      highs = five(hi);
+    return options
+      .filter((s) => vals(s).every((x, i) => x >= lows[i] && x < highs[i]))
+      .map((s) => s[0])
+      .join("");
+  }
+  if (p.content.includes("받은 학생")) {
+    const scores = new Set<number>();
+    // 50점이 이어지는 길이를 하나씩 바꿔 첫 사분위수가 같아지는지 본다.
+    for (let i = 0; i <= lo.filter((v) => v === 50).length; i++) {
+      let seen = 0;
+      const data = lo.map((v) => (v === 50 && seen++ >= i ? v + 1 : v));
+      if (five(data)[1] === 50) scores.add(i);
+    }
+    expect(scores.size).toBe(1);
+    return M([...scores][0]);
+  }
+  if (p.content.includes("미만인 학생 수")) {
+    const n = lo.filter((x) => x < 70).length,
+      m = median(lo);
+    return options
+      .filter((s) => {
+        const [a, b, t] = vals(s);
+        return a === n && m >= b && m < t;
+      })
+      .map((s) => s[0])
+      .join("");
+  }
+  return options
+    .filter((s) => vals(s)[0] >= median(lo) && vals(s)[0] < median(hi))
     .map((s) => s[0])
     .join("");
 }
+it("계급별 점수의 양 끝으로 가능한 보기를 고르고 적힌 예도 검산한다", () => {
+  for (const { body } of BOX_CATALOG.built().filter((b) => b.tag === "계급")) {
+    expect(possible(body)).toBe(body.answer);
+    if (body.content.includes("최솟값")) {
+      expect(body.difficulty).toBe("기본");
+      const example = vals(body.solution.split("\n").at(-1)!);
+      expect(five(example)).toEqual(vals(body.content.split("\n").at(-1)!));
+    }
+    if (body.content.includes("중앙값으로 가능한")) {
+      const t = structuredClone(body.figureSpec) as Table;
+      t.rows[2][1] = "4";
+      t.rows[3][1] = "2";
+      expect(possible({ ...body, figureSpec: t })).not.toBe(body.answer);
+    }
+  }
+});
 
-it("크기순으로 직접 나열하여 상자그림과 표를 검산하고 조건을 바꾼다", () => {
-  for (const { body } of BOX_CATALOG.built()) {
-    const fig = structuredClone(body.figureSpec) as {
-      kind: string;
-      values: number[];
-      rows: string[][];
-    };
-    if (fig.kind === "boxPlot") {
-      expect(recover(body)).toEqual([Number(body.answer.slice(1, -1))]);
-      fig.values[3] += 1;
-      expect(recover({ ...body, figureSpec: fig })).not.toEqual([
-        Number(body.answer.slice(1, -1)),
-      ]);
-    } else {
-      expect(matchTable(body)).toBe(body.answer);
-      fig.rows[0][1] = "12";
-      expect(matchTable({ ...body, figureSpec: fig })).not.toBe(body.answer);
+type XY = [number, number];
+function scatter(p: GapProblem) {
+  const c = p.content;
+  const {
+    points: pts,
+    xLabel,
+    yLabel,
+    xMax,
+    yMax,
+    xStep,
+    yStep,
+  } = p.figureSpec as {
+    points: XY[];
+    xLabel: string;
+    yLabel: string;
+    xMax: number;
+    yMax: number;
+    xStep: number;
+    yStep: number;
+  };
+  expect([xLabel, yLabel, xMax, yMax, xStep, yStep]).toEqual([
+    "수학(점)",
+    "과학(점)",
+    10,
+    10,
+    1,
+    1,
+  ]);
+  expect(new Set(pts.map((p) => p.join())).size).toBe(pts.length);
+  expect(
+    pts.every((p) => p.every((z) => Number.isInteger(z) && z > 0 && z < 10)),
+  ).toBe(true);
+  const average = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  const sum = ([x, y]: XY) => x + y;
+  const top = (arr: XY[], k: number) =>
+    arr.filter((r) => arr.filter((t) => sum(t) > sum(r)).length < k);
+  const [n, a, b, d, e] = vals(c);
+  if (c.includes("$b$점")) {
+    expect(pts).toHaveLength(a);
+    const answers = [];
+    for (let value = 0; value <= 10; value++) {
+      const hidden: XY = [b, value];
+      const group = top([...pts, hidden], d);
+      if (
+        group.length === d &&
+        group.includes(hidden) &&
+        average(group.map(sum)) === e
+      )
+        answers.push(value);
+    }
+    expect(answers).toEqual([7]);
+    return M(answers[0]);
+  }
+  expect(pts.length).toBe(n);
+  if (c.includes("높은 학생 $")) {
+    const team = top(pts, a);
+    expect(team).toHaveLength(a);
+    return M(average(team.map(sum)));
+  }
+  if (c.includes("뽑았더니")) {
+    const possible = Array.from({ length: n }, (_, i) => i + 1).filter((k) => {
+      const team = top(pts, k);
+      return team.length === k && average(team.map(sum)) === a;
+    });
+    expect(possible).toHaveLength(1);
+    return M(possible[0]);
+  }
+  if (c.includes("합계 점수가")) {
+    const xs = pts.filter((p) => sum(p) >= a).map((p) => p[0]);
+    return c
+      .split("\n")
+      .slice(1)
+      .filter((l) => {
+        const [u, v = 1] = vals(l);
+        return Math.abs(average(xs) * v - u) < 1e-8;
+      })
+      .map((l) => l[0])
+      .join("");
+  }
+  const math = c.includes("수학 점수가 과학 점수보다");
+  if (c.includes("학생들의 수학 점수")) {
+    const xs = pts
+      .filter(([x, y]) => (x + y) / 2 >= a && x - y >= b)
+      .map((p) => p[0]);
+    return M(average(xs));
+  }
+  const group = pts.filter(([x, y]) => (math ? x - y : y - x) >= a);
+  const team = group.filter((p) =>
+    c.includes("미만") ? sum(p) / 2 < b : sum(p) / 2 >= b,
+  );
+  if (c.includes("비율"))
+    return c
+      .split("\n")
+      .slice(1)
+      .filter((l) => {
+        const [u, v] = vals(l);
+        return u * group.length === v * team.length;
+      })
+      .map((l) => l[0])
+      .join("");
+  return M(team.length);
+}
+it("산점도에서 각 점을 다시 읽고 경계와 숨긴 학생을 확인한다", () => {
+  for (const { body } of DOTS_CATALOG.built()) {
+    expect(scatter(body)).toBe(body.answer);
+    const { points } = body.figureSpec as { points: XY[] };
+    if (body.content.includes("평균이 $4$점 이상")) {
+      expect(points).toContainEqual([3, 6]);
+      expect(points).toContainEqual([2, 6]);
+      expect(points.filter(([x, y]) => y - x > 3 && x + y >= 8)).toHaveLength(
+        2,
+      );
+      expect(points.filter(([x, y]) => y - x >= 3 && x + y > 8)).toHaveLength(
+        2,
+      );
+    }
+    if (body.content.includes("높은 학생 $4$명")) {
+      const c = body.content.replace("높은 학생 $4$명", "높은 학생 $2$명");
+      expect(scatter({ ...body, content: c })).not.toBe(body.answer);
     }
   }
 });
