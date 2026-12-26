@@ -14,6 +14,7 @@ import { findAxis } from "./findAxis";
 import { twoCenters } from "./twoCenters";
 import { twiceLine } from "./twiceLine";
 import { imageOnCircle } from "./imageOnCircle";
+import { axisWritten } from "./axisWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
@@ -25,5 +26,6 @@ export const lesson: HighLessonSpecs = {
     twoCenters,
     twiceLine,
     imageOnCircle,
+    axisWritten,
   ],
 };
