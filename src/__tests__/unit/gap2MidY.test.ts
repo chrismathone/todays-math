@@ -1,5 +1,5 @@
 /**
- * 중학 보강 4차 r20 — 중3-2 원의 접선 M3-151 ~ (3회 B묶음).
+ * 중학 보강 4차 r20 — 중3-2 원의 접선 M3-151 ~ 154 (3회 B묶음).
  *
  * 정답은 **발문의 글자만** 읽어 생성기와 다른 길로 구해 견준다 — 점에 좌표를 주고
  * «원의 중심에서 직선까지의 거리 = 반지름» 을 이분법으로 맞춰 접하는 원을 세운다.
@@ -248,10 +248,11 @@ function solveRect(c: string): number {
 }
 
 function solveEx(c: string): number {
-  const a = numAt(/반지름의 길이가 \$([^$]+)\$/, c);
-  const angle = (numAt(/AOC=(\d+)\^/, c) * Math.PI) / 180;
-  const A = [a, 0],
-    C = [a * Math.cos(angle), a * Math.sin(angle)];
+  const sector = c.includes("부채꼴");
+  const a = sector ? numAt(/반지름의 길이가 \$([^$]+)\$/, c) : segOf("OA", c);
+  const A = [a, 0];
+  const t0 = sector ? (numAt(/AOC=(\d+)\^/, c) * Math.PI) / 180 : 0;
+  const C = sector ? [a * Math.cos(t0), a * Math.sin(t0)] : [0, segOf("OD", c)];
   const d = sub(C, A);
   const D = add(A, scale(d, a / (a - C[0]!)));
   const out = c.includes("선분 $OA$를 $A$ 쪽");
@@ -263,11 +264,11 @@ function solveEx(c: string): number {
   const t = dot(sub(I, A), d) / dot(d, d);
   const T = add(A, scale(d, t));
   expect(len(sub(I, T))).toBeCloseTo(radius, 9);
-  expect(t).toBeGreaterThan(1);
+  expect(t).toBeGreaterThan(sector ? 1 : 0);
   expect(t < len(sub(D, A)) / len(d)).toBe(out);
   expect(out ? radius > len(D) : radius < len(D)).toBe(true);
   if (c.includes("선분 $OI$의 길이")) return len(I);
-  if (c.includes("선분 $AT$의 길이")) return len(sub(T, A));
+
   if (c.includes("원 $I$의 넓이")) return Math.PI * radius ** 2;
   grab(/원 \$I\$의 반지름의 길이/, c);
   return radius;
@@ -292,7 +293,9 @@ describe("midY — 싣는 수와 목록", () => {
       for (const b of items(id))
         perTag.set(b.tag, (perTag.get(b.tag) ?? 0) + 1);
       for (const [tag, n] of perTag) {
-        expect(n, tag).toBeGreaterThanOrEqual(4);
+        expect(n, tag).toBeGreaterThanOrEqual(
+          id === "M3-154" && tag === "sector" ? 2 : 4,
+        );
         expect(n, tag).toBeLessThanOrEqual(6);
       }
       expect(targetOf(id).variants).toBe(cap);
@@ -376,12 +379,29 @@ it("사다리꼴의 짧은 변을 반지름으로 보거나 삼각형의 반둘�
     }
   }
 });
-it("부채꼴의 반지름 조건을 바꾸면 답이 달라진다", () => {
+it("두 접점 배치별로 부채꼴은 한 번만, 직각삼각형은 직각변의 비가 다르게 나온다", () => {
+  const list = items("M3-154");
+  const shape = list.map((b) => {
+    const c = b.body.content;
+    if (c.includes("부채꼴")) return c.includes("선분 $OA$") ? "바깥" : "옆";
+    const u = segOf("OA", c),
+      v = segOf("OD", c);
+    return Math.min(u, v) / Math.max(u, v);
+  });
+  expect(new Set(shape).size).toBe(6);
+});
+it("직각삼각형의 한 변 또는 부채꼴의 반지름 조건을 바꾸면 답이 달라진다", () => {
   for (const b of items("M3-154")) {
     const c = b.body.content;
-    const a = numAt(/반지름의 길이가 \$(\d+)\$/, c);
+    const a = c.includes("부채꼴")
+      ? numAt(/반지름의 길이가 \$(\d+)\$/, c)
+      : segOf("OA", c);
     expect(
-      solveEx(c.replace("$" + a + "$", "$" + (a + 1) + "$")),
+      solveEx(
+        c
+          .replace("OA}=" + a + "$", "OA}=" + (a + 0.1) + "$")
+          .replace("길이가 $" + a + "$", "길이가 $" + (a + 0.1) + "$"),
+      ),
     ).not.toBeCloseTo(valOf(b.body.answer), 8);
     expect(solveEx(c)).not.toBeCloseTo(a, 8);
   }
@@ -483,7 +503,7 @@ it("직각삼각형의 두 직각변 비가 뒤집어도 겹치지 않고 실수
     const bad = b.body
       .distractors!.map((x) => valOf(x))
       .filter((v) => !bound(v));
-    expect(bad, b.key).toHaveLength(Math.min(bad.length, 1));
+    expect(bad.length, b.key).toBeLessThanOrEqual(1);
   }
   expect(seen.length).toBe(8);
 });
