@@ -4,11 +4,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { restoreCut } from "./restore-cut";
 import { oneTrue } from "./one-true";
 import { negatedLink } from "./negated-link";
 import { closedStatement } from "./closed-statement";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20209",
-  specs: [closedStatement, negatedLink, oneTrue],
+  specs: [closedStatement, negatedLink, oneTrue, restoreCut],
 };
