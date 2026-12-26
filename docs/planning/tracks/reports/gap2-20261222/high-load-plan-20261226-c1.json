@@ -1,0 +1,20 @@
+{
+  "label": "six-c1-high-20261226",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "high-gap",
+      "grade": "공통수학1",
+      "unitSection": "연립이차부등식",
+      "typeKeys": ["high-gap-20261222|연립이차부등식|H1-115"],
+      "variants": 12
+    },
+    {
+      "engine": "high-gap",
+      "grade": "공통수학1",
+      "unitSection": "연립이차부등식",
+      "typeKeys": ["high-gap-20261222|연립이차부등식|H1-116"],
+      "variants": 12
+    }
+  ]
+}
