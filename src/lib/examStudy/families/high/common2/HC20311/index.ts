@@ -11,6 +11,7 @@ import { slantedLine } from "./slantedLine";
 import { sharedPoints } from "./sharedPoints";
 import { inverseInputs } from "./inverseInputs";
 import { compositionHoles } from "./compositionHoles";
+import { wholeInterval } from "./wholeInterval";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20311",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     sharedPoints,
     inverseInputs,
     compositionHoles,
+    wholeInterval,
   ],
 };
