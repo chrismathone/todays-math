@@ -9,7 +9,14 @@ import { pairedFractions } from "./pairedFractions";
 import { threePoles } from "./threePoles";
 import { inversePower } from "./inversePower";
 import { zeroTriple } from "./zeroTriple";
+import { adjacentTriple } from "./adjacentTriple";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20309",
-  specs: [pairedFractions, threePoles, inversePower, zeroTriple],
+  specs: [
+    pairedFractions,
+    threePoles,
+    inversePower,
+    zeroTriple,
+    adjacentTriple,
+  ],
 };
