@@ -6,7 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 
 import { validDivision } from "./validDivision";
+import { cancelCoeff } from "./cancelCoeff";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20308",
-  specs: [validDivision],
+  specs: [validDivision, cancelCoeff],
 };
