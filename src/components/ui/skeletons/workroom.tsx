@@ -35,7 +35,7 @@ export function WorkroomHomeSkeleton() {
           <div className={s.crumb}>
             <span>작업실</span>
             <span aria-hidden="true">›</span>
-            <strong>오늘의 작업</strong>
+            <strong>오늘 작업</strong>
           </div>
           <div className={`skeleton ${s.search}`} />
           <div className={s.topActions}>

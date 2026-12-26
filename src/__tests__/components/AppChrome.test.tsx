@@ -67,7 +67,7 @@ describe("AppChrome", () => {
       within(navigation).getByRole("link", { name: "오늘의시험" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      within(navigation).getByRole("link", { name: "오늘의 작업" }),
+      within(navigation).getByRole("link", { name: "오늘 작업" }),
     ).not.toHaveAttribute("aria-current");
   });
 

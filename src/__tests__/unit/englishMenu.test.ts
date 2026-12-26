@@ -103,6 +103,7 @@ describe("English menu compatibility", () => {
 });
 
 const routes: [string, string, WorkspaceMenu[]][] = [
+  ["GET", "/api/english/home", ["english-school"]],
   ["GET", "/api/english/exams", englishMenus],
   ["POST", "/api/english/exams", ["english-school"]],
   ["PATCH", "/api/english/exams/exam", ["english-school"]],

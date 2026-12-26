@@ -84,6 +84,7 @@ import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contra
 import type { LibraryExtraSource, LibraryOpenOptions } from "./PrivateLibrary";
 import { useListeningLibrarySource } from "@/components/english/listening/useListeningLibrarySource";
 import { useTestLibrarySource } from "./useTestLibrarySource";
+import type { HomeDocument } from "@/components/home/HomeParts";
 import WorkroomHome, { formatDraftDate } from "./WorkroomHome";
 import Icon, { type WorkspaceIconName } from "./WorkspaceIcon";
 import TodayMathMark from "@/components/brand/TodayMathMark";
@@ -280,7 +281,7 @@ type View =
  * 옆 메뉴의 짜임은 두 제품이 한 벌이다(원장님 2026-10-08 «왼쪽에 많은 탭을 둬도 되지만 편의상 수학 · 영어로
  * 구분한 것 — 통일»). **구분선이 기준이다**(원장님 2026-12-07 «공용 메뉴는 상단에, 별도 과목별 특색 메뉴는
  * 하단으로 · 구분선 기준»): `common` 은 두 제품에 다 있는 메뉴이고 금 위에, 같은 차례로 선다 —
- * 오늘의 작업 → 시험지 만들기 → 문제 추출 → 기출분석 → 내 보관함. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
+ * 오늘 작업 → 시험지 만들기 → 문제 추출 → 기출분석 → 내 보관함. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
  * 영어의 문제 추출 · 기출분석은 기능이 생길 때 같은 차례에 끼운다(그때까지 수학 «문제 추출»은 공용 자리에 둔다).
  * 🔴 수학 «기출분석»(`examAnalysis`)도 금 위 — «문제 추출» 다음 · «내 시험지» 앞이다(영어에도 생긴다).
  * 같은 자리의 메뉴는 그림(`icon`)과 좁은 화면의 짧은 이름(`short`)도 맞춘다.
@@ -292,10 +293,12 @@ type NavItem = {
   icon: WorkspaceIconName;
   group: "common" | "own";
 };
+/** 화면에 보내는 «열기» 요청의 번호 — 앞 요청을 걷은 뒤에도 다음 번호가 앞 것과 겹치지 않는다. */
+const requestStamp = () => Date.now();
 const mathNav: NavItem[] = [
   {
     id: "home",
-    label: "오늘의 작업",
+    label: "오늘 작업",
     short: "홈",
     icon: "home",
     group: "common",
@@ -401,7 +404,7 @@ const mathNav: NavItem[] = [
 const englishNav: NavItem[] = [
   {
     id: "english",
-    label: "오늘의 작업",
+    label: "오늘 작업",
     short: "홈",
     icon: "home",
     group: "common",
@@ -1578,6 +1581,18 @@ function UnifiedWorkspaceContent({
     setEnglishStage("export");
     setNotice("저장한 시험지를 불러왔습니다.");
   }
+  /** 영어 «시험지 만들기»에서 만든 시험지 — 그 화면으로 연다. */
+  function openEnglishBankSheet(id: string, options?: LibraryOpenOptions) {
+    if (!navigate("english-questions")) return;
+    setOpenEnglishSheet({
+      id,
+      version: requestStamp(),
+      step:
+        options?.mode === "resume"
+          ? (options.workflow?.step as WorkspaceWorkflowStep | undefined)
+          : "output",
+    });
+  }
   /** 내 시험지에서 지운 뒤 — 이 브라우저의 복구 사본을 치우고, 지금 연 것이면 새 작업 · 빈 시험지로 돌아간다. */
   async function forgetEnglishDocument(item: { id: string; kind: string }) {
     if (!storageScope) return;
@@ -1643,21 +1658,7 @@ function UnifiedWorkspaceContent({
       onOpenDraft={openEnglishDraft}
       onOpenExtraction={openEnglishExtraction}
       onOpenEnglishSheet={
-        can("english-library")
-          ? (id, options) => {
-              if (!navigate("english-questions")) return;
-              setOpenEnglishSheet({
-                id,
-                // 연 뒤 요청을 걷어도(`onSheetOpened`) 다음 요청의 차례가 앞 것과 겹치지 않게
-                version: Date.now(),
-                step:
-                  options?.mode === "resume"
-                    ? (options.workflow?.step as
-                        WorkspaceWorkflowStep | undefined)
-                    : "output",
-              });
-            }
-          : undefined
+        can("english-library") ? openEnglishBankSheet : undefined
       }
       onDeleted={forgetEnglishDocument}
       onNew={
@@ -1785,6 +1786,79 @@ function UnifiedWorkspaceContent({
       } else navigate("export");
       setNotice("저장한 시험지를 불러왔습니다.");
     }
+  }
+  function openArithmetic(id: string, options?: LibraryOpenOptions) {
+    if (!can("arithmetic")) return;
+    if (
+      arithmeticDirty &&
+      !window.confirm(
+        "저장하지 않은 연산 연습지를 닫고 선택한 자료를 여시겠습니까?",
+      )
+    )
+      return;
+    setArithmeticDocument((current) => ({
+      id,
+      version: current.version + 1,
+      initialStep: options?.mode === "resume" ? undefined : "output",
+    }));
+    setArithmeticDirty(false);
+    navigate("arithmetic");
+  }
+  function openExtraction(id: string, options?: LibraryOpenOptions) {
+    if (!can("studio")) return;
+    setStudioExportRequest(undefined);
+    setStudioStepRequest(
+      options?.mode === "resume"
+        ? undefined
+        : { id: requestStamp(), step: "review" },
+    );
+    setExtraction((current) => ({ id, version: current.version + 1 }));
+    const url = new URL(window.location.href);
+    url.searchParams.set("extraction", id);
+    window.history.replaceState(null, "", url);
+    navigate("studio");
+  }
+  function openConceptBlank(id: string) {
+    if (!can("conceptBlank")) return;
+    setBlankDocument((current) => ({
+      id,
+      version: (current?.version ?? 0) + 1,
+    }));
+    navigate("conceptBlank");
+  }
+  /** 두 제품의 홈 «이어하기» — 자료 종류마다 «내 시험지»와 같은 메뉴 조건 */
+  function canOpenDocument({ kind, workflow }: HomeDocument) {
+    switch (kind) {
+      case "draft":
+        return canOutputFrom(allowedMenus, "library");
+      case "extraction":
+        return can("studio");
+      case "arithmeticSheet":
+        return can("arithmetic");
+      case "conceptBlank":
+        return can("conceptBlank");
+      case "englishDraft":
+        return can(
+          workflow?.source === "bank" ? "english-library" : "english-studio",
+        );
+      case "englishExtraction":
+        return can("english-studio");
+      default:
+        return false;
+    }
+  }
+  /** «내 시험지»의 «이어서 작업»과 같은 문으로 연다 */
+  function openDocument(item: HomeDocument) {
+    if (!canOpenDocument(item)) return;
+    const { id, kind, workflow } = item;
+    const resume = { mode: "resume", workflow } as const;
+    if (kind === "draft") void openSaved(id, resume);
+    else if (kind === "extraction") openExtraction(id, resume);
+    else if (kind === "arithmeticSheet") openArithmetic(id, resume);
+    else if (kind === "conceptBlank") openConceptBlank(id);
+    else if (kind === "englishExtraction") openEnglishExtraction(id, resume);
+    else if (workflow?.source === "bank") openEnglishBankSheet(id, resume);
+    else void openEnglishDraft(id);
   }
   function restore() {
     if (!canUseWorksheetDrafts) return;
@@ -2176,7 +2250,7 @@ function UnifiedWorkspaceContent({
         </div>
         {/* 옆 메뉴는 두 제품이 같은 짜임 — 브랜드 바로 아래가 메뉴다.
             영어의 «새 시험 등록» 단추는 걷었다(원장님 2026-12-07 «오늘 영어 좌측메뉴도 구조를 오늘 수학과 동일하게»).
-            시험 등록은 «오늘의 작업» 머리의 단추로 연다 — 등록 권한(english-school)이 곧 그 화면의 권한이라 길이 끊기지 않는다.
+            시험 등록은 «오늘 작업» 머리의 단추로 연다 — 등록 권한(english-school)이 곧 그 화면의 권한이라 길이 끊기지 않는다.
             수학의 «새 시험지 만들기» 단추도 걷었다(원장님 2026-10-17) — 새 시험지는 홈 · «내 시험지»의 «새 시험지»로 만든다.
             🔴 수학은 둘 다 없는 계정(출력 · 자료 제작 메뉴만)에 새 시험지를 여는 길이 이것뿐이라 그때만 남긴다. */}
         {product === "math" && canCreate && !can("library") && !can("home") && (
@@ -2416,6 +2490,8 @@ function UnifiedWorkspaceContent({
                   onImport={() => fileRef.current?.click()}
                   onFiles={receiveFiles}
                   onOpen={openSaved}
+                  onOpenDocument={openDocument}
+                  canOpenDocument={canOpenDocument}
                   onNavigate={navigate}
                 />
               )}
@@ -2811,6 +2887,9 @@ function UnifiedWorkspaceContent({
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
                       readingTask={readingTask}
+                      listeningPractice={listeningPractice}
+                      onOpenDocument={openDocument}
+                      canOpenDocument={canOpenDocument}
                       storageScope={storageScope}
                       openSheetRequest={openEnglishSheet}
                       forgottenSheet={forgottenEnglishSheet}
@@ -2897,51 +2976,11 @@ function UnifiedWorkspaceContent({
                   canBank={can("bank")}
                   extras={testLibrary ? [testLibrary] : undefined}
                   canArithmetic={can("arithmetic")}
-                  onOpenArithmetic={(id, options) => {
-                    if (!can("arithmetic")) return;
-                    if (
-                      arithmeticDirty &&
-                      !window.confirm(
-                        "저장하지 않은 연산 연습지를 닫고 선택한 자료를 여시겠습니까?",
-                      )
-                    )
-                      return;
-                    setArithmeticDocument((current) => ({
-                      id,
-                      version: current.version + 1,
-                      initialStep:
-                        options?.mode === "resume" ? undefined : "output",
-                    }));
-                    setArithmeticDirty(false);
-                    navigate("arithmetic");
-                  }}
+                  onOpenArithmetic={openArithmetic}
                   onOpenDraft={openSaved}
-                  onOpenExtraction={(id, options) => {
-                    if (!can("studio")) return;
-                    setStudioExportRequest(undefined);
-                    setStudioStepRequest(
-                      options?.mode === "resume"
-                        ? undefined
-                        : { id: Date.now(), step: "review" },
-                    );
-                    setExtraction((current) => ({
-                      id,
-                      version: current.version + 1,
-                    }));
-                    const url = new URL(window.location.href);
-                    url.searchParams.set("extraction", id);
-                    window.history.replaceState(null, "", url);
-                    navigate("studio");
-                  }}
+                  onOpenExtraction={openExtraction}
                   canConceptBlank={can("conceptBlank")}
-                  onOpenConceptBlank={(id) => {
-                    if (!can("conceptBlank")) return;
-                    setBlankDocument((current) => ({
-                      id,
-                      version: (current?.version ?? 0) + 1,
-                    }));
-                    navigate("conceptBlank");
-                  }}
+                  onOpenConceptBlank={openConceptBlank}
                   onImport={
                     canOutputFrom(allowedMenus, "library")
                       ? () => draftFileRef.current?.click()

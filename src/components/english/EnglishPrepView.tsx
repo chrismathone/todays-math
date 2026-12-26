@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * 오늘의 작업 — WorkroomHome의 주 작업 열 + 보조 열 구성.
- * 자료와 최근 세트를 작업 열에, 실제 준비 수와 출제 설정을 보조 열에 둔다.
+ * 오늘 작업 — 수학 홈과 같은 틀(`components/home`). 진행 중인 과제 · 확인할 것 · 이어하기는 `englishHome.tsx` 가 짓고
+ * (`lead` · `side`), 여기는 고른 시험의 준비를 맡는다: 자료와 최근 세트는 본문에, 준비 수와 출제 설정은 오른쪽에.
  * 개수는 읽어 둔 목록이 있으면 그 길이로, 없으면 시험 요약으로 센다.
  * 🔴 D-30 — 카드·행에는 손가락 커서가 없다. 누르는 것은 단추·링크뿐이다.
  */
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 
+import h from "@/components/home/Home.module.css";
 import ConfirmDialog from "@/components/unified/ConfirmDialog";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
@@ -56,14 +57,13 @@ import type { EnglishView } from "./views";
 import s from "./EnglishStudio.module.css";
 import p from "./EnglishPrep.module.css";
 
-const HEADER = {
-  title: "오늘의 작업",
-  description: "시험 범위와 자료를 정리하고, 필요한 문제를 준비하세요.",
-};
 /** 계약이 내보내지 않는 상한 — `englishMaterialTextCreateSchema.name.max(255)` 와 같은 값 */
 const MATERIAL_NAME_MAX = 255;
 
 export default function EnglishPrepView({
+  description,
+  lead,
+  side,
   exam,
   exams,
   onSelectExam,
@@ -81,6 +81,12 @@ export default function EnglishPrepView({
   canMake = true,
   canLibrary = true,
 }: {
+  /** 머리의 날짜 */
+  description: string;
+  /** 본문 맨 위 — 진행 중인 과제 */
+  lead?: ReactNode;
+  /** 오른쪽 맨 위 — 확인할 것 · 이어하기 */
+  side?: ReactNode;
   exam: EnglishExam;
   exams: EnglishExam[];
   onSelectExam: (id: string) => void;
@@ -183,16 +189,14 @@ export default function EnglishPrepView({
 
   return (
     <>
-      <WorkspacePageHeader
-        title={HEADER.title}
-        description={HEADER.description}
-      >
+      <WorkspacePageHeader title="오늘 작업" description={description}>
         <button type="button" className={w.outlineButton} onClick={onNewExam}>
           <Icon name="plus" size={18} />새 시험 등록
         </button>
       </WorkspacePageHeader>
-      <div className={p.dashboard}>
-        <div className={p.primaryColumn}>
+      <div className={`${h.columns} ${p.dashboard}`}>
+        <div className={h.column}>
+          {lead}
           <EnglishExamPicker
             exams={exams}
             exam={exam}
@@ -391,7 +395,8 @@ export default function EnglishPrepView({
           </section>
         </div>
 
-        <div className={p.secondaryColumn}>
+        <div className={`${h.column} ${h.side}`}>
+          {side}
           <section className={p.panel} aria-label="이번 시험 준비 현황">
             <h2 className={p.sectionTitle}>이번 시험 준비</h2>
             <p className={p.desc}>{formatExamDate(exam.examDate)}</p>

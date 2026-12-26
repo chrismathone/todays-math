@@ -65,6 +65,9 @@ import MakerKinds, { type MakerKind } from "./maker/MakerKinds";
 import MakerTabs from "./maker/MakerTabs";
 import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
+import { useEnglishHome } from "./englishHome";
+import h from "@/components/home/Home.module.css";
+import type { HomeDocument } from "@/components/home/HomeParts";
 import type { ReadingSetOption } from "./reading-task/source";
 import {
   SOURCE_LABEL,
@@ -100,7 +103,9 @@ export type EnglishStudioProps = {
   libraryLabel?: string;
   allowedMenus?: WorkspaceMenu[];
   /** «english-bank» 는 문제 제작의 자료함 — 셸이 그린다 */
-  onNavigate: (view: EnglishView | "english-bank") => void;
+  onNavigate: (
+    view: EnglishView | "english-bank" | "english-listening",
+  ) => void;
   /** 셸 modal «english-exam» — 창은 여기서 그린다(셸 `<dialog>` 가 아니다) */
   newExamOpen: boolean;
   onNewExam: () => void;
@@ -130,6 +135,11 @@ export type EnglishStudioProps = {
    * 정한다. 기본은 꺼짐이고, 꺼져 있으면 단추도 요청도 없다.
    */
   readingTask?: boolean;
+  /** 듣기평가 연습이 열린 서버인가 — «오늘 작업»에 듣기 과제를 싣는다. 기본은 꺼짐(요청도 없다). */
+  listeningPractice?: boolean;
+  /** «오늘 작업»의 이어하기 — 자료 종류마다 여는 문과 메뉴 조건은 셸이 안다 */
+  canOpenDocument?: (item: HomeDocument) => boolean;
+  onOpenDocument?: (item: HomeDocument) => void;
   /**
    * «시험지 만들기»의 계정 저장(원장님 2026-12-09 «저장되게 만든다») — 셸의 계정 저장소. 없으면 그 화면에만 둔다.
    * `openSheetRequest` 는 영어 «내 시험지»의 «시험지»(시험지 만들기에서 만든 것) 줄을 눌렀을 때, `forgottenSheet` 는 지웠을 때.
@@ -168,8 +178,8 @@ const HEADERS: Record<
   { title: string; description: string }
 > = {
   english: {
-    title: "오늘의 작업",
-    description: "시험 범위와 자료를 정리하고, 필요한 문제를 준비하세요.",
+    title: "오늘 작업",
+    description: "과제와 시험 준비를 이어갑니다.",
   },
   "english-maker": {
     title: "문제 제작",
@@ -302,6 +312,9 @@ function EnglishStudioContent({
   onNotice,
   renderLibrary,
   readingTask = false,
+  listeningPractice = false,
+  canOpenDocument,
+  onOpenDocument,
   storageScope,
   openSheetRequest,
   forgottenSheet,
@@ -762,6 +775,29 @@ function EnglishStudioContent({
   const showTask = canTask && taskOpen && view === "english-library" && !editor;
   const assign = canTask ? editor?.assign : undefined;
   const showAssign = !!assign && view === "english-library";
+  const home = useEnglishHome({
+    active: schoolVisible,
+    read,
+    exams: examList,
+    onSelectExam: selectExam,
+    onOpenReading:
+      readingTask && canLibrary
+        ? () => {
+            setTaskOpen(true);
+            onNavigate("english-library");
+          }
+        : undefined,
+    onOpenListening:
+      listeningPractice && canListening
+        ? () => onNavigate("english-listening")
+        : undefined,
+    onOpenLibrary: canLibrary ? () => onNavigate("english-library") : undefined,
+    libraryLabel,
+    // 영어 자료의 목록은 «내 시험지» 메뉴가 있어야 읽힌다(관문 `accountRouteAccess.ts`)
+    documents: !!storageScope && canLibrary,
+    canOpenDocument,
+    onOpenDocument,
+  });
   const libraryActions = canTask ? (
     <button type="button" onClick={() => setTaskOpen(true)}>
       지문 과제
@@ -971,7 +1007,7 @@ function EnglishStudioContent({
           <>
             <WorkspacePageHeader
               title={header.title}
-              description={header.description}
+              description={home.description}
             >
               {canSchool && (
                 <button
@@ -983,28 +1019,34 @@ function EnglishStudioContent({
                 </button>
               )}
             </WorkspacePageHeader>
-            <section className={`${s.card} ${s.empty}`}>
-              <h2>
-                {canSchool
-                  ? "첫 시험을 등록해 주세요"
-                  : "등록된 시험이 없습니다"}
-              </h2>
-              <p>
-                {canSchool
-                  ? "학교 · 학년 · 시험 이름을 적으면 자료와 문제 세트를 모을 자리가 생깁니다."
-                  : "학교별 내신 대비 권한이 있는 계정에서 시험을 등록해 주세요."}
-              </p>
-              {canSchool && (
-                <button
-                  type="button"
-                  className={w.primaryButton}
-                  onClick={onNewExam}
-                >
-                  새 시험 등록
-                  <Icon name="arrow" size={18} />
-                </button>
-              )}
-            </section>
+            <div className={h.columns}>
+              <div className={h.column}>
+                {home.lead}
+                <section className={`${s.card} ${s.empty}`}>
+                  <h2>
+                    {canSchool
+                      ? "첫 시험을 등록해 주세요"
+                      : "등록된 시험이 없습니다"}
+                  </h2>
+                  <p>
+                    {canSchool
+                      ? "학교 · 학년 · 시험 이름을 적으면 자료와 문제 세트를 모을 자리가 생깁니다."
+                      : "학교별 내신 대비 권한이 있는 계정에서 시험을 등록해 주세요."}
+                  </p>
+                  {canSchool && (
+                    <button
+                      type="button"
+                      className={w.primaryButton}
+                      onClick={onNewExam}
+                    >
+                      새 시험 등록
+                      <Icon name="arrow" size={18} />
+                    </button>
+                  )}
+                </section>
+              </div>
+              <aside className={`${h.column} ${h.side}`}>{home.side}</aside>
+            </div>
           </>
         ) : (
           <>
@@ -1089,6 +1131,9 @@ function EnglishStudioContent({
             {canSchool && (
               <PersistentView active={view === "english"}>
                 <EnglishPrepView
+                  description={home.description}
+                  lead={home.lead}
+                  side={home.side}
                   exam={exam}
                   exams={examList}
                   onSelectExam={selectExam}

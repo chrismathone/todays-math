@@ -1,5 +1,5 @@
 /**
- * «오늘의 작업» 뷰 — WorkroomHome 구성과 기존 영어 행동 계약.
+ * «오늘 작업» 뷰 — WorkroomHome 구성과 기존 영어 행동 계약.
  *
  * 구현: src/components/english/EnglishStudio.tsx · EnglishPrepView.tsx
  * 뒷단: MSW `src/mocks/handlers/english.ts` (base 의 라우트가 워크트리에 없어도 화면 시험은 돈다)
@@ -70,7 +70,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("[EnglishStudio] 오늘의 작업", () => {
+describe("[EnglishStudio] 오늘 작업", () => {
   it("시험 목록은 성공해도 자료가 401이면 학교와 시험을 전부 내린다", async () => {
     server.use(
       http.get(
@@ -133,13 +133,9 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     const requests = requestLog();
     render(<Harness log={log} />);
     expect(
-      await screen.findByRole("heading", { name: "오늘의 작업" }),
+      await screen.findByRole("heading", { name: "오늘 작업" }),
     ).toBeVisible();
-    expect(
-      screen.getByText(
-        "시험 범위와 자료를 정리하고, 필요한 문제를 준비하세요.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText(/^\d+월 \d+일 .요일$/)).toBeVisible();
 
     // 학교와 시험은 한 영역에서 고른다 — 고른 학교는 aria-pressed
     const context = within(
@@ -224,7 +220,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("학교 칩을 바꾸면 그 학교의 시험이 골라지고 localStorage 에 남는다", async () => {
     const log = makeLog();
     const view = render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "경명여자중학교" }));
     expect(screen.getByRole("combobox", { name: "시험 고르기" })).toHaveValue(
       ENGLISH_EXAM_B_ID,
@@ -296,7 +292,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("«새 시험 등록» 창에서 등록하면 그 시험이 골라진다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(
       within(screen.getByRole("banner")).getByRole("button", {
         name: "새 시험 등록",
@@ -337,7 +333,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     const log = makeLog();
     const requests = requestLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(
       within(screen.getByRole("banner")).getByRole("button", {
         name: "새 시험 등록",
@@ -356,7 +352,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     "자료 창을 닫으면 실제로 열었던 단추 %s로 초점을 돌린다",
     async (name) => {
       render(<Harness log={makeLog()} />);
-      await screen.findByRole("heading", { name: "오늘의 작업" });
+      await screen.findByRole("heading", { name: "오늘 작업" });
       const opener = screen.getByRole("button", { name });
       opener.focus();
       fireEvent.click(opener);
@@ -369,7 +365,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
 
   it("자료 종류는 방향키와 Home/End로 선택하고 선택한 탭만 Tab으로 방문한다", async () => {
     render(<Harness log={makeLog()} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "자료 추가" }));
     const dialog = within(screen.getByRole("dialog", { name: "자료 추가" }));
     const file = dialog.getByRole("tab", { name: "파일 업로드" });
@@ -407,7 +403,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("지문 직접 입력으로 자료를 더하면 목록과 단계 수가 바뀐다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "자료 추가" }));
     const dialog = within(screen.getByRole("dialog", { name: "자료 추가" }));
     fireEvent.click(dialog.getByRole("tab", { name: "지문 직접 입력" }));
@@ -442,7 +438,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     const log = makeLog();
     const requests = requestLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "자료 추가" }));
     const dialog = within(screen.getByRole("dialog", { name: "자료 추가" }));
     const big = new File(["x"], "기출.pdf", { type: "application/pdf" });
@@ -465,7 +461,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     const log = makeLog();
     const requests = requestLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "자료 추가" }));
     const dialog = within(screen.getByRole("dialog", { name: "자료 추가" }));
     fireEvent.change(dialog.getByLabelText("파일"), {
@@ -512,7 +508,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
       return realFetch(input, init);
     });
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "자료 추가" }));
     const dialog = within(screen.getByRole("dialog", { name: "자료 추가" }));
     fireEvent.change(dialog.getByLabelText("파일"), {
@@ -538,7 +534,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("자료 삭제는 확인 창을 지난다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(
       await screen.findByRole("button", { name: "2025-2 중간 기출.pdf 삭제" }),
     );
@@ -579,7 +575,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
       ),
     );
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "설정 수정" }));
     const dialog = within(screen.getByRole("dialog", { name: "출제 설정" }));
     fireEvent.click(dialog.getByRole("checkbox", { name: "어법" }));
@@ -600,7 +596,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("시험 삭제는 딸린 자료·세트가 지워짐을 알리고 확인 뒤 지운다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "시험 삭제" }));
     const dialog = screen.getByRole("dialog", { name: "시험을 삭제할까요?" });
     expect(dialog).toHaveTextContent(/자료.*세트.*지워집니다/);
@@ -622,7 +618,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
   it("세트 카드의 «열기»는 보관함 편집 화면으로 가고 «목록»으로 돌아온다", async () => {
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(
       await screen.findByRole("button", {
         name: "협력의 가치 · 외부지문 기본 훈련 열기",
@@ -633,7 +629,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     ).toHaveValue("협력의 가치 · 외부지문 기본 훈련");
     expect(currentView()).toBe("english-library");
     expect(
-      screen.queryByRole("heading", { name: "오늘의 작업" }),
+      screen.queryByRole("heading", { name: "오늘 작업" }),
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
     expect(
@@ -645,7 +641,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     // 트랙 시절의 자리표(«준비 중»)는 병합 때 ai 트랙의 실제 화면으로 바뀌었다(25 §11.1) — 머리는 뿌리, 탭부터가 화면
     const log = makeLog();
     render(<Harness log={log} />);
-    await screen.findByRole("heading", { name: "오늘의 작업" });
+    await screen.findByRole("heading", { name: "오늘 작업" });
     fireEvent.click(screen.getByRole("button", { name: "문제 제작" }));
     expect(currentView()).toBe("english-maker");
     expect(
@@ -725,7 +721,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     expect(
       await screen.findByRole("button", { name: "정화중학교" }),
     ).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("heading", { name: "오늘의 작업" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "오늘 작업" })).toBeVisible();
     // 목록을 다시 읽다 또 실패해도 방금 등록한 시험은 남는다
     await waitFor(() =>
       expect(log.notices.at(-1)).toEqual({
@@ -829,7 +825,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     );
     expect(log.setOpened).toHaveBeenCalledOnce();
     expect(
-      await screen.findByRole("heading", { name: "오늘의 작업" }),
+      await screen.findByRole("heading", { name: "오늘 작업" }),
     ).toBeVisible();
   });
 });

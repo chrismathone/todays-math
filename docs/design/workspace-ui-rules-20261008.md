@@ -15,12 +15,13 @@
 
 ## 2. 영어 여섯 메뉴
 
-### 오늘의 작업 — `english`
+### 오늘 작업 — `english`
 
-구현: [EnglishPrepView](../../src/components/english/EnglishPrepView.tsx), [EnglishPrep CSS](../../src/components/english/EnglishPrep.module.css), [EnglishExamPicker](../../src/components/english/EnglishExamPicker.tsx).
+구현: [englishHome](../../src/components/english/englishHome.tsx)(진행 중인 과제 · 확인할 것 · 이어하기), [EnglishPrepView](../../src/components/english/EnglishPrepView.tsx), [EnglishPrep CSS](../../src/components/english/EnglishPrep.module.css), [EnglishExamPicker](../../src/components/english/EnglishExamPicker.tsx).
 
-- 주 영역: 학교·시험 맥락, 시험 자료, 최근 문제 세트. 보조 영역: 날짜·실제 준비 수량·설정.
-- 넓은 화면은 주 열+340px, 1250px 이하 보조 열 300px, 1050px 이하 한 열. 패널 padding 20px, 모바일 16px.
+- 주 영역: 진행 중인 과제, 학교·시험 맥락, 시험 자료, 최근 문제 세트. 보조 영역: 확인할 것, 이어하기, 날짜·실제 준비 수량·설정.
+- 틀은 수학 홈과 같은 [Home CSS](../../src/components/home/Home.module.css)다. 주 열+360px, 1280px 이하 보조 열 312px, 1050px 이하 한 열(«확인할 것»이 맨 위). 패널 padding 20px, 모바일 16px.
+- 과제는 `GET /api/english/home` 하나로 읽는다. 쓰지 않는 과제(메뉴·서버 스위치)는 칸을 그리지 않고, 읽지 못한 것은 «없음»과 갈라 말한다.
 - 학교 세 개 이하는 칩, 네 개 이상은 select. 선택한 학교의 첫 시험을 고르는 기존 동작을 유지한다.
 - 자료 추가·사진 읽기·출제 설정·시험 삭제는 기존 하위 작업이다. 새 최상위 메뉴로 늘리지 않는다.
 - 실제 상태 수량은 섹션 이동에 쓰이며 별도의 장식 KPI나 추정 완료율을 만들지 않는다.
@@ -230,7 +231,7 @@
 | 보관함 맥락     | 선택기 아래 현재 시험 설명이 남아 있음                                               | 실제 중복 여부와 조회 범위 설명의 필요를 함께 검토               |
 | 범용 AI 제작    | 시험에 생성·권한·저장이 묶여 있음                                                    | 학교/시험 맥락과 제작 조건을 구분하는 제품 설계 검토             |
 
-수학 홈은 넓은 화면에서 주 열+340px(1600px 이상 360px), 최근 목록과 viewport 관련 높이 계산을 사용하는 별도 구성이다. 이를 모든 화면에 고정 높이를 걸라는 규칙으로 복제하지 않는다. 모바일 홈은 마지막 여백 24px도 따로 가진다.
+수학 홈([WorkroomHome](../../src/components/unified/WorkroomHome.tsx) · [HomeLessons](../../src/components/home/HomeLessons.tsx))의 본문은 그날의 수업이다. 한 주 띠에서 날을 고르고, 끝난 수업은 접고, 초안이 있는 반은 펼쳐 바로 시험지로 간다. 시간표가 하나도 없는 학원에는 반을 모두 세운다. 옛 홈의 최근 목록 높이 계산과 1,500px 폭 제한은 없앴다(셸의 공용 여백을 쓴다).
 
 ## 4. 확인 방법과 기능 경계
 

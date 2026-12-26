@@ -346,7 +346,7 @@ describe("현재 시험지 카드 노출", () => {
         await screen.findByRole("heading", {
           name: "아직 저장한 시험지가 없어요",
         });
-      else await screen.findByRole("heading", { name: "오늘의 작업" });
+      else await screen.findByRole("heading", { name: "오늘 작업" });
       expect(screen.queryByText("현재 시험지")).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: /편집 이어가기/ }),

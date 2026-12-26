@@ -14,6 +14,15 @@ const account: AccountAccess = {
   menus: [...ALL_WORKSPACE_MENUS],
 };
 describe("account approval and menu route policy", () => {
+  it("«오늘 작업»의 시간표는 홈과 수업 메뉴가 둘 다 켜진 계정의 읽기만 연다", () => {
+    const path = "/api/home/lessons";
+    const allowed = (menus: AccountAccess["menus"], method = "GET") =>
+      accountRouteAllowed({ ...account, menus }, method, path);
+    expect(allowed(["home", "teaching"])).toBe(true);
+    expect(allowed(["home"])).toBe(false);
+    expect(allowed(["teaching"])).toBe(false);
+    expect(allowed(["home", "teaching"], "POST")).toBe(false);
+  });
   it("keeps scan issuance and photos behind the existing conceptBlank menu", () => {
     for (const path of [
       "/concept-blank/print",

@@ -44,7 +44,7 @@ export function TeacherHifiGallery({
       <aside className={s.rail} aria-label="작업실 위치">
         <strong>오늘 수학</strong>
         <p>작업실</p>
-        <div>오늘의 작업</div>
+        <div>오늘 작업</div>
         <div>오늘의 개념</div>
         <div className={s.currentMenu}>오늘의 기억 · SRS</div>
         <p className={s.railFoot}>학생 현황 시각 시안</p>

@@ -13,6 +13,7 @@ import EnglishStudio, {
   type EnglishPanelView,
 } from "@/components/english/EnglishStudio";
 import { isEnglishPanelView } from "@/components/english/views";
+import type { HomeDocument } from "@/components/home/HomeParts";
 
 export type HarnessLog = {
   notices: { message: string; tone: "status" | "alert" }[];
@@ -54,9 +55,14 @@ export function Harness({
   storageScope,
   openSheetRequest,
   readingTask,
+  listeningPractice,
+  onOpenDocument,
 }: {
   /** 지문 과제 스위치 — 셸이 서버에서 받아 내린다. 없으면 꺼짐 */
   readingTask?: boolean;
+  /** 듣기평가 연습 스위치 — 없으면 꺼짐 */
+  listeningPractice?: boolean;
+  onOpenDocument?: (item: HomeDocument) => void;
   initialView?: EnglishPanelView;
   openSetId?: string;
   log: HarnessLog;
@@ -121,6 +127,9 @@ export function Harness({
         }
         openSheetRequest={openSheetRequest}
         readingTask={readingTask}
+        listeningPractice={listeningPractice}
+        canOpenDocument={() => true}
+        onOpenDocument={onOpenDocument}
       />
     </div>
   );

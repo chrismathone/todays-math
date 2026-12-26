@@ -160,7 +160,7 @@ describe("[T2.3 S-07] 반/학생 관리 — 크롬·표·학생", () => {
       expect(
         screen.getByRole("link", { name: "수업·학생 관리" }),
       ).toHaveAttribute("href", "/classes");
-      expect(screen.getByRole("link", { name: "오늘의 작업" })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: "오늘 작업" })).toHaveAttribute(
         "href",
         "/",
       );

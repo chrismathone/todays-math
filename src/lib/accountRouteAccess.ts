@@ -171,6 +171,8 @@ export function englishRouteAllowed(
   const listeningMaterial = listening || bank;
   const read = method === "GET" || method === "HEAD";
   if (path === "/api/english/questions") return library && read;
+  // «오늘 작업»의 진행 중인 과제 — 과제마다의 메뉴는 라우트가 다시 가른다
+  if (path === "/api/english/home") return school && read;
   // 영어 문항 찾기 · 메타데이터 고치기 — 지문 문항과 듣기 문항을 가르는 것은 라우트다(`english/items/http.ts`)
   if (path === "/api/english/items")
     return (library || maker || listening) && read;
@@ -398,6 +400,11 @@ export function accountRouteAllowed(
   )
     return any("studio");
   if (path === "/api/studio/overview") return any("home", "teaching");
+  // «오늘 작업»의 하루 시간표 — 반 · 학생 이름이 실려 두 메뉴가 다 있어야 한다
+  if (path === "/api/home/lessons")
+    return (
+      (method === "GET" || method === "HEAD") && any("home") && any("teaching")
+    );
   // 사용 표시(읽기 전용)는 시험지 만들기와 연산대장이 같이 쓴다 — 문제은행을 끈 지점의 연산대장도 연다(2026-11-11).
   if (path === "/api/studio/problems/labels") return any("bank", "arithmetic");
   // SRS teacher management: explorer summaries stay read-only; class routes use teaching below.
