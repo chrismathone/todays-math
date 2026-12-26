@@ -313,7 +313,6 @@ const outside = fixedCatalog(
         "AC",
         "AE",
         "CE",
-        ...(side || left ? [] : ["OE"]),
         ...(left || ask === "BCE" ? ["BE"] : ["DE"]),
       ],
       sides: {
@@ -336,7 +335,7 @@ const outside = fixedCatalog(
     });
 
     const intro =
-      "직선 $AD$를 기준으로 점 $B$와 반대쪽에 있는 삼각형 $ABC$의 외접원 위의 점 중 $AE=CE$인 점을 $E$라 하자.";
+      `직선 $AD$를 기준으로 점 $B$와 반대쪽에 있는 삼각형 $ABC$의 외접원 위의 점 중 $${ol("AE")}=${ol("CE")}$인 점을 $E$라 하자.`;
     const corner = [
       `직각삼각형 $ABC$의 외심을 $O$라 하자. $O$가 빗변 $AC$의 중점이므로 $AC=2\\times${R}=${c}$이다.`,
       "두 삼각형 $EAO,ECO$는 세 변이 각각 같아 합동이다. $\\angle AOE=\\angle COE=90^\\circ$이므로 삼각형 $ACE$는 직각이등변삼각형이다.",
@@ -347,7 +346,7 @@ const outside = fixedCatalog(
         ask,
         "두 대각선",
         35,
-        "직사각형 $ABCD$에서 삼각형 $ABC$의 외접원의 반지름은 $13$이고 넓이는 $120$이다. " +
+        "직사각형 $ABCD$에서 삼각형 $ABC$의 넓이는 $120$이고 삼각형 $ABC$의 외접원의 반지름은 $13$이다. " +
           intro +
           " 삼각형 $ADE$의 넓이가 $84$일 때 삼각형 $CDE$의 넓이를 구하시오.",
         [

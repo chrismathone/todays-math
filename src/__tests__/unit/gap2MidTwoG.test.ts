@@ -183,18 +183,20 @@ it("직각 꼭짓점과 빗변 위 점의 거리로 그림의 축척을 정하�
 
 it("두 원의 접촉, 원 위 점과 두 각, 직사각형 넓이를 좌표로 대조한다", () =>
   verify(2, (c, p) => {
-    const [R, r] = nums(c);
+    const [first, second] = nums(c);
+    const givenArea = c.includes("ADE$의 넓이가");
+    const [R, r] = givenArea ? [second, first] : [first, second];
     for (const k of ["ABC", "BCD", "CDA", "DAB", "AOE"])
       expect(angle(p, k)).toBeCloseTo(90, 4);
     line(p, "AOC");
     const scale = R / len(p, "AO");
     for (const k of ["OB", "OC", "OD", "OE"])
       expect(len(p, k) * scale).toBeCloseTo(R, 4);
-    if (!c.includes("ADE$의 넓이가"))
+    if (!givenArea)
       for (const k of ["AB", "BC", "CA"]) {
         expect((2 * area(p, "I" + k) * scale) / len(p, k)).toBeCloseTo(r, 4);
       }
-    if (c.includes("ADE$의 넓이가")) {
+    if (givenArea) {
       expect(area(p, "ABC") * scale ** 2).toBeCloseTo(r, 3);
       expect(area(p, "ADE") * scale ** 2).toBeCloseTo(nums(c)[2], 3);
     }
