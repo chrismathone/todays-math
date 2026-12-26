@@ -5,4 +5,8 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20313", specs: [] };
+import { selectInput } from "./selectInput";
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20313",
+  specs: [selectInput],
+};
