@@ -231,7 +231,14 @@ const outside = fixedCatalog(
         "OE",
         ...(left || ask === "BCE" ? ["BE"] : ["DE"]),
       ],
-      sides: { A: 135, B: 225, C: 315, D: 45, E: 90, O: 270 },
+      sides: {
+        A: 135,
+        B: 225,
+        C: 315,
+        D: 45,
+        E: 90,
+        O: ask === "BCE" ? 0 : 270,
+      },
       size: 270,
     });
     const points = pic.points as Record<string, { x: number; y: number }>,
@@ -463,14 +470,15 @@ const contacts = fixedCatalog(
 
 const offsets = fixedCatalog(
   [
-    { u: 3, v: 4, s: 5, k: 5, tag: "네 수선" },
-    { u: 5, v: 12, s: 13, k: 13, tag: "한 조각" },
-    { u: 8, v: 15, s: 17, k: 17, tag: "두 조각의 차" },
-    { u: 20, v: 21, s: 29, k: 29, tag: "두 대각선" },
+    { u: 3, v: 4, s: 5, k: 15, tag: "네 수선" },
+    { u: 3, v: 4, s: 5, k: 5, tag: "한 조각" },
+    { u: 3, v: 4, s: 5, k: 20, tag: "두 조각의 차" },
+    { u: 3, v: 4, s: 5, k: 10, tag: "두 대각선" },
   ],
   ({ u, v, s, k, tag }) => {
     const side = s * k,
-      all = 4 * u * v,
+      half = (u * v * k) / s,
+      all = 4 * half,
       one = tag === "한 조각",
       diff = tag === "두 조각의 차",
       q = (v * v - u * u) / s,
@@ -481,7 +489,7 @@ const offsets = fixedCatalog(
       D: XY = [q, h];
     const P: XY = [
       (q + s) / 2 + ((u * u) / s) * (diff ? -0.36 : 0.24),
-      h / 2 + (diff ? 8 / s : one ? -6 / s : 1 / s),
+      h / 2 + (diff ? 8 / k : one ? -2 / k : 1 / k),
     ];
     const foot = (a: XY, b: XY) =>
       mix(
@@ -535,12 +543,12 @@ const offsets = fixedCatalog(
       ],
     });
     Object.assign((image.labels as Record<string, object>).P!, {
-      dx: 19,
-      dy: -18,
+      dx: diff ? 15 : 19,
+      dy: diff ? -26 : -18,
     });
-    const part = (side * (u * v - 6)) / 2,
+    const part = (side * (half - 2)) / 2,
       delta = side * 8,
-      omit = one ? u * v - 6 : diff ? u * v - 8 : 0,
+      omit = one ? half - 2 : diff ? half - 8 : 0,
       ans = all - omit;
     const given = one
       ? `삼각형 $PAB$의 넓이가 $${part}$이다. `
@@ -549,14 +557,21 @@ const offsets = fixedCatalog(
         : "";
     const ask = one ? "PF+PG+PH" : diff ? "PE+PF+PH" : "PE+PF+PG+PH";
     return numeric(
-      u + ":" + v,
+      tag,
       "수선과 넓이",
       ans,
-      `마름모 $ABCD$에서 ${u === 20 ? `두 대각선의 길이의 합은 $2378$이고 $${ol("BD")}=1160$이다.` : `$${ol("AC")}=${2 * v * k}, ${ol("BD")}=${2 * u * k}$이다.`} 내부의 점 $P$에서 네 변 $AB, BC, CD, DA$에 내린 수선의 발을 각각 $E,F,G,H$라 한다. ${given}$${ask.split("+").map(ol).join("+")}$의 값을 구하시오.`,
+      `마름모 $ABCD$에서 ${tag === "두 대각선" ? `두 대각선의 길이의 합은 $140$이고 $${ol("BD")}=60$이다.` : one ? `$${ol("AB")}=25, ${ol("AC")}=40$이다.` : `$${ol("AC")}=${2 * v * k}, ${ol("BD")}=${2 * u * k}$이다.`} 내부의 점 $P$에서 네 변 $AB, BC, CD, DA$에 내린 수선의 발을 각각 $E,F,G,H$라 한다. ${given}$${ask.split("+").map(ol).join("+")}$의 값을 구하시오.`,
       [
-        ...(u === 20 ? ["$AC=2378-1160=1218$이다."] : []),
-        `마름모의 두 대각선은 서로 수직이등분한다. 교점을 $O$라 하면 $AO=${v * k}$이고 $BO=${u * k}$이다.`,
-        `직각삼각형 $AOB$에서 $AB^2=${v * k}^2+${u * k}^2=${side ** 2}$이고 $AB>0$이므로 $AB=${side}$이다.`,
+        ...(tag === "두 대각선" ? ["$AC=140-60=80$이다."] : []),
+        ...(one
+          ? [
+              "두 대각선은 서로를 수직이등분한다. 교점을 $O$라 하면 $AO=20$이다.",
+              "직각삼각형 $AOB$에서 $BO^2=25^2-20^2=225$이므로 $BO=15$이고 $BD=30$이다.",
+            ]
+          : [
+              `마름모의 두 대각선은 서로 수직이등분한다. 교점을 $O$라 하면 $AO=${v * k}$이고 $BO=${u * k}$이다.`,
+              `직각삼각형 $AOB$에서 $AB^2=${v * k}^2+${u * k}^2=${side ** 2}$이고 $AB>0$이므로 $AB=${side}$이다.`,
+            ]),
         `마름모의 넓이는 $${2 * v * k}\\times${2 * u * k}\\div2=${(all * side) / 2}$이다.`,
         "점 $P$와 네 꼭짓점을 연결하면 밑변의 길이가 같은 삼각형 네 개로 나뉜다.",
         `네 수선의 길이의 합을 $x$라 하면 네 삼각형의 넓이의 합은 $${side}x\\div2$이다.`,
@@ -568,7 +583,7 @@ const offsets = fixedCatalog(
           : diff
             ? [
                 `두 넓이의 차에서 $PE-PG=${delta}\\times2\\div${side}=16$이다.`,
-                "두 평행선 사이의 거리는 일정하다. 두 쌍의 평행한 변 사이의 거리는 각각 마름모의 넓이를 한 변의 길이로 나눈 값이므로 $PE+PG=PF+PH$이다.",
+                "두 평행선 사이의 거리는 일정하고 마주 보는 두 쌍의 변 사이의 거리는 각각 마름모의 넓이를 한 변의 길이로 나눈 값이므로 $PE+PG=PF+PH$이다.",
                 `따라서 $PG=(${all}\\div2-16)\\div2=${omit}$이고 구하는 합은 $${all}-${omit}=${ans}$이다.`,
               ]
             : []),

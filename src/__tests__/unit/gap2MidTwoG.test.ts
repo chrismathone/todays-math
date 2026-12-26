@@ -257,8 +257,10 @@ it("수선의 발이 변 안에 있고 좌표에서 잰 길이가 주어진 조�
       expect(len(p, edge)).toBeCloseTo(len(p, "AB"), 4);
     }
     const [a, b, d] = nums(c),
-      k = (c.includes("대각선의 길이의 합") ? a - b : a) / len(p, "AC");
-    expect(len(p, "BD") * k).toBeCloseTo(b, 4);
+      k =
+        (c.includes("대각선의 길이의 합") ? a - b : a) /
+        len(p, c.includes("AB}=") ? "AB" : "AC");
+    expect(len(p, c.includes("AB}=") ? "AC" : "BD") * k).toBeCloseTo(b, 4);
     const dist = (j: string) => (2 * area(p, "P" + j) * k) / len(p, j);
     if (d)
       expect(
