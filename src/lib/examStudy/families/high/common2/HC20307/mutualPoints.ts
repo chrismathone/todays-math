@@ -167,7 +167,7 @@ export const mutualPoints = spec<A>({
   check([L, l, R, r]) {
     const h = read(l!),
       re = /^\\dfrac\{(-x[+-]\d+)\}\{(\d+)\}([+-]\d+)$/.exec(R!);
-    need(h === read(r!) && re, "오른쪽 식");
+    need(h === read(r!) && re !== null, "오른쪽 식");
     const lf = E(L!),
       rf = E(re![1]!),
       den = read(re![2]!),
