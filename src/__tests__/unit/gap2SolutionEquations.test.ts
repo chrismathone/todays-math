@@ -48,6 +48,13 @@ describe("해설 등식 검사기", () => {
         .false,
     ).toHaveLength(1);
   });
+  it("단위가 다른 환산은 같은 단위로 바꿔 견준다", () => {
+    const ok = "$1\\,\\mathrm{km}=100000\\,\\mathrm{cm}$";
+    expect(checkSolutionEquations(ok).false).toEqual([]);
+    expect(checkSolutionEquations(ok).checked).toBe(1);
+    const wrong = "$1\\,\\mathrm{km}=10000\\,\\mathrm{cm}$";
+    expect(checkSolutionEquations(wrong).false).toHaveLength(1);
+  });
   it("값을 모르는 문자의 방정식 · 정의는 조건이라 견주지 않는다", () => {
     const r = checkSolutionEquations("$x+y=18$, $y=2x-1$, $ab=21$");
     expect(r.false).toEqual([]);

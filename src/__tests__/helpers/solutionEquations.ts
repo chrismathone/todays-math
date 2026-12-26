@@ -31,6 +31,26 @@ function clean(t: string): string {
     .trim();
 }
 
+/** 같은 양을 재는 단위끼리 — 가장 작은 단위로 몇인가 */
+const UNITS: Record<string, number>[] = [
+  { mm: 1, cm: 10, m: 1000, km: 1000000 },
+  { g: 1, kg: 1000 },
+  { mL: 1, L: 1000 },
+];
+
+/**
+ * «1 km = 100000 cm» 처럼 양변의 단위가 다른 환산은 단위를 떼면 거짓으로 보인다.
+ * 양변이 «수와 단위»뿐일 때만 작은 단위의 값으로 바꿔 견준다.
+ */
+function convertUnits(seg: string): string {
+  const side = "([\\d.]+)(?:\\\\,|\\s)*\\\\mathrm\\{([a-zA-Z]+)\\}";
+  const m = seg.match(new RegExp(`^\\s*${side}\\s*=\\s*${side}\\s*$`));
+  if (!m || m[2] === m[4]) return seg;
+  const table = UNITS.find((u) => m[2]! in u && m[4]! in u);
+  if (!table) return seg;
+  return `${m[1]}\\times ${table[m[2]!]}=${m[3]}\\times ${table[m[4]!]}`;
+}
+
 /** 비 `a:b` 는 a÷b 로 — 그 밖은 `latexValue` */
 function valueOf(t: string, env: Env): number {
   const r = splitTop(t, ":");
@@ -90,7 +110,7 @@ export type EquationReport = {
 function equationsOf(text: string, unreadable: string[]): string[][] {
   const pieces: string[][] = [];
   for (const m of text.matchAll(/\$([^$]+)\$/g)) {
-    const seg = clean(m[1]!);
+    const seg = clean(convertUnits(m[1]!));
     if (/\\le|\\ge|<|>|\\neq|\\ne\b|\\approx/.test(seg)) continue;
     for (const piece of splitTop(seg, ",")) {
       const parts = splitTop(piece, "=").map((p) => p.trim());
