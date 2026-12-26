@@ -556,7 +556,9 @@ export function ExamRun({
         );
       } catch (reason) {
         if (!alive.current) return;
-        if (tries >= AUTO_NEXT_TRIES) {
+        const early =
+          reason instanceof PracticeSourceError && reason.code === "NOT_YET";
+        if (tries >= AUTO_NEXT_TRIES || (!transientFailure(reason) && !early)) {
           // 걸음이 이미 넘어갔으면(거절에 실린 새 상태) 이 줄은 그 걸음의 것이라 보이지 않고 `online` 손도 붙지 않는다 —
           // 줄 · 손 둘 다 «지금 걸음»으로 거른다(3차 3S2 S1 — 따로 두던 가드는 같은 뜻이라 걷음)
           setStuck({
@@ -569,9 +571,7 @@ export function ExamRun({
           return;
         }
         const wait =
-          reason instanceof PracticeSourceError &&
-          reason.code === "NOT_YET" &&
-          typeof reason.remainingMs === "number"
+          early && typeof reason.remainingMs === "number"
             ? reason.remainingMs + 100
             : EXAM_GRACE_MS;
         clock.after(wait, () => {

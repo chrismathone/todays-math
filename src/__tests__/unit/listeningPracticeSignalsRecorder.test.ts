@@ -151,6 +151,42 @@ describe("기록기 — 보내는 때", () => {
 });
 
 describe("기록기 — 실패와 떠남", () => {
+  it("409로 닫힌 판은 새 신호와 복귀·이탈 때도 더 보내지 않고 유실을 센다", async () => {
+    const h = harness([], async () => ({ result: "drop", status: 409 }));
+    h.recorder.record({ type: "shown" });
+    h.recorder.flush();
+    await settle();
+    h.tick(32_000);
+    h.recorder.record({ type: "focus" });
+    h.recorder.flush();
+    h.recorder.reopen();
+    h.recorder.leave("pagehide");
+    expect(h.posts).toHaveLength(1);
+    expect(h.beacons).toHaveLength(0);
+    expect(h.recorder.dropped).toBe(1);
+  });
+
+  it("503 두 번 뒤의 망 실패 신호만으로는 재전송을 이어가지 않는다", async () => {
+    const h = harness(["retry", "retry", "retry", "retry"]);
+    h.recorder.record({ type: "shown" });
+    h.recorder.flush();
+    await settle();
+    h.later.shift()!();
+    await settle();
+    h.tick(32_000);
+    h.recorder.flush();
+    await settle();
+    h.later.shift()!();
+    await settle();
+    h.tick(32_000);
+    h.recorder.flush();
+    expect(h.posts).toHaveLength(4);
+    expect(h.parsed(h.posts[2]!).events.map((e) => e.type)).toEqual([
+      "netFail",
+    ]);
+    expect(h.recorder.dropped).toBe(2);
+  });
+
   it("실패하면 같은 꾸러미 id 로 한 번 더 · 또 실패하면 버리고 다음 꾸러미에 netFail", async () => {
     const h = harness(["retry", "retry"]);
     h.recorder.record({ type: "shown" });
