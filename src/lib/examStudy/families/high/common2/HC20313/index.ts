@@ -8,7 +8,8 @@ import type { HighLessonSpecs } from "../../spec";
 import { selectInput } from "./selectInput";
 import { imageIntegers } from "./imageIntegers";
 import { axisShift } from "./axisShift";
+import { undoMove } from "./undoMove";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20313",
-  specs: [selectInput, imageIntegers, axisShift],
+  specs: [selectInput, imageIntegers, axisShift, undoMove],
 };
