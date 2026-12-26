@@ -11,6 +11,7 @@ import { nestedDomain } from "./nestedDomain";
 import { radicalCancel } from "./radicalCancel";
 import { conjugateTerms } from "./conjugateTerms";
 import { squareBounds } from "./squareBounds";
+import { radicalPair } from "./radicalPair";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20312",
   specs: [
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     radicalCancel,
     conjugateTerms,
     squareBounds,
+    radicalPair,
   ],
 };
