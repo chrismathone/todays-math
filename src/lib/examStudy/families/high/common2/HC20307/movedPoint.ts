@@ -63,6 +63,8 @@ export const movedPoint = spec<A>({
         "이동 점",
       ).slice(0, 300),
     test: (...g) => {
+      if (g.slice(3).some((x) => Math.abs(x) === Math.abs(g[2])))
+        return "옮긴 양과 좌표의 절댓값이 같다";
       const s = calc(...g);
       return !s.p || !s.q || s.p === s.q || !s.answer || Math.abs(s.answer) > 34
         ? "점의 위치"
