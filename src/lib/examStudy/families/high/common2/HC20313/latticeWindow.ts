@@ -61,18 +61,26 @@ function solve(
     ),
     ...ys.filter(Boolean).map((y) => answer - y),
   ];
-  if (!i)
+  if (!i) {
+    const linear = span(l, r)
+      .map((x) => x - h + k)
+      .filter((y) => y <= v);
     errors.push(
-      sum(
-        span(k, v).filter(
-          (y) => s * (y - k) >= 0 && Number.isInteger((y - k) ** 2 / m),
-        ),
-      ),
+      sum(linear),
+      sum(span(k, v)),
+      sum(ys.filter((y) => y < v)),
+      sum(points.filter((p) => p.x > l).map((p) => p.y)),
     );
-  else if (i === 2)
-    errors.push(sum(ys.filter((y) => y >= v)), sum(ys.filter((y) => y <= u)));
+  } else if (i === 2)
+    errors.push(
+      sum(ys.filter((y) => y >= v)),
+      sum(ys.filter((y) => y <= u)),
+      sum(ys.filter((y) => y < u || y > v)),
+    );
   if (i === 1)
     errors.push(
+      sum(points.filter((p) => p.x > l).map((p) => p.y)),
+      sum(ys.filter((y) => Math.abs(y) > v)),
       sum(
         tested
           .filter(({ x, y }) => l <= x && x <= r && allow(y))
@@ -106,14 +114,15 @@ export const latticeWindow = spec<A>({
   ),
   args: [],
   more: {
-    domain: "축에서 읽는 끝점과 주어진 부등식으로 후보를 유한 개로 제한한다.",
+    domain:
+      "이름표에서 읽는 끝점과 주어진 부등식으로 후보를 유한 개로 제한한다.",
     when: "반대쪽 가지의 점을 더하거나 경계의 점을 빼면 합이 바뀐다.",
     branch: branches.join(" / "),
     load: "끝점 읽기, 정수 조건, 경계와 제곱 전 부호",
     each: (): A[] => [
-      [0, -5, 3, -4, 11, -1, 6],
-      [1, 4, -1, -5, 4, -3, 3],
-      [2, -4, -4, -4, 45, -2, 1],
+      [0, -5, 3, 4, 20, -2, 7],
+      [1, 4, -1, -4, 4, -3, 3],
+      [2, -4, -4, -4, 21, -3, 1],
     ],
     test: (...g) => {
       const { answer, points, errors } = solve(...g);
@@ -133,8 +142,7 @@ export const latticeWindow = spec<A>({
         span(k - 10, k + 10)
           .filter(
             (y) =>
-              (i ? y <= u || y >= v : u <= y && y <= v) &&
-              (y - k) ** 2 === m * (x - h),
+              (i ? y <= u || y >= v : y <= v) && (y - k) ** 2 === m * (x - h),
           )
           .map((y) => ({ x, y })),
       );
@@ -166,13 +174,13 @@ export const latticeWindow = spec<A>({
             amplitude: s,
             xShift: h,
             yShift: k,
-            on: i === 1 ? [h - 12.5, h] : [h, i === 2 ? h + 25 : h + 16],
+            on: i === 1 ? [h - 12.5, h] : [h, h + 25],
           },
         ],
 
         dots: [endpoint(h, k)],
       }),
-      answerError: "좌표의 합을 다른 값으로 적었다. " + conclusionRule,
+      answerError: "세로 좌표의 합을 잘못 적었다. " + conclusionRule,
       steps: [
         "끝점에서 함수의 식을 정한다.",
         [
@@ -211,18 +219,20 @@ export const latticeWindow = spec<A>({
         ],
         [
           (i === 0
-            ? "$-4\\le x\\le 11$에서 $1\\le t^2\\le 16$이므로 $t$는 $1$, $2$, $3$, $4$이다. $y\\le 6$에서 $t\\le 3$이다."
+            ? "$4\\le x\\le 20$에서 $9\\le t^2\\le 25$이므로 $3\\le t\\le 5$이다. $y\\le 7$에서 $t\\le 4$이다."
             : i === 1
-              ? "$x\\ge -5$에서 $t^2\\le 18$이고 $|y|=1+t\\ge 3$에서 $t\\ge 2$이다. $t$는 $2$, $3$, $4$ 중 하나인데 $t=3$이면 $x$가 정수가 아니다."
-              : "$x\\le 45$에서 $t^2\\le 49$이므로 $0\\le t\\le 7$이다. $y\\le -2$ 또는 $y\\ge 1$에서 $t\\le 2$ 또는 $t\\ge 5$이다.") +
+              ? "$x\\ge -4$에서 $t^2\\le 16$, $|y|=1+t\\ge 3$에서 $t\\ge 2$이다. $t=3$이면 $x$가 정수가 아니고 $t=4$이면 $x=4-8=-4$이므로 조건에 맞는다."
+              : "$x\\le 21$에서 $t^2\\le 25$이므로 $0\\le t\\le 5$이다. $y\\le -3$ 또는 $y\\ge 1$에서 $t\\le 1$ 또는 $t\\ge 5$이다.") +
             " 따라서 $t$의 값은 " +
             list(points.map((p) => p.t)) +
             "이고, 구하는 점은 " +
             points.map(({ x, y }) => "$" + xy(x, y) + "$").join(", ") +
             "이다.",
-          "한 좌표의 범위만 바르게 적용했다.",
-          "두 좌표를 표로 대조하거나 정수의 제곱을 하나씩 넣어도 된다.",
-          "경계선에 놓인 점을 빠뜨렸다.",
+          "두 조건을 적용하고 정수 여부나 경계를 한 번만 틀렸다.",
+          "가능한 $y$를 모두 구하고 각 $x$가 정수임을 식이나 표로 보이면 좌표쌍 없이도 만점이다.",
+          "경계의 점 $" +
+            xy(i === 2 ? r : l, i === 2 ? v : ys[i === 1 ? 1 : 0]!) +
+            "$을 빠뜨렸다. 앞서 감점한 부호 오류는 거듭 감점하지 않는다.",
           undefined,
           { evidence: "두 조건을 모두 만족하는 정수점" },
         ],
@@ -264,7 +274,7 @@ export const latticeWindow = spec<A>({
             yShift: k,
             xScale: down ? -2 : 1,
             amplitude: down ? -1 : 1,
-            on: down ? [h - 12.5, h] : [h, i === 2 ? h + 25 : h + 16],
+            on: down ? [h - 12.5, h] : [h, h + 25],
           },
         ],
       },
