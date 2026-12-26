@@ -9,7 +9,14 @@ import { validDivision } from "./validDivision";
 import { cancelCoeff } from "./cancelCoeff";
 import { absentLinear } from "./absentLinear";
 import { integerQuotient } from "./integerQuotient";
+import { absoluteCancel } from "./absoluteCancel";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20308",
-  specs: [validDivision, cancelCoeff, absentLinear, integerQuotient],
+  specs: [
+    validDivision,
+    cancelCoeff,
+    absentLinear,
+    integerQuotient,
+    absoluteCancel,
+  ],
 };
