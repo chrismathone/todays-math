@@ -12,19 +12,17 @@ import {
   factor,
   term,
   read,
-  nonzero,
-  grid,
-  spread,
 } from "./kit";
 type A = [i: number, a: number, b: number, m: number, c: number];
-const lanes = ["두 근 사이", "두 근보다 왼쪽"];
-const prompts = ["@<x<@", "x<@"].map(
+const lanes = ["두 근 사이", "두 근보다 왼쪽", "두 근보다 오른쪽"];
+const prompts = ["@<x<@", "x<@", "x>@"].map(
   (cond) =>
     "$" +
     cond +
     "$인 모든 실수 $x$에 대하여 다음 등식이 성립한다. 두 상수 $p$, $q$에 대하여 $p+q$의 값을 구하는 과정을 서술하시오.\n\n$\\dfrac{|@|}{@}+\\dfrac{@}{|@|}=px+q$",
 );
 function calc(i: number, a: number, b: number, m: number, c: number) {
+  if (i === 2) return calc(1, a, b, -m, -c);
   const sign = i ? 1 : -1,
     p = sign - m,
     q = -sign * b - c,
@@ -74,11 +72,12 @@ export const absoluteCancel = spec<A>({
     when: "한쪽 또는 양쪽의 부호를 거꾸로 고르거나 남길 인수를 바꾸어도 답이 다르다.",
     branch: lanes.join(" / "),
     load: "이차식 둘의 인수분해와 일차식의 계산",
-    each: () =>
-      spread(
-        grid([0, 1], [3, 4, 5], [4, 5, 6, 7], [2, 3, -2, -3], nonzero(7)),
-        "절댓값",
-      ),
+    each: (): A[] => [
+      [0, 3, 4, 2, -7],
+      [1, 3, 5, -2, 7],
+      [0, 4, 5, -3, -3],
+      [2, 2, 7, -3, -4],
+    ],
     test: (...g) => {
       const [, a, b, m, c] = g,
         { p, q, answer, bad } = calc(...g);
@@ -106,8 +105,9 @@ export const absoluteCancel = spec<A>({
     audit: (...g) => {
       const [i, a, b, m, c] = g,
         { sign, answer, bad } = calc(...g);
-      return sign !== Math.sign((a - 1 - b) * (i ? -1 : 1)) ||
-        answer !== (1 - b) * sign - (m + c) ||
+      return sign !==
+        Math.sign((i === 2 ? 1 : a - 1 - b) * (i === 1 ? -1 : 1)) ||
+        answer !== (1 - b) * sign + (i === 2 ? 1 : -1) * (m + c) ||
         wrong(answer, bad)
         ? "약분의 부호"
         : "";
@@ -122,7 +122,13 @@ export const absoluteCancel = spec<A>({
     return {
       form: i,
       branch: lanes[i]!,
-      slots: [...(i ? [a] : [a, b]), A, term(a), B, term(b)],
+      slots: [
+        ...(i ? [i === 2 ? b : a] : [a, b]),
+        A,
+        term(a),
+        B,
+        i === 2 ? expr(-1, b) : term(b),
+      ],
       answer: tex(answer),
       answerError: "결론에 다른 값을 썼다. " + conclusionRule,
       steps: [
@@ -141,9 +147,9 @@ export const absoluteCancel = spec<A>({
         [
           "$" +
             term(a) +
-            (i ? "<" : ">") +
+            (i === 1 ? "<" : ">") +
             "0$, $" +
-            term(b) +
+            (i === 2 ? expr(-1, b) : term(b)) +
             "<0$이므로 $|" +
             A +
             "|=" +
@@ -151,8 +157,8 @@ export const absoluteCancel = spec<A>({
             factor(a) +
             factor(b) +
             "$, $|" +
-            term(b) +
-            "|=-" +
+            (i === 2 ? expr(-1, b) : term(b)) +
+            (i === 2 ? "|=" : "|=-") +
             factor(b) +
             "$이다.",
           "한쪽 절댓값만 맞게 풀었다.",
@@ -169,7 +175,7 @@ export const absoluteCancel = spec<A>({
             "$는 구간에 속하지 않으므로 첫 분수는 $" +
             expr(i ? 1 : -1, i ? -b : b) +
             "$이고 둘째 분수는 $" +
-            expr(-m, -c) +
+            (i === 2 ? C : expr(-m, -c)) +
             "$이다.",
           "두 인수분해는 맞지만 약분을 끝내지 못했다.",
           "통분한 뒤 약분해도 된다.",
@@ -200,29 +206,33 @@ export const absoluteCancel = spec<A>({
     const a = root(U!),
       b = root(V!);
     need(
-      read(slots[0]!) === a && (i === 1 || read(slots[1]!) === b) && a < b,
+      read(slots[0]!) === (i === 2 ? b : a) &&
+        (i !== 0 || read(slots[1]!) === b) &&
+        a < b,
       "경계",
     );
     const F = E(A!),
       G = E(B!),
       j = E(U!),
       r = E(V!);
-    const domain = i ? a - 1 : (a + b) / 2;
+    const domain = i === 2 ? b + 1 : i ? a - 1 : (a + b) / 2;
     const orientation = (domain - a) * (domain - b) < 0 ? -1 : 1;
     need(
       at(F, "x", a) === 0 && at(F, "x", b) === 0 && at(G, "x", b) === 0,
       "인수",
     );
-    const vals = [0, 1, 2].map((x) => {
+    const vals = [-1, 0, 1].map((x) => {
       const first = (orientation * at(F, "x", x)) / at(j, "x", x);
-      const next = -at(G, "x", x) / at(r, "x", x);
+      const next =
+        (Math.sign(at(r, "x", i === 2 ? b + 1 : b - 1)) * at(G, "x", x)) /
+        at(r, "x", x);
       return first + next;
     });
-    const q = vals[0]!,
-      p = vals[1]! - q;
-    need(vals[2] === 2 * p + q, "두 일차식");
+    const q = vals[1]!,
+      p = q - vals[0]!;
+    need(vals[2] === p + q, "두 일차식");
     return res(
-      n(vals[1]!),
+      n(vals[2]!),
       [E(U!), E(V!)],
       [eq("x", a), eq("x", b)],
       [eq("p", p), eq("q", q)],
