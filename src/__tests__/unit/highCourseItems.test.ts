@@ -14,8 +14,16 @@ import {
   lessonFaults,
   made,
 } from "../../../scripts/qa/high-items/courseChecks";
-import { scaffoldIndexes, scaffoldLessons } from "../../../scripts/qa/high-items/scaffold-course";
-import { buildLessonFamilies, courseLessonSpecs, highLessonFamilies } from "@/lib/examStudy/families/high/course";
+import {
+  scaffoldIndexes,
+  scaffoldLessons,
+} from "../../../scripts/qa/high-items/scaffold-course";
+import {
+  buildLessonFamilies,
+  courseLessonSpecs,
+  highLessonFamilies,
+} from "@/lib/examStudy/families/high/course";
+import { formatFractions } from "@/lib/examStudy/families/high/fractions";
 import { highFamilyKey } from "@/lib/examStudy/families/high/family";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { more, spec, type HighSpec } from "@/lib/examStudy/families/high/spec";
@@ -30,7 +38,10 @@ describe("과목의 틀", () => {
   it("모음 파일이 차시 표와 같다(차시 폴더 밖의 줄은 scaffold-course.ts 가 만든다)", () => {
     for (const [file, text] of scaffoldIndexes()) {
       expect(existsSync(file), file).toBe(true);
-      expect(readFileSync(file, "utf8"), `${file} — scaffold-course.ts 를 돌린다`).toBe(text);
+      expect(
+        readFileSync(file, "utf8"),
+        `${file} — scaffold-course.ts 를 돌린다`,
+      ).toBe(text);
     }
     for (const course of COURSES) {
       const listed = courseLessonSpecs(course).map((l) => l.lesson);
@@ -39,16 +50,25 @@ describe("과목의 틀", () => {
       for (const l of HIGH_LESSONS.filter((h) => h.course === course)) {
         if (l.scope === "closed") expect(listed, l.code).not.toContain(l.code);
         if (l.scope === "review")
-          expect(courseLessonSpecs(course).find((x) => x.lesson === l.code)?.specs, l.code).toEqual([]);
+          expect(
+            courseLessonSpecs(course).find((x) => x.lesson === l.code)?.specs,
+            l.code,
+          ).toEqual([]);
       }
     }
   });
   it("유형 ID 와 묶음 열쇠의 머리는 과목마다 다르고, 공통수학1 의 것은 그대로다", () => {
     const one = highItemFamilies()[0]!;
     expect(one.id).toMatch(/^(?:h1-|reasoning-h1-)/);
-    expect(highFamilyKey("h2-short-0103-x", "단답형")).toBe("short:공통수학2:h2-short-0103-x");
-    expect(highFamilyKey("h1-short-0103-x", "단답형")).toBe("short:공통수학1:h1-short-0103-x");
-    expect(highFamilyKey("reasoning-h2-0103-x", "서술형")).toBe("reasoning:reasoning-h2-0103-x");
+    expect(highFamilyKey("h2-short-0103-x", "단답형")).toBe(
+      "short:공통수학2:h2-short-0103-x",
+    );
+    expect(highFamilyKey("h1-short-0103-x", "단답형")).toBe(
+      "short:공통수학1:h1-short-0103-x",
+    );
+    expect(highFamilyKey("reasoning-h2-0103-x", "서술형")).toBe(
+      "reasoning:reasoning-h2-0103-x",
+    );
   });
   it("겹부등식은 작은 수를 왼쪽에 두고 큰 쪽에서 내려 적지 않는다", () => {
     expect(chainFaults("$-2<x<3$")).toEqual([]);
@@ -59,7 +79,10 @@ describe("과목의 틀", () => {
   });
 
   // 시험용 유형: 두 점 A(a, 0), B(b, 0)을 m:n으로 내분하는 점의 x좌표. 등록부의 실제 길(고르기 · 생성 · 검산)을 지난다.
-  const fixture = (count: number, each: () => Iterable<[number, number]>): HighSpec =>
+  const fixture = (
+    count: number,
+    each: () => Iterable<[number, number]>,
+  ): HighSpec =>
     spec<[number, number]>({
       key: "fixture-midpoint",
       format: "단답형",
@@ -70,7 +93,8 @@ describe("과목의 틀", () => {
       why: "중점의 좌표를 구하는 한 단계 계산이다.",
       concepts: [],
       pre: [],
-      prompt: "수직선 위의 두 점 $\\mathrm{A}(@)$, $\\mathrm{B}(@)$의 중점의 좌표를 구하시오.",
+      prompt:
+        "수직선 위의 두 점 $\\mathrm{A}(@)$, $\\mathrm{B}(@)$의 중점의 좌표를 구하시오.",
       args: [],
       more: more<[number, number]>({
         domain: "",
@@ -78,44 +102,73 @@ describe("과목의 틀", () => {
         branch: "",
         load: "",
         each,
-        test: (a, b) => ((a + b) % 2 !== 0 || a >= b ? "정수가 아니거나 차례가 다르다" : false),
+        test: (a, b) =>
+          (a + b) % 2 !== 0 || a >= b ? "정수가 아니거나 차례가 다르다" : false,
         count,
       }),
       make: (a, b) => ({
         branch: a < 0 ? "부호 다름" : "둘 다 양수",
         slots: [a, b],
         answer: `$${(a + b) / 2}$`,
-        steps: [`중점의 좌표는 $\\dfrac{${a}+${b < 0 ? `(${b})` : b}}{2}=${(a + b) / 2}$이다.`],
+        steps: [
+          `중점의 좌표는 $\\dfrac{${a}+${b < 0 ? `(${b})` : b}}{2}=${(a + b) / 2}$이다.`,
+        ],
       }),
-      check: ([a, b]) => ({ answer: (Number(a) + Number(b)) / 2, facts: [[(Number(a) + Number(b)) / 2]] }),
+      check: ([a, b]) => ({
+        answer: (Number(a) + Number(b)) / 2,
+        facts: [[(Number(a) + Number(b)) / 2]],
+      }),
     });
   const pairs = function* (): Iterable<[number, number]> {
-    for (let a = -9; a < 30; a++) for (let b = a + 2; b < 40; b += 2) if (b > 0) yield [a, b];
+    for (let a = -9; a < 30; a++)
+      for (let b = a + 2; b < 40; b += 2) if (b > 0) yield [a, b];
   };
   it("등록 전체를 실제로 만들어 본다: 유형 하나의 문항 수는 상한이고, 모자라면 고른 데까지, 하나도 없으면 멈춘다", () => {
     const course = COURSES[0]!;
-    const lesson = HIGH_LESSONS.find((l) => l.course === course && l.scope === "linked")!.code;
-    const [f] = buildLessonFamilies(course, { lesson, specs: [fixture(10, pairs)] });
+    const lesson = HIGH_LESSONS.find(
+      (l) => l.course === course && l.scope === "linked",
+    )!.code;
+    const [f] = buildLessonFamilies(course, {
+      lesson,
+      specs: [fixture(10, pairs)],
+    });
     expect(f!.paramDomain).toMatchObject({ kind: "finite", size: 10 });
     const few = function* (): Iterable<[number, number]> {
       yield [1, 3];
       yield [2, 6];
     };
     // 같은 답(`2`)은 상한(문항 수의 삼분의 일)에 걸려 하나만 남는다 — 모자란 채로 등록된다.
-    const [g] = buildLessonFamilies(course, { lesson, specs: [fixture(10, few)] });
-    expect(g!.paramDomain.kind === "finite" && g!.paramDomain.size).toBeGreaterThan(0);
-    expect(() => buildLessonFamilies(course, { lesson, specs: [fixture(10, function* () {})] })).toThrow(
-      "모자랍니다",
-    );
-    expect(() => buildLessonFamilies(course, { lesson, specs: [fixture(11, pairs)] })).toThrow("1 ~ 10문항");
+    const [g] = buildLessonFamilies(course, {
+      lesson,
+      specs: [fixture(10, few)],
+    });
+    expect(
+      g!.paramDomain.kind === "finite" && g!.paramDomain.size,
+    ).toBeGreaterThan(0);
     expect(() =>
-      buildLessonFamilies(course, { lesson, specs: [fixture(10, pairs), fixture(10, pairs)] }),
+      buildLessonFamilies(course, {
+        lesson,
+        specs: [fixture(10, function* () {})],
+      }),
+    ).toThrow("모자랍니다");
+    expect(() =>
+      buildLessonFamilies(course, { lesson, specs: [fixture(11, pairs)] }),
+    ).toThrow("1 ~ 10문항");
+    expect(() =>
+      buildLessonFamilies(course, {
+        lesson,
+        specs: [fixture(10, pairs), fixture(10, pairs)],
+      }),
     ).toThrow("겹칩니다");
   });
   it("공용 검사는 같은 발문 · 꼴 · 겹부등식을 잡는다(시험용 유형)", () => {
     const course = COURSES[0]!;
-    const lesson = HIGH_LESSONS.find((l) => l.course === course && l.scope === "linked")!.code;
-    const ds = made(buildLessonFamilies(course, { lesson, specs: [fixture(10, pairs)] }));
+    const lesson = HIGH_LESSONS.find(
+      (l) => l.course === course && l.scope === "linked",
+    )!.code;
+    const ds = made(
+      buildLessonFamilies(course, { lesson, specs: [fixture(10, pairs)] }),
+    );
     const { faults, info } = lessonFaults(course, lesson, ds);
     expect(info.items).toBe(10);
     expect(faults.검산).toEqual([]);
@@ -133,8 +186,31 @@ for (const course of COURSES)
       return;
     }
     describe.each(lessons)("%s", (lesson) => {
-      const memo: { r?: ReturnType<typeof lessonFaults> } = {};
-      const run = () => (memo.r ??= lessonFaults(course, lesson, made(highLessonFamilies(course, lesson))));
+      const memo: {
+        r?: ReturnType<typeof lessonFaults>;
+        items?: ReturnType<typeof made>;
+      } = {};
+      const drafts = () =>
+        (memo.items ??= made(highLessonFamilies(course, lesson)));
+      const run = () => (memo.r ??= lessonFaults(course, lesson, drafts()));
+      it("발문과 보기 · 정답 · 해설 · 채점 기준 · 오답 설명에 작은 분수나 낮은 괄호가 남지 않는다", () => {
+        const remaining: string[] = [];
+        function checkText(id: string, value: unknown) {
+          if (typeof value === "string" && formatFractions(value) !== value)
+            remaining.push(id + " " + value);
+          if (value && typeof value === "object") {
+            for (const field of Object.values(value)) checkText(id, field);
+          }
+        }
+        for (const { f, items } of drafts()) {
+          for (const { content, answer, solution, rubric } of items) {
+            checkText(f.id, [content, answer, solution, rubric]);
+          }
+          for (const { distractors } of f.high.notes.values())
+            checkText(f.id, distractors);
+        }
+        expect(remaining).toEqual([]);
+      });
       for (const check of [
         "범위",
         "문항수",
