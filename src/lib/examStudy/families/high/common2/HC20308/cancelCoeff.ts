@@ -8,7 +8,7 @@ import {
   read,
   expr,
   signed,
-  wrap,
+  gcd,
   quad,
   tex,
   factor,
@@ -43,6 +43,17 @@ function solve(u: number, v: number, c: number) {
         : [first + second]),
     ],
   };
+}
+function reduced(t: number, b: number) {
+  const d = gcd(t, b);
+  return (
+    (t * b < 0 ? "-" : "") +
+    "\\dfrac{" +
+    Math.abs(t) / d +
+    "}{" +
+    Math.abs(b) / d +
+    "}"
+  );
 }
 const coeff = (x: number, c: number) => x * x + c;
 export const cancelCoeff = spec<A>({
@@ -115,11 +126,9 @@ export const cancelCoeff = spec<A>({
         root(v) +
           (both
             ? "$a=" + second + "$이다."
-            : "$a=\\dfrac{" +
-              -coeff(v, c) +
-              "}{" +
-              wrap(v) +
-              "}$이다. 이 값은 정수가 아니다."),
+            : "$a=" +
+              reduced(-coeff(v, c), v) +
+              "$이다. 이 값은 정수가 아니다."),
         "두 후보가 다르므로 두 인수가 함께 약분될 수 없다. " +
           (both
             ? "따라서 구하는 합은 $" +
