@@ -52,6 +52,10 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     note: "공통수학1 늘린 판(x1) 7,366행 — f2ca0977… 의 73묶음 그대로 · 마지막 공개 묶음(2026-12-25) 21차시 2,974행을 61묶음으로 뒤에(뺀 것은 withheld.json)",
   },
   {
+    sha256: "721c4ad779c5931afcb80c9c15126f6d8cd10c12693dc152da2453f177aa8d43",
+    note: "공통수학1 늘린 판(x1) 7,534행 — 8ca1119e… 의 134묶음 그대로 · 모자란 세 차시 HC10217 · HC10229 · HC10230 168행을 뒤에",
+  },
+  {
     // 되돌리기용 정확 목록에는 없다. ENGINE_APPROVAL_TABLE 을 끄면 이 행들은 엔진 문항에서 빠진다.
     sha256: "cd4c44156bc6a1c04c1dcc24d2150638edac2aa32f8aa0677d60dd0eb05318d1",
     note: "공통수학2 411 · 대수 351 · 미적분1 382 · 확률과 통계 459 · 기하 4 — 보강 문항 1,607행",

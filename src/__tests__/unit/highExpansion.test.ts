@@ -66,6 +66,18 @@ const PASSED_SHARES: readonly string[] = [
   "h1-short-0211-sum-of-meeting-counts 갈래 접하는 k가 있음 3/4",
   "h1-short-0224-solution-but-no-integer~2 갈래 끝점이 같으면 해가 없음 4/7",
   "reasoning-h1-0223-square-coefficient-four-cases~2 갈래 두 값에서 해가 다름 4/6",
+  // 여섯 단원 보강의 독립 검토(2026-12-26): 같은 문항 · 높이로 문항을 빼고 빈자리를 채우지 않아(총괄 지시) 남은 쏠림.
+  "h1-short-0217-coefficient-sum-of-cubic-whose-roots-are-squares-of-roots~2 갈래 새 세 근의 합이 양수 4/7",
+  "h1-short-0217-two-coefficients-of-rational-cubic-with-a-given-irrational-root~2 갈래 나머지 근이 양수 4/7",
+  "reasoning-h1-0217-constant-and-the-two-roots-whose-product-is-given~2 갈래 두 근이 허근 4/7",
+  "reasoning-h1-0217-cubic-from-an-integer-root-and-two-conjugate-irrational-roots~2 갈래 켤레인 두 근의 합이 0이 아님 4/7",
+  "reasoning-h1-0217-sum-of-squares-and-sum-of-cubes-of-three-roots~2 갈래 세 근의 곱이 양수 4/6",
+  "h1-short-0229-absolute-split-range-minimum~2 갈래 한 조각은 축이 밖 4/7",
+  "h1-short-0229-both-signs-on-range-integer-count~2 갈래 축이 범위 안 4/7",
+  "h1-short-0229-two-variables-max-below-min-extreme~2 갈래 f의 축이 범위 안 4/7",
+  "reasoning-h1-0229-graph-between-two-lines-written~2 갈래 위로 볼록 4/7",
+  "reasoning-h1-0229-moving-window-outside-roots-written~2 갈래 두 조각이 남음 4/7",
+  "reasoning-h1-0229-parabola-below-line-slope-written~2 갈래 등호 포함 4/7",
 ];
 /**
  * 유형의 조건에는 남아 있지만 이번 공개에서 뺀 문항(`withheld.json`) 가운데, 공개한 판과 같은 문항이라 뺀 것.
@@ -192,7 +204,9 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
         )?.(...(args as unknown[]));
         expect(why || false, `${f.id} ${JSON.stringify(args)}`).toBe(false);
       }
-  });
+    // 조건을 얼린 차시(`x1FinalArgs.json`)는 고르기를 건너뛰어 검사가 여기서 처음 돈다 — HC10230 · HC10229 · HC10217
+    // 을 얼린 뒤(2026-12-26) 이 맥에서 tsx 로 55초(HC10230 19초 · HC10224 20초 · HC10223 12초, 글 고침은 2초).
+  }, 180_000);
   it("늘린 문항의 오답 설명은 어떤 잘못인지 말한다(«잘못 계산했다»만으로 끝나지 않는다)", () => {
     expect(vague("$x$의 계수를 잘못 계산했다.")).toBe(true);
     expect(vague("대입한 값을 잘못 계산했다.")).toBe(true);

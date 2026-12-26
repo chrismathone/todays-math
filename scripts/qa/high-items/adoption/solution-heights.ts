@@ -42,7 +42,13 @@ import {
   SYNTHETIC_ORIGIN,
   textbookFixture,
 } from "../../../../src/__tests__/helpers/textbookFixture";
-import { MANIFEST_PATH, replayBatch, type Batch, type ItemManifest } from "./manifest";
+import { buildManifest, unitsOf } from "./build";
+import {
+  MANIFEST_PATH,
+  replayBatch,
+  type Batch,
+  type ItemManifest,
+} from "./manifest";
 
 const X1_PATH = "scripts/qa/reports/high-common1-items-x1/manifest.json.gz";
 /** `solutions.ts` 의 본문 높이와 넓은 줄 문턱 */
@@ -84,7 +90,11 @@ const readJson = (file: string) =>
   JSON.parse(gunzipSync(readFileSync(file)).toString("utf8")) as ItemManifest;
 
 /** 엿들은 쪽에서 받은 값 */
-type Tap = { measured?: [string, Measured][]; fonts?: [string, string][]; family?: string };
+type Tap = {
+  measured?: [string, Measured][];
+  fonts?: [string, string][];
+  family?: string;
+};
 
 /** 운영 조판기가 여는 쪽의 `$$eval("[data-solution-measure]")` 결과와 그때의 글꼴 상태를 받아 둔다 */
 function tapBrowser(browser: Browser, tap: Tap): Browser {
@@ -93,16 +103,24 @@ function tapBrowser(browser: Browser, tap: Tap): Browser {
       if (key !== "newPage") return Reflect.get(target, key, receiver);
       return async () => {
         const page: Page = await target.newPage();
-        const real = page.$$eval.bind(page) as (...a: unknown[]) => Promise<unknown>;
-        (page as unknown as { $$eval: unknown }).$$eval = async (...a: unknown[]) => {
+        const real = page.$$eval.bind(page) as (
+          ...a: unknown[]
+        ) => Promise<unknown>;
+        (page as unknown as { $$eval: unknown }).$$eval = async (
+          ...a: unknown[]
+        ) => {
           const out = await real(...a);
           if (a[0] === "[data-solution-measure]") {
             tap.measured = out as [string, Measured][];
             tap.fonts = await page.evaluate(() =>
-              [...document.fonts].map((f) => [f.family, f.status] as [string, string]),
+              [...document.fonts].map(
+                (f) => [f.family, f.status] as [string, string],
+              ),
             );
             tap.family = await page.evaluate(() => {
-              const node = document.querySelector("[data-solution-measure] .tb-solutions-wide, [data-solution-measure]");
+              const node = document.querySelector(
+                "[data-solution-measure] .tb-solutions-wide, [data-solution-measure]",
+              );
               return node ? getComputedStyle(node).fontFamily : "";
             });
           }
@@ -115,7 +133,9 @@ function tapBrowser(browser: Browser, tap: Tap): Browser {
 }
 
 /** 문항으로 교재 교환물을 짓는다(차시마다 구획 하나 · `high-gap-audit/textbook_sheet.ts` 와 같은 꼴) */
-async function exchangeOf(groups: readonly { title: string; rows: readonly Row[] }[]) {
+async function exchangeOf(
+  groups: readonly { title: string; rows: readonly Row[] }[],
+) {
   const exchange = textbookFixture(1, 1);
   exchange.config.schoolLevel = "high";
   exchange.config.grade = 1;
@@ -223,7 +243,9 @@ async function exchangeOf(groups: readonly { title: string; rows: readonly Row[]
 }
 
 /** 구획마다 쪽 하나 — 블록을 운영의 폭 · 위 자리에 놓은 학생용 쪽 참조(별책은 쪽 번호만 읽는다) */
-function studentChunksOf(exchange: Awaited<ReturnType<typeof exchangeOf>>["exchange"]) {
+function studentChunksOf(
+  exchange: Awaited<ReturnType<typeof exchangeOf>>["exchange"],
+) {
   const student = createTextbookRenderModel(exchange, "student");
   const chunks: { sectionIndices: number[]; pages: TextbookPage[] }[] = [];
   let next = exchange.config.print.firstPhysicalPageIndex;
@@ -262,7 +284,12 @@ function studentChunksOf(exchange: Awaited<ReturnType<typeof exchangeOf>>["excha
 async function measure(
   browser: Browser,
   groups: readonly { title: string; rows: readonly Row[] }[],
-): Promise<{ heights: Height[]; fonts: [string, string][]; family: string; paginated: string }> {
+): Promise<{
+  heights: Height[];
+  fonts: [string, string][];
+  family: string;
+  paginated: string;
+}> {
   const { exchange, readAsset } = await exchangeOf(groups);
   const tap: Tap = {};
   let paginated = "조판됨";
@@ -293,7 +320,8 @@ async function measure(
       const key = String(id++);
       const narrow = m.get(`n-${key}`);
       const w = h(`w-${key}`);
-      const wide = !narrow || narrow.overflow || narrow.height + 0.15 > WIDE_OVER;
+      const wide =
+        !narrow || narrow.overflow || narrow.height + 0.15 > WIDE_OVER;
       const heightMm = (wide ? w.height : narrow!.height) + 0.15;
       // 넓은 줄은 새 쪽에서도 한 단 전체의 자리. 좁은 줄은 문턱(BODY_MM − 35) 아래라 늘 놓인다.
       const limitMm = BODY_MM - (i === 0 ? head : cont);
@@ -308,7 +336,12 @@ async function measure(
       });
     });
   });
-  return { heights, fonts: tap.fonts ?? [], family: tap.family ?? "", paginated };
+  return {
+    heights,
+    fonts: tap.fonts ?? [],
+    family: tap.family ?? "",
+    paginated,
+  };
 }
 
 function rowOf(i: PendingAdoptionItem, lesson: string): Row {
@@ -328,9 +361,20 @@ function rowOf(i: PendingAdoptionItem, lesson: string): Row {
 }
 
 async function rowsOf(edition: string, lesson: string): Promise<Row[]> {
-  const manifest = readJson(edition === "x1" ? X1_PATH : MANIFEST_PATH);
+  // `--fresh` 이면 저장된 명부 대신 지금 코드로 그 차시의 명부를 만든다(아직 명부에 넣지 않은 차시 · 고친 글을 잴 때).
+  const manifest = process.argv.includes("--fresh")
+    ? await buildManifest(
+        unitsOf(readJson(MANIFEST_PATH)),
+        edition === "x1" ? "x1" : undefined,
+        new Set([lesson]),
+        {
+          ...(edition === "x1" ? { families: x1Families() } : {}),
+        },
+      )
+    : readJson(edition === "x1" ? X1_PATH : MANIFEST_PATH);
   const batches: Batch[] = manifest.batches.filter((b) => b.lesson === lesson);
-  if (!batches.length) throw new Error(`${edition} 명부에 ${lesson} 묶음이 없다`);
+  if (!batches.length)
+    throw new Error(`${edition} 명부에 ${lesson} 묶음이 없다`);
   const pool = edition === "x1" ? x1Families(undefined, lesson) : undefined;
   const out: Row[] = [];
   for (const b of batches) {
@@ -345,7 +389,8 @@ async function main() {
   const edition = arg("edition");
   const lessons = arg("lessons")?.split(",");
   const out = arg("out");
-  if (!edition || !lessons || !out) throw new Error("--edition · --lessons · --out");
+  if (!edition || !lessons || !out)
+    throw new Error("--edition · --lessons · --out");
   mkdirSync(out, { recursive: true });
   const browser = await launchExportBrowser();
   try {
@@ -353,13 +398,33 @@ async function main() {
       // 한 쪽을 넘게 지은 문항 하나(첫 서술형의 해설을 여덟 번 잇는다)와 그대로인 문항 하나
       const rows = await rowsOf(edition, lessons[0]!);
       const base = rows.find((r) => r.questionType === "서술형") ?? rows[0]!;
-      const long = { ...base, externalId: `${base.externalId}#long`, solution: Array(8).fill(base.solution).join("\n") };
-      const r = await measure(browser, [{ title: `${lessons[0]} 시험`, rows: [base, long] }]);
+      const long = {
+        ...base,
+        externalId: `${base.externalId}#long`,
+        solution: Array(8).fill(base.solution).join("\n"),
+      };
+      const r = await measure(browser, [
+        { title: `${lessons[0]} 시험`, rows: [base, long] },
+      ]);
       const loaded = r.fonts.filter(([, s]) => s === "loaded").map(([f]) => f);
       const failed = r.fonts.filter(([, s]) => s === "error").map(([f]) => f);
-      console.log(JSON.stringify({ probe: r.heights, loaded: [...new Set(loaded)], failed, family: r.family, paginated: r.paginated }, null, 1));
-      if (!loaded.length || failed.length) throw new Error("제품 글꼴이 실리지 않았다 — 잰 값을 쓰지 않는다");
-      if (!r.heights[1]!.over || r.heights[0]!.over) throw new Error("넘는 문항을 가르지 못한다");
+      console.log(
+        JSON.stringify(
+          {
+            probe: r.heights,
+            loaded: [...new Set(loaded)],
+            failed,
+            family: r.family,
+            paginated: r.paginated,
+          },
+          null,
+          1,
+        ),
+      );
+      if (!loaded.length || failed.length)
+        throw new Error("제품 글꼴이 실리지 않았다 — 잰 값을 쓰지 않는다");
+      if (!r.heights[1]!.over || r.heights[0]!.over)
+        throw new Error("넘는 문항을 가르지 못한다");
       return;
     }
     for (const lesson of lessons) {
@@ -372,19 +437,29 @@ async function main() {
       const heights: Height[] = [];
       const title = rows[0]!.section;
       for (let at = 0; at < written.length; at += CHUNK)
-        heights.push(...(await measure(browser, [{ title, rows: written.slice(at, at + CHUNK) }])).heights);
+        heights.push(
+          ...(
+            await measure(browser, [
+              { title, rows: written.slice(at, at + CHUNK) },
+            ])
+          ).heights,
+        );
       let low = 0;
       let at = 0;
       let limit = heights[0]?.limitMm ?? 228.7;
       for (; at < rest.length && low < 2; at += CHUNK) {
-        const got = (await measure(browser, [{ title, rows: rest.slice(at, at + CHUNK) }])).heights;
+        const got = (
+          await measure(browser, [{ title, rows: rest.slice(at, at + CHUNK) }])
+        ).heights;
         heights.push(...got);
         limit = got[0]?.limitMm ?? limit;
         low = Math.max(...got.map((h) => h.heightMm)) < limit / 2 ? low + 1 : 0;
       }
       const skipped = rest.slice(at).map((r) => r.externalId);
       const over = heights.filter((h) => h.over);
-      const top = [...heights].sort((a, b) => b.heightMm - a.heightMm).slice(0, 3);
+      const top = [...heights]
+        .sort((a, b) => b.heightMm - a.heightMm)
+        .slice(0, 3);
       const report = {
         edition,
         lesson,
@@ -396,8 +471,17 @@ async function main() {
         top,
         seconds: Math.round((Date.now() - started) / 1000),
       };
-      writeFileSync(path.join(out, `${lesson}.json`), JSON.stringify({ ...report, heights, skipped }, null, 1) + "\n");
-      console.log(JSON.stringify({ ...report, top: top.map((t) => `${t.questionType} ${t.heightMm}`), over: over.map((o) => `${o.externalId} ${o.heightMm}`) }));
+      writeFileSync(
+        path.join(out, `${lesson}.json`),
+        JSON.stringify({ ...report, heights, skipped }, null, 1) + "\n",
+      );
+      console.log(
+        JSON.stringify({
+          ...report,
+          top: top.map((t) => `${t.questionType} ${t.heightMm}`),
+          over: over.map((o) => `${o.externalId} ${o.heightMm}`),
+        }),
+      );
     }
   } finally {
     await browser.close();

@@ -81,6 +81,11 @@ export const FINAL_PASSED: readonly {
   { lesson: "HC10402", items: 134, dump: "HC10402zc" },
   { lesson: "HC10403", items: 234, dump: "HC10403zc" },
   { lesson: "HC10404", items: 153, dump: "HC10404zc" },
+  // 여섯 단원 보강의 늘린 판(2026-12-26 · 총괄 독립 검토 HC102xxx 에서 뺄 번호를 뺀 덤프 HC102xxy).
+  // HC10229 의 여섯(닫힌 범위 상수 · 직선 아래 포물선)은 덤프 뒤에 조건을 바꿨다 — 이 덤프와 글이 다르다.
+  { lesson: "HC10217", items: 59, dump: "HC10217y" },
+  { lesson: "HC10229", items: 42, dump: "HC10229y" },
+  { lesson: "HC10230", items: 67, dump: "HC10230y" },
 ];
 
 type Row = {

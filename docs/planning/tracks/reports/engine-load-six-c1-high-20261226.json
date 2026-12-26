@@ -1,0 +1,299 @@
+{
+  "runs": [
+    {
+      "label": "six-c1-high-20261226",
+      "at": "2026-12-26T02:12:15.665Z",
+      "count": 48
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v0|단답형",
+      "problemId": "1868e0a1-9a9a-4109-90a9-de2474dfc9cf",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v0|객관식",
+      "problemId": "5826164f-fca4-4ab5-9b19-a6cc9c71f61d",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v1|단답형",
+      "problemId": "0f969672-2eef-4c10-8bf8-70d6dfdbe614",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v1|객관식",
+      "problemId": "8be82b4a-26e6-4542-a20f-e1b8be2a2501",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v2|단답형",
+      "problemId": "01ef406e-0827-4581-983d-502bf27559fe",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v2|객관식",
+      "problemId": "f7f595b9-c4f8-4c65-b4c9-72038b014170",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v4|단답형",
+      "problemId": "88dfca14-6299-4098-a957-4012c8fbdd04",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v4|객관식",
+      "problemId": "d561758e-64ba-4052-8c69-be48d4a6340d",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v5|단답형",
+      "problemId": "bc0665e8-e4c0-4981-82fb-96f9adcb88ee",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v5|객관식",
+      "problemId": "901a6f73-c538-4826-99fe-b40a9fbd4c40",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v9|단답형",
+      "problemId": "fe7960cc-2d43-4be6-b890-b45288baa1ed",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v9|객관식",
+      "problemId": "e71ce1d0-0fd1-4547-9fd5-fc626f042821",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v10|단답형",
+      "problemId": "7648144d-174c-48ae-b529-2748259095ef",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v10|객관식",
+      "problemId": "2fdfb28c-28d6-4f27-a9a1-6f6a790323ed",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v14|단답형",
+      "problemId": "a430a7e3-5927-4fb1-9e94-db8f6c95fd5d",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v14|객관식",
+      "problemId": "c1dc1dd7-432d-43aa-bba2-e5e00736a21b",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v15|단답형",
+      "problemId": "6190acf4-13e3-4ffd-b912-ccba1232c8d5",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v15|객관식",
+      "problemId": "7273d174-f9aa-4774-9cc9-8c322aad001c",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v21|단답형",
+      "problemId": "bdb44e1a-211d-4c7a-a6d1-84c556a9f958",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v21|객관식",
+      "problemId": "214f8656-d1c9-4e60-8922-b88841e5eeb9",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v27|단답형",
+      "problemId": "e1e58ba3-d75b-4aa8-8215-12f59ed36877",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v27|객관식",
+      "problemId": "484ce469-07d8-4d66-899e-21f2e5becbfc",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v39|단답형",
+      "problemId": "8e759e07-b1ef-46bd-bf4c-0b429a3a59cd",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-115|s20261226|v39|객관식",
+      "problemId": "f875a95c-5c64-4af1-9f29-e8cbfa4a7aa0",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-115 연립이차부등식의 해가 떨어진 두 구간일 때 이차함수의 최댓값 · 최솟값",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v0|단답형",
+      "problemId": "d1fe58b2-c782-48f4-a36e-f8735623716a",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v0|객관식",
+      "problemId": "c8d3f360-8d25-454a-a403-c17077bb5844",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v1|단답형",
+      "problemId": "2bf5c3f2-501e-4dd8-ab7b-866e125fb0b4",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v1|객관식",
+      "problemId": "a6a2b531-6a63-439c-8d87-c7d81d6d538f",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v3|단답형",
+      "problemId": "e36cb8ed-ec8f-4d10-b266-26cfca7829b6",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v3|객관식",
+      "problemId": "94bbf720-bbcb-486d-bc5f-a5293dd74319",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v4|단답형",
+      "problemId": "f54697f8-81b7-4363-9145-706d59556e31",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v4|객관식",
+      "problemId": "d8e6c0ba-b8f4-4637-a628-6ba2daaa84e7",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v5|단답형",
+      "problemId": "8136516f-eb23-428e-b969-c84620804b9b",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v5|객관식",
+      "problemId": "05d4e26a-aa9e-4a19-84c0-e03ed8e8319e",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v6|단답형",
+      "problemId": "62ff8261-12bc-4d70-95c1-43aaa6740c68",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v6|객관식",
+      "problemId": "650273da-2494-47a2-9918-fa469f7bdd48",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v7|단답형",
+      "problemId": "f5550381-5d94-4aa5-834d-b0f3561a6741",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v7|객관식",
+      "problemId": "82557229-3bcf-4f41-a588-8f361b1433c1",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v9|단답형",
+      "problemId": "b84ef237-a733-41e6-915f-b2e8ddb95b06",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v9|객관식",
+      "problemId": "ed4a5e7b-a9ed-4a56-94a7-039aebc70917",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v10|단답형",
+      "problemId": "46d2a177-c25e-4079-bfad-08c4e49359b3",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v10|객관식",
+      "problemId": "5c7baf8a-378e-4eae-8a2b-acbce06bd30b",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v17|단답형",
+      "problemId": "11d1a9c7-bb11-4fe7-82dd-89eea4f0ba0a",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v17|객관식",
+      "problemId": "adc7fc99-fa56-4513-9083-7ac13c999cdf",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v19|단답형",
+      "problemId": "e38814c5-78ff-4d35-94b8-535697225479",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v19|객관식",
+      "problemId": "27a57c7f-f4fe-4801-b680-d9c83a0bd9b1",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v27|단답형",
+      "problemId": "9286dfab-fe5a-4a84-8d09-c80910d7e5cb",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|연립이차부등식|H1-116|s20261226|v27|객관식",
+      "problemId": "087a3b6b-f0ec-4f5c-8115-150da2a5c1ce",
+      "origin": "고등 high-gap-20261222|연립이차부등식|H1-116 두 이차방정식 가운데 하나만 실근을 갖거나 적어도 하나가 허근을 가질 조건",
+      "unitKey": "공통수학1 / 연립이차부등식"
+    }
+  ]
+}

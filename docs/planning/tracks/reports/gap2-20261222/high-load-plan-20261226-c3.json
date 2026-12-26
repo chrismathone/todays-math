@@ -1,0 +1,13 @@
+{
+  "label": "six-c3-high-20261226",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "high-gap",
+      "grade": "공통수학1",
+      "unitSection": "제한된 범위에서 항상 성립하는 이차부등식",
+      "typeKeys": ["high-gap-20261222|제한된 범위에서 항상 성립하는 이차부등식|H1-119"],
+      "variants": 12
+    }
+  ]
+}
