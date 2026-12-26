@@ -164,10 +164,17 @@ function solveEq(c: string): number {
     expect(th, c).toBeGreaterThan(0);
     const unitT = tri(th, 1);
     expect(len(unitT.M)).toBeCloseTo(len(unitT.N), 9);
+    const s1 = shoelace([unitT.A, unitT.B, unitT.C]);
+    // 넓이를 주면 넓이는 반지름의 제곱에 비례한다
     const R = c.includes("반지름의 길이가")
       ? numAt(/반지름의 길이가 \$([^$]+)\$/, c)
-      : numAt(/\\overline\{OM\}=([^$]+)\$일 때/, c) / len(unitT.M);
-    const { A, B, C } = tri(th, R);
+      : c.includes("넓이가 $")
+        ? Math.sqrt(numAt(/넓이가 \$([^$]+)\$/, c) / s1)
+        : numAt(/\\overline\{OM\}=([^$]+)\$일 때/, c) / len(unitT.M);
+    const { A, B, C, M } = tri(th, R);
+    if (c.includes("선분 $OM$의 길이를")) return len(M);
+    if (c.includes("둘레의 길이를"))
+      return len(sub(A, B)) + len(sub(B, C)) + len(sub(C, A));
     return shoelace([A, B, C]);
   }
   // 외심이면서 내심 — 정삼각형. 반지름 1 의 정삼각형으로 재어 늘린다
@@ -212,7 +219,7 @@ function solveArc(c: string): number {
     const { A, C } = pts(h);
     return Math.PI * (dot(A, A) - dot(C, C));
   };
-  if (c.includes("두 원 사이의 넓이를")) {
+  if (c.includes("두 원 사이의 부분의 넓이를")) {
     expect(ring(1)).toBeCloseTo(ring(3), 9);
     return ring(2);
   }
@@ -273,6 +280,40 @@ describe("midX — 싣는 수와 목록", () => {
       buildTargetRows(t as Target, plan.seedBase),
     );
     expect(all).toHaveLength(58);
+  });
+});
+
+describe("midX — r19 검토의 규칙", () => {
+  it("팔각형 — 두 변을 맞바꾼 비(a : b 와 b : a)도 같은 문항이다 · 묻는 것이 같으면 비가 모두 달라야 한다", () => {
+    const oct = items("M3-148").map((b) => {
+      const [, ask, p, q] = b.key.split("|");
+      return { key: b.key, ask, x: (Number(p) * Math.SQRT2) / Number(q) };
+    });
+    for (let i = 0; i < oct.length; i += 1)
+      for (let j = i + 1; j < oct.length; j += 1) {
+        const a = oct[i]!;
+        const b = oct[j]!;
+        if (a.ask !== b.ask) continue;
+        expect(Math.abs(a.x - b.x), `${a.key} ${b.key}`).toBeGreaterThan(1e-9);
+        expect(Math.abs(a.x - 1 / b.x), `${a.key} ${b.key}`).toBeGreaterThan(
+          1e-9,
+        );
+      }
+  });
+  it("동심원 — 큰 원의 반지름의 보기는 모두 작은 원의 반지름보다 크다", () => {
+    for (const b of items("M3-150")) {
+      if (b.tag !== "ring-R") continue;
+      const r = numAt(/작은 원의 반지름의 길이가 \$([^$]+)\$/, b.body.content);
+      for (const d of b.body.distractors ?? [])
+        expect(valOf(d), `${b.key} ${d}`).toBeGreaterThan(r);
+    }
+  });
+  it("∠MON 꼴 — ∠A 를 ∠MON 으로 본 실수가 정답과 다르다(∠MON=90° 를 쓰지 않는다)", () => {
+    for (const b of items("M3-149"))
+      if (b.tag === "eqd") {
+        expect(b.body.content, b.key).not.toContain("MON=90");
+        expect(b.core[0], b.key).toBe("∠A를 ∠MON으로 봄");
+      }
   });
 });
 
