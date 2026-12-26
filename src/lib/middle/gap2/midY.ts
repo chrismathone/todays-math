@@ -47,14 +47,14 @@ type TrapRow =
   | { kind: "cut"; a: number; b: number; c: number };
 
 const TRAP_ROWS: readonly TrapRow[] = [
-  { kind: "trap", ask: "circle", a: 2, b: 8 },
+  { kind: "trap", ask: "circle", a: 6, b: 16 },
   { kind: "trap", ask: "circle", a: 4, b: 9 },
   { kind: "trap", ask: "circle", a: 9, b: 16 },
-  { kind: "trap", ask: "area", a: 1, b: 4 },
+  { kind: "trap", ask: "area", a: 9, b: 25 },
   { kind: "trap", ask: "area", a: 16, b: 49 },
   { kind: "trap", ask: "area", a: 4, b: 25 },
   { kind: "cut", a: 5, b: 6, c: 7 },
-  { kind: "cut", a: 6, b: 8, c: 10 },
+  { kind: "cut", a: 7, b: 10, c: 13 },
   { kind: "cut", a: 7, b: 5, c: 8 },
   { kind: "cut", a: 4, b: 5, c: 6 },
   { kind: "cut", a: 9, b: 10, c: 11 },
@@ -92,7 +92,7 @@ function trapItem(row: Extract<TrapRow, { kind: "trap" }>): Built {
     `점 $A$에서 변 $BC$에 내린 수선의 발을 $H$라 하면 $${ol("BH")}=\\dfrac{${b}-${a}}{2}=${T(bh)}$이다.`,
     `직각삼각형 $ABH$에서 $${ol("AH")}=\\sqrt{${pw(T(leg))}-${pw(T(bh))}}=${T(h)}$이다.`,
   ];
-  const wrongLeg = root(add(R((a + b) ** 2), mul(R(-1), mul(bh, bh))));
+  const wrongHeight = root(sub(mul(leg, leg), R(a * a)));
   if (row.ask === "circle") {
     const r = mul(h, R(1, 2));
     const ans = R(a * b, 4);
@@ -103,8 +103,11 @@ function trapItem(row: Extract<TrapRow, { kind: "trap" }>): Built {
         ans,
         [
           piMis("높이를 반지름으로 봄", R(a * b)),
-          piMis("다리의 길이를 지름으로 봄", mul(leg, leg, R(1, 4))),
-          piMis("다리를 두 밑변의 합으로 봄", mul(wrongLeg, wrongLeg, R(1, 4))),
+          piMis(
+            "빗변에서 BH 대신 AD를 써서 높이를 구함",
+            mul(wrongHeight, wrongHeight, R(1, 4)),
+          ),
+          piMis("BH를 반지름으로 봄", mul(bh, bh)),
           piMis("원의 둘레를 구함", h),
           piMis("윗변을 지름으로 봄", R(a * a, 4)),
         ],
@@ -126,9 +129,9 @@ function trapItem(row: Extract<TrapRow, { kind: "trap" }>): Built {
     ans,
     [
       { name: "다리의 길이를 높이로 봄", x: mul(R(a + b, 2), leg) },
-      { name: "½을 빠뜨림", x: mul(R(a + b), h) },
-      { name: "높이를 반지름으로 봄", x: mul(R(a + b, 4), h) },
-      { name: "다리를 두 밑변의 합으로 봄", x: mul(R(a + b, 2), wrongLeg) },
+      { name: "BH를 높이로 봄", x: mul(leg, bh) },
+      { name: "높이 자리에 반지름을 넣음", x: mul(R(a + b, 4), h) },
+      { name: "BH 대신 AD를 써서 높이를 구함", x: mul(leg, wrongHeight) },
     ],
     "다리의 길이를 높이로 봄",
     `${head} 사다리꼴 $ABCD$의 넓이를 구하시오.`,
@@ -148,17 +151,20 @@ function cutFig(a: number, b: number, c: number) {
   const r = Math.sqrt(((s - a) * (s - b) * (s - c)) / s);
   // 내심 — 세 꼭짓점을 맞은편 변의 길이로 가중 평균
   const ix = (a * ax + b * 0 + c * a) / (2 * s);
-  // 접선 DE 는 BC 와 평행하게 원의 위쪽에(y = 2r)
-  const t = (2 * r) / ay;
+  // 내심에서 거리가 r인 비스듬한 접선 y = mx + h와 양옆 변의 교점
+  const m = ax > a ? -0.19 : 0.18;
+  const h = r * (1 + Math.hypot(1, m)) - m * ix;
+  const left = h / (ay - m * ax);
+  const right = (h + m * a) / (ay - m * (ax - a));
+  const ty = r + r / Math.hypot(1, m);
   const pts: Record<string, XY> = {
     A: [ax, ay],
     B: [0, 0],
     C: [a, 0],
-    // B → A, C → A 를 높이 2r 만큼 올라간 자리
-    D: [ax * t, 2 * r],
-    E: [a + (ax - a) * t, 2 * r],
+    D: [ax * left, ay * left],
+    E: [a + (ax - a) * right, ay * right],
     I: [ix, r],
-    T: [ix, 2 * r],
+    T: [ix - m * (ty - r), ty],
   };
   const spec = fig({
     pts,
@@ -188,6 +194,7 @@ function cutItem(row: Extract<TrapRow, { kind: "cut" }>): Built {
     `삼각형 $ABC$에서 $${ol("AB")}=${c}$, $${ol("BC")}=${a}$, $${ol("CA")}=${b}$이다. 삼각형 $ABC$의 내접원에 접하는 선분 $DE$를 그었더니 점 $D$는 변 $AB$ 위에, 점 $E$는 변 $AC$ 위에 있고 내접원은 선분 $DE$와 변 $BC$ 사이에 있었다. 삼각형 $ADE$의 둘레의 길이를 구하시오.`,
     [
       `내접원이 변 $AB$, $BC$, $CA$, 선분 $DE$와 접하는 점을 각각 $P$, $Q$, $R$, $T$라 하자.`,
+      `접점 $T$가 두 점 $D$, $E$ 사이에 있으므로 $${ol("DE")}=${ol("DT")}+${ol("TE")}$이다.`,
       `원 밖의 한 점에서 그은 두 접선의 길이는 같으므로 $${ol("DT")}=${ol("DP")}$, $${ol("ET")}=${ol("ER")}$이다.`,
       `따라서 삼각형 $ADE$의 둘레의 길이는 $${ol("AD")}+${ol("DP")}+${ol("ER")}+${ol("EA")}=${ol("AP")}+${ol("AR")}$이다.`,
       `또 $${ol("BP")}=${ol("BQ")}$, $${ol("CR")}=${ol("CQ")}$이므로 $${ol("AP")}+${ol("AR")}=(${ol("AB")}+${ol("AC")})-(${ol("BQ")}+${ol("CQ")})=${c}+${b}-${a}=${b + c - a}$이다.`,

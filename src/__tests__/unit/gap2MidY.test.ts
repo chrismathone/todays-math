@@ -359,6 +359,22 @@ describe("midY — 검토의 규칙", () => {
   });
 });
 
+it("사다리꼴의 짧은 변을 반지름으로 보거나 삼각형의 반둘레를 답하면 틀린다", () => {
+  for (const b of items("M3-151")) {
+    const c = b.body.content;
+    if (c.includes("삼각형 $ABC$")) {
+      const semi = (segOf("AB", c) + segOf("BC", c) + segOf("CA", c)) / 2;
+      expect(b.answer).not.toBeCloseTo(semi, 8);
+    } else {
+      const u = segOf("AD", c),
+        v = segOf("BC", c);
+      expect(b.answer).not.toBeCloseTo(
+        c.includes("원 $O$의 넓이") ? u * u : (u + v) * u,
+        8,
+      );
+    }
+  }
+});
 it("부채꼴의 반지름 조건을 바꾸면 답이 달라진다", () => {
   for (const b of items("M3-154")) {
     const c = b.body.content;
@@ -429,10 +445,7 @@ it("밑변의 비와 서로 다른 두 원의 반지름 비를 뒤집거나 늘�
           number,
           number,
         ];
-        return [
-          tag === "trap" ? parts[1] : tag,
-          Math.min(a, b2) / Math.max(a, b2),
-        ].join("|");
+        return [tag, Math.min(a, b2) / Math.max(a, b2)].join("|");
       });
     expect(keys.length).toBeGreaterThanOrEqual(5);
     expect(new Set(keys).size).toBe(keys.length);
