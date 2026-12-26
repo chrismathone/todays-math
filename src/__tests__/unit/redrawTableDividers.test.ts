@@ -1,6 +1,7 @@
 /** 실린 표 그림의 덮인 세로줄을 맨 뒤로 옮기는 함수 — 조각을 더하거나 빼지 않는다. */
 import { describe, expect, it } from "vitest";
 
+import { cellTexts } from "../../../scripts/qa/redraw-band-tildes";
 import { liftDividers } from "../../../scripts/qa/redraw-table-dividers";
 
 const cell = (y: number, fill: string) =>
@@ -34,5 +35,14 @@ describe("liftDividers", () => {
       head + line(45) + row + line(82),
     ])
       expect(() => liftDividers(wrap(body))).toThrow();
+  });
+});
+
+describe("cellTexts", () => {
+  it("물결표의 꼴은 가리지 않고 수가 다르면 가른다", () => {
+    const cells = (...t: string[]) =>
+      cellTexts(t.map((x) => `<g data-label="${x}"></g>`).join(""));
+    expect(cells("10 ~ 20", "3")).toEqual(cells("10∼20", "3"));
+    expect(cells("10 ~ 20", "3")).not.toEqual(cells("10∼30", "3"));
   });
 });

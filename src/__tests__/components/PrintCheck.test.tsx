@@ -331,9 +331,14 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 228: middle-gap4-fourth-20261226 — 중등 보강 4차(중1 2학기 열여덟 유형 338문항).
     // 229: english-bank-exam-20261226 — 오늘 영어 지문 문항 은행으로 만든 시험지.
     // 230: english-answer-flow-20261226 — 영어 정답지의 해설 이어 싣기.
-    // 231: english-notice-box-20261226 — 영어 안내문 상자 · 글 밑 낱말 뜻 줄임.
-    // 233: figure-table-dividers-20261226(표의 세로줄) · middle-gap4-fifth-20261226(중1 2학기 아홉 유형 114문항).
-    expect(ITEMS.length).toBe(233);
+    // 232: figure-table-dividers-20261226(표의 세로줄) · middle-gap4-fifth-20261226(중1 2학기 아홉 유형 114문항).
+    // 233: middle-gap4-sixth-20261226(중1 1학기 스물다섯 유형 179문항).
+    // 234: middle-gap4-seventh-20261226(중1 1학기 보기 고르기 셋 · 중2 1학기 열네 유형 102문항).
+    // 235: middle-gap4-eighth-20261226(중2 1학기 다섯 유형 30문항 · 서술형 24문항).
+    // 236: middle-gap4-ninth-20261226(중3 2학기 삼각비 아홉 유형 63문항).
+    // 237: middle-gap4-tenth-20261226(중3 2학기 삼각비의 활용 다섯 유형 35문항).
+    // 238: english-notice-box-20261226 — 영어 안내문 상자 · 글 밑 낱말 뜻 줄임.
+    expect(ITEMS.length).toBe(238);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

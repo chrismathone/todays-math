@@ -39,6 +39,19 @@ export function coordShape(content: string, figureSpec?: unknown): boolean {
  */
 const REPORTED = new Set(["gap-20261222|순서쌍과 좌표평면(응용)|M1-005"]);
 
+/**
+ * 낱말은 걸리지만 D-100 ⑶ 이 막는 «도형을 좌표평면에 올려 길이 · 넓이를 구하는 방식»이 아닌 것(2026-12-26 총괄 결정).
+ * M2-118 직사각형은 평면 위에 없다 — 둘레는 식을 세우는 조건이고 묻는 것은 두 그래프의 교점이다.
+ * M2-128 도형은 지나는 점의 범위로만 쓴다 — 묻는 것은 직선 y=ax 의 기울기다.
+ * 묻는 줄이 길이 · 넓이 · 둘레로 바뀌면 이 목록에 있어도 막는다.
+ */
+const NOT_MEASURED = new Set([
+  "gap-20261222|일차함수의 그래프와 연립방정식의 해|M2-118",
+  "gap-20261222|일차함수의 그래프와 기울기|M2-128",
+]);
+const asksMeasure = (stem: string) =>
+  /넓이|길이|둘레|거리/.test(stem.split(/(?<=[다라]\.|하자\.)\s/).at(-1)!);
+
 const DIR = join(
   __dirname,
   "../../../docs/planning/tracks/reports/gap2-20261222",
@@ -63,6 +76,14 @@ describe("좌표 · 도형 교집합 판정", () => {
       coordShape("그림에서 삼각형 OAB 의 넓이를 구하시오.", {
         labels: { ax: { text: "$x$" }, ay: { text: "$y$" } },
       }),
+    ).toBe(true);
+  });
+  it("예외 목록에 있어도 묻는 것이 넓이 · 둘레면 막는다", () => {
+    expect(
+      asksMeasure("두 직사각형의 둘레는 $8$ cm이다. $p+q$의 값을 구하시오."),
+    ).toBe(false);
+    expect(
+      asksMeasure("세 점은 다음과 같다. 삼각형 ABC의 넓이를 구하시오."),
     ).toBe(true);
   });
   it("음성 대조 — 도형만(반원 셋) · 좌표만(두 그래프와 수평선) · 수직선 위의 수는 걸리지 않는다", () => {
@@ -105,6 +126,12 @@ describe("gap2 중등 적재 계획 — 도형이 있는 발문에는 좌표가 
         const keys =
           (t as { typeKeys?: readonly string[] }).typeKeys ?? ([] as string[]);
         const key = keys.join(",") || file;
+        if (
+          keys.length &&
+          keys.every((k) => NOT_MEASURED.has(k)) &&
+          !asksMeasure(stem)
+        )
+          continue;
         (keys.length && keys.every((k) => REPORTED.has(k))
           ? reported
           : hits

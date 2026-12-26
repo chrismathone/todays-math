@@ -30,13 +30,20 @@ describe("vercel.json cron", () => {
     expect(cronPaths.filter((p) => p.startsWith("/api/eywa-sync"))).toEqual([]);
   });
 
-  it("오전 8시 시험지 자동 출제는 재개 요청 전까지 예약하지 않는다 (2026-12-13)", () => {
-    // 2026-12-24 원장님 «올려» — 운영 한 반 확인용 줄만 둔다: 반 하나(classId) · 날 고정(day) · 1년에 한 번.
-    // `vercel crons run` 으로 손으로 부르려고 등록한 것이다. 전 반을 매일 도는 줄은 아직 안 된다.
+  it("시험지 자동 출제는 매일 오전 10시(KST) 한 줄 — 수업일 아침 초안 (원장님 2026-12-25 «10시 예약 켜»)", () => {
+    // 보고서가 늦을 수 있어 10시(원장님 12-24) · 에이와 새벽 전체 대조(02~05시) 뒤.
+    // 01:00 UTC = 10:00 KST. 날은 경로가 KST 로 정한다(`kstDate.ts`).
     const autoDraft = (config.crons ?? []).filter((c) =>
       c.path.startsWith("/api/tests/auto-draft/cron"),
     );
-    for (const c of autoDraft) {
+    const daily = autoDraft.filter(
+      (c) => c.path === "/api/tests/auto-draft/cron",
+    );
+    expect(daily).toEqual([
+      { path: "/api/tests/auto-draft/cron", schedule: "0 1 * * *" },
+    ]);
+    // 그 밖의 줄은 손으로 부르는 한 반 확인용만 — 반 하나 · 날 고정 · 1년에 한 번.
+    for (const c of autoDraft.filter((x) => x !== daily[0])) {
       expect(c.path, c.path).toMatch(/[?&]classId=[0-9a-f-]{36}(&|$)/);
       expect(c.path, c.path).toMatch(/[?&]day=\d{4}-\d{2}-\d{2}(&|$)/);
       expect(c.schedule).toBe("0 0 1 1 *");
