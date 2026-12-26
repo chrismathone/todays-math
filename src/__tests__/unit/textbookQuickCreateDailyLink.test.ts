@@ -123,15 +123,17 @@ const chosen = (plan: ReturnType<typeof pick>) =>
   plan.selected.flat().map(({ row }) => row);
 
 describe("selectLessonProblems — 일일테스트 유형을 먼저 앉힌다", () => {
-  it("다섯 유형을 하나씩, 고른 문항 수는 그대로 · 난이도는 자리의 난이도에 가깝게", () => {
+  it("다섯 유형을 하나씩, 고른 문항 수는 그대로 · 교재 난이도 안의 문항이 먼저", () => {
     const plan = pick(8, required);
     const rows = chosen(plan);
     expect(rows).toHaveLength(8);
     const families = rows.map((r) => r.familyKey);
     for (const { familyKey } of required)
       expect(families.filter((key) => key === familyKey)).toHaveLength(1);
-    // 자리 4 는 심화하 — 교재 난이도 밖이어도 자리의 난이도에 가장 가까운 행
-    expect(rows.find((r) => r.familyKey === "mid:set-4")!.id).toBe("s4");
+    // 자리 4 는 심화하지만 교재 난이도(기본 · 응용) 안의 같은 유형 행이 먼저
+    expect(rows.find((r) => r.familyKey === "mid:set-4")!.id).toBe("s4b");
+    // 자리 5 는 교재 난이도 안의 행이 없다 — 밖의 행으로 유형을 채운다
+    expect(rows.find((r) => r.familyKey === "mid:set-5")!.id).toBe("s5");
     expect(rows.find((r) => r.familyKey === "mid:set-1")!.id).toBe("s1");
     expect(plan.required).toEqual({ wanted: 5, placed: 5 });
     expect(plan.remaining).toBe(0);
