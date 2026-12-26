@@ -71,6 +71,31 @@ describe("[EnglishStudio] 저장과 메뉴 이동 중 초안 보존", () => {
     );
     expect(screen.queryByDisplayValue("앞 계정의 초안")).toBeNull();
   });
+  it("로그인을 확인한 뒤 그 목록이 없는 시험(404)이면 가림을 풀고 쓰던 글을 남긴다", async () => {
+    render(<Harness log={makeLog()} openSetId={ENGLISH_SET_DRAFT_ID} />);
+    const title = await screen.findByRole("textbox", { name: "세트 이름" });
+    fireEvent.change(title, { target: { value: "지우면 안 되는 초안" } });
+    server.use(
+      http.get("/api/english/exams/:id/materials", () =>
+        HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "시험을 찾을 수 없습니다." } },
+          { status: 404 },
+        ),
+      ),
+    );
+    denyMaterials();
+    navigate("학교 메뉴");
+    await screen.findByText("로그인 확인이 필요합니다.");
+    navigate("다시 시도");
+    await waitFor(() =>
+      expect(screen.queryByText("로그인 확인이 필요합니다.")).toBeNull(),
+    );
+    expect(await screen.findByText("시험을 찾을 수 없습니다.")).toBeVisible();
+    navigate("보관함 메뉴");
+    expect(
+      await screen.findByRole("textbox", { name: "세트 이름" }),
+    ).toHaveValue("지우면 안 되는 초안");
+  });
   it("문제 제작 결과를 목록 401 동안 가리고 창 복귀 때 실패한 목록만 다시 읽는다", async () => {
     render(<Harness log={makeLog()} initialView="english-maker" />);
     fireEvent.click(await screen.findByRole("radio", { name: "원문 복원" }));

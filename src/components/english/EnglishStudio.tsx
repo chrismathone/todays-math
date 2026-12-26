@@ -15,6 +15,7 @@ import {
   WorkspaceMasked,
   ConfirmWorkspaceOwner,
 } from "@/components/unified/WorkspaceMasked";
+import { readFailure } from "../readFailure";
 import { onWindowReturn } from "./onWindowReturn";
 import {
   useCallback,
@@ -230,7 +231,9 @@ function EnglishStudioBody(props: EnglishStudioProps) {
               const result = await requestEnglish(path, { signal });
               if (signal?.aborted) break;
               return result;
-            } catch {
+            } catch (again) {
+              // 계정은 이미 확인했다. 그 시험이 지워졌거나 막힌 것은 몇 번을 물어도 같으니 목록의 오류로 넘기고 연다.
+              if (readFailure(again) === "refused") throw again;
               // 다음 복귀 또는 직접 확인까지 가려 둔다. 실패한 GET만 다시 확인한다.
             }
           }
