@@ -82,7 +82,7 @@ export const orderDiff = spec<Args>({
       "합성차의 입력:" + ratio(k, a * k + b, c),
     ],
     twin: (...g) => g.join("|"),
-    count: 8,
+    count: 6,
     drop: (...g) => tex(-solve(...g).answer),
   },
   make(a, b, c, k) {

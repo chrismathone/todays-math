@@ -105,7 +105,7 @@ export const mixedValues = spec<A>({
         "합성점:" + ratio(g[3], v, g[5]),
       ];
     },
-    count: 8,
+    count: 2,
     drop: (...g) => tex(solve(...g).errors[2]!),
   },
   make(...args) {

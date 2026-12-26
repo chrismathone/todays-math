@@ -60,7 +60,7 @@ export const commonPoint = spec<A>({
     },
     same: (a) => ["교환점:" + Math.abs(a)],
     twin: (...g) => g.join("|"),
-    count: 4,
+    count: 2,
     drop: (...g) => tex(solve(...g).errors[0]!),
   },
   make(a, k) {

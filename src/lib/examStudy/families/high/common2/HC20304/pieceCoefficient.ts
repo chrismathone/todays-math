@@ -105,7 +105,7 @@ export const pieceCoefficient = spec<Args>({
       ];
     },
     twin: (...g) => g.join("|"),
-    count: 6,
+    count: 2,
     drop: (...g) => solve(...g).errors[0]!,
   },
   make(...args) {

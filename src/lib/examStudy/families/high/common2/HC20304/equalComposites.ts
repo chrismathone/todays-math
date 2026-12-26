@@ -90,7 +90,7 @@ export const equalComposites = spec<A>({
     ],
     twin: (...g) => g.join("|"),
     drop: (...g) => tex(solve(...g).errors[2]!),
-    count: 6,
+    count: 2,
   },
   make(...g) {
     const [a, b, c, d, e] = g;
