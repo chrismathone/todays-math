@@ -8,6 +8,13 @@
       "unitSection": "삼각형의 무게중심",
       "typeKeys": ["gap-20261222|삼각형의 무게중심|M2-164"],
       "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "피타고라스 정리",
+      "typeKeys": ["gap-20261222|피타고라스 정리|M2-165"],
+      "variants": 4
     }
   ]
 }

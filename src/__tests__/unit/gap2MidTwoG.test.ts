@@ -130,3 +130,15 @@ it("중선 위 점의 위치와 실제로 물은 세 영역의 넓이를 직접 
     const ask = c.split("일 때 ")[1].match(/([A-Z]+)\$/)![1];
     return (area(p, ask) * n) / known;
   }));
+
+it("직각 꼭짓점과 빗변 위 점의 거리로 그림의 축척을 정하고 넓이를 잰다", () =>
+  verify(1, (c, p) => {
+    line(p, "ADC");
+    expect(len(p, "AB")).toBeCloseTo(len(p, "BC"), 4);
+    expect(angle(p, "ABC")).toBeCloseTo(90, 4);
+    const [ang, a, b, t, v] = nums(c);
+    expect(ang).toBe(90);
+    expect(len(p, "AD") / len(p, "DC")).toBeCloseTo(a / b, 5);
+    const k = (v ? Math.sqrt(v) : t) / len(p, "BD");
+    return area(p, "ABC") * k * k;
+  }));

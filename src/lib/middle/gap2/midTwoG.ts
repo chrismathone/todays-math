@@ -131,7 +131,57 @@ const medians = fixedCatalog(
   },
 );
 
-export const catalogs = [medians];
+const hyp = fixedCatalog(
+  [
+    [1, 2, 2],
+    [3, 4, 2],
+    [2, 5, 2],
+    [5, 12, 2],
+  ] as const,
+  ([a, b, t]) => {
+    const n = a + b,
+      d = t * t * (a * a + b * b),
+      w = n * t,
+      ans = (w * w) / 2;
+    const A: XY = [0, w],
+      B: XY = [0, 0],
+      C: XY = [w, 0];
+    const image = marked({
+      pts: { A, B, C, D: mix(A, C, a / n) },
+      names: "ABCD",
+      segs: ["AB", "BC", "CA", "BD"],
+      sides: { A: 90, B: 225, C: 315, D: 45 },
+      rights: [["A", "B", "C"]],
+      size: 190,
+    });
+    const square = a === 3 || a === 5,
+      value = square ? t * (a === 3 ? 5 : 13) : d;
+    return numeric(
+      a + ":" + b,
+      "빗변의 분할",
+      ans,
+      `$\\angle ABC=90^\\circ$, $${ol("AB")}=${ol("BC")}$인 직각이등변삼각형 $ABC$의 빗변 $AC$ 위에 점 $D$가 있다. $${ratio("ADDC")}=${a}:${b}$, $${ol("BD")}${square ? "" : "^2"}=${value}$일 때 삼각형 $ABC$의 넓이를 구하시오.`,
+      [
+        "$D$에서 $AB$에 내린 수선의 발을 $E$라 하자. $DE\\parallel CB$이므로 삼각형 $AED$와 $ABC$는 닮았다.",
+        `$AE:AB=ED:BC=AD:AC=${a}:${n}$이고 $AB=BC$이므로 $AE=ED$이다.`,
+        `$AE:EB=${a}:${b}$이므로 $ED=${a === 1 ? "" : a}x$, $EB=${b}x$라 하면 $AB=${n}x$이다.`,
+        `직각삼각형 $BED$에서 $BD^2=(${b}x)^2+(${a === 1 ? "" : a}x)^2=${a * a + b * b}x^2$이다.`,
+        `$${a * a + b * b}x^2=${square ? value + "^2=" : ""}${d}$에서 $x^2=${t * t}$이고 $x>0$이므로 $x=${t}$이다.`,
+        `$AB=BC=${n}\\times${t}=${w}$이므로 넓이는 $${w}\\times${w}\\div2=${ans}$이다.`,
+      ],
+      [
+        ["D가 빗변의 중점이라고 봄", d],
+        ["넓이에서 절반을 빠뜨림", w * w],
+        ["BD를 한 직각변으로 봄", d / 2],
+        ["삼각형 BED의 넓이를 구함", (a * b * t * t) / 2],
+      ],
+      image,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [medians, hyp];
 export const GAP2_MID_TWO_G: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -139,5 +189,12 @@ export const GAP2_MID_TWO_G: TypeEntry[] = [
     "M2-164",
     "평행사변형에서 이웃한 두 변의 중점과 교점이 만드는 넓이",
     medians.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "피타고라스 정리",
+    "M2-165",
+    "직각이등변삼각형에서 빗변의 분할점까지 길이로 넓이 복원",
+    hyp.pick,
   ),
 ];
