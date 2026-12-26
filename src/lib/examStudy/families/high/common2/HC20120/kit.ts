@@ -1,5 +1,6 @@
 import { gcd2, pick } from "../HC20119/kit";
 
+import { lineOf, pt } from "../HC20119/kit";
 export {
   minusText,
   par,
@@ -63,3 +64,32 @@ export function readImage([x, y]: Point, [d, e, c]: Line): Point {
 /** 점과 축을 함께 옮기면 수선의 방향만 남는다. 축과 그 위 조건이 같은 문항을 유형을 건너 거른다. */
 export const footKey = (d: number, e: number) =>
   `h2f20:foot:${direction(d, e)}`;
+
+/** 거치는 직선의 방향과 두 끝점의 상대 위치. 수직 거리 둘과 축을 따른 차를 같은 단위로 약분한다. */
+export function pathKey(axis: Line, A: Point, B: Point) {
+  const [d, e] = axis;
+  const z = Math.abs(e * (A[0] - B[0]) - d * (A[1] - B[1]));
+  const [u, v] = [Math.abs(side(axis, A)), Math.abs(side(axis, B))].sort(
+    (x, y) => x - y,
+  );
+  const g = gcd2(gcd2(u!, v!), z);
+  return `h2f20:route:${direction(d, e)}:${u! / g}:${v! / g}:${z / g}`;
+}
+
+export function fracText(a: number, b: number) {
+  const s = b < 0 ? -1 : 1;
+  const g = gcd2(a, b) || 1;
+  return a % b === 0
+    ? String(a / b)
+    : `${a * s < 0 ? "-" : ""}\\dfrac{${Math.abs(a) / g}}{${Math.abs(b) / g}}`;
+}
+
+/** 학생 풀이에서는 축과 수선의 식을 연립한다. */
+export function unfold(p: Point, L: Line) {
+  const [x, y] = p,
+    [d, e] = L;
+  const { h, k, u, v } = image(p, L);
+  const sig = Math.sign(e);
+  const perp = lineOf(Math.abs(e), -d * sig, (d * y - e * x) * sig);
+  return `점 $\\mathrm{A}${pt(x, y)}$를 지나고 직선 $${lineOf(...L)}$에 수직인 직선은 $${perp}$이다. 두 식을 연립하면 수선의 발은 $${pt(h, k)}$이다. 이 점이 처음 점과 대칭점을 잇는 선분의 중점이므로 대칭점은 $\\mathrm{A'}${pt(u, v)}$이다.`;
+}
