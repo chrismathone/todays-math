@@ -203,11 +203,15 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
     line(p, "ADB", "DMN", "DNC");
     for (const k of ["ACB", "ADC", "DMI", "DNJ"])
       expect(angle(p, k)).toBeCloseTo(90, 4);
+
     const [ang, a, b, t] = nums(c);
     expect(ang).toBe(90);
-    const k = a / len(p, "AC");
-    expect(len(p, "BC") * k).toBeCloseTo(b, 4);
-    expect(len(p, "AB") * k).toBeCloseTo(t, 4);
+    const k = c.includes(":") ? t / len(p, "AB") : a / len(p, "AC");
+    if (c.includes(":"))
+      expect(len(p, "AC") / len(p, "BC")).toBeCloseTo(a / b, 5);
+    else if (c.includes("BC}=")) expect(len(p, "BC") * k).toBeCloseTo(b, 4);
+    else expect(len(p, "AB") * k).toBeCloseTo(b, 4);
+    if (t) expect(len(p, "AB") * k).toBeCloseTo(t, 4);
     for (const [key, hit] of [
       ["I", "M"],
       ["J", "N"],
@@ -236,7 +240,7 @@ it("수선의 발이 변 안에 있고 좌표에서 잰 길이가 주어진 조�
       expect(len(p, edge)).toBeCloseTo(len(p, "AB"), 4);
     }
     const [a, b, d] = nums(c),
-      k = a / len(p, "AC");
+      k = (c.includes("대각선의 길이의 합") ? a - b : a) / len(p, "AC");
     expect(len(p, "BD") * k).toBeCloseTo(b, 4);
     const dist = (j: string) => (2 * area(p, "P" + j) * k) / len(p, j);
     if (d)
