@@ -1,0 +1,134 @@
+import { expect, it } from "vitest";
+import { collectDistinctVariants } from "@/lib/engine/variants";
+import { GAP2_MID_TWO_F, catalogs } from "@/lib/middle/gap2/midTwoF";
+import { generateMiddleProblem } from "@/lib/middle/generate";
+import { hasChoices } from "@/lib/problem/choiceCountRule";
+import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r27.json";
+import {
+  buildTargetRows,
+  type Target,
+} from "../../../scripts/import/load-engine-problems";
+import { describeGapPages } from "../helpers/gapPage";
+
+const ids = GAP2_MID_TWO_F.map((e) => e.rpmType);
+describeGapPages(
+  "중2-2 도형 F",
+  GAP2_MID_TWO_F,
+  ids,
+  Object.fromEntries(
+    ids.map((id) => [id, catalogs[ids.indexOf(id)]!.built().length]),
+  ),
+);
+
+it.each(ids)("%s 등록과 적재 계획에 모든 꼴이 들어 있다", (id) => {
+  const e = GAP2_MID_TWO_F.find((x) => x.rpmType === id)!;
+  const target = plan.targets.find((t) => t.typeKeys.includes(e.key))!;
+  const list = catalogs[ids.indexOf(id)]!.built();
+  for (const tag of new Set(list.map((x) => x.tag))) {
+    const n = list.filter((x) => x.tag === tag).length;
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(6);
+  }
+  expect(target.variants).toBe(list.length);
+  expect(list.length).toBeLessThanOrEqual(12);
+  const variants = collectDistinctVariants(
+    (v) => generateMiddleProblem(e.key, plan.seedBase, v),
+    target.variants,
+  );
+  expect(new Set(variants.map((v) => v.content))).toEqual(
+    new Set(list.map((x) => x.body.content)),
+  );
+  const rows = buildTargetRows(target as Target, plan.seedBase);
+  expect(rows.filter((r) => hasChoices(r.content))).toHaveLength(
+    list.filter((x) => hasChoices(x.body.content) || x.body.distractors?.length)
+      .length,
+  );
+  expect(rows).toHaveLength(
+    list.length + list.filter((x) => x.body.distractors?.length).length,
+  );
+  for (const b of list) {
+    expect(b.body.solution.split("\n").length).toBeLessThanOrEqual(9);
+    expect(
+      new Set([b.body.answer, ...(b.body.distractors ?? [])]),
+    ).toHaveLength(1 + (b.body.distractors?.length ?? 0));
+  }
+});
+
+type Pt = { x: number; y: number };
+type Points = Record<string, Pt>;
+const len = (p: Points, k: string) =>
+  Math.hypot(p[k[0]].x - p[k[1]].x, p[k[0]].y - p[k[1]].y);
+function area(p: Points, k: string) {
+  const a = [...k].map((i) => p[i]);
+  return (
+    Math.abs(
+      a.reduce((s, v, i) => {
+        const w = a[(i + 1) % a.length];
+        return s + v.x * w.y - v.y * w.x;
+      }, 0),
+    ) / 2
+  );
+}
+const nums = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+function line(p: Points, ...keys: string[]) {
+  for (const [a, b, c] of keys)
+    expect(len(p, a + b) + len(p, b + c)).toBeCloseTo(len(p, a + c), 4);
+}
+function parallel(p: Points, ...pairs: string[]) {
+  for (const [a, b, c, d] of pairs)
+    expect(
+      (p[b].x - p[a].x) * (p[d].y - p[c].y) -
+        (p[d].x - p[c].x) * (p[b].y - p[a].y),
+    ).toBeCloseTo(0, 2);
+}
+function angle(p: Points, [a, b, c]: string) {
+  const x = p[a].x - p[b].x,
+    y = p[a].y - p[b].y,
+    u = p[c].x - p[b].x,
+    v = p[c].y - p[b].y;
+  return (Math.atan2(Math.abs(x * v - y * u), x * u + y * v) * 180) / Math.PI;
+}
+function verify(i: number, solve: (c: string, p: Points) => number) {
+  const seen = new Set<string>();
+  for (const { body } of catalogs[i]!.built()) {
+    const c = body.content,
+      g = body.figureSpec as {
+        points: Points;
+        labels: Record<string, { text: string }>;
+      },
+      p = g?.points;
+    if (g)
+      for (const [k, label] of Object.entries(g.labels)) {
+        expect(p[k]).toBeDefined();
+        expect(label.text).toBe(k);
+        expect(c).toContain(k);
+      }
+    const a = solve(c, p);
+    expect(a, c).toBeCloseTo(nums(body.answer)[0], 3);
+    expect(() => {
+      const v = solve(
+        c.replace(/\d+/, (t) => String(+t + 1)),
+        p,
+      );
+      expect(v).toBeCloseTo(a, 3);
+    }).toThrow();
+    expect(seen.has(c)).toBe(false);
+    seen.add(c);
+  }
+}
+
+it("세 중점과 평행을 재고 물은 부분의 꼭짓점으로 넓이를 구한다", () =>
+  verify(0, (c, p) => {
+    line(p, "ADB", "AEC", "DFE", "AGD", "GFH", "BHC");
+    parallel(p, "GHAC", "DEBC");
+    for (const [a, b, d] of ["ADB", "AEC", "DFE"])
+      expect(len(p, a + b)).toBeCloseTo(len(p, b + d), 4);
+    const keys = [...c.matchAll(/([A-Z]{3,4})\$의 넓이/g)].map((t) => t[1]);
+    const [n] = nums(c);
+    const use = (s: string) =>
+      (area(p, s) * n) /
+      (c.includes("차가") ? area(p, "ABC") - area(p, "BGH") : area(p, keys[0]));
+    return c.includes("의 합을")
+      ? use("AGFE") + use("DBHF")
+      : use(keys.at(-1)!);
+  }));
