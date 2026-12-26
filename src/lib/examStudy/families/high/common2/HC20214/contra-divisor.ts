@@ -72,7 +72,12 @@ export const contraDivisor = spec<Row>({
       return proofs[id].slots.length < 2 ? "계수 누락" : false;
     },
     audit(id) {
-      const { ans, contra } = proofs[id];
+      const { ans, contra, slots } = proofs[id];
+      const modulus = slots.at(-1)!;
+      const witness = range(1, modulus).some(
+        (x) => [x % 2 === 0, x % 3 !== 2, x % 4 !== 0, x % 5 !== 0][id],
+      );
+      if (!witness) return "대우의 가정 누락";
       return ans === contra || !contra.includes("아니") ? "부정 누락" : false;
     },
     twin: (id) => String(id),
@@ -125,7 +130,10 @@ export const contraDivisor = spec<Row>({
     const [a, b, c] = slots.map(int),
       d = c ?? b;
     const all = range(1, d);
-    const coef = proofs[form].contra.match(/\d+/g)!.map(Number);
+    const coef = proofs[form].contra
+      .replaceAll("^2", "")
+      .match(/\d+/g)!
+      .map(Number);
     if (form >= 2) need(coef.at(-2) === a);
     else need(coef.at(-3) === a && coef.at(-2) === b);
     for (const x of all)
