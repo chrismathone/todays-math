@@ -339,7 +339,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 237: middle-gap4-tenth-20261226(중3 2학기 삼각비의 활용 다섯 유형 35문항).
     // 238: high-common1-six-20261226(공통수학1 늘린 판 세 차시 168문항 · 보강 84문항).
     // 239: english-notice-box-20261226 — 영어 안내문 상자 · 글 밑 낱말 뜻 줄임.
-    expect(ITEMS.length).toBe(239);
+    // 240: middle-gap4-eleventh-20261226(중3 2학기 원과 현 · 원의 접선 일곱 유형 67문항).
+    expect(ITEMS.length).toBe(240);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
