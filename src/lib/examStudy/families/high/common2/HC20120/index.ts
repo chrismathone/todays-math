@@ -9,8 +9,9 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { centerPair } from "./centerPair";
 import { centerOn } from "./centerOn";
+import { linePoint } from "./linePoint";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
-  specs: [centerPair, centerOn],
+  specs: [centerPair, centerOn, linePoint],
 };
