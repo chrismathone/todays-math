@@ -270,11 +270,12 @@ function eqdFig(A: number) {
     segs: ["AM", "MB", "BC", "CN", "NA", "OM", "ON"],
     names: "ABCOMN",
     // B · C 는 반지름을 따라 바깥으로(엔진이 고르면 C 만 아래로 처진다)
-    // ∠A 가 둔각이면 M · N 도 반지름을 따라 바깥 — 현과 호 사이(r19 검토: BC 위에 두면 교점 이름으로 읽힌다)
+    // ∠A 가 둔각이면 M · N 이 원에 붙어 바깥 이름표가 호 너머로 간다 — 바로 아래(삼각형 안)로
+    // 점을 찍으므로 BC 와의 교점으로 읽히지 않는다(r19 검토)
     sides: {
       B: 270 - A,
       C: 270 + A,
-      ...(A > 90 && { M: 180 - A / 2, N: A / 2 }),
+      ...(A > 90 && { M: -100, N: -80 }),
     },
     rights: [
       ["O", "M", "A"],
@@ -285,7 +286,6 @@ function eqdFig(A: number) {
   });
   const s = fit(withCircles(dimsIn(spec), [["O", "A"]])) as Spec;
   // 수선의 발 M · N 에 점을 찍어 이름표가 가리키는 곳을 보인다
-  // (둔각일 때 삼각형 안 · 옆에 두면 BC 나 B 의 이름표와 붙는다 — 반지름 방향 바깥이 가장 덜 헷갈린다)
   return {
     ...s,
     points: {
