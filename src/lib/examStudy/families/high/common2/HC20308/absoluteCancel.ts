@@ -1,6 +1,6 @@
 import { n, eq, res, need } from "../../check";
 import { spec } from "../../spec";
-import { E, at, root } from "../../check";
+import { E, at, root, range } from "../../check";
 import { conclusionRule } from "../HC20304/conclusionRule";
 import {
   wrong,
@@ -14,7 +14,11 @@ import {
   read,
 } from "./kit";
 type A = [i: number, a: number, b: number, m: number, c: number];
-const lanes = ["두 근 사이", "두 근보다 왼쪽", "두 근보다 오른쪽"];
+const lanes = [
+  "두 근 사이",
+  "두 근보다 왼쪽, 절댓값이 근 한 쪽을 공유",
+  "두 근보다 오른쪽",
+];
 const prompts = ["@<x<@", "x<@", "x>@"].map(
   (cond) =>
     "$" +
@@ -74,7 +78,7 @@ export const absoluteCancel = spec<A>({
     load: "이차식 둘의 인수분해와 일차식의 계산",
     each: (): A[] => [
       [0, 3, 4, 2, -7],
-      [1, 3, 5, -2, 7],
+      [1, -1, 5, -2, 7],
       [0, 4, 5, -3, -3],
       [2, 2, 7, -3, -4],
     ],
@@ -116,8 +120,9 @@ export const absoluteCancel = spec<A>({
   make(...g) {
     const [i, a, b, m, c] = g,
       { p, q, answer } = calc(...g);
+    const inner = i === 1 ? a : b;
     const A = quad(a, b),
-      B = expr(m, c - m * b, -c * b),
+      B = expr(m, c - m * inner, -c * inner),
       C = expr(m, c);
     return {
       form: i,
@@ -127,7 +132,7 @@ export const absoluteCancel = spec<A>({
         A,
         term(a),
         B,
-        i === 2 ? expr(-1, b) : term(b),
+        i === 2 ? expr(-1, b) : term(inner),
       ],
       answer: tex(answer),
       answerError: "결론에 다른 값을 썼다. " + conclusionRule,
@@ -140,7 +145,7 @@ export const absoluteCancel = spec<A>({
           "$, $" +
           B +
           "=" +
-          factor(b) +
+          factor(inner) +
           "(" +
           C +
           ")$이다.",
@@ -157,12 +162,12 @@ export const absoluteCancel = spec<A>({
             factor(a) +
             factor(b) +
             "$, $|" +
-            (i === 2 ? expr(-1, b) : term(b)) +
+            (i === 2 ? expr(-1, b) : term(inner)) +
             (i === 2 ? "|=" : "|=-") +
-            factor(b) +
+            factor(inner) +
             "$이다.",
-          "한쪽 절댓값만 맞게 풀었다.",
-          "구간에서 부호가 일정함을 보인 뒤 한 값을 넣어 확인해도 된다.",
+          "한쪽 절댓값만 맞게 풀었거나 서로 다른 두 입력 중 하나에서만 절댓값을 바르게 계산했다.",
+          "구간 안의 서로 다른 두 값에서 두 절댓값을 계산하면 한 값에 $1$점씩 준다.",
           "두 절댓값을 모두 그대로 풀었다.",
           undefined,
           { evidence: "구간과 부호" },
@@ -172,27 +177,27 @@ export const absoluteCancel = spec<A>({
             a +
             "$, $x=" +
             b +
-            "$는 구간에 속하지 않으므로 첫 분수는 $" +
+            "$는 구간 밖이다. 약분하면 첫 분수는 $" +
             expr(i ? 1 : -1, i ? -b : b) +
             "$이고 둘째 분수는 $" +
             (i === 2 ? C : expr(-m, -c)) +
             "$이다.",
           "두 인수분해는 맞지만 약분을 끝내지 못했다.",
-          "통분한 뒤 약분해도 된다.",
-          "분자의 항 하나만 분모와 나누었다.",
+          "통분 후 약분도 인정한다. 서로 다른 두 입력에서 좌변을 구하면 한 입력에 $1$점씩 준다.",
+          "분자의 한 항만 약분했다.",
           undefined,
           { evidence: "인수분해와 약분" },
         ],
         [
           "따라서 $px+q=" +
             expr(p, q) +
-            "$이므로 $p=" +
+            "$이다. 이 등식이 구간의 모든 수에서 성립하므로 $p=" +
             p +
             "$, $q=" +
             q +
             "$이다.",
           "일차항이나 상수항 하나만 맞게 구했다.",
-          "서로 다른 두 수를 넣어도 된다. 식이 옳으면 계산 실수와 따로 본다.",
+          "두 대입식으로 합을 구한 근거도 만점이다. 대입식이 바르면 계산 실수와 따로 본다.",
           "상수항의 부호를 반대로 썼다.",
           undefined,
           { evidence: "두 계수" },
@@ -204,10 +209,15 @@ export const absoluteCancel = spec<A>({
   check(slots, i) {
     const [A, U, B, V] = slots.slice(i ? 1 : 2);
     const a = root(U!),
-      b = root(V!);
+      inner = root(V!),
+      b =
+        i === 1
+          ? range(-9, 9).find((v) => v > a && at(E(A!), "x", v) === 0)!
+          : inner;
     need(
       read(slots[0]!) === (i === 2 ? b : a) &&
         (i !== 0 || read(slots[1]!) === b) &&
+        (i !== 1 || inner === a) &&
         a < b,
       "경계",
     );
@@ -218,21 +228,21 @@ export const absoluteCancel = spec<A>({
     const domain = i === 2 ? b + 1 : i ? a - 1 : (a + b) / 2;
     const orientation = (domain - a) * (domain - b) < 0 ? -1 : 1;
     need(
-      at(F, "x", a) === 0 && at(F, "x", b) === 0 && at(G, "x", b) === 0,
+      at(F, "x", a) === 0 && at(F, "x", b) === 0 && at(G, "x", inner) === 0,
       "인수",
     );
-    const vals = [-1, 0, 1].map((x) => {
+    const vals = [-3, -2, 0].map((x) => {
       const first = (orientation * at(F, "x", x)) / at(j, "x", x);
       const next =
-        (Math.sign(at(r, "x", i === 2 ? b + 1 : b - 1)) * at(G, "x", x)) /
+        (Math.sign(at(r, "x", i === 2 ? b + 1 : inner - 1)) * at(G, "x", x)) /
         at(r, "x", x);
       return first + next;
     });
-    const q = vals[1]!,
-      p = q - vals[0]!;
-    need(vals[2] === p + q, "두 일차식");
+    const q = vals[2]!,
+      p = vals[1]! - vals[0]!;
+    need(vals[1] === -2 * p + q, "두 일차식");
     return res(
-      n(vals[2]!),
+      n(p + q),
       [E(U!), E(V!)],
       [eq("x", a), eq("x", b)],
       [eq("p", p), eq("q", q)],
