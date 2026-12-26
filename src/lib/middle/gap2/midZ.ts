@@ -80,14 +80,7 @@ function footItem([id, d, c, e]: (typeof FOOT_ROWS)[number]): Built {
             D: [25, 0],
           }
         : same
-          ? {
-              A: [-15, 20],
-              D: [0, 0],
-              C: [33, 0],
-              H: [48, 0],
-              B: [48, -36],
-              O: [16.5, -8],
-            }
+          ? { A: [0, 0], B: [d, 0], C, D, O: [d / 2, 0] }
           : {
               O: [d / 2, 0],
               A: [0, 0],
@@ -99,25 +92,20 @@ function footItem([id, d, c, e]: (typeof FOOT_ROWS)[number]): Built {
       segs: diam
         ? ["AH", "HO", "OB", "AC", "CH", "HD", "DB", "CB", "HB"]
         : same
-          ? ["AB", "AC", "AD", "DC", "CH", "BH"]
+          ? ["AB", "AC", "AD", "DC"]
           : ["AB", "AC", "AD", "CH", "HD", "BH"],
-      names: diam ? "OABCDH" : "ABCDH",
+      names: diam ? "OABCDH" : same ? "ABCD" : "ABCDH",
       sides: diam
         ? { A: 75, B: 260, C: 180, D: 0, O: 270 }
         : same
-          ? { A: 135, D: 160, C: 90, B: 320 }
+          ? { A: 180, D: 145, C: 65, B: 0 }
           : { A: 180, B: 0, O: 90, C: 90, D: 270, H: 180 },
-      rights: same || diam ? [["B", "H", "C"]] : [["C", "H", "B"]],
+      rights: same ? [] : diam ? [["B", "H", "C"]] : [["C", "H", "B"]],
       size: 224,
     },
     "A",
   );
 
-  if (same)
-    spec.labels = {
-      ...(spec.labels as object),
-      H: { text: "H", dx: 15, dy: 16 },
-    };
   if (diam)
     spec.labels = {
       ...(spec.labels as object),
@@ -170,7 +158,7 @@ function footItem([id, d, c, e]: (typeof FOOT_ROWS)[number]): Built {
         ["BC에서 멈춤", 39],
         ["DH를 현으로 봄", 48],
       ],
-      `지름 $AB$를 양 끝으로 하는 한 반원 위에 네 점 $A$, $D$, $C$, $B$가 이 순서로 있다. $${ol("AB")}=65$, $${ol("AC")}=52$, $${ol("AD")}=25$일 때, 현 $CD$의 길이를 구하시오.`,
+      `지름이 $AB$인 원의 한 반원 위에 네 점 $A$, $D$, $C$, $B$가 이 순서로 있다. $${ol("AB")}=65$, $${ol("AC")}=52$, $${ol("AD")}=25$일 때, 현 $CD$의 길이를 구하시오.`,
       [
         right,
         `피타고라스 정리에 의하여 $${ol("BC")}=\\sqrt{65^2-52^2}=39$, $${ol("BD")}=\\sqrt{65^2-25^2}=60$이다.`,
@@ -268,23 +256,23 @@ function arcItem(id: (typeof ARC_ROWS)[number]): Built {
       F = xy(outside ? 270 + b : 130);
     const spec = circleFig(
       {
-        pts: { O, A, B, C, D, E, F },
+        pts: { O, A, B, C, D, F, ...(!outside && { E }) },
         segs: [
           "AD",
           "DB",
           "BF",
           "FC",
-          "AE",
-          "EC",
+          ...(outside ? ["AC"] : ["AE", "EC"]),
           ...(id === 14 ? ["OB", "OC"] : outside ? ["OA", "OC"] : []),
         ],
-        names: id === 14 || outside ? "OABCDEF" : "ABCDEF",
+        names:
+          id === 14 || outside ? (outside ? "OABCDF" : "OABCDEF") : "ABCDEF",
         sides: {
           O: 90,
           A: 180,
           B: 270,
           C: 335,
-          D: 20,
+          D: outside ? 90 : 20,
           E: 85,
           F: outside ? 345 : 125,
         },
@@ -292,18 +280,24 @@ function arcItem(id: (typeof ARC_ROWS)[number]): Built {
       },
       "A",
     );
+    if (inside)
+      spec.labels = {
+        ...(spec.labels as object),
+        E: { text: "E", dx: 14, dy: 13 },
+      };
     if (outside)
       spec.labels = {
         ...(spec.labels as object),
         C: { text: "C", dx: 15, dy: -12 },
         F: { text: "F", dx: 16, dy: 4 },
+        D: { text: "D", dx: 0, dy: -14 },
       };
     const order = inside
       ? "A,B,E,C,D,F"
       : outside
-        ? "A,B,F,C,D,E"
+        ? "A,B,F,C,D"
         : "A,B,C,D,E,F";
-    const head = `원${id === 14 || outside ? " $O$" : ""} 위의 여섯 점은 ${order
+    const head = `원${id === 14 || outside ? " $O$" : ""} 위의 ${outside ? "다섯" : "여섯"} 점은 ${order
       .split(",")
       .map((v) => `$${v}$`)
       .join(", ")}의 순서로 놓여 있다.`;
@@ -336,14 +330,14 @@ function arcItem(id: (typeof ARC_ROWS)[number]): Built {
           ["주어진 각에서 멈춤", 112],
           ["호 BC만 두 배 함", 2 * b],
           ["호 AB만 두 배 함", 2 * a],
-          ["원주각 AEC를 답함", n],
+          ["54도와 68도를 더함", n],
         ],
         `${given} $180^\\circ$보다 작은 $\\angle AOC$의 크기를 구하시오.`,
         [
-          `선분 $BE$를 긋자. 같은 호 $AB$에 대한 원주각이므로 $\\angle AEB=\\angle ADB=54^\\circ$이다.`,
-          `현 $BC$의 서로 다른 쪽에서 본 두 원주각의 합은 두 호의 중심각의 합 $360^\\circ$의 절반이다. 따라서 $\\angle BEC=180^\\circ-112^\\circ=68^\\circ$이다.`,
-          `따라서 $\\angle AEC=54^\\circ+68^\\circ=122^\\circ$이다. 점 $B$를 지나는 호 $AC$의 중심각은 $2\\times122^\\circ=244^\\circ$이다.`,
-          `그러므로 구하는 각은 $360^\\circ-244^\\circ=116^\\circ$이다.`,
+          `같은 호 $AB$에 대한 원주각이므로 $\\angle ACB=\\angle ADB=54^\\circ$이다.`,
+          `두 점 $A$, $F$에서 보는 두 호 $BC$의 중심각의 합이 $360^\\circ$이므로 $\\angle BAC=180^\\circ-112^\\circ=68^\\circ$이다.`,
+          `삼각형 $ABC$에서 $\\angle ABC=180^\\circ-54^\\circ-68^\\circ=58^\\circ$이다.`,
+          `점 $B$를 지나지 않는 호 $AC$에 대한 중심각은 원주각의 두 배이므로 $\\angle AOC=2\\times58^\\circ=116^\\circ$이다.`,
         ],
         spec,
       );
@@ -354,8 +348,8 @@ function arcItem(id: (typeof ARC_ROWS)[number]): Built {
         180 - n,
         [
           ["두 각을 그대로 더함", n],
-          ["두 번째 각의 보각", 180 - b],
-          ["첫 각의 보각", 180 - a],
+          ["큰 각의 두 배에서 작은 각을 뺀 값의 보각", 180 - 2 * b + a],
+          ["작은 각을 두 배 한 값의 보각", 180 - 2 * a],
           ["차의 보각", 180 - b + a],
         ],
         `${given} $\\angle AEC$의 크기를 구하시오.`,
@@ -663,7 +657,7 @@ function innerFig(t: number, id: number) {
       "AO",
       "OT",
       "TB",
-      ...(id === 26 ? [] : ["AP"]),
+      ...(id === 25 ? [] : ["AP"]),
       ...(id === 26 ? [] : ["PT"]),
       ...([22, 25, 26].includes(id) ? ["OI", "IP", "IT"] : []),
     ],
@@ -684,8 +678,8 @@ function innerFig(t: number, id: number) {
       ...(f.labels as object),
       I: {
         text: "I",
-        dx: id === 25 ? -15 : -11,
-        dy: id === 25 ? 0 : -11,
+        dx: id === 26 ? 14 : id === 25 ? -15 : -11,
+        dy: id === 26 ? 3 : id === 25 ? 0 : -11,
         font_size: 16,
       },
     };
@@ -809,7 +803,7 @@ function tangentItem([id, t]: (typeof TAN_ROWS)[number]): Built {
       `${head} $\\angle PTA=107^\\circ$일 때, $\\angle POB$의 크기를 구하시오.`,
       [
         axis,
-        `$\\angle PTB=180^\\circ-107^\\circ=73^\\circ$이다. 점 $P$가 $T$보다 $B$ 쪽에 있고 점 $I$는 선분 $OP$ 위에 있으므로 $T$는 $O$와 $B$ 사이에 있다.`,
+        `$\\angle PTB=180^\\circ-107^\\circ=73^\\circ$이다. 따라서 점 $P$는 직선 $IT$를 기준으로 점 $B$와 같은 쪽에 있다. 세 점 $O$, $I$, $P$가 이 순서로 한 직선 위에 있으므로 $T$는 $O$와 $B$ 사이에 있다.`,
         `$\\angle PTI=90^\\circ-73^\\circ=17^\\circ$이다. ${base}`,
         `따라서 $\\angle PIT=180^\\circ-2\\times17^\\circ=146^\\circ$이고 $\\angle OIT=180^\\circ-146^\\circ=34^\\circ$이다.`,
         `직각삼각형 $OIT$에서 $\\angle POB=\\angle IOT=90^\\circ-34^\\circ=56^\\circ$이다.`,
@@ -832,8 +826,8 @@ function tangentItem([id, t]: (typeof TAN_ROWS)[number]): Built {
       [
         ["중심각의 반", t],
         ["두 밑각의 합", 2 * h],
-        ["중심각을 두 번 반으로 줄임", 45 - t / 2],
-        ["두 중심이 일치한다고 봄", 45],
+        ["중심각을 한 번 더 반으로 줄여 (90−24)/2를 계산함", 45 - t / 2],
+        ["각 PTB와 혼동함", 69],
       ],
       `${head} $\\angle POB=48^\\circ$일 때, $\\angle TPI$의 크기를 구하시오.`,
       steps,
@@ -946,10 +940,11 @@ function chainItem([id, u, v, d]: (typeof CHAIN_ROWS)[number]) {
         ["각 APB를 구함", 68],
         ["맞꼭지각에서 멈춤", 72],
       ],
-      `${head} ${ratio}이고 $\\angle EPF=72^\\circ$일 때, $\\angle CPD$의 크기를 구하시오.`,
+      `${head} ${ratio}이고 $\\angle EZF=108^\\circ$일 때, $\\angle CPD$의 크기를 구하시오.`,
       [
-        `맞꼭지각이므로 $\\angle BPC=\\angle EPF=72^\\circ$이다. 따라서 $\\angle APB+\\angle CPD=180^\\circ-72^\\circ=108^\\circ$이다.`,
-        `${opposite} 따라서 $\\angle AXB+\\angle CYD=360^\\circ-108^\\circ=252^\\circ$이다.`,
+        `${opposite} 따라서 $\\angle EPF=180^\\circ-108^\\circ=72^\\circ$이다.`,
+        `맞꼭지각이므로 $\\angle BPC=72^\\circ$이다. 따라서 $\\angle APB+\\angle CPD=180^\\circ-72^\\circ=108^\\circ$이다.`,
+        `따라서 $\\angle AXB+\\angle CYD=360^\\circ-108^\\circ=252^\\circ$이다.`,
         `주어진 비에 의하여 $\\angle CYD=252^\\circ\\times\\dfrac{5}{9}=140^\\circ$이다.`,
         `그러므로 $\\angle CPD=180^\\circ-140^\\circ=40^\\circ$이다.`,
       ],
@@ -964,12 +959,13 @@ function chainItem([id, u, v, d]: (typeof CHAIN_ROWS)[number]) {
         ["각 CYD를 답함", 144],
         ["24도의 보각", 156],
         ["각 APB의 두 배", 120],
-        ["24도의 두 배의 보각", 132],
+        ["각 CPD의 절반을 180도에서 뺌", 162],
       ],
-      `${head} 사각형 $PEZF$가 내접하는 원의 중심을 $N$이라 하자. $\\angle APB:\\angle CPD=5:3$이고 $\\angle CYD$가 $\\angle APB$의 두 배보다 $24^\\circ$만큼 클 때, $180^\\circ$보다 작은 $\\angle ENF$의 크기를 구하시오.`,
+      `${head} 사각형 $PEZF$가 내접하는 원의 중심을 $N$이라 하자. $\\angle APB:\\angle CPD=5:3$이고 $\\angle CYD$가 $\\angle AXB$보다 $24^\\circ$만큼 클 때, $180^\\circ$보다 작은 $\\angle ENF$의 크기를 구하시오.`,
       [
-        `$\\angle APB=5x^\\circ$, $\\angle CPD=3x^\\circ$라 하면 $\\angle CYD=(10x+24)^\\circ$이다.`,
-        `${opposite} 따라서 $3x+10x+24=180$에서 $x=12$이다.`,
+        `$\\angle APB=5x^\\circ$, $\\angle CPD=3x^\\circ$라 하자. ${opposite}`,
+        `따라서 $\\angle AXB=(180-5x)^\\circ$, $\\angle CYD=(180-3x)^\\circ$이다.`,
+        `두 각의 차가 $24^\\circ$이므로 $(180-3x)-(180-5x)=24$에서 $2x=24$, $x=12$이다.`,
         `$\\angle APB=60^\\circ$, $\\angle CPD=36^\\circ$이므로 $\\angle BPC=180^\\circ-60^\\circ-36^\\circ=84^\\circ$이다.`,
         `맞꼭지각이므로 $\\angle EPF=84^\\circ$이다. 따라서 같은 호 $EF$에 대한 중심각 $\\angle ENF=2\\times84^\\circ=168^\\circ$이다.`,
       ],
@@ -992,9 +988,9 @@ function chainItem([id, u, v, d]: (typeof CHAIN_ROWS)[number]) {
         ]
       : [
           ["마지막 사각형에서 대각을 그대로 답함", 180 - z],
-          ["각 APB와 CPD를 더하지 않고 뺌", 180 - d],
           ["첫 사각형의 각을 그대로 답함", x],
-          ["두 번째 사각형의 각을 그대로 답함", y],
+          ["둘째 사각형의 각을 그대로 답함", y],
+          ["각 APB와 CPD가 같다고 보아 각 APB를 두 배 함", 2 * (180 - x)],
         ],
     `${head} ${ratio}이고 $\\angle CYD$가 $\\angle AXB$보다 $${deg(d)}$만큼 클 때, $\\angle EZF$의 크기를 구하시오.`,
     [
@@ -1030,7 +1026,7 @@ function diagItem([id, a, b]: (typeof DIAG_ROWS)[number]) {
       R(18),
       [
         { name: core, x: sqrtQ(162) },
-        { name: "두 넓이가 모두 ACD의 넓이라고 봄", x: R(9, 1, 3) },
+        { name: "CD가 6일 때 AD만 구함", x: R(12) },
         { name: "사각형 전체를 ACD로 봄", x: R(9, 1, 6) },
         { name: "AC에서 멈춤", x: R(6, 1, 3) },
       ],
@@ -1091,7 +1087,8 @@ function diagItem([id, a, b]: (typeof DIAG_ROWS)[number]) {
       `${head} 점 $B$에서 대각선 $AC$에 내린 수선의 길이를 구하시오.`,
       [
         first,
-        `삼각형 $ACD$의 넓이는 $\\dfrac{1}{2}\\times8\\times\\sin(180^\\circ-120^\\circ)=2\\sqrt{3}$이다.`,
+        `점 $A$에서 직선 $CD$에 내린 수선의 발을 $J$라 하자. $\\angle ADC$가 둔각이므로 $J$, $D$, $C$가 이 순서로 놓이고 $\\angle ADJ=60^\\circ$이다.`,
+        `$${ol("AJ")}=${ol("AD")}\\times\\sin60^\\circ$이므로 삼각형 $ACD$의 넓이는 $\\dfrac{1}{2}\\times${ol("CD")}\\times${ol("AJ")}=\\dfrac{1}{2}\\times8\\times\\dfrac{\\sqrt{3}}{2}=2\\sqrt{3}$이다.`,
         `따라서 삼각형 $ABC$의 넓이는 $11\\sqrt{3}-2\\sqrt{3}=9\\sqrt{3}$이다.`,
         `이등변삼각형 $ABC$의 꼭지각이 $60^\\circ$이므로 정삼각형이다. ${perpendicular}`,
         `$${ol("AC")}=x$라 하면 $${ol("AH")}=\\dfrac{x}{2}$이므로 $${ol("BH")}=\\dfrac{x}{2}\\times\\tan60^\\circ=\\dfrac{\\sqrt{3}}{2}x$이다.`,

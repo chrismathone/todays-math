@@ -265,10 +265,9 @@ function solveChain(c: string) {
     const b = (a * Number(r[2])) / Number(r[1]);
     if (b >= 180) continue;
     if (c.includes("APB:")) {
-      if (180 - b === 2 * a + numAt(/보다 \$(\d+)\^/, c))
-        answers.push(2 * (180 - a - b));
-    } else if (c.includes("EPF=")) {
-      if (a + b === 180 + degreeAt(c)) answers.push(180 - b);
+      if (a - b === numAt(/보다 \$(\d+)\^/, c)) answers.push(2 * (180 - a - b));
+    } else if (c.includes("EZF=")) {
+      if (a + b === 360 - degreeAt(c)) answers.push(180 - b);
     } else if (b - a === numAt(/보다 \$(\d+)\^/, c)) answers.push(360 - a - b);
   }
   expect(answers).toHaveLength(1);
@@ -494,6 +493,28 @@ it("수치 한 곳을 바꾼 발문은 원래 답과 달라진다", () => {
     expect(SOLVE[id](c)).not.toBeCloseTo(b.answer, 8);
   }
 });
+it("네 점이 모두 원 위에 있고 지름은 중심을 지나며 현과 수선은 수직이다", () => {
+  for (const b of items("M3-155")) {
+    const { points, segments } = b.body.figureSpec as {
+      points: Record<string, { x: number; y: number }>;
+      segments: Record<string, string[]>;
+    };
+    const p = (n: string) => [points[n]!.x, points[n]!.y];
+    const d = len(sub(p("A"), p("B")));
+    for (const n of "ABCD")
+      expect(len(sub(p(n), p("O"))), b.key).toBeCloseTo(d / 2, 3);
+    if (b.body.content.includes("한 반원")) {
+      expect(points.H).toBeUndefined();
+      expect(Object.values(segments).some((s) => s.join("") === "DC")).toBe(
+        true,
+      );
+      expect(len(sub(p("C"), p("D"))) / d).toBeCloseTo(
+        b.answer / segOf("AB", b.body.content),
+        4,
+      );
+    } else expect(turn(p("B"), p("H"), p("C"))).toBeCloseTo(90, 2);
+  }
+});
 it("세 원에서 잰 세 각이 주어진 비와 차를 만족하고 세 선분이 P에서 만난다", () => {
   for (const b of items("M3-158")) {
     const { points } = b.body.figureSpec as {
@@ -504,7 +525,7 @@ it("세 원에서 잰 세 각이 주어진 비와 차를 만족하고 세 선분
     const c = b.body.content;
     if (c.includes("중심을 $N$")) {
       expect(angle("APB") / angle("CPD")).toBeCloseTo(5 / 3, 4);
-      expect(angle("CYD") - 2 * angle("APB")).toBeCloseTo(24, 2);
+      expect(angle("CYD") - angle("AXB")).toBeCloseTo(24, 2);
       expect(angle("ENF")).toBeCloseTo(b.answer, 2);
     } else {
       const r = grab(/CYD=(\d+):(\d+)/, c);
@@ -512,8 +533,8 @@ it("세 원에서 잰 세 각이 주어진 비와 차를 만족하고 세 선분
         Number(r[1]) / Number(r[2]),
         4,
       );
-      if (c.includes("EPF=")) {
-        expect(angle("EPF")).toBeCloseTo(degreeAt(c), 2);
+      if (c.includes("EZF=")) {
+        expect(angle("EZF")).toBeCloseTo(degreeAt(c), 2);
         expect(angle("CPD")).toBeCloseTo(b.answer, 2);
       } else {
         expect(angle("CYD") - angle("AXB")).toBeCloseTo(
