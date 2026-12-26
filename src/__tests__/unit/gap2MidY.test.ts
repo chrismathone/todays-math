@@ -193,13 +193,14 @@ function solveTwo(c: string): number {
     const r = numAt(/모두 \$([^$]+)\$/, c);
     g = geo(r, r);
   } else {
-    const one = geo(1, 1);
-    const k = c.includes("$\\overline{AB}=")
-      ? segOf("AB", c) / one.AB
-      : c.includes("$\\overline{AP}=")
-        ? segOf("AP", c) / one.AP
-        : segOf("AT", c) / one.AT;
-    g = geo(k, k);
+    const ratio = grab(/AC\}:(?:\\overline\{CB\})=(\d+):(\d+)/, c);
+    const a = Number(ratio[1]),
+      b = Number(ratio[2]);
+    const one = geo(a, b);
+    const k = c.includes("$\\overline{AP}=")
+      ? segOf("AP", c) / one.AP
+      : segOf("AT", c) / one.AT;
+    g = geo(a * k, b * k);
   }
   const ask = grab(/선분 \$(AP|PT|AB)\$의 길이를 구하시오/, c)[1] as
     "AP" | "PT" | "AB";
@@ -435,10 +436,10 @@ describe("midY — 보기", () => {
 it("밑변의 비와 서로 다른 두 원의 반지름 비를 뒤집거나 늘인 문항은 하나만 둔다", () => {
   for (const [id, tag] of [
     ["M3-151", "trap"],
-    ["M3-152", "uneq"],
+    ["M3-152", "두 원"],
   ] as const) {
     const keys = items(id)
-      .filter((b) => b.tag === tag)
+      .filter((b) => id === "M3-152" || b.tag === tag)
       .map((b) => {
         const parts = b.key.split("|");
         const [a, b2] = parts.filter((x) => /^\d+$/.test(x)).map(Number) as [
@@ -447,7 +448,7 @@ it("밑변의 비와 서로 다른 두 원의 반지름 비를 뒤집거나 늘�
         ];
         return [tag, Math.min(a, b2) / Math.max(a, b2)].join("|");
       });
-    expect(keys.length).toBeGreaterThanOrEqual(5);
+    expect(keys.length).toBe(id === "M3-152" ? 9 : 6);
     expect(new Set(keys).size).toBe(keys.length);
   }
 });
