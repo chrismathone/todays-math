@@ -70,8 +70,8 @@ function suite(s: HighSpec, answers: string[]) {
 }
 suite(coefficientView, [
   "양수, 음수, 음수",
-  "$a<c<b$",
+  "$a<b<c$",
   "양수, 음수, 양수",
   "$c<b<a$",
 ]);
-suite(heightExceptions, ["$10$", "$-9$", "$-6$", "$6$"]);
+suite(heightExceptions, ["$10$", "$2$", "$-6$", "$6$"]);

@@ -9,12 +9,13 @@ type View = { p: number; q: number; u: number; v: number };
 // 각 그림에 맞춰 왼쪽, 오른쪽, 아래, 위로 확보한 길이. 숫자를 가리는 곳에서는 점선을 잠시 끊는다.
 const windows: Record<string, number[]> = {
   "3:4:0": [5, 5, 7, 4],
-  "2:3:6": [5, 5, 7, 4],
+  "2:3:-2": [5, 3, 9, 8],
   "-5:-3:0": [6, 6, 5, 5],
   "-3:-2:-5": [6, 5, 4, 6],
   "5:2:7": [6, 6, 5, 5],
   "-3:2:-5": [5, 5, 7, 5],
-  "2:-3:4": [5, 5, 6, 4],
+  "-5:3:6": [6, 12, 8, 7],
+  "2:-3:-2": [5, 5, 5, 8],
 };
 function layout(p: number, q: number, k: number, u: number, v: number): Plot {
   const [a, b, d, e] = windows[p + ":" + q + ":" + u] ?? [5, 5, 5, 5];
@@ -27,7 +28,7 @@ function layout(p: number, q: number, k: number, u: number, v: number): Plot {
   // 공용 그림의 가로 224칸, 세로 184칸에서 눈금 글자 한 개의 폭과 높이를 비운다.
   const span = Math.max(high - low, (right - left) * 0.82);
   const horizontal: [Pt, Pt][] =
-    q >= 0
+    q >= 0 || p === 2
       ? [
           [
             [left, q],

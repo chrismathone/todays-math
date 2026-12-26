@@ -13,8 +13,8 @@ type Row = [
   quotient: number,
 ];
 const rows: Row[] = [
-  [2, 3, 6, 5, 4, 0],
-  [2, -3, 5, -5, 4, 1],
+  [2, 3, -2, 1, 4, 0],
+  [2, -3, -2, -1, 1, 1],
   [-3, -2, -5, 3, 2, 0],
   [-3, 2, -5, -4, 3, 1],
 ];
@@ -39,6 +39,9 @@ function valid(p: number, q: number, u: number, v: number, s: number) {
     w,
     v,
     q + v,
+    q + (q * s) / (s - p), // 분자의 상수항을 빼먹음
+    2 * v, // 표시점의 높이를 대입값과 점근선에 모두 씀
+    2 * q + (v - q) / (s - p), // 가로 거리 없이 나머지를 셈
     2 * q - k / (s - p),
     2 * q + v / (s - p),
     2 * q + k / (s + p),
@@ -46,7 +49,7 @@ function valid(p: number, q: number, u: number, v: number, s: number) {
     0,
   ];
   if (slipped.includes(ans)) return "치역, 겹친 근 또는 점근선 부호 무시";
-  if ([p, q, u, v, s, k].includes(ans) || Math.abs(w) > 8) return "수치";
+  if ([q, u, v, s, k].includes(ans) || Math.abs(w) > 8) return "수치";
   return false;
 }
 

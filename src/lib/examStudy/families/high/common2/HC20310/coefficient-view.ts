@@ -8,13 +8,14 @@ type Row = [p: number, q: number, u: number, v: number];
 // 세로 점근선, 가로 점근선, 곡선 위의 점. 좌표는 그림에만 쓴다.
 const rows: Row[] = [
   [3, 4, 0, 2],
-  [2, -3, 4, -5],
+  [-5, 3, 6, 2],
   [-5, -3, 0, -5],
   [5, 2, 7, 6],
 ];
 const signName = (n: number) => (n > 0 ? "양수" : n < 0 ? "음수" : "0");
 function decision(a: number, b: number, c: number, order: boolean) {
   if (!order) return [a + c, b, a * c - b].map(signName).join(", ");
+  if (new Set([a, b, c]).size !== 3) return "같은 계수";
   const values = { a, b, c };
   return (
     "$" +
@@ -36,14 +37,20 @@ function keep(p: number, q: number, u: number, v: number) {
   const slips =
     u === 0
       ? [
+          decision(v, v * c, c, false),
           decision(q, k, c, false),
           decision(q, v, c, false),
           decision(q, p * v, p, false),
           [signName(q + c), signName(b), signName(k)].join(", "),
         ]
-      : [k, -b, v * (u + c), v * (u - c) - q * u].map((wrong, i) =>
-          decision(q, wrong, i === 3 ? -c : c, true),
-        );
+      : [
+          decision(v, v * c, c, true),
+          decision(q, v, c, true),
+          decision(q, k, c, true),
+          decision(q, v * (u + p) - q * u, p, true),
+          decision(q, v * (u + c), c, true),
+          decision(q, -b, c, true),
+        ];
   return slips.includes(correct)
     ? "점근선 부호나 분자의 상수항을 오독해도 맞음"
     : false;
