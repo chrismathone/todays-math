@@ -7,7 +7,8 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { twoLookups } from "./twoLookups";
 import { missingOutputs } from "./missingOutputs";
+import { inverseInterval } from "./inverseInterval";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20306",
-  specs: [twoLookups, missingOutputs],
+  specs: [twoLookups, missingOutputs, inverseInterval],
 };
