@@ -7,7 +7,8 @@ import type { HighLessonSpecs } from "../../spec";
 
 import { validDivision } from "./validDivision";
 import { cancelCoeff } from "./cancelCoeff";
+import { absentLinear } from "./absentLinear";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20308",
-  specs: [validDivision, cancelCoeff],
+  specs: [validDivision, cancelCoeff, absentLinear],
 };
