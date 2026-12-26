@@ -528,8 +528,21 @@ const PASSAGE_GRADE_SEED: Record<PassageGrade, number> = {
   고3: 3,
 };
 
+/** 13묶음부터 장문을 통째로 고를 때만 나왔던 유형과 난이도를 단독으로도 낸다. */
+const THIRD_MORE: Template[] = [
+  ...single("vocabulary", ["mid", "high"]),
+  ...single("title", ["low", "mid"]),
+  ...single("detail", ["mid", "high"], { textType: "notice", length: "short" }),
+  ...single("reference", ["low", "mid"], {
+    textType: "narrative",
+    length: "pool",
+  }),
+  ...single("order", ["low"]),
+];
+
 const sheetOf = (grade: PassageGrade, batch: number): Template[] => {
   if (isMiddle(grade)) return middleBatch(grade, batch);
+  if (batch > 2 * FIRST_ROUND) return [...BATCH, ...SECOND_MORE, ...THIRD_MORE];
   return batch > FIRST_ROUND ? [...BATCH, ...SECOND_MORE] : BATCH;
 };
 const typeOf = ({ textType }: Template) => textType ?? "expository";

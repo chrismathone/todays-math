@@ -32,6 +32,47 @@ const countOf = (units: UnitSlot[], type: PassageType) =>
   );
 const scenario = { id: "", situation: "글감", point: "생각", arc: "전개" };
 
+describe("셋째 바퀴", () => {
+  it.each([
+    ["중1", "a129b125bd4f97f1"],
+    ["중2", "d6f9dc280fb38d54"],
+    ["중3", "50f97c46da9a275f"],
+    ["고1", "1c75fb88b01414df"],
+    ["고2", "14450f4b62e0eced"],
+    ["고3", "038733926aa89b52"],
+  ] as const)("%s 의 1 ~ 12묶음 배정을 보존한다", (grade, digest) => {
+    expect(
+      createHash("sha256")
+        .update(JSON.stringify(round(grade, 1, 12)))
+        .digest("hex")
+        .slice(0, 16),
+    ).toBe(digest);
+  });
+
+  it.each(HIGH_GRADES)(
+    "%s 는 13묶음부터 장문을 지키면서 골라 낼 자리를 채운다",
+    (grade) => {
+      for (const units of round(grade, 13, 18)) {
+        const picked = units.filter(({ grouping }) => grouping !== "together");
+        for (const type of [
+          "vocabulary",
+          "title",
+          "detail",
+          "reference",
+        ] as const)
+          expect(countOf(picked, type), type).toEqual([1, 1, 1]);
+        expect(countOf(picked, "order")[0]).toBe(1);
+        expect(
+          units.filter(({ grouping }) => grouping === "together"),
+        ).toHaveLength(4);
+        for (const unit of units)
+          for (const { type } of unit.questions)
+            expect(() => topicOf(grade, type, unit.grammarTopic)).not.toThrow();
+      }
+    },
+  );
+});
+
 describe("둘째 바퀴", () => {
   it("고등 함축 의미는 난이도마다 다섯 묶음에 정답 길이 다섯 자리를 한 번씩 준다", () => {
     for (const grade of HIGH_GRADES) {
