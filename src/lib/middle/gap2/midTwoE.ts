@@ -156,7 +156,7 @@ const pentagon = fixedCatalog(
     { e: 4, f: 3, g: 6, h: 5, tag: "네 조각" },
     { e: 6, f: 4, g: 5, h: 4, tag: "밑변의 비" },
     { e: 3, f: 6, g: 4, h: 5, tag: "전체에서 한 조각" },
-    { e: 5, f: 4, g: 7, h: 6, tag: "남은 밑변" },
+    { e: 5, f: 4, g: 7, h: 7, tag: "남은 밑변" },
   ],
   ({ e, f, g, h, tag }) => {
     // AB, BC, CD, DA를 각각 열 등분한 눈금. 평행사변형 넓이 200.
@@ -372,7 +372,7 @@ const paired = fixedCatalog(
 const cross = fixedCatalog(
   [
     { a: 4, b: 3, x: 5, y: 8, k: 1, given: "CD", ask: "CP" },
-    { a: 7, b: 3, x: 8, y: 9, k: 1, given: "CP", ask: "PD" },
+    { a: 7, b: 3, x: 7, y: 8, k: 1, given: "CP", ask: "PD" },
     { a: 5, b: 4, x: 5, y: 9, k: 1, given: "PD", ask: "CD" },
     { a: 3, b: 2, x: 7, y: 11, k: 1, given: "CD", ask: "PD" },
   ],
@@ -383,7 +383,7 @@ const cross = fixedCatalog(
       PD: x * b * k,
       CD: (y * (a + b) + x * b) * k,
     };
-    const A: XY = [4, 10],
+    const A: XY = [4, 13],
       B: XY = [0, 0],
       C: XY = [13, 0],
       D = mix(A, B, a / (a + b)),
