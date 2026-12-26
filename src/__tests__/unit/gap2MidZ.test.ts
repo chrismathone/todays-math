@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
-import { FOOT_CATALOG, GAP2_MID_Z } from "@/lib/middle/gap2/midZ";
+import { ARC_CATALOG, FOOT_CATALOG, GAP2_MID_Z } from "@/lib/middle/gap2/midZ";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r21.json";
@@ -13,6 +13,7 @@ import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
 const CATALOGS = {
+  "M3-156": ARC_CATALOG,
   "M3-155": FOOT_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
@@ -59,7 +60,7 @@ type Item = {
 const items = (id: Id) => CATALOGS[id].built() as unknown as Item[];
 const hasPi = (b: Item) => b.body.answer.includes("\\pi");
 const strip = (s: string) => s.replace(/^\$|\$$/g, "");
-const valOf = (s: string) => latexValue(strip(s));
+const valOf = (s: string) => latexValue(strip(s).replace(/\^\\circ/g, ""));
 const grab = (re: RegExp, s: string) => {
   const m = re.exec(s);
   if (!m) throw new Error(`${re} 가 없다:\n${s}`);
@@ -83,7 +84,45 @@ function solveFoot(c: string) {
   return Math.abs(x! * D[1]! - y! * (D[0]! - d)) / len(sub(C, D));
 }
 
+function solveArc(c: string) {
+  const [u, v] = [...c.matchAll(/=(\d+)\^\\circ/g)].map((m) => Number(m[1]));
+  if (c.includes("호 $CD$의 길이")) {
+    // 현의 방향은 두 끝의 극각의 평균에 직각이다. A=180, D=0으로 둔다.
+    const B = 180 - v!,
+      C = 2 * u! - v!;
+    return (B - C) / C;
+  }
+  if (c.includes("교점을 $E$")) {
+    const ext = (beta: number) => u! - 2 * beta - v!;
+    return bisectAngle(ext);
+  }
+  const ring = (d: number) => [
+    Math.cos((d * Math.PI) / 180),
+    Math.sin((d * Math.PI) / 180),
+  ];
+  const A = ring(0),
+    C = ring(2 * u! + 2 * v!),
+    E = ring(240);
+  const X = sub(A, E),
+    Y = sub(C, E);
+  return (
+    (Math.acos((X[0]! * Y[0]! + X[1]! * Y[1]!) / (len(X) * len(Y))) * 180) /
+    Math.PI
+  );
+}
+function bisectAngle(f: (v: number) => number) {
+  let l = 0,
+    h = 180;
+  for (let i = 0; i < 55; i++) {
+    const m = (l + h) / 2;
+    if (f(m) > 0) l = m;
+    else h = m;
+  }
+  return (l + h) / 2;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M3-156": solveArc,
   "M3-155": solveFoot,
 };
 

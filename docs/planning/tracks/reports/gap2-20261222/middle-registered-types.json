@@ -1856,6 +1856,15 @@
       "rpmMinor": "원주각",
       "rpmType": "M3-155",
       "rpmTitle": "지름의 두 쪽에 놓인 두 현과 수선의 길이"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-156",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-156",
+      "rpmTitle": "반원의 두 할선과 두 호의 비 · 원 안팎의 두 각과 같은 호의 원주각"
     }
   ]
 }
