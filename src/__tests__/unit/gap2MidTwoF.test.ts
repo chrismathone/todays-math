@@ -277,6 +277,24 @@ it("지름과 중심을 확인하고 가느다란 세로 띠를 직접 더한다
 
 it("예산을 한 개씩 지출하면서 구의 부피를 직접 더한다", () =>
   verify(5, (c) => {
+    if (c.includes("더 컸다")) {
+      const [a, b, x, t, r] = nums(c);
+      const needed = (t / x) * (a / 2) ** 3 * (1 + r / 100);
+      return t / (needed / (b / 2) ** 3);
+    }
+    if (c.includes("각각 한 개")) {
+      const [a, b, x, y, t] = nums(c);
+      const outcomes: number[] = [];
+      for (let i = 1; i * x < t; i++)
+        for (let j = 1; j * y < t; j++)
+          if (x * i + y * j === t)
+            outcomes.push(
+              ((i * a * a * a + j * b * b * b) / ((t / x) * a * a * a)) * 100,
+            );
+      expect(outcomes).toHaveLength(1);
+      return outcomes[0]!;
+    }
+
     const [a, b, x, y, t] = nums(c);
     function fill(d: number, price: number) {
       let sum = 0,
