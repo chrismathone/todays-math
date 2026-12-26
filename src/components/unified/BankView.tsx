@@ -612,6 +612,7 @@ function DetailModal({
                 text={
                   solutionForDisplay(
                     problem.solution ? shownFractions(problem.solution) : null,
+                    { keepRubric: true },
                   ) || "등록된 풀이가 없습니다."
                 }
               />

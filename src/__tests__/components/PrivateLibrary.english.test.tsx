@@ -95,11 +95,12 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "내 시험지",
     );
+    // 보조 문장은 없다(원장님 2026-12-26 «보조멘트 제거»)
     expect(
-      screen.getByText(
+      screen.queryByText(
         "내 계정에 저장한 영어 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요.",
       ),
-    ).toBeVisible();
+    ).toBeNull();
     expect(
       screen.queryByRole("region", { name: "계정에 저장한 영어 자료" }),
     ).toBeNull();
@@ -498,11 +499,12 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "내 시험지",
     );
+    // 보조 문장은 없다(원장님 2026-12-26 «보조멘트 제거»)
     expect(
-      screen.getByText(
+      screen.queryByText(
         "내 계정에 저장한 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요.",
       ),
-    ).toBeVisible();
+    ).toBeNull();
     const header = container.querySelector(
       "[data-workspace-page-header]",
     ) as HTMLElement;

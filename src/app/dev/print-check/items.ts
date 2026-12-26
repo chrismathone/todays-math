@@ -5732,6 +5732,23 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "중2 등변사다리꼴 · 평행사변형의 성질의 새 유형 두 문항씩과 중3 원과 현 · 원의 접선의 서술형 두 문항을 담아 문제지와 정답지를 인쇄한다.",
   },
+  {
+    id: "answer-key-no-rubric-20261226",
+    changedOn: "2026-12-26",
+    title: "정답지 해설에서 채점 기준표 빼기",
+    changed:
+      "서술형 해설 뒤에 붙어 찍히던 «채점 기준 (총 n점)» 표를 정답지에서 뺐다 — 표는 서술형 채점표 쪽에만 남는다(원장님 «말도 안되는 해설길이»).",
+    look: "서술형 해설이 풀이 몇 줄로 끝나는지, 채점표 쪽은 그대로 찍히는지, 해설이 짧아져 정답지 쪽 수가 줄어도 빈칸이나 겹침이 없는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/solutionSteps.ts",
+      "src/components/print/PrintAnswerKeyPage.tsx",
+    ],
+    scale: "서술형이 든 시험지 1건 — 문제지 · 정답지 · 서술형 채점표",
+    status: "대기",
+    needs:
+      "서술형 두세 문항과 단답형이 섞인 시험지를 만들어 정답지와 서술형 채점표를 인쇄한다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */
