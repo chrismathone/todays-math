@@ -11,8 +11,9 @@ import { centerPair } from "./centerPair";
 import { centerOn } from "./centerOn";
 import { linePoint } from "./linePoint";
 import { findAxis } from "./findAxis";
+import { twoCenters } from "./twoCenters";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20120",
-  specs: [centerPair, centerOn, linePoint, findAxis],
+  specs: [centerPair, centerOn, linePoint, findAxis, twoCenters],
 };
