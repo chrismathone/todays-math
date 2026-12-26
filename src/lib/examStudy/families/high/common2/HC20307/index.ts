@@ -10,7 +10,15 @@ import { intercept } from "./intercept";
 import { mutualPoints } from "./mutualPoints";
 import { linePair } from "./linePair";
 import { pairCount } from "./pairCount";
+import { triangleRead } from "./triangleRead";
 export const lesson: HighLessonSpecs = {
   lesson: "HC20307",
-  specs: [movedPoint, intercept, mutualPoints, linePair, pairCount],
+  specs: [
+    movedPoint,
+    intercept,
+    mutualPoints,
+    linePair,
+    pairCount,
+    triangleRead,
+  ],
 };
