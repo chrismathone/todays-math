@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { arithmeticPromptForDisplay } from "@/lib/arithmetic-v2/presentation/text";
 import {
   getArithmeticV2Definition,
   listArithmeticV2Types,
@@ -13,13 +14,29 @@ const DIGIT_ONE_COEFFICIENT =
   /(^|[^\d.])[-−]?1\\?[a-z](?![a-z])|(^|[^\d.])[-−]?1\\(?:frac|sqrt)\{[^}]*\}\s*[a-z]/;
 
 describe("no ±1 printed as a coefficient", () => {
+  it("두 주사위의 115번은 발문과 답을 보존하고 수식에서만 계수 1을 생략한다", () => {
+    const definition = getArithmeticV2Definition("ps-probability-two-dice");
+    const original = definition.problemAt(115);
+    const saved = structuredClone(original);
+    expect(original.prompt).toMatchObject({ text: "a=1b", latex: "a=1b" });
+    expect(arithmeticPromptForDisplay(original.prompt)).toEqual({
+      ...saved.prompt,
+      text: "a=b",
+      latex: "a=b",
+    });
+    expect(original).toEqual(saved);
+    expect(definition.verify(saved)).toBe(true);
+  });
+
   it("across every type's domain (strided), prompt and answer", () => {
     const hits: string[] = [];
     for (const type of listArithmeticV2Types()) {
       const definition = getArithmeticV2Definition(type.id);
       const step = Math.max(1, Math.floor(definition.domainSize / 3000));
       for (let i = 0; i < definition.domainSize; i += step) {
-        const { prompt, answer } = definition.problemAt(i);
+        const candidate = definition.problemAt(i);
+        const prompt = arithmeticPromptForDisplay(candidate.prompt);
+        const { answer } = candidate;
         const texts =
           prompt.layout === "math"
             ? [prompt.text, prompt.latex, answer.text, answer.latex]

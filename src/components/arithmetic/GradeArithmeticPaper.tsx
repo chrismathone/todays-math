@@ -9,6 +9,7 @@ import type { ArithmeticPaperMode } from "./ArithmeticPaper";
 import s from "./ArithmeticPaper.module.css";
 import g from "./GradeArithmeticPaper.module.css";
 import { arithmeticProseNotation } from "@/lib/arithmetic-v2/presentation/notation";
+import { arithmeticPromptForDisplay } from "@/lib/arithmetic-v2/presentation/text";
 import NativeProblem from "@/components/unified/NativeProblem";
 import type { StudioProblem } from "@/components/unified/types";
 import {
@@ -42,10 +43,11 @@ function pageInstructions(
 }
 
 export function GradeArithmeticExpression({
-  prompt,
+  prompt: saved,
 }: {
   prompt: ArithmeticV2Prompt;
 }) {
+  const prompt = arithmeticPromptForDisplay(saved);
   return (
     <span className={g.expression}>
       {prompt.instruction && (

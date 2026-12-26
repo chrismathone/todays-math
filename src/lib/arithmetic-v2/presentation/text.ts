@@ -1,4 +1,18 @@
 import { tokenizeMath } from "@/lib/math/segments";
+import type { ArithmeticV2Prompt } from "../types";
+
+/** 저장된 식을 다시 열 때는 원문과 대조한다. 계수 1은 출력할 때만 생략한다. */
+export function arithmeticPromptForDisplay(
+  prompt: ArithmeticV2Prompt,
+): ArithmeticV2Prompt {
+  if (
+    prompt.layout !== "math" ||
+    prompt.text !== "a=1b" ||
+    prompt.latex !== "a=1b"
+  )
+    return prompt;
+  return { ...prompt, text: "a=b", latex: "a=b" };
+}
 
 const digits = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 
