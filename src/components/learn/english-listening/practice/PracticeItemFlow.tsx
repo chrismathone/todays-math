@@ -652,9 +652,18 @@ export function PracticeItemFlow({
     try {
       const view = await send(
         { type: "answer", choice },
-        { from: run, landed: (v) => v.answers.length > run.answers.length },
+        {
+          from: run,
+          // 듣기 끝이 먼저 적혀 엇갈린 것이면 같은 차례다 — 고른 답을 버리지 않고 새 번호로 다시 보낸다
+          retryConflict: true,
+          landed: (v) => v.answers.length > run.answers.length,
+        },
       );
-      if (!view) return;
+      if (!view) {
+        // 자리가 이미 바뀌었다 — 앞 차례에 고른 표시를 새 차례에 남기지 않는다
+        if (alive.current) setSelected(null);
+        return;
+      }
       // 수정안은 듣는 도중에 답할 수 있다 — 판이 듣기를 떠났으면 틀던 대화를 멈춘다
       if (view.phase !== "listen") player.stop();
       setSelected(null);
@@ -664,7 +673,8 @@ export function PracticeItemFlow({
         setCursor(0);
       } else if (view.phase === "done") onDone(view.result?.record ?? null);
     } catch {
-      // 까닭은 알림 줄에
+      // 까닭은 알림 줄에. 고르면 바로 내는 판은 [확인]이 없다 — 표시를 걷어야 같은 번호를 다시 누를 수 있다
+      if (alive.current && (run.revised || run.steps)) setSelected(null);
     } finally {
       if (alive.current) setBusy(false);
     }

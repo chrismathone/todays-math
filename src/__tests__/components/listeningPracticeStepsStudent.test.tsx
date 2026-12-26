@@ -456,6 +456,60 @@ describe("학생 화면 — 문제풀이 단계", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("함께 보기에서 듣기 끝의 응답이 늦는 사이 고른 답도 저장된다", async () => {
+    const held = Promise.withResolvers<void>();
+    let net!: ReturnType<typeof flaky>;
+    const t = await open(
+      steps([{ id: "a", kind: "notice", who: "wrong" }]),
+      (base) => {
+        net = flaky(base);
+        return {
+          ...net.source,
+          runEvent: async (...args) => {
+            const view = await net.source.runEvent(...args);
+            if (args[2].type === "listened") await held.promise;
+            return view;
+          },
+        };
+      },
+    );
+    await t.finish();
+    await t.pick(1);
+    const id = net.sent.find((x) => x.type === "answer")!.id;
+    await act(async () => held.resolve());
+    await act(async () => t.clock.tick(1000));
+    expect((await net.stored(id)).answers).toEqual([1]);
+    expect(net.count("answer")).toBe(2);
+    expect(
+      await screen.findByRole("heading", { name: "틀렸습니다" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("고르면 바로 내는 판 — 답이 끝내 안 가면 고른 표시를 걷어 같은 번호를 다시 누를 수 있다", async () => {
+    let net!: ReturnType<typeof flaky>;
+    const t = await open(
+      steps([{ id: "a", kind: "notice", who: "wrong" }], "after"),
+      (base) => {
+        net = flaky(base);
+        net.fail("answer", 4, "network");
+        return net.source;
+      },
+    );
+    await t.finish();
+    await waitFor(() => expect(screen.getAllByRole("radio")).toHaveLength(3));
+    await t.pick(1);
+    for (const ms of [1000, 2000, 4000])
+      await act(async () => t.clock.tick(ms));
+    expect(net.count("answer")).toBe(4);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    for (const radio of screen.getAllByRole("radio"))
+      expect(radio).not.toBeChecked();
+    await t.pick(1);
+    const id = net.sent.find((x) => x.type === "answer")!.id;
+    expect((await net.stored(id)).answers).toEqual([1]);
+  });
+
   it.each(["answer", "listened"] as const)(
     "다른 창이 다음 단계로 간 뒤 %s 재전송을 멈춘다",
     async (waiting) => {
