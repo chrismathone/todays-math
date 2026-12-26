@@ -113,6 +113,152 @@ export const ORDER_CATALOG = fixedCatalog<OrderRow>(
       r.errors.map(([name, v]) => ({ name, v })),
     ),
 );
+
+type Road = {
+  first: XY;
+  second: XY;
+  gate?: XY;
+  closed?: boolean;
+  task: string;
+  lines: string[];
+  answer: number;
+  mistakes: [string, number][];
+};
+function roadDiagram({ first, second, gate, closed }: Road) {
+  const [w, h] = first;
+  const pts: Record<string, XY> = {
+    A: [0, 0],
+    C: first,
+    B: [w + second[0], h + second[1]],
+  };
+  if (gate) pts.D = gate;
+  function vertex(x: number, y: number) {
+    const id =
+      Object.keys(pts).find((k) => pts[k]![0] === x && pts[k]![1] === y) ??
+      `p${x}_${y}`;
+    pts[id] = [x, y];
+    return id;
+  }
+  const segs: [string, string, { stroke_width: number }][] = [];
+  function block(u: number, v: number, [width, height]: XY) {
+    for (let x = u; x <= u + width; x++)
+      for (let y = v; y <= v + height; y++) {
+        const k = vertex(x, y);
+        if (x < u + width)
+          segs.push([k, vertex(x + 1, y), { stroke_width: 1.2 }]);
+        if (y < v + height && !(closed && x === w + 1 && y === h))
+          segs.push([k, vertex(x, y + 1), { stroke_width: 1.2 }]);
+      }
+  }
+  block(0, 0, first);
+  block(w, h, second);
+  const image = fig({
+    pts,
+    segs,
+    names: gate ? "ABCD" : "ABC",
+    sides: { A: 225, B: 45, C: 135, D: 135 },
+    size: 222,
+  });
+  const points = image.points as Record<
+    string,
+    { x: number; y: number; dot?: boolean }
+  >;
+  for (const k of Object.keys(image.labels as object)) points[k]!.dot = true;
+  return image;
+}
+export const ROAD_CATALOG = fixedCatalog<Road>(
+  [
+    {
+      first: [2, 2],
+      second: [2, 1],
+      task: "",
+      answer: 306,
+      lines: [
+        "$A$에서 $B$로 가는 최단 경로는 반드시 $C$를 지난다.",
+        "$A$에서 $C$까지 네 번 중 오른쪽으로 가는 두 번을 정하면 되므로 $4\\times3\\div2=6$가지이다.",
+        "$C$에서 $B$까지는 위로 가는 한 번을 정하므로 $3$가지이다.",
+        "갈 때는 $6\\times3=18$가지이고 돌아올 때는 갔던 길 그대로인 한 가지를 뺀 $17$가지이다.",
+        "따라서 $18\\times17=306$가지이다.",
+      ],
+      mistakes: [
+        ["같은 길도 허용함", 324],
+        ["두 구역이 모두 달라야 한다고 생각함", 180],
+        ["두 구역의 가짓수를 더한 뒤 왕복을 셈", 72],
+        ["가는 길과 오는 길의 역할을 구분하지 않음", 153],
+      ],
+    },
+    {
+      first: [3, 2],
+      second: [1, 1],
+      gate: [1, 1],
+      task: "갈 때에는 반드시 $D$를 거치며 돌아올 때에는 $D$를 거쳐도 되고 거치지 않아도 된다.",
+      answer: 228,
+      lines: [
+        "갈 때 $A$에서 $D$까지는 $2$가지, $D$에서 $C$까지는 세 번 중 위로 가는 차례를 고르므로 $3$가지이다.",
+        "$C$에서 $B$까지는 $2$가지여서 가는 길은 $2\\times3\\times2=12$가지이다.",
+        "돌아올 때 $B$에서 $C$까지는 $2$가지, $C$에서 $A$까지는 다섯 번 중 아래로 가는 두 번을 고르므로 $5\\times4\\div2=10$가지이다.",
+        "그중 간 길과 같은 것을 빼면 $2\\times10-1=19$가지이다.",
+        "따라서 모두 $12\\times19=228$가지이다.",
+      ],
+      mistakes: [
+        ["돌아올 때도 D를 반드시 지나게 함", 132],
+        ["돌아올 때 D를 지나지 못하게 함", 96],
+        ["갈 때 D를 지나는 조건을 무시함", 380],
+        ["전체 경로가 같아도 된다고 봄", 240],
+      ],
+    },
+    {
+      first: [2, 2],
+      second: [2, 2],
+      closed: true,
+      task: "그림에 선이 없는 곳으로는 다닐 수 없다.",
+      answer: 552,
+      lines: [
+        "$A$에서 $C$까지는 네 번 중 오른쪽으로 가는 두 번을 고르면 되므로 $4\\times3\\div2=6$가지이다.",
+        "$C$에서 $B$까지 모든 격자 길이 있다면 마찬가지로 $6$가지이다.",
+        "그중 $C$에서 오른쪽으로 한 칸 간 뒤 바로 위로 한 칸 가는 길은 끊겼다. 나머지 두 칸을 가는 순서는 두 가지이므로 $6-2=4$가지를 쓸 수 있다.",
+        "편도는 $6\\times4=24$가지이고 돌아올 때는 $24-1=23$가지이다.",
+        "따라서 $24\\times23=552$가지이다.",
+      ],
+      mistakes: [
+        ["막힌 구간을 한 경로로만 셈", 870],
+        ["빈 곳도 길로 봄", 1260],
+        ["정확히 같은 길을 허용함", 576],
+        ["두 구역에서 각각 같은 길을 빼고 곱함", 360],
+      ],
+    },
+    {
+      first: [1, 2],
+      second: [3, 1],
+      task: "$A$와 $C$ 사이, $C$와 $B$ 사이 두 구간 중 정확히 한 구간에서만 갈 때와 돌아올 때의 경로가 같아야 한다.",
+      answer: 60,
+      lines: [
+        "$A$에서 $C$까지는 오른쪽으로 가는 한 번을 고르므로 $3$가지, $C$에서 $B$까지는 위로 가는 한 번을 고르므로 $4$가지이다.",
+        "따라서 가는 길은 $3\\times4=12$가지이다.",
+        "처음 구간의 경로가 같으면 나중 구간에서 $4-1=3$가지 중 하나를 골라 돌아온다.",
+        "나중 구간의 경로가 같으면 처음 구간에서 $3-1=2$가지 중 하나를 고른다.",
+        "따라서 모두 $12\\times(3+2)=60$가지이다.",
+      ],
+      mistakes: [
+        ["두 구간이 모두 달라도 된다고 봄", 132],
+        ["두 구간이 모두 달라야 한다고 봄", 72],
+        ["처음 구간만 같은 경우만 셈", 36],
+        ["나중 구간만 같은 경우만 셈", 24],
+      ],
+    },
+  ],
+  (r) =>
+    numeric(
+      [r.first, r.second, r.task].join("|"),
+      "왕복",
+      r.answer,
+      `그림의 가로, 세로 선은 한 칸의 길이가 모두 같은 길이다. 이 길을 따라 $A$에서 $B$까지 최단 경로로 갔다가 최단 경로로 돌아온다. ${r.task ? r.task + " " : ""}갈 때와 돌아올 때 일부 길은 겹쳐도 되지만 경로 전체가 같아서는 안 된다. 왕복하는 방법의 수를 구하시오.`,
+      r.lines,
+      r.mistakes.map(([name, v]) => ({ name, v })),
+      roadDiagram(r),
+    ),
+);
+
 export const GAP2_MID_TWO_C: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -120,5 +266,12 @@ export const GAP2_MID_TWO_C: TypeEntry[] = [
     "M2-140",
     "두 눈의 홀짝과 크기 조건을 함께 만족하는 순서쌍 세기",
     ORDER_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "여러 가지 경우의 수",
+    "M2-141",
+    "한 교점으로 이어진 격자 길에서 갔던 전체 경로와 다른 최단 경로로 돌아오기",
+    ROAD_CATALOG.pick,
   ),
 ];
