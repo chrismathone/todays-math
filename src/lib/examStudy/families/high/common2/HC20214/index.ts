@@ -4,11 +4,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { missingCase } from "./missing-case";
 import { irrational } from "./irrational";
 import { bothFail } from "./both-fail";
 import { contraDivisor } from "./contra-divisor";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20214",
-  specs: [contraDivisor, bothFail, irrational],
+  specs: [contraDivisor, bothFail, irrational, missingCase],
 };
