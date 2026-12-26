@@ -24,13 +24,18 @@ function avoid(a: number, b: number, d: number, k: number) {
       ? sum(P.filter((x) => x - a / x > b))
       : sum(P.slice(1, -1).filter((x) => d % x)),
   ];
+  if (
+    !k &&
+    sum(range(1, d).filter((x) => d % x === 0 && !P.includes(x))) === value
+  )
+    return "방향을 바꾸어도 같은 합";
   return errors.includes(value) || !G.length || W.length < 2
     ? "반례 누락"
     : false;
 }
 type Row = [a: number, b: number, d: number, k: number];
 const rows: Row[] = [
-  [3, 6, 10, 0],
+  [3, 6, 25, 0],
   [24, 5, 0, 1],
   [5, 8, 12, 0],
   [30, 7, 0, 1],
@@ -72,7 +77,7 @@ export const witnessProof = spec<Row>({
       branch: k ? "두 자연수의 곱" : "정수 부등식",
       slots: k ? [a, b] : [a + b, a * b, d],
       answer: `$${value}$`,
-      answerError: `합이 아니라 반례의 개수 $${W.length}$를 적었다.`,
+      answerError: `반례의 개수 $${W.length}$를 적었다. 앞에서 감점한 수치 오류만 이어졌으면 다시 깎지 않는다. 답만 쓴 경우는 정답일 때만 $1$점이다.`,
       steps: [
         "반례는 가정이 참이면서 결론이 거짓인 경우이다.",
         [
@@ -81,8 +86,10 @@ export const witnessProof = spec<Row>({
             : `$x^2-${a + b}x+${a * b}=(x-${a})(x-${b})$이므로 가정은 $${a}\\le x\\le ${b}$이다. 정수 후보는 $${P.length}$개이다.`,
           k
             ? "양의 약수로 범위를 정했으나 짝을 일부 빠뜨렸다."
-            : "인수분해는 했으나 정수 범위를 잘못 정했다.",
-          "대입표에서 후보가 전부임을 보여도 된다.",
+            : "인수분해나 완전제곱은 했으나 정수 범위를 잘못 정했다.",
+          k
+            ? `$x-y\\ge ${b}$와 $y\\ge 1$에서 $x\\ge ${b + 1}$로 좁혀 그 범위의 약수만 빠짐없이 조사해도 된다.`
+            : "완전제곱식으로 범위와 정수 후보를 빠짐없이 구해도 된다.",
           k
             ? `두 수의 순서를 무시해 $x\\le y$인 $${P.length / 2}$쌍만 남겼다.`
             : `양 끝을 모두 빼서 $${P.length - 2}$개로 보았다.`,
@@ -95,7 +102,7 @@ export const witnessProof = spec<Row>({
         [
           k
             ? `차 $x-y$는 차례로 $${delta.join(", ")}$이다. 이 중 $${b}$ 이상인 경우는 $${draw}$뿐이다.`
-            : `이 중 $${d}$의 양의 약수는 $${set(G)}$에 속하는 수뿐이다. 나머지 $${set(W)}$의 원소에서는 결론이 거짓이다.`,
+            : `이 중 $${d}$의 양의 약수는 $${G[0]}$뿐이다. 나머지 $${set(W)}$의 원소에서는 결론이 거짓이다.`,
           "결론이 거짓이어야 함은 밝혔으나 후보 일부를 잘못 가렸다.",
           "각 후보를 직접 대입하여 참거짓을 확인해도 된다.",
           k
@@ -107,14 +114,13 @@ export const witnessProof = spec<Row>({
         [
           `이로써 가정을 만족하는 후보를 빠짐없이 조사하였다. 구하는 합은 $${W.join("+")}=${value}$이다.`,
           "",
-          "표에서 해당하는 수를 바로 더해도 된다.",
+          "주어진 값과 반례 목록을 표로 구별해 합을 구해도 된다.",
           k
             ? `둘째 성분의 합 $${sum(W.map((x) => a / x))}$을 썼다.`
             : `마지막 수를 빼고 $${value - W.at(-1)!}$만 썼다.`,
           undefined,
-          { points: 1, evidence: "가려낸 수의 합을 세운 식" },
+          { points: 1, evidence: "반례 목록에서 합을 구한 식" },
         ],
-        `따라서 답은 $${value}$이다.`,
       ],
     };
   },
