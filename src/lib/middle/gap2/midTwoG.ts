@@ -415,7 +415,118 @@ const contacts = fixedCatalog(
   },
 );
 
-export const catalogs = [medians, hyp, outside, fold, contacts];
+const offsets = fixedCatalog(
+  [
+    { u: 3, v: 4, s: 5, k: 5, tag: "네 수선" },
+    { u: 5, v: 12, s: 13, k: 13, tag: "한 조각" },
+    { u: 8, v: 15, s: 17, k: 17, tag: "두 조각의 차" },
+    { u: 20, v: 21, s: 29, k: 29, tag: "두 대각선" },
+  ],
+  ({ u, v, s, k, tag }) => {
+    const side = s * k,
+      all = 4 * u * v,
+      one = tag === "한 조각",
+      diff = tag === "두 조각의 차",
+      q = (v * v - u * u) / s,
+      h = (2 * u * v) / s;
+    const A: XY = [0, 0],
+      B: XY = [s, 0],
+      C: XY = [q + s, h],
+      D: XY = [q, h];
+    const P: XY = [
+      (q + s) / 2 + ((u * u) / s) * (diff ? -0.36 : 0.24),
+      h / 2 + (diff ? 8 / s : one ? -6 / s : 1 / s),
+    ];
+    const foot = (a: XY, b: XY) =>
+      mix(
+        a,
+        b,
+        ((P[0] - a[0]) * (b[0] - a[0]) + (P[1] - a[1]) * (b[1] - a[1])) /
+          (s * s),
+      );
+    const image = marked({
+      pts: {
+        A,
+        B,
+        C,
+        D,
+        P,
+        E: foot(A, B),
+        F: foot(B, C),
+        G: foot(C, D),
+        H: foot(D, A),
+      },
+      names: "ABCDEFGHP",
+      segs: [
+        "AB",
+        "BC",
+        "CD",
+        "DA",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        ...(one || diff ? ["PA", "PB"] : []),
+        ...(diff ? ["PC", "PD"] : []),
+      ],
+      sides: {
+        A: 225,
+        B: 315,
+        C: 45,
+        D: 135,
+        E: 270,
+        F: 0,
+        G: 90,
+        H: 180,
+        P: 45,
+      },
+      size: 320,
+    });
+    Object.assign((image.labels as Record<string, object>).P!, {
+      dx: 19,
+      dy: -18,
+    });
+    const part = (side * (u * v - 6)) / 2,
+      delta = side * 8,
+      omit = one ? u * v - 6 : diff ? u * v - 8 : 0,
+      ans = all - omit;
+    const given = one
+      ? `삼각형 $PAB$의 넓이가 $${part}$이다. `
+      : diff
+        ? `삼각형 $PAB$의 넓이가 삼각형 $PCD$의 넓이보다 $${delta}$만큼 크다. `
+        : "";
+    const ask = one ? "PF+PG+PH" : diff ? "PE+PF+PH" : "PE+PF+PG+PH";
+    return numeric(
+      u + ":" + v,
+      "수선과 넓이",
+      ans,
+      `마름모 $ABCD$에서 $${ol("AC")}=${2 * v * k}, ${ol("BD")}=${2 * u * k}$이다. 내부의 점 $P$에서 네 변 $AB, BC, CD, DA$에 내린 수선의 발을 각각 $E,F,G,H$라 한다. ${given}$${ask.split("+").map(ol).join("+")}$의 값을 구하시오.`,
+      [
+        `마름모의 두 대각선은 서로 수직이등분한다. 교점을 $O$라 하면 $AO=${v * k}$이고 $BO=${u * k}$이다.`,
+        `직각삼각형 $AOB$에서 $AB^2=${v * k}^2+${u * k}^2=${side ** 2}$이고 $AB>0$이므로 $AB=${side}$이다.`,
+        `마름모의 넓이는 $${2 * v * k}\\times${2 * u * k}\\div2=${(all * side) / 2}$이다.`,
+        "점 $P$와 네 꼭짓점을 연결하면 밑변의 길이가 같은 삼각형 네 개로 나뉜다.",
+        `네 수선의 길이의 합을 $x$라 하면 네 삼각형의 넓이의 합은 $${side}x\\div2$이다.`,
+        `따라서 $x=${(all * side) / 2}\\times2\\div${side}=${all}$이다.`,
+        ...(one
+          ? [
+              `삼각형 $PAB$에서 $PE=${part}\\times2\\div${side}=${omit}$이므로 답은 $${all}-${omit}=${ans}$이다.`,
+            ]
+          : diff
+            ? [
+                `두 넓이의 차에서 $PE-PG=${delta}\\times2\\div${side}=16$이다.`,
+                "마주 보는 두 변 사이의 거리가 각각 마름모의 넓이를 한 변의 길이로 나눈 값이므로 $PE+PG=PF+PH$이다.",
+                `따라서 $PG=(${all}\\div2-16)\\div2=${omit}$이고 구하는 합은 $${all}-${omit}=${ans}$이다.`,
+              ]
+            : []),
+      ],
+      [["넓이를 밑변으로만 나눔", ans / 2]],
+      image,
+    );
+  },
+);
+
+export const catalogs = [medians, hyp, outside, fold, contacts, offsets];
 export const GAP2_MID_TWO_G: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -451,5 +562,12 @@ export const GAP2_MID_TWO_G: TypeEntry[] = [
     "M2-168",
     "빗변에 내린 높이 양쪽 내접원이 공통변에 닿은 두 점의 거리",
     contacts.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "피타고라스 정리의 활용",
+    "M2-169",
+    "마름모 안의 점에서 내린 수선 네 개의 길이의 합",
+    offsets.pick,
   ),
 ];

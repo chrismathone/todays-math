@@ -221,3 +221,30 @@ it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 �
     expect(len(p, "MN")).toBeCloseTo(Math.abs(half1 - half2), 4);
     return len(p, "MN") * k;
   }));
+
+it("수선의 발이 변 안에 있고 좌표에서 잰 길이가 주어진 조건과 맞는다", () =>
+  verify(5, (c, p) => {
+    for (const [edge, v] of [
+      ["AB", "E"],
+      ["BC", "F"],
+      ["CD", "G"],
+      ["DA", "H"],
+    ]) {
+      const [a, b] = edge;
+      line(p, a + v + b);
+      expect(angle(p, "P" + v + b)).toBeCloseTo(90, 4);
+      expect(len(p, edge)).toBeCloseTo(len(p, "AB"), 4);
+    }
+    const [a, b, d] = nums(c),
+      k = a / len(p, "AC");
+    expect(len(p, "BD") * k).toBeCloseTo(b, 4);
+    const dist = (j: string) => (2 * area(p, "P" + j) * k) / len(p, j);
+    if (d)
+      expect(
+        c.includes("만큼 크다")
+          ? (area(p, "PAB") - area(p, "PCD")) * k * k
+          : area(p, "PAB") * k * k,
+      ).toBeCloseTo(d, 2);
+    const full = dist("AB") + dist("BC") + dist("CD") + dist("DA");
+    return full - (d ? (c.includes("만큼 크다") ? dist("CD") : dist("AB")) : 0);
+  }));
