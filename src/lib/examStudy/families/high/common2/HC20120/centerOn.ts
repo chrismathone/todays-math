@@ -131,7 +131,7 @@ export const centerOn = spec<Args>({
       ];
     },
     drop: (...g) => `$${solve(...g).wrong[0]}$`,
-    audit(...g) {
+    audit(...g): string | false {
       const row = centerOn.make(...g);
       const got = byText(row.slots.map(String));
       if (got !== solve(...g).answer) return "중점이 직선 위에 있지 않다";
