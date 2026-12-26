@@ -266,7 +266,88 @@ const outside = fixedCatalog(
   },
 );
 
-export const catalogs = [medians, hyp, outside];
+const fold = fixedCatalog(
+  [
+    { s: 16, t: 8, given: "중점" },
+    { s: 18, t: 12, given: "AX" },
+    { s: 50, t: 30, given: "BX" },
+    { s: 32, t: 8, given: "DY" },
+  ],
+  ({ s, t, given }) => {
+    const side = given === "중점",
+      right = given === "DY",
+      x = (s * s - t * t) / (2 * s),
+      d = s - x - t,
+      u = s - x,
+      ans = s * s + t * t;
+    const A: XY = [0, s],
+      B: XY = [0, 0],
+      C: XY = [s, 0],
+      D: XY = [s, s],
+      P: XY = [t, 0],
+      X: XY = [0, x],
+      Y: XY = [s, s - d];
+    const image = marked({
+      pts: { A, B, C, D, P, X, Y },
+      names: "ABCDPXY",
+      segs: [
+        "AB",
+        "BC",
+        "CD",
+        "DA",
+        "XY",
+        "XP",
+        "YP",
+        ["A", "P", { dash: "4 3" }],
+      ],
+      sides: { A: 135, B: 225, C: 315, D: 45, P: 270, X: 180, Y: 0 },
+      size: 214,
+    });
+    const data = side
+      ? `한 변의 길이가 $${s}$이고 점 $P$는 변 $BC$의 중점이다.`
+      : right
+        ? `$${ol("DY")}=${d}, ${ol("PC")}=${s - t}$이다.`
+        : `$${ol(given)}=${given === "AX" ? u : x}, ${ol("BP")}=${t}$이다.`;
+    const steps = side
+      ? [`$P$는 중점이므로 $BP=${s}\\div2=${t}$이다.`]
+      : right
+        ? [
+            "$AB=z$라 놓으면 $CY=z-9$이다. 접는 선 위의 점 $Y$는 접기 전후의 두 점 $A,P$에서 같은 거리에 있다.",
+            "$AY=PY$이므로 직각삼각형 $ADY, PCY$에서 $z^2+9^2=24^2+(z-9)^2$이다.",
+            "오른쪽을 전개하여 양쪽에서 $z^2+81$을 빼면 $18z=576$이므로 $z=32$이다.",
+            "따라서 $BP=32-24=8$이다.",
+          ]
+        : [
+            `접으면 $A$가 $P$에 포개져 $AX=PX$이다. 직각삼각형 $XBP$에서 $AX^2=BX^2+BP^2$이다.`,
+            given === "AX"
+              ? `$BX^2=${u}^2-${t}^2=${x * x}$이므로 $BX=${x}$이다.`
+              : `$AX^2=${x}^2+${t}^2=${u * u}$이므로 $AX=${u}$이다.`,
+            `$AB=${u}+${x}=${s}$이다.`,
+          ];
+    return numeric(
+      given,
+      "접는 선",
+      ans,
+      `정사각형 종이 $ABCD$를 꼭짓점 $A$가 맞은편 변 $BC$ 위의 점 $P$에 포개지게 접었다. 접는 선이 두 변 $AB, CD$와 만나는 점을 각각 $X,Y$라 한다. ${data} $${ol("XY")}^2$의 값을 구하시오.`,
+      [
+        ...steps,
+        "$X$에서 $CD$에 내린 수선의 발을 $H$라 하자. 사각형 $XBCH$는 직사각형이므로 $XH=AB$이다.",
+        "접으면 $A$와 $P$가 겹치므로 접는 선은 선분 $AP$의 수직이등분선이다. 따라서 $XY\\perp AP$이다.",
+        "$AB\\perp XH$이므로 $\\angle BAP=\\angle HXY$이다. 두 직각삼각형 $ABP, XHY$는 한 변과 그 양 끝각이 각각 같아 합동이다.",
+        `따라서 $HY=BP=${t}$이므로 $XY^2=XH^2+HY^2=${s}^2+${t}^2=${ans}$이다.`,
+      ],
+      [
+        [
+          side ? "접는 선을 변과 평행하다고 봄" : "높이 차 대신 PC를 씀",
+          side ? s * s : s * s + (s - t) ** 2,
+        ],
+      ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [medians, hyp, outside, fold];
 export const GAP2_MID_TWO_G: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -288,5 +369,12 @@ export const GAP2_MID_TWO_G: TypeEntry[] = [
     "M2-166",
     "두 원의 반지름으로 복원한 직사각형과 바깥 삼각형의 넓이",
     outside.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "피타고라스 정리의 활용",
+    "M2-167",
+    "정사각형의 한 꼭짓점을 맞은편 변에 포갠 접는 선의 제곱",
+    fold.pick,
   ),
 ];

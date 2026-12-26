@@ -174,3 +174,26 @@ it("두 원의 접촉, 원 위 점과 두 각, 직사각형 넓이를 좌표로 
     expect(p.E.y).toBeLessThan(p.A.y);
     return area(p, c.match(/삼각형 \$([A-Z]+)\$의 넓이를/)![1]) * scale ** 2;
   }));
+
+it("접기 전후 대응점을 반사하고 접는 선의 두 끝 좌표로 제곱을 잰다", () =>
+  verify(3, (c, p) => {
+    line(p, "AXB", "DYC", "BPC");
+    for (const k of ["ABC", "BCD", "CDA", "DAB"])
+      expect(angle(p, k)).toBeCloseTo(90, 4);
+    for (const k of ["BC", "CD", "DA"])
+      expect(len(p, k)).toBeCloseTo(len(p, "AB"), 4);
+    for (const k of ["X", "Y"])
+      expect(len(p, "A" + k)).toBeCloseTo(len(p, "P" + k), 4);
+    const [x, y] = nums(c.split("^")[0]);
+    const seg = c.includes("한 변")
+      ? "AB"
+      : c.includes("DY}=")
+        ? "DY"
+        : c.includes("AX}=")
+          ? "AX"
+          : "BX";
+    const scale = x / len(p, seg);
+    if (!y) expect(len(p, "BP")).toBeCloseTo(len(p, "PC"), 5);
+    else expect(len(p, seg === "DY" ? "PC" : "BP") * scale).toBeCloseTo(y, 4);
+    return len(p, "XY") ** 2 * scale ** 2;
+  }));
