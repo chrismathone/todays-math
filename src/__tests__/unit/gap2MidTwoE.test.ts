@@ -207,3 +207,14 @@ it("분할점 네 길이와 교점의 위치를 대조한다", () =>
       len(p, c.includes("$CP$의") ? "CP" : c.includes("$PD$의") ? "PD" : "CD")
     );
   }));
+
+it("연장선 순서와 외각의 양쪽을 재고 높이를 복원한다", () =>
+  verify(5, (c, p) => {
+    line(p, "BAE", "BCD");
+    expect(angle(p, "CAD")).toBeCloseTo(angle(p, "DAE"), 4);
+    const [a, b, s] = nums(c),
+      k = a / len(p, "AB");
+    expect(k * len(p, "AC")).toBeCloseTo(b, 4);
+    const height = (2 * s) / len(p, "CD");
+    return (len(p, "BC") * height) / 2;
+  }));

@@ -422,7 +422,54 @@ const cross = fixedCatalog(
   },
 );
 
-export const catalogs = [rhombi, pentagon, relay, paired, cross];
+const outer = fixedCatalog(
+  [
+    [14, 8, 15, 11],
+    [15, 9, 14, 8],
+    [16, 10, 15, 13],
+    [18, 8, 17, 13],
+  ] as const,
+  ([a, b, c, k]) => {
+    const x = (a * a + c * c - b * b) / (2 * c),
+      A: XY = [x, Math.sqrt(a * a - x * x)],
+      B: XY = [0, 0],
+      C: XY = [c, 0],
+      D: XY = [(c * a) / (a - b), 0],
+      E = mix(B, A, 1.28);
+    const image = marked({
+      pts: { A, B, C, D, E },
+      names: "ABCDE",
+      segs: ["BE", "BD", "AC", "AD"],
+      sides: { A: 135, B: 225, C: 270, D: 315, E: 90 },
+      size: 246,
+    });
+    const s = k * b,
+      t = k * a,
+      ans = t - s;
+    return numeric(
+      a + ":" + b,
+      "외각과 넓이",
+      ans,
+      `삼각형 $ABC$에서 변 $BA$를 $A$ 쪽으로 연장하여 점 $E$를 잡았다. $\\angle CAE$의 이등분선이 변 $BC$의 연장선과 점 $D$에서 만나고 점의 순서는 $B,C,D$이다. $${ol("AB")}=${a}, ${ol("AC")}=${b}$이고 삼각형 $ACD$의 넓이가 $${s}$일 때 삼각형 $ABC$의 넓이를 구하시오.`,
+      [
+        `외각의 이등분선의 성질에 따라 $BD:CD=AB:AC=${a}:${b}$이다.`,
+        "두 삼각형 $ABD, ACD$는 꼭짓점 $A$에서 직선 $BD$까지의 높이가 같아 넓이의 비도 밑변의 길이의 비와 같다.",
+        `삼각형 $ABD$의 넓이는 $${s}\\times\\dfrac{${a}}{${b}}=${t}$이다.`,
+        `삼각형 $ABD$에서 삼각형 $ACD$를 빼면 삼각형 $ABC$가 남으므로 답은 $${t}-${s}=${ans}$이다.`,
+      ],
+      [
+        ["BD 대신 BC에 외분비를 적용함", t],
+        ["나누어진 두 부분으로 보고 더함", t + s],
+        ["두 넓이가 같다고 봄", s],
+        ["넓이의 차와 합의 비를 ACD에 곱함", (s * (a - b)) / (a + b)],
+      ],
+      image,
+      "응용",
+    );
+  },
+);
+
+export const catalogs = [rhombi, pentagon, relay, paired, cross, outer];
 export const GAP2_MID_TWO_E: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -458,5 +505,12 @@ export const GAP2_MID_TWO_E: TypeEntry[] = [
     "M2-155",
     "서로 다른 비로 나눈 두 변과 맞은편 꼭짓점을 이은 교점",
     cross.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "삼각형의 각의 이등분선",
+    "M2-156",
+    "외각의 이등분선이 만든 바깥 삼각형의 넓이로 원래 넓이 구하기",
+    outer.pick,
   ),
 ];
