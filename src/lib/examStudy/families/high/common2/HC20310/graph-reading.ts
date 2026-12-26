@@ -10,10 +10,10 @@ type View = { p: number; q: number; u: number; v: number };
 const windows: Record<string, number[]> = {
   "3:4:0": [5, 5, 7, 4],
   "2:3:6": [5, 5, 7, 4],
-  "-5:-2:0": [6, 6, 5, 5],
+  "-5:-3:0": [6, 6, 5, 5],
   "-3:-2:-5": [6, 5, 4, 6],
   "5:2:7": [6, 6, 5, 5],
-  "-3:2:-5": [5, 5, 6, 5],
+  "-3:2:-5": [5, 5, 7, 5],
   "2:-3:4": [5, 5, 6, 4],
 };
 function layout(p: number, q: number, k: number, u: number, v: number): Plot {
@@ -27,7 +27,7 @@ function layout(p: number, q: number, k: number, u: number, v: number): Plot {
   // 공용 그림의 가로 224칸, 세로 184칸에서 눈금 글자 한 개의 폭과 높이를 비운다.
   const span = Math.max(high - low, (right - left) * 0.82);
   const horizontal: [Pt, Pt][] =
-    q >= 0 || p === -5
+    q >= 0
       ? [
           [
             [left, q],

@@ -30,6 +30,15 @@ function suite(s: HighSpec, answers: string[]) {
       for (const fact of c.facts.flat())
         expect(pieceOf(item.steps.join("\n"), fact)).toBeTruthy();
       expect(graphFaults(item.figure, c.drawn)).toEqual([]);
+      // 표시한 점 앞뒤로 같은 가지가 더 이어져야 한다.
+      const spec = item.figure as unknown as {
+        points: { at: number[] }[];
+        curves: { domain: [number, number] }[];
+      };
+      const x = spec.points[0].at[0];
+      expect(spec.curves.some(({ domain: [a, b] }) => a < x && x < b)).toBe(
+        true,
+      );
       const made = await renderFigureSpec(
         item.figure as Parameters<typeof renderFigureSpec>[0],
         { strict: true },
