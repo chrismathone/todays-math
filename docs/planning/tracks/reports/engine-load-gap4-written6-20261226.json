@@ -1,0 +1,62 @@
+[
+ {
+  "id": "907c9295-06d8-553b-a1b0-5c56f533d9ab",
+  "externalId": "reasoning:0ffaed88da1eeb01d93817f91ff03705673fe430798d2fb11720eb4437f17853",
+  "familyKey": "reasoning:reasoning-m2-gap4-solid-midpoints"
+ },
+ {
+  "id": "d7f90201-f669-5139-a941-50a9edff25e6",
+  "externalId": "reasoning:3d139f52735e425eeb14e7d5e6286c9ce9bcde2e7efb04891824c22737a5fdc7",
+  "familyKey": "reasoning:reasoning-m2-gap4-rhombus-sides"
+ },
+ {
+  "id": "243b8e3c-7e62-54eb-a3cb-31c1a7f63245",
+  "externalId": "reasoning:53e270a71a22dd63ee4bb43a7a07bda16adc79111a36264319f89437ea17e1fc",
+  "familyKey": "reasoning:reasoning-m2-gap4-distance-sum"
+ },
+ {
+  "id": "76a34ed4-a19c-59e2-ac03-49a487319c1a",
+  "externalId": "reasoning:748634b700f86443d3a20e386f8e4b2bcdb7264b6197b524d804e2b2bbc8290a",
+  "familyKey": "reasoning:reasoning-m2-gap4-solid-midpoints"
+ },
+ {
+  "id": "6623183b-9838-5c0c-a5dd-e01231c2fc31",
+  "externalId": "reasoning:7600face4f2350d11e6899182528d62948e03e4f78002d827212c375881c8c6f",
+  "familyKey": "reasoning:reasoning-m2-gap4-distance-sum"
+ },
+ {
+  "id": "88702b38-f154-5a57-aa63-d021863b0257",
+  "externalId": "reasoning:772a95afb9b75c6fdc04b0c758b22d60da0601236079440c412d02cf55e228c8",
+  "familyKey": "reasoning:reasoning-m2-gap4-rhombus-right"
+ },
+ {
+  "id": "6959ca36-f252-5064-a544-8aa04f99c451",
+  "externalId": "reasoning:a70489f7618f6e0e4b3d69667581a716926aa493fbe87e82c75ebc803060ec1e",
+  "familyKey": "reasoning:reasoning-m2-gap4-incenter-mirror"
+ },
+ {
+  "id": "55cbba8b-0ce1-581e-a6a3-f5a4c4f80554",
+  "externalId": "reasoning:b2d27e1c4a393e66b91ff2512abb7f7ebbf102006b37e391294427a7b8bec182",
+  "familyKey": "reasoning:reasoning-m2-gap4-one-neighbor-pair"
+ },
+ {
+  "id": "f7598b31-03be-5809-ad64-e14c339688fd",
+  "externalId": "reasoning:df9e4bfe74c8f507e99d4b1fb7209689bff58568d065a2ecc67c35a4881d2a36",
+  "familyKey": "reasoning:reasoning-m2-gap4-rhombus-sides"
+ },
+ {
+  "id": "9527bcd7-76aa-56ed-abfd-5f889158ebff",
+  "externalId": "reasoning:dfcca72cc522c5f40445f0c080dc24061144729bca0f5d6527e750e6a6e48797",
+  "familyKey": "reasoning:reasoning-m2-gap4-one-neighbor-pair"
+ },
+ {
+  "id": "6b72f6be-2e8b-5cf4-af6f-d38ec28bc75f",
+  "externalId": "reasoning:fb6fb1f8459420f1a38c4d45e5c8e34506b65bd7dbb191ffac0005007c17398f",
+  "familyKey": "reasoning:reasoning-m2-gap4-rhombus-right"
+ },
+ {
+  "id": "6690bd74-9c05-58bc-a478-6460338a7a27",
+  "externalId": "reasoning:fea62b9d4740adb85780691eef39631211ad07491ecdc269d2f1928d4d38986f",
+  "familyKey": "reasoning:reasoning-m2-gap4-incenter-mirror"
+ }
+]
