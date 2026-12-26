@@ -416,12 +416,13 @@ const fold = fixedCatalog(
     { s: 32, t: 8, given: "사다리꼴" },
   ],
   ({ s, t, given }) => {
-    const side = given === "중점",
+    const areaOnly = given === "AX",
+      side = given === "중점",
       right = given === "사다리꼴",
       x = (s * s - t * t) / (2 * s),
       d = s - x - t,
       u = s - x,
-      ans = given === "사다리꼴" ? (s * (u + d)) / 2 : s * s + t * t;
+      ans = areaOnly ? (u * s) / 2 : right ? (s * (u + d)) / 2 : s * s + t * t;
     const A: XY = [0, s],
       B: XY = [0, 0],
       C: XY = [s, 0],
@@ -454,11 +455,11 @@ const fold = fixedCatalog(
       ? [`$P$는 중점이므로 $BP=${s}\\div2=${t}$이다.`]
       : right
         ? [
-            "접으면 $A$가 $P$와 겹치므로 $PX=AX=17$이다. 또 $AB=17+15=32$이다.",
+            "접는 선 $XY$는 $AP$의 수직이등분선이므로 $AX=PX=17$이고 $XY\\perp AP$이다. 또 $AB=17+15=32$이다.",
             "직각삼각형 $XBP$에서 $BP^2=17^2-15^2=64$이므로 $BP=8$이다.",
           ]
         : [
-            `접으면 $A$가 $P$에 포개져 $AX=PX$이다. 직각삼각형 $XBP$에서 $AX^2=BX^2+BP^2$이다.`,
+            "접는 선 $XY$는 $AP$의 수직이등분선이므로 $AX=PX$이고 $XY\\perp AP$이다. 직각삼각형 $XBP$에서 $AX^2=BX^2+BP^2$이다.",
             given === "AX"
               ? `$BX^2=${u}^2-${t}^2=${x * x}$이므로 $BX=${x}$이다.`
               : `$AX^2=${x}^2+${t}^2=${u * u}$이므로 $AX=${u}$이다.`,
@@ -468,29 +469,43 @@ const fold = fixedCatalog(
       given,
       "접는 선",
       ans,
-      `정사각형 종이 $ABCD$를 꼭짓점 $A$가 맞은편 변 $BC$ 위의 점 $P$에 포개지게 접었다. 접는 선이 두 변 $AB, CD$와 만나는 점을 각각 $X,Y$라 한다. ${data} ${right ? "사각형 $AXYD$의 넓이를" : `$${ol("XY")}^2$의 값을`} 구하시오.`,
+      `정사각형 종이 $ABCD$를 꼭짓점 $A$가 변 $BC$ 위의 점 $P$에 포개지게 접었다. 접는 선이 두 변 $AB, CD$와 만나는 점을 각각 $X,Y$라 한다. ${data} ${areaOnly ? "삼각형 $XPY$의 넓이를" : right ? "사각형 $AXYD$의 넓이를" : `$${ol("XY")}^2$의 값을`} 구하시오.`,
       [
         ...steps,
-        "$X$에서 $CD$에 내린 수선의 발을 $H$라 하자. 사각형 $XBCH$는 직사각형이므로 $XH=AB$이다.",
-        "접으면 $A$와 $P$가 겹치므로 접는 선은 선분 $AP$의 수직이등분선이다. 따라서 $XY\\perp AP$이다.",
-        "$AB\\perp XH$이므로 $\\angle BAP=\\angle HXY$이다. 두 직각삼각형 $ABP, XHY$는 한 변과 그 양 끝각이 각각 같아 합동이다.",
-        ...(right
+        ...(areaOnly
           ? [
-              "따라서 $HY=BP=8$이다. $DH=AX$이므로 $DY=17-8=9$이다.",
-              "사다리꼴 $AXYD$의 높이는 $AD=32$이므로 넓이는 $(17+9)\\times32\\div2=416$이다.",
+              "삼각형 $XPY$는 접기 전의 삼각형 $XAY$와 합동이다.",
+              "밑변 $AX$에 대한 높이는 $AD$와 같으므로 넓이는 $13\\times18\\div2=117$이다.",
             ]
           : [
-              `따라서 $HY=BP=${t}$이므로 $XY^2=XH^2+HY^2=${s}^2+${t}^2=${ans}$이다.`,
+              "$X$에서 $CD$에 내린 수선의 발을 $H$라 하자. 사각형 $XBCH$는 직사각형이므로 $XH=AB$이다.",
+              ...(side
+                ? [
+                    "접는 선 $XY$는 선분 $AP$의 수직이등분선이므로 $XY\\perp AP$이다.",
+                  ]
+                : []),
+              "$AP$와 $XH$의 교점을 $Q$라 하자. $AB\\perp XH$, $XY\\perp AP$이므로 $\\angle BAP$와 $\\angle HXY$는 각각 $\\angle AQX$와 더해 $90^\\circ$이다.",
+              "그러므로 $\\angle BAP=\\angle HXY$이다. $AB=XH$이고 그 양 끝각이 각각 같아 두 직각삼각형 $ABP,XHY$는 합동이다.",
+              ...(right
+                ? [
+                    "따라서 $HY=BP=8$이다. $DH=AX$이므로 $DY=17-8=9$이다.",
+                    "사다리꼴 $AXYD$의 높이는 $AD=32$이므로 넓이는 $(17+9)\\times32\\div2=416$이다.",
+                  ]
+                : [
+                    `따라서 $HY=BP=${t}$이므로 $XY^2=XH^2+HY^2=${s}^2+${t}^2=${ans}$이다.`,
+                  ]),
             ]),
       ],
-      right
-        ? [["사다리꼴 넓이에서 반을 빠뜨림", 2 * ans]]
-        : [
-            [
-              side ? "접는 선을 변과 평행하다고 봄" : "높이 차 대신 PC를 씀",
-              side ? s * s : s * s + (s - t) ** 2,
+      areaOnly
+        ? [["AX 대신 BX를 사용함", 45]]
+        : right
+          ? [["사다리꼴 넓이에서 반을 빠뜨림", 2 * ans]]
+          : [
+              [
+                side ? "접는 선을 변과 평행하다고 봄" : "높이 차 대신 PC를 씀",
+                side ? s * s : s * s + (s - t) ** 2,
+              ],
             ],
-          ],
       image,
     );
   },

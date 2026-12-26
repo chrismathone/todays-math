@@ -230,7 +230,12 @@ it("접기 전후 대응점을 반사하고 접는 선의 두 끝 좌표로 제�
         4,
       );
     return (
-      (c.includes("AXYD") ? area(p, "AXYD") : len(p, "XY") ** 2) * scale ** 2
+      (c.includes("$XPY$")
+        ? area(p, "XPY")
+        : c.includes("AXYD")
+          ? area(p, "AXYD")
+          : len(p, "XY") ** 2) *
+      scale ** 2
     );
   }));
 
