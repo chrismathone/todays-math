@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useId,
   useRef,
   type ReactNode,
   type RefObject,
 } from "react";
+import { WorkspaceMasked } from "@/components/unified/WorkspaceMasked";
 import s from "./picker-dialog.module.css";
 
 /**
@@ -99,7 +101,9 @@ export function PickerDialog({
   const doneRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const masked = useContext(WorkspaceMasked);
   useEffect(() => {
+    if (masked) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     dialog.showModal();
@@ -113,7 +117,8 @@ export function PickerDialog({
       dialog.close();
       if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [returnFocus]);
+  }, [masked, returnFocus]);
+  if (masked) return null;
   const done = doneForm ? (
     <button
       ref={doneRef}

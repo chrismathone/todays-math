@@ -2,7 +2,9 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -27,6 +29,8 @@ import {
 import type { DocumentWorkflow } from "@/contracts/workspaceWorkflow.contract";
 import { workspaceLibraryLabel } from "@/contracts/accountAccess.contract";
 import ConfirmDialog from "./ConfirmDialog";
+import { ConfirmWorkspaceOwner } from "./WorkspaceMasked";
+import { onWindowReturn } from "../onWindowReturn";
 import { readFailure } from "../readFailure";
 import { PrivateCloudClient, cloudError } from "./privateCloudClient";
 import WorkspacePageHeader from "./WorkspacePageHeader";
@@ -316,7 +320,8 @@ function PrivateLibraryContent({
   const [arithmeticWritable, setArithmeticWritable] = useState(true);
   const [loading, setLoading] = useState(Boolean(storageScope));
   const [error, setError] = useState("");
-  const [loginRequired, setLoginRequired] = useState(false);
+  const [libraryDenied, setLibraryDenied] = useState(false);
+  const [publicationDenied, setPublicationDenied] = useState(false);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<LibraryKindFilter>("all");
   const [group, setGroup] = useState("");
@@ -374,10 +379,12 @@ function PrivateLibraryContent({
     if (!canExport || english) return;
     try {
       const result = await loadExamPublications();
-      if (version === publicationRequest.current) setPublications(result);
+      if (version !== publicationRequest.current) return;
+      setPublications(result);
+      setPublicationDenied(false);
     } catch (cause) {
       if (version !== publicationRequest.current) return;
-      if (readFailure(cause) === "login") setLoginRequired(true);
+      if (readFailure(cause) === "login") setPublicationDenied(true);
       setPublications(null);
     }
   }, [canExport, english, invalidatePublications]);
@@ -400,12 +407,13 @@ function PrivateLibraryContent({
           english ? "english" : undefined,
         );
         if (request !== requestId.current) return;
+        setLibraryDenied(false);
         setItems(next.items);
         setArithmeticWritable(next.arithmeticWriteEnabled);
         setError("");
       } catch (cause) {
         if (request !== requestId.current) return;
-        if (readFailure(cause) === "login") setLoginRequired(true);
+        if (readFailure(cause) === "login") setLibraryDenied(true);
         if (readFailure(cause) === "refused") setItems([]);
         setError(cloudError(cause));
       } finally {
@@ -415,6 +423,33 @@ function PrivateLibraryContent({
     },
     [client, invalidateReads, branchId, mineOnly, english],
   );
+  // 계정·발행·추가 목록은 따로 확인한다. 늦게 성공한 한 목록이 다른 목록의 401을 풀 수 없다.
+  const loginRequired =
+    libraryDenied ||
+    publicationDenied ||
+    extras.some((extra) => extra.unauthorized);
+  const confirmOwner = useContext(ConfirmWorkspaceOwner);
+  const retryDenied = async () => {
+    if (!(await confirmOwner())) return;
+    if (libraryDenied && reading.current === 0) void refresh(true);
+    if (publicationDenied) void refreshPublications();
+    for (const source of extras) if (source.unauthorized) source.onRefresh();
+  };
+  const returned = useEffectEvent(() => {
+    if (loginRequired) void retryDenied();
+  });
+  useEffect(() => {
+    if (loginRequired) return onWindowReturn(() => returned());
+  }, [loginRequired]);
+  const focused = useEffectEvent(() => {
+    if (
+      loginRequired ||
+      (reading.current !== 0 && reading.current === requestId.current)
+    )
+      return;
+    void refresh(true);
+    void refreshPublications();
+  });
   useEffect(() => {
     // This effect starts the account's remote library subscription.
     void refresh();
@@ -423,14 +458,8 @@ function PrivateLibraryContent({
       if ((event as CustomEvent).detail === storageScope) void refresh(true);
     };
     // 읽는 중에 다시 부르면 먼저 간 읽기를 버리게 되어, 느린 때일수록 첫 목록이 더 늦는다.
-    const focused = () => {
-      if (reading.current !== 0 && reading.current === requestId.current)
-        return;
-      void refresh(true);
-      void refreshPublications();
-    };
-    window.addEventListener("private-library-change", changed);
     window.addEventListener("focus", focused);
+    window.addEventListener("private-library-change", changed);
     return () => {
       invalidateReads();
       invalidatePublications();
@@ -713,12 +742,12 @@ function PrivateLibraryContent({
   };
   // 영어 «내 시험지»는 영어 패널(`<main>`) 안에 선다 — 겹친 main 을 피해 section 으로(모양 · 머리는 수학과 같다)
   const Frame = english ? "section" : "main";
-  if (loginRequired || extras.some((extra) => extra.unauthorized)) {
+  if (loginRequired) {
     return (
       <Frame className={s.library}>
         <div role="alert" className={s.error}>
           로그인 확인이 필요합니다.{" "}
-          <button type="button" onClick={() => window.location.reload()}>
+          <button type="button" onClick={retryDenied}>
             새로고침
           </button>
         </div>

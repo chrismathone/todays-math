@@ -11,11 +11,13 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useWorkspaceAccess } from "@/components/unified/useWorkspaceAccess";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { WORKSPACE_PRODUCT_ATTRIBUTE } from "@/components/unified/workspaceProductBoot";
@@ -1607,6 +1609,25 @@ describe("per-account workspace menu access", () => {
     expect(mocks.studioMount).not.toHaveBeenCalled();
   });
 
+  it("창에 돌아올 때 계정 확인 한 건을 나눠 쓰고 다른 계정이면 초안을 다시 열지 않는다", async () => {
+    const later = Promise.withResolvers<Response>();
+    fetchMock.mockImplementation(() => later.promise);
+    const { result } = renderHook(() =>
+      useWorkspaceAccess(user, ["home"], "teacher-one"),
+    );
+    const owner = result.current.confirmOwner();
+    expect(
+      fetchMock.mock.calls.filter(
+        ([url]) => String(url) === "/api/account/access",
+      ),
+    ).toHaveLength(1);
+    await act(async () => {
+      later.resolve(response(["home"], { id: "teacher-two" }));
+      expect(await owner).toBe(false);
+    });
+    expect(mocks.replace).toHaveBeenCalledWith("/login");
+    expect(result.current.allowedMenus).toEqual([]);
+  });
   it("updates access on focus, unmounts revoked panels and retains the current scoped draft", async () => {
     window.history.replaceState(null, "", "/#export");
     const store = createWorkspaceDraftStore(() => ({

@@ -518,6 +518,25 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
 });
 
 describe("영어 홈 — 따로 읽는다", () => {
+  it.each(["clear", "busy"] as const)(
+    "첫 지문이 늦으면 빈 목록과 듣기 줄을 먼저 그리지 않는다 · %s",
+    async (scene) => {
+      const made = open({ scene });
+      const later = Promise.withResolvers<EnglishReadingStudentTask[]>();
+      made.reading.tasks.mockReturnValueOnce(later.promise);
+      await act(async () => {
+        made.show();
+      });
+      const box = await todo();
+      expect(box).toHaveTextContent("불러오는 중");
+      expect(box).not.toHaveTextContent("할 과제가 없습니다.");
+      expect(within(box).queryByRole("listitem")).toBeNull();
+      await act(async () =>
+        later.resolve([task("마지막에 온 글", { dueDate: "2026-12-01" })]),
+      );
+      expect(box).toHaveTextContent("마지막에 온 글");
+    },
+  );
   it("오늘 몫이 늦게 실패해도 새 목록에서 빠진 배정은 즉시 걷는다", async () => {
     const made = open({ scene: "busy" });
     made.show();

@@ -95,6 +95,17 @@ describe("ListeningHome", () => {
       />,
     );
   }
+  it("배정이 늦으면 오늘 몫만 보고 과제가 없다고 먼저 알리지 않는다", async () => {
+    const slow = Promise.withResolvers<ReturnType<typeof fixtureAssignments>>();
+    const l = loaders("quiet");
+    l.today.mockResolvedValue({ date: TODAY, homeworks: [] });
+    l.assignments.mockReturnValue(slow.promise);
+    await act(async () => show(l));
+    expect(screen.queryByText("오늘은 과제가 없습니다.")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("불러오는 중");
+    await act(async () => slow.resolve([]));
+    expect(await screen.findByText("오늘은 과제가 없습니다.")).toBeVisible();
+  });
   it.each(["assignments", "calendar"] as const)(
     "먼저 온 503 뒤 %s가 401이면 전체 명단과 과제를 내린다",
     async (key) => {

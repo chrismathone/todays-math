@@ -228,6 +228,43 @@ describe("수학 «내 시험지» — 오늘의 테스트", () => {
     ).toBeVisible();
   });
 
+  it("계정 목록만 401이면 시험 목록이 성공해도 가리고 복귀 뒤 계정 목록만 다시 읽는다", async () => {
+    const calls = await seed(TESTS);
+    const transport = globalThis.fetch;
+    let deny = true;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+      if (deny && String(input).includes("/api/library/documents"))
+        return Promise.resolve(
+          Response.json({ error: { message: "로그인" } }, { status: 401 }),
+        );
+      return transport(input, init);
+    });
+    render(<Library onOpen={vi.fn()} />);
+    await screen.findByRole("alert");
+    expect(screen.queryByText("중2 기초반")).toBeNull();
+    deny = false;
+    fireEvent.focus(window);
+    expect(
+      await screen.findByRole("button", { name: "수학 시험지 열기" }),
+    ).toBeVisible();
+    expect(calls).toHaveLength(1);
+  });
+  it.each(["focus", "button"])(
+    "401 뒤 %s로 목록만 다시 읽으면 계정 시험지가 돌아온다",
+    async (via) => {
+      await seed("login");
+      render(<Library onOpen={vi.fn()} />);
+      await screen.findByRole("alert");
+      const calls = await seed(TESTS);
+      if (via === "focus") fireEvent.focus(window);
+      else fireEvent.click(screen.getByRole("button", { name: "새로고침" }));
+      expect(
+        await screen.findByRole("button", { name: "수학 시험지 열기" }),
+      ).toBeVisible();
+      expect(calls).toHaveLength(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
   it("시험 목록이 401이면 같은 화면에서 이미 열린 계정 시험지도 내린다", async () => {
     await seed("login");
     render(<Library onOpen={vi.fn()} />);

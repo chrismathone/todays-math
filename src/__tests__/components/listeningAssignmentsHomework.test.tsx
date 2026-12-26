@@ -196,6 +196,21 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     ).toBe(`/learn/english-listening/practice?homework=${HW}&date=2026-12-19`);
   });
 
+  it("오늘 숙제를 마쳐도 배정이 오는 중이면 완료 안내를 기다린다", async () => {
+    const slow = Promise.withResolvers<Response>();
+    const list = stub([], today([item(1, "done")]));
+    const fetcher = list.getMockImplementation()!;
+    list.mockImplementation((input) =>
+      String(input).includes("practice/today") ? fetcher(input) : slow.promise,
+    );
+    await act(async () => {
+      render(<ListeningAssignments practice />);
+    });
+    expect(screen.queryByText("오늘 과제를 마쳤습니다.")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("불러오는 중");
+    await act(async () => slow.resolve(Response.json({ data: [ASSIGNMENT] })));
+    expect(await screen.findByText(ASSIGNMENT.title)).toBeVisible();
+  });
   it("둘 다 없으면 빈 상태 한 줄", async () => {
     stub([], null);
     render(<ListeningAssignments practice />);

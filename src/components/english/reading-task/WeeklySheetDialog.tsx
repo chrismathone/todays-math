@@ -8,11 +8,13 @@
  */
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useState,
   type RefObject,
 } from "react";
+import { WorkspaceMasked } from "@/components/unified/WorkspaceMasked";
 import { createPortal } from "react-dom";
 
 import s from "@/components/check-sheet/checkSheet.module.css";
@@ -48,6 +50,7 @@ export function WeeklySheetDialog({
   returnFocus: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }) {
+  const masked = useContext(WorkspaceMasked);
   const { print, portal, printing } = usePrinter();
   const [view, setView] = useState<EnglishPaperView>("student");
   const [all, setAll] = useState(false);
@@ -105,6 +108,7 @@ export function WeeklySheetDialog({
       : [];
   const count = `${sheets.length}${handing && duplex ? "쪽" : "장"}`;
 
+  if (masked) return null;
   return (
     <div className={s.root}>
       <div className={`${s.classA4} ${w.window}`}>

@@ -120,6 +120,9 @@ export function ListeningHome({
     [currentCalendar, portions, portionHref, monthly.state],
   );
 
+  const waitingToday =
+    daily.state === "loading" ||
+    (assigned.state === "loading" && !todays.length);
   const warning = error ? (
     <div className={s.notice} role="alert">
       <p>
@@ -201,14 +204,14 @@ export function ListeningHome({
       {/* 날짜도 다른 화면(홈 · 지문 풀이 · 오늘 수학)으로 가는 길도 윗줄에 있다(원장님 2026-12-23 · 12-24) — 제목은 읽는 기계에만 */}
       <h1 className={s.srOnly}>영어듣기 · 오늘 과제</h1>
       {warning}
-      {!items && daily.state === "loading" && !error ? (
+      {!items?.length && waitingToday && !error ? (
         <p role="status" className={s.notice}>
           과제를 불러오는 중입니다…
         </p>
       ) : (
         <div className={`${s.columns} ${withCalendar || rest ? "" : s.single}`}>
           <div className={s.main}>
-            {daily.state === "loading" ? (
+            {waitingToday ? (
               <p role="status" className={s.notice}>
                 과제를 불러오는 중입니다…
               </p>

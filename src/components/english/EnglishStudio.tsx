@@ -12,7 +12,13 @@
  */
 import dynamic from "next/dynamic";
 import {
+  WorkspaceMasked,
+  ConfirmWorkspaceOwner,
+} from "@/components/unified/WorkspaceMasked";
+import { onWindowReturn } from "./onWindowReturn";
+import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -179,29 +185,101 @@ const HEADERS: Record<
   },
 };
 
+// 계정·지점이 바뀌면 셸도 작업실을 새로 세운다. 단독으로 열 때도 계정을 경계로 둔다.
 export default function EnglishStudio(props: EnglishStudioProps) {
-  const [locked, setLocked] = useState(false);
-  const hide = useCallback(() => setLocked(true), []);
-  if (locked)
-    return (
-      <div className={s.studio}>
-        <div role="alert" className={s.loadError}>
-          <Icon name="warning" size={18} />
-          <span>로그인 확인이 필요합니다.</span>
-          <button
-            type="button"
-            className={w.outlineButton}
-            onClick={() => setLocked(false)}
-          >
-            다시 시도
-          </button>
-        </div>
-      </div>
-    );
-  return <EnglishStudioBody {...props} onLoginRequired={hide} />;
+  return <EnglishStudioBody key={props.storageScope} {...props} />;
 }
 
-function EnglishStudioBody({
+function EnglishStudioBody(props: EnglishStudioProps) {
+  const [locked, setLocked] = useState(false);
+  const hide = useCallback(() => setLocked(true), []);
+  const confirmOwner = useContext(ConfirmWorkspaceOwner);
+  const { onNotice } = props;
+  // 거절된 조회만 같은 호출 자리에서 이어 간다. 두 목록이 막히면 둘 다 확인한 뒤 연다.
+  const waiting = useRef(new Map<symbol, () => void>());
+  const retry = useCallback(async () => {
+    // 다른 탭에서 계정을 바꾼 직후, 셸의 권한 확인보다 목록이 먼저 오더라도 지난 초안을 열지 않는다.
+    if (!(await confirmOwner())) return;
+    // 가려진 사이 경로가 바뀌어 기다리던 조회가 모두 취소돼도 계정을 확인한 뒤 연다.
+    if (!waiting.current.size) setLocked(false);
+    for (const resume of waiting.current.values()) resume();
+  }, [confirmOwner]);
+  useEffect(() => {
+    if (locked) return onWindowReturn(retry);
+  }, [locked, retry]);
+  const get = useCallback(
+    async (path: string, { signal }: { signal?: AbortSignal } = {}) => {
+      try {
+        return await requestEnglish(path, { signal });
+      } catch (error) {
+        if (signal?.aborted || statusOf(error) !== 401) throw error;
+        const token = Symbol(path);
+        setLocked(true);
+        try {
+          while (!signal?.aborted) {
+            await new Promise<void>((resolve) => {
+              const resume = () => {
+                signal?.removeEventListener("abort", resume);
+                resolve();
+              };
+              waiting.current.set(token, resume);
+              signal?.addEventListener("abort", resume, { once: true });
+            });
+            if (signal?.aborted) break;
+            try {
+              const result = await requestEnglish(path, { signal });
+              if (signal?.aborted) break;
+              return result;
+            } catch {
+              // 다음 복귀 또는 직접 확인까지 가려 둔다. 실패한 GET만 다시 확인한다.
+            }
+          }
+          throw error;
+        } finally {
+          waiting.current.delete(token);
+          if (!signal?.aborted && !waiting.current.size) setLocked(false);
+        }
+      }
+    },
+    [],
+  );
+  useEffect(() => {
+    if (locked) onNotice("");
+  }, [locked, onNotice]);
+  return (
+    <>
+      <WorkspaceMasked value={locked}>
+        <div
+          hidden={locked}
+          inert={locked}
+          style={{ display: locked ? "none" : "contents" }}
+        >
+          <EnglishStudioContent
+            {...props}
+            read={get}
+            onLoginRequired={hide}
+            onNotice={locked ? ignoreNotice : onNotice}
+          />
+        </div>
+      </WorkspaceMasked>
+      {locked && (
+        <div className={s.studio}>
+          <div role="alert" className={s.loadError}>
+            <Icon name="warning" size={18} />
+            <span>로그인 확인이 필요합니다.</span>
+            <button type="button" className={w.outlineButton} onClick={retry}>
+              다시 시도
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+const ignoreNotice: EnglishNotice = () => undefined;
+
+function EnglishStudioContent({
+  read,
   onLoginRequired,
   view,
   active = true,
@@ -226,7 +304,10 @@ function EnglishStudioBody({
   forgottenSheet,
   newSheetRequest,
   onSheetOpened,
-}: EnglishStudioProps & { onLoginRequired: () => void }) {
+}: EnglishStudioProps & {
+  read: (path: string, options?: { signal?: AbortSignal }) => Promise<unknown>;
+  onLoginRequired: () => void;
+}) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
   const canListening = menus.includes("english-listening");
   const [makerKind, setMakerKind] = useState<MakerKind>("passage");
@@ -260,15 +341,6 @@ function EnglishStudioBody({
   }, [editor?.id]);
   const [bankVersion, setBankVersion] = useState(0);
   const [readyBankSeed, setReadyBankSeed] = useState<EnglishBankMakerSeed>();
-  // 목록·열어 둔 편집기·학교 자료는 모두 같은 로그인에 속한다.
-  const expires = useCallback(
-    (reason: unknown) => {
-      if (statusOf(reason) !== 401) return false;
-      onLoginRequired();
-      return true;
-    },
-    [onLoginRequired],
-  );
   const examsVersion = useRef(0);
   // 저장 직후 갱신은 이전 GET을 대체한다. 취소를 무시한 응답도 쓰지 않는다.
   const inflight = useRef(new Map<string, AbortController>());
@@ -294,12 +366,11 @@ function EnglishStudioBody({
     const version = ++examsVersion.current;
     try {
       const body = englishExamListResponseSchema.parse(
-        await requestEnglish("/api/english/exams"),
+        await read("/api/english/exams"),
       );
       if (version === examsVersion.current)
         setExams({ status: "ready", data: body.data });
     } catch (error) {
-      if (version === examsVersion.current && expires(error)) return;
       // 이미 보이는 목록(등록 직후 등)은 지우지 않는다 — 오류는 목록이 없을 때만 보인다
       if (version === examsVersion.current)
         setExams((previous) =>
@@ -308,7 +379,7 @@ function EnglishStudioBody({
             : { status: "error", message: messageOf(error) },
         );
     }
-  }, [expires]);
+  }, [read]);
   // 자료함에서 바로 들어오면 아래 대상 확인이 같은 목록을 최신 값으로 읽는다.
   const needExamList = exams.status === "loading" && !(bankSeed && canMake);
   useEffect(() => {
@@ -321,7 +392,7 @@ function EnglishStudioBody({
     if (!bankSeed || !canMake) return;
     const controller = new AbortController();
     const version = ++examsVersion.current;
-    void requestEnglish("/api/english/exams", { signal: controller.signal })
+    void read("/api/english/exams", { signal: controller.signal })
       .then((value) => {
         const body = englishExamListResponseSchema.parse(value);
         if (controller.signal.aborted || version !== examsVersion.current)
@@ -339,7 +410,7 @@ function EnglishStudioBody({
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
-        if (version !== examsVersion.current || expires(error)) return;
+        if (version !== examsVersion.current) return;
         setExams((previous) =>
           previous.status === "ready"
             ? previous
@@ -352,7 +423,7 @@ function EnglishStudioBody({
         callbacks.current.onBankSeedHandled?.(bankSeed.requestId);
       });
     return () => controller.abort();
-  }, [bankSeed, canMake, expires]);
+  }, [bankSeed, canMake, read]);
 
   const examList = exams.status === "ready" ? exams.data : [];
   const exam =
@@ -416,7 +487,7 @@ function EnglishStudioBody({
       inflight.current.set(key, controller);
       try {
         const body = englishMaterialListResponseSchema.parse(
-          await requestEnglish(`/api/english/exams/${id}/materials`, {
+          await read(`/api/english/exams/${id}/materials`, {
             signal: controller.signal,
           }),
         );
@@ -426,7 +497,7 @@ function EnglishStudioBody({
           [id]: { status: "ready", data: body.data },
         }));
       } catch (error) {
-        if (controller.signal.aborted || expires(error)) return;
+        if (controller.signal.aborted) return;
         setMaterials((current) => ({
           ...current,
           [id]: { status: "error", message: messageOf(error) },
@@ -436,7 +507,7 @@ function EnglishStudioBody({
           inflight.current.delete(key);
       }
     },
-    [expires],
+    [read],
   );
   const loadSets = useCallback(
     async (id: string) => {
@@ -446,7 +517,7 @@ function EnglishStudioBody({
       inflight.current.set(key, controller);
       try {
         const body = englishSetListResponseSchema.parse(
-          await requestEnglish(`/api/english/exams/${id}/sets`, {
+          await read(`/api/english/exams/${id}/sets`, {
             signal: controller.signal,
           }),
         );
@@ -456,7 +527,7 @@ function EnglishStudioBody({
           [id]: { status: "ready", data: body.data },
         }));
       } catch (error) {
-        if (controller.signal.aborted || expires(error)) return;
+        if (controller.signal.aborted) return;
         setSets((current) => ({
           ...current,
           [id]: { status: "error", message: messageOf(error) },
@@ -466,7 +537,7 @@ function EnglishStudioBody({
           inflight.current.delete(key);
       }
     },
-    [expires],
+    [read],
   );
   // 고른 시험의 자료·세트는 처음 필요할 때 한 번 읽는다(항목이 없으면 «읽는 중»으로 본다).
   const materialsLoad = examId ? materials[examId] : undefined;
@@ -525,20 +596,23 @@ function EnglishStudioBody({
   const linkedVersion = openSetRequest?.version;
   useEffect(() => {
     if (!linkedId || !linkedVersion || !canLibrary) return;
-    let cancelled = false;
+    const controller = new AbortController();
     (async () => {
       try {
         const body = englishSetResponseSchema.parse(
-          await requestEnglish(`/api/english/sets/${linkedId}`),
+          await requestEnglish(`/api/english/sets/${linkedId}`, {
+            signal: controller.signal,
+          }),
         );
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         requestEditor({
           id: body.data.id,
           examId: body.data.examId,
           set: body.data,
         });
       } catch (error) {
-        if (cancelled || expires(error)) return;
+        if (controller.signal.aborted) return;
+        if (statusOf(error) === 401) return onLoginRequired();
         callbacks.current.onNotice(
           statusOf(error) === 404
             ? "문제 세트를 찾을 수 없습니다."
@@ -546,13 +620,13 @@ function EnglishStudioBody({
           "alert",
         );
       } finally {
-        if (!cancelled) callbacks.current.onSetOpened();
+        if (!controller.signal.aborted) callbacks.current.onSetOpened();
       }
     })();
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [linkedId, linkedVersion, requestEditor, canLibrary, expires]);
+  }, [linkedId, linkedVersion, requestEditor, canLibrary, onLoginRequired]);
 
   const openSet = useCallback(
     (id: string) => {

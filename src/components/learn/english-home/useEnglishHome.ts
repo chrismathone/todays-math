@@ -91,9 +91,10 @@ export function useEnglishHome({
   const todo = useMemo<HomeTodo>(() => {
     if (login)
       return { rows: [], errors: ["로그인 확인이 필요합니다."], empty: [] };
+    // 처음에는 급한 차례를 정하고 한꺼번에 세운다. 복귀 조회 중에는 지난 결과가 있어 줄마다 갱신된다.
     if (
-      heard.state === "loading" &&
-      assigned.state === "loading" &&
+      heard.state === "loading" ||
+      assigned.state === "loading" ||
       tasks.state === "loading"
     )
       return { rows: null, errors: [], empty: [] };

@@ -85,7 +85,10 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     );
     render(<Harness log={makeLog()} />);
     await screen.findByRole("alert");
-    expect(screen.queryByText(ENGLISH_MOCK_EXAMS[0]!.school)).toBeNull();
+    expect(screen.getByText(ENGLISH_MOCK_EXAMS[0]!.school)).not.toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: ENGLISH_MOCK_EXAMS[0]!.school }),
+    ).toBeNull();
     expect(screen.queryByRole("region", { name: "대비 문제 세트" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /다시 시도/ }));
     expect(

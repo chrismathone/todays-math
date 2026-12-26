@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { WorkspaceMasked } from "@/components/unified/WorkspaceMasked";
 import { createPortal } from "react-dom";
 
 import Icon from "@/components/unified/WorkspaceIcon";
@@ -49,7 +51,9 @@ export default function EnglishDialog({
   const titleId = useId();
   const [host] = useState(workspaceHost);
 
+  const masked = useContext(WorkspaceMasked);
   useEffect(() => {
+    if (masked) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
@@ -61,7 +65,8 @@ export default function EnglishDialog({
     return () => {
       if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [host, returnFocus]);
+  }, [masked, host, returnFocus]);
+  if (masked) return null;
 
   if (!host) return null;
   return createPortal(
