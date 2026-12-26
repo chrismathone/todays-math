@@ -6,6 +6,7 @@
  * 선생님 한마디는 저장하지 않는다(feature.md §8) — 이 화면이 떠 있는 동안 학생마다 들고 있다가 A4 에 찍는다.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { onWindowReturn } from "../../onWindowReturn";
 import type { PracticeTemplate } from "@/contracts/listeningPracticeHttp.contract";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
@@ -123,6 +124,14 @@ export function PracticeTeacher({
     }
   }, [source]);
 
+  // 처음 보일 때는 아래의 첫 읽기가 목록도 가져온다. started를 올리기 전에 재진입인지 본다.
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current && started.current)
+      setRefresh((n) => n + 1);
+    wasActive.current = active;
+  }, [active]);
+
   useEffect(() => {
     if (!active || started.current) return;
     started.current = true;
@@ -154,24 +163,9 @@ export function PracticeTeacher({
   }, [active, source, loadHomeworks, loadTemplates, today]);
 
   // 탭을 다시 열었다(처음 연 뒤) · 창에 돌아왔다 — 학생이 그사이 푼 것 · 다른 화면에서 건 숙제
-  const wasActive = useRef(active);
-  useEffect(() => {
-    if (active && !wasActive.current && started.current)
-      setRefresh((n) => n + 1);
-    wasActive.current = active;
-  }, [active]);
   useEffect(() => {
     if (!active) return;
-    const again = () => {
-      if (document.visibilityState !== "hidden" && started.current)
-        setRefresh((n) => n + 1);
-    };
-    window.addEventListener("focus", again);
-    document.addEventListener("visibilitychange", again);
-    return () => {
-      window.removeEventListener("focus", again);
-      document.removeEventListener("visibilitychange", again);
-    };
+    return onWindowReturn(() => setRefresh((n) => n + 1));
   }, [active]);
   useEffect(() => {
     if (!refresh) return;

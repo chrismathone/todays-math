@@ -122,6 +122,26 @@ describe("출제한 숙제 — 숙제 취소", () => {
 });
 
 describe("다시 읽기 — 창에 돌아오면 · 탭을 다시 열면", () => {
+  it("숨겨 뒀던 화면의 첫 진입과 창 복귀에서 각각 한 번만 읽는다", async () => {
+    const source = createLocalTeacherSource();
+    const list = vi.spyOn(source, "homeworks");
+    const detail = vi.spyOn(source, "homework");
+    const view = render(<PracticeTeacher source={source} active={false} />);
+    expect(list).not.toHaveBeenCalled();
+    view.rerender(<PracticeTeacher source={source} active />);
+    await liveRow();
+    expect(list).toHaveBeenCalledTimes(1);
+    const count = detail.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    expect(detail).toHaveBeenCalledTimes(count * 2);
+  });
+
   it("창에 돌아오면 숙제 목록을 새로 읽는다", async () => {
     const source = createLocalTeacherSource();
     const homeworks = vi.spyOn(source, "homeworks");

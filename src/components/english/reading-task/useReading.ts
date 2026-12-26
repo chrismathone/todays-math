@@ -5,6 +5,7 @@
  * 취소 · 판정 뒤에 다시 읽지 않는다), 다시 읽기가 실패해도 지금 값을 지우지 않으며, 창에 돌아오면 새로 읽는다(`live`).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onWindowReturn } from "../onWindowReturn";
 
 import { readingErrorText } from "./source";
 
@@ -36,34 +37,28 @@ export function useReading<T>(
     const abort = new AbortController();
     const mine = ++version.current;
     const stale = () => abort.signal.aborted || version.current !== mine;
-    load(abort.signal).then(
-      (value) => {
+    // 개발 모드에서 바로 정리되는 첫 효과는 요청을 시작하기 전에 취소한다.
+    void Promise.resolve().then(async () => {
+      if (stale()) return;
+      try {
+        const value = await load(abort.signal);
         if (!stale()) setState({ key, value, error: "" });
-      },
-      (error: unknown) => {
+      } catch (error) {
         if (!stale())
           setState((now) => ({
             key,
             value: now?.key === key ? now.value : null,
             error: readingErrorText(error),
           }));
-      },
-    );
+      }
+    });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 열쇠가 읽을 것을 다 담는다
   }, [key, turn, active]);
 
   useEffect(() => {
     if (!active || !live) return;
-    const again = () => {
-      if (document.visibilityState !== "hidden") setTurn((n) => n + 1);
-    };
-    window.addEventListener("focus", again);
-    document.addEventListener("visibilitychange", again);
-    return () => {
-      window.removeEventListener("focus", again);
-      document.removeEventListener("visibilitychange", again);
-    };
+    return onWindowReturn(() => setTurn((n) => n + 1));
   }, [active, live]);
 
   const put = useCallback(

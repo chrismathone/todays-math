@@ -3,6 +3,7 @@
  * (`readingTeacherWorld`). 한 학생의 답과 판정은 `englishReadingTeacherRecord.test.tsx`.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -146,6 +147,21 @@ describe("낸 과제 목록", () => {
     click("다시 읽기");
     expect(await screen.findByText(/낸 과제가 없습니다/)).toBeVisible();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("창에 돌아올 때 보임과 초점이 함께 오면 목록을 한 번만 새로 읽는다", async () => {
+    const source = { ...createHttpReadingTaskSource(), today: () => TODAY };
+    const tasks = vi.spyOn(source, "tasks");
+    render(<ReadingTaskTeacher source={source} active />);
+    await screen.findByText(/낸 과제가 없습니다/);
+    expect(tasks).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await waitFor(() => expect(tasks).toHaveBeenCalledTimes(2));
   });
 
   it("«내 시험지»로 돌아가는 단추와, 다시 보일 때 새로 읽기", async () => {
