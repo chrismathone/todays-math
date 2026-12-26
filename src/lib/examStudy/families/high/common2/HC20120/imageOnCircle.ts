@@ -1,5 +1,6 @@
 /** 20-7 대칭이동은 거리를 보존한다. 미지수를 둔 점 대신 중심을 거꾸로 옮긴다. */
 import { eq, n, need, res } from "../../check";
+import { fracText } from "./kit";
 import { spec } from "../../spec";
 import { circleText, readEq, usedBefore } from "../HC20119/kit";
 import {
@@ -30,8 +31,8 @@ const CASES: Args[] = [
   [0, 7, 1, -2, 7, 4, 8, 25],
   [2, 2, 2, -1, 3, -1, 6, 29],
   [1, -4, 1, 2, 14, -5, -2, 18],
-  [3, -6, 3, 1, 15, -3, 4, 34],
-  [1, 8, 1, 3, -5, 4, -3, 53],
+  [3, -7, 3, 1, 15, -3, 4, 40],
+  [1, 8, 1, 3, -5, 1, -2, 61],
   [2, -2, 3, -1, 8, -7, -3, 45],
 ];
 const BRANCH = ["두 값의 곱", "양수"] as const;
@@ -65,9 +66,15 @@ function solve(
     const s = Math.sqrt(w),
       r = a - s,
       z = a + s;
-    return f < 2 ? [r, z, r * z] : [r, z].filter((l) => l > 0);
+    return f < 2
+      ? [r, z, r * z]
+      : [r, z].filter((l) =>
+          f === 3 ? image([g, l], [d, e, c]).u < -5 : l > 0,
+        );
   }
   const errors: Point[] = [
+    [u, k],
+    [h, v],
     [h, k],
     [k, h],
     [-k, -h],
@@ -115,6 +122,10 @@ function bad(...a: Args) {
     Math.max(Math.abs(low), Math.abs(high)) > 10
   )
     return "두 정수";
+  if (f === 3) {
+    const xs = [low, high].map((y) => image([g, y], [d, e, c]).u);
+    if (xs[0]! <= -5 || xs[1]! >= -5) return "대칭점 위치";
+  }
   if (f >= 2 && !(low < 0 && high > 0)) return "양수 하나";
   if (
     !answer ||
@@ -154,7 +165,7 @@ export const imageOnCircle = spec<Args>({
   difficulty: "응용",
   title: "직선에 대한 대칭점이 원 위에 있을 조건",
   ability: "calculation",
-  plan: "원의 중심을 주어진 직선에 대하여 대칭이동하고 반지름의 길이를 그대로 두어 처음 점이 놓인 원을 구한다.",
+  plan: "원 위의 점과 중심을 각각 대칭이동한 두 점 사이의 거리가 반지름의 길이와 같음을 이용한다.",
   why: "구하려는 점과 원의 중심을 함께 대칭이동하면 거리가 보존된다. 이 조건을 이차방정식으로 옮겨 물음에 맞는 값을 구한다.",
   concepts: [2],
   pre: [],
@@ -162,11 +173,13 @@ export const imageOnCircle = spec<Args>({
   prompt: [
     stem + "실수 $a$의 두 값의 곱을 구하시오.",
     stem + "양수 $a$의 값을 구하시오.",
+    stem.replace("위에 있을 때, ", "위에 있다. ") +
+      "대칭이동한 점의 $x$좌표가 $-5$보다 작을 때 실수 $a$의 값을 구하시오.",
   ],
   args: [],
   more: {
     domain:
-      "중심과 고정된 좌표는 절댓값 8 이하, 대칭축의 일차항의 계수는 절댓값 3 이하, 상수항은 절댓값 15 이하인 정수이다. 반지름의 제곱은 18 이상 53 이하이다.",
+      "중심과 고정된 좌표는 절댓값 8 이하, 대칭축의 일차항의 계수는 절댓값 3 이하, 상수항은 절댓값 15 이하인 정수이다. 반지름의 제곱은 18 이상 61 이하이다.",
     when: "서로 다른 두 정수 해가 있다. 처음 점을 그대로 넣거나 중심을 맞바꾸거나 축의 상수항을 버리거나 수선의 발을 중심으로 쓴 답이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "대칭점 · 원의 방정식 · 두 해와 부호",
@@ -197,7 +210,10 @@ export const imageOnCircle = spec<Args>({
         : "실근 없음";
     },
     audit(...g) {
-      const { answer, roots } = byText(slots(...g), g[0] < 2 ? 0 : 1);
+      const { answer, roots } = byText(
+        slots(...g),
+        g[0] === 3 ? 2 : g[0] < 2 ? 0 : 1,
+      );
       const { low, high } = solve(...g);
       return (
         (answer !== solve(...g).answer ||
@@ -217,23 +233,34 @@ export const imageOnCircle = spec<Args>({
       -Math.sign(e) * d,
       Math.sign(e) * (d * k - e * h),
     );
+    const projected = (y: number) => {
+      const N = d * d + e * e,
+        bias = d * z + e * y + c;
+      return {
+        foot: `(${fracText(z * N - d * bias, N)}, ${fracText(y * N - e * bias, N)})`,
+        x: fracText(z * N - 2 * d * bias, N),
+      };
+    };
     const steps = [
-      `직선 $${lineOf(d, e, c)}$에 대하여 다시 대칭이동하면 점 $\\mathrm{P}$로 돌아온다. 이때 원의 중심도 함께 대칭이동하면 반지름의 길이는 그대로이다.`,
+      `점 $\\mathrm{P}$의 대칭점을 $\\mathrm{Q}$, 주어진 원의 중심을 $\\mathrm{C}$, 그 중심의 대칭점을 $\\mathrm{D}$라 한다.`,
+      "같은 직선에 대하여 두 번 대칭이동하면 처음 점으로 돌아온다. 점 $\\mathrm{Q}$와 점 $\\mathrm{C}$를 각각 옮기면 점 $\\mathrm{P}$와 점 $\\mathrm{D}$가 된다. 대칭이동은 두 점 사이의 거리를 보존하므로 $\\overline{\\mathrm{QC}}=\\overline{\\mathrm{PD}}$이다.",
       `중심 $${pt(h, k)}$를 지나고 대칭축에 수직인 직선은 $${through}$이다. 두 직선의 식을 연립하면 수선의 발은 $${H}$이다.`,
-      `수선의 발이 두 중심을 잇는 선분의 중점이므로 옮긴 중심은 $${pt(u, v)}$이다. 따라서 점 $\\mathrm{P}$는 원 $${circleText(u, v, R)}$ 위에 있다.`,
+      `수선의 발은 선분 $\\overline{\\mathrm{CD}}$의 중점이므로 점 $\\mathrm{D}$의 좌표는 $${pt(u, v)}$이다.`,
     ];
     const w = `(${minusText("a", m)})^{2}`;
     const subst = f % 2 ? `${par(z - t)}^{2}+${w}` : `${w}+${par(z - t)}^{2}`;
     steps.push(
-      `좌표를 대입하면 $${subst}=${R}$이므로 $${w}=${square}$이다.`,
+      `$\\overline{\\mathrm{PD}}^{2}=${R}$에서 $${subst}=${R}$이다. 따라서 $${w}=${square}$이다.`,
       `따라서 $${minusText("a", m)}=\\pm ${Math.sqrt(square)}$에서 $a=${low}$ 또는 $a=${high}$이다.`,
       f < 2
         ? `두 값의 곱은 $${low}\\times ${par(high)}=${answer}$이다.`
-        : `두 값 중 양수는 $a=${answer}$이다.`,
+        : f === 3
+          ? `점 $\\mathrm{P}$에서 대칭축에 내린 수선의 발을 $\\mathrm{H}$라 한다. $a=${low}$일 때와 $a=${high}$일 때의 수선의 발은 각각 $${projected(low).foot}$, $${projected(high).foot}$이다. 선분 $\\overline{\\mathrm{PQ}}$의 중점이 $\\mathrm{H}$이므로 점 $\\mathrm{Q}$의 $x$좌표는 차례로 $${projected(low).x}$, $${projected(high).x}$이다. 따라서 $a=${answer}$이다.`
+          : `두 값 중 양수는 $a=${answer}$이다.`,
     );
     return scrub({
       branch: BRANCH[f < 2 ? 0 : 1],
-      form: f < 2 ? 0 : 1,
+      form: f === 3 ? 2 : f < 2 ? 0 : 1,
       steps,
       slots: slots(...g),
       answer: `$${answer}$`,
@@ -269,6 +296,13 @@ function byText(s: string[], f: number) {
   const roots = [(-B - Math.sqrt(D)) / 2, (-B + Math.sqrt(D)) / 2].map(
     (t) => Math.round(t * 1e8) / 1e8,
   );
+  if (f === 2) {
+    const allowed = roots.filter(
+      (y) => readImage([Number(m![1]), y], l)[0] < -5,
+    );
+    need(allowed.length === 1, "가로 좌표 조건");
+    return { answer: allowed[0]!, roots };
+  }
   need(f === 0 || (roots[0]! < 0 && roots[1]! > 0), "양수가 하나가 아닙니다.");
   return { roots, answer: f === 0 ? roots[0]! * roots[1]! : roots[1]! };
 }
