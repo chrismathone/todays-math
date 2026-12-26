@@ -197,3 +197,27 @@ it("접기 전후 대응점을 반사하고 접는 선의 두 끝 좌표로 제�
     else expect(len(p, seg === "DY" ? "PC" : "BP") * scale).toBeCloseTo(y, 4);
     return len(p, "XY") ** 2 * scale ** 2;
   }));
+
+it("세 변과 수선, 두 원의 세 접변을 재고 접선 길이로 교차 확인한다", () =>
+  verify(4, (c, p) => {
+    line(p, "ADB", "DMN", "DNC");
+    for (const k of ["ACB", "ADC", "DMI", "DNJ"])
+      expect(angle(p, k)).toBeCloseTo(90, 4);
+    const [ang, a, b, t] = nums(c);
+    expect(ang).toBe(90);
+    const k = a / len(p, "AC");
+    expect(len(p, "BC") * k).toBeCloseTo(b, 4);
+    expect(len(p, "AB") * k).toBeCloseTo(t, 4);
+    for (const [key, hit] of [
+      ["I", "M"],
+      ["J", "N"],
+    ]) {
+      const rad = len(p, key + hit);
+      for (const edge of key === "I" ? ["CA", "AD", "DC"] : ["CB", "BD", "DC"])
+        expect((2 * area(p, key + edge)) / len(p, edge)).toBeCloseTo(rad, 4);
+    }
+    const half1 = (len(p, "AC") + len(p, "DC") - len(p, "AD")) / 2;
+    const half2 = (len(p, "BC") + len(p, "DC") - len(p, "DB")) / 2;
+    expect(len(p, "MN")).toBeCloseTo(Math.abs(half1 - half2), 4);
+    return len(p, "MN") * k;
+  }));

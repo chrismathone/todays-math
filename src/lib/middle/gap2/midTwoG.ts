@@ -347,7 +347,75 @@ const fold = fixedCatalog(
   },
 );
 
-export const catalogs = [medians, hyp, outside, fold];
+const contacts = fixedCatalog(
+  [
+    [3, 4, 5],
+    [5, 12, 13],
+    [8, 15, 17],
+    [7, 24, 25],
+  ] as const,
+  ([u, v, w]) => {
+    const a = u * w,
+      b = v * w,
+      c = w * w,
+      d = u * u,
+      e = v * v,
+      h = u * v,
+      r = (u + v - w) / 2,
+      small = u * r,
+      big = v * r,
+      ans = big - small;
+    const image = marked({
+      pts: {
+        A: [0, 0],
+        B: [w, 0],
+        C: [d / w, h / w],
+        D: [d / w, 0],
+        I: [(d - small) / w, small / w],
+        J: [(d + big) / w, big / w],
+        M: [d / w, small / w],
+        N: [d / w, big / w],
+      },
+      names: "ABCDMN",
+      segs: ["AB", "BC", "CA", "CD"],
+      sides: { A: 225, B: 315, C: 90, D: 270, M: 180, N: 0 },
+      rights: [["A", "C", "B"]],
+      size: u === 7 ? 425 : 336,
+    });
+    const points = image.points as Record<string, { x: number; y: number }>;
+    const scale = (points.B!.x - points.A!.x) / c;
+    Object.assign(image, {
+      circles: {
+        first: { center: "I", radius: small * scale },
+        second: { center: "J", radius: big * scale },
+      },
+    });
+    return numeric(
+      u + ":" + v,
+      "공통 수선 위의 접점",
+      ans,
+      `$\\angle ACB=90^\\circ$인 삼각형 $ABC$에서 $${ol("AC")}=${a}, ${ol("BC")}=${b}, ${ol("AB")}=${c}$이다. $C$에서 빗변 $AB$에 내린 수선의 발을 $D$라 하자. 두 삼각형 $ACD, BCD$의 내접원이 선분 $CD$에 닿는 점을 각각 $M,N$이라 할 때 선분 $MN$의 길이를 구하시오.`,
+      [
+        `직각을 하나씩 갖고 $\\angle A$가 같은 두 삼각형 $ACD, ABC$는 닮았다. $AD:AC=AC:AB$이므로 $AD=${a}^2\\div${c}=${d}$이다.`,
+        `$BD=${c}-${d}=${e}$이고 $CD:BC=AC:AB$이므로 $CD=${b}\\times${a}\\div${c}=${h}$이다.`,
+        "직각삼각형의 내접원이 직각을 이루는 두 변에 닿을 때 직각 꼭짓점에서 각 접점까지의 길이는 반지름과 같다.",
+        "한 꼭짓점에서 내접원에 그은 두 접선의 길이가 같아 두 직각변의 길이의 합에서 빗변의 길이를 빼면 반지름의 두 배가 남는다.",
+        `따라서 $DM=(${d}+${h}-${a})\\div2=${small}$이다.`,
+        `마찬가지로 $DN=(${e}+${h}-${b})\\div2=${big}$이다.`,
+        `두 점은 $D$에서 같은 쪽에 있으므로 $MN=${big}-${small}=${ans}$이다.`,
+      ],
+      [
+        ["두 접점이 D의 양쪽이라고 봄", small + big],
+        ["지름을 반지름으로 착각함", 2 * ans],
+        ["DM을 답함", small],
+        ["DN을 답함", big],
+      ],
+      image,
+    );
+  },
+);
+
+export const catalogs = [medians, hyp, outside, fold, contacts];
 export const GAP2_MID_TWO_G: TypeEntry[] = [
   midGapEntry(
     "중2",
@@ -376,5 +444,12 @@ export const GAP2_MID_TWO_G: TypeEntry[] = [
     "M2-167",
     "정사각형의 한 꼭짓점을 맞은편 변에 포갠 접는 선의 제곱",
     fold.pick,
+  ),
+  midGapEntry(
+    "중2",
+    "피타고라스 정리의 활용",
+    "M2-168",
+    "빗변에 내린 높이 양쪽 내접원이 공통변에 닿은 두 점의 거리",
+    contacts.pick,
   ),
 ];
