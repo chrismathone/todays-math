@@ -44,6 +44,7 @@
  * p26 (2026-12-25) — 도표 글은 익힐 낱말이 없어도 된다. 둘로 낮춰도 중3 묶음 8 에서 되풀이됐다.
  * p27 (2026-12-25) — 검수자에게 해석은 바로잡은 문장으로 싣는다고 알린다. 모르고 돌려보내 해석에 괄호 메모가 붙었다(중2-8-31).
  * p28 (2026-12-25) — 고등 요지 23문항(묶음 7 ~ 9) 가운데 11이 정답이 가장 긴 보기였다. p19 의 줄을 고등에는 절반에만 붙인다.
+ * p29 (2026-12-26) — 조건 영작의 낱말은 섞어 준다. 고등 함축 의미는 다섯 묶음에 걸쳐 정답 길이를 고루 배정한다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -59,6 +60,7 @@ import {
   type UnitDraft,
 } from "./item";
 import { HARD_GRAMMAR_MAX } from "./middle";
+import { seeded, shuffled } from "./random";
 import { freshIn } from "./rounds";
 import {
   grammarExamples,
@@ -293,6 +295,19 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
   ];
 }
 
+/** 고등 함축 의미는 한 묶음에 난이도마다 하나. 학년마다 길이 차례를 섞고 한 묶음 안에서도 셋을 달리한다. */
+function implicationLength({ grade, batch, questions }: UnitSlot): string[] {
+  const question = questions.find(({ type }) => type === "implication");
+  if (!question) return [];
+  const lap = batch - 1;
+  const lengths = shuffled([1, 2, 3, 4, 5], seeded(Number(grade[1])));
+  const offset = { low: 0, mid: 1, high: 2 }[question.level];
+  const rank = lengths[(lap + offset) % 5];
+  return [
+    `함축 의미의 정답은 짧은 쪽부터 ${rank}번째가 되게 보기 다섯의 낱말 수를 맞춥니다. 길이는 한두 낱말씩만 차이 나게 하고, 뜻이 분명하고 자연스러운 표현을 우선합니다.`,
+  ];
+}
+
 /** 고등학교 글에 붙는 줄 — 뜻을 실을 말, 그리고 고2 · 고3 설명문은 낱말이 얼마나 어려워야 하는가 */
 function heightLines(slot: UnitSlot): string[] {
   if (isMiddle(slot.grade)) return [];
@@ -301,6 +316,7 @@ function heightLines(slot: UnitSlot): string[] {
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
   return [
     gloss,
+    ...implicationLength(slot),
     ...(slot.questions.some(({ type }) => type === "title")
       ? [
           "제목의 오답 하나나 둘은 정답보다 짧습니다 — 가장 짧은 보기가 늘 정답이면 읽지 않고 고릅니다",

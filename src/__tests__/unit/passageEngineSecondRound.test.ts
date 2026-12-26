@@ -33,6 +33,28 @@ const countOf = (units: UnitSlot[], type: PassageType) =>
 const scenario = { id: "", situation: "글감", point: "생각", arc: "전개" };
 
 describe("둘째 바퀴", () => {
+  it("고등 함축 의미는 난이도마다 다섯 묶음에 정답 길이 다섯 자리를 한 번씩 준다", () => {
+    for (const grade of HIGH_GRADES) {
+      const lengths = new Map<string, number[]>();
+      for (const slot of round(grade, 13, 17).flat()) {
+        const question = slot.questions.find(
+          ({ type }) => type === "implication",
+        );
+        const line = /함축 의미의 정답은 짧은 쪽부터 (\d)번째/.exec(
+          writerPrompt(slot, scenario),
+        );
+        expect(!!line).toBe(!!question);
+        if (question) {
+          const ranks = lengths.get(question.level) ?? [];
+          ranks.push(Number(line![1]));
+          lengths.set(question.level, ranks);
+        }
+      }
+      expect(lengths.size).toBe(3);
+      for (const ranks of lengths.values())
+        expect(ranks.sort()).toEqual([1, 2, 3, 4, 5]);
+    }
+  });
   it.each([
     ["중1", "50e5d700736ce728"],
     ["중2", "64aefa0265a83859"],
