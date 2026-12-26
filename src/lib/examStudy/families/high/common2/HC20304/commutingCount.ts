@@ -16,8 +16,8 @@ const examples: Args[] = [
     [2, 4, 5, 3, 1],
   ],
   [
-    [3, 2],
-    [2, 4, 5, 3, 1],
+    [2, 3, 1],
+    [1, 3, 2, 4, 5, 6],
   ],
   [
     [1, 1, 1, 2],
@@ -88,9 +88,14 @@ function countAll(g: number[]) {
   if (memo.has(key)) return memo.get(key)!;
   const inputs = span(1, g.length);
   const at = (y: number) => g[y - 1]!;
-  const result = grid(...inputs.map(() => inputs)).filter((f) =>
+  const rows = grid(...inputs.map(() => inputs)).filter((f) =>
     inputs.every((x) => f[at(x) - 1] === at(f[x - 1]!)),
-  ).length;
+  );
+  const result = rows.length;
+  need(
+    rows.filter((f) => new Set(f).size === g.length).length !== result,
+    "일대일대응으로 좁혀도 답이 같다",
+  );
   memo.set(key, result);
   return result;
 }
@@ -115,7 +120,7 @@ export const commutingCount = spec<Args>({
     load: "모임 넷 이하에서 곱의 법칙을 쓴다.",
     each: () => examples,
     test: (...g) => {
-      const { answer, errors, fixed } = solve(...g);
+      const { answer, errors } = solve(...g);
       return (
         (answer > 220 ||
           errors[0] === answer ||
@@ -172,12 +177,14 @@ export const commutingCount = spec<Args>({
         ...(fixed.length
           ? [
               "$g(x)=x$인 원소는 " +
-                list(fixed) +
-                "이다. 이때 $f(x)=g(f(x))$이므로 $f(x)$도 이들 중 하나로 정한다.",
+                list([...fixed].sort((a, b) => a - b)) +
+                (fixed.length === 1
+                  ? "뿐이다. 따라서 $f(" + fixed[0] + ")=" + fixed[0] + "$이다."
+                  : "이다. 이때 $f(x)=g(f(x))$이므로 $f(x)$도 이들 중 하나로 정한다."),
             ]
           : []),
         ...text,
-        "한 모임에서 맨 처음 값을 정하면 나머지는 정해진다. 서로 다른 입력에 같은 값을 써도 되므로 각 모임에서 독립적으로 고를 수 있다.",
+        "표를 따라 처음 원소로 돌아올 때까지 만나는 원소들을 한 묶음으로 본다. 각 묶음에서 처음 정한 함숫값으로 나머지가 정해진다. 서로 다른 입력에 같은 값을 써도 되므로 각 묶음에서 독립적으로 고를 수 있다.",
         "따라서 구하는 함수의 개수는 $" +
           sizes.join("\\times ") +
           "=" +
