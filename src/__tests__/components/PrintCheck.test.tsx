@@ -344,7 +344,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 241: middle-gap4-twelfth-20261226(중3 2학기 원주각 · 통계 여덟 유형 61문항).
     // 242: middle-gap4-thirteenth-20261226(중2 2학기 70문항 · 중3 2학기 서술형 12문항).
     // 243: high-engine-choice-figures-20261224 — 고등 자체 문항의 보기 그림.
-    expect(ITEMS.length).toBe(243);
+    // 244: high-common2-items-20261226 — 공통수학2 자체 문항 49차시.
+    expect(ITEMS.length).toBe(244);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
