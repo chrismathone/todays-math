@@ -197,8 +197,10 @@ const check = "5-1-5-4";
 const now = new Date("2026-10-03T03:00:00.000Z");
 const day = 86_400_000;
 let sequence = 0;
+// 시계를 멈춰 두어 끝난 때가 같으면 번호순으로 가린다. 서버의 무작위 번호가 늘 뒤에 오게 0 으로 시작한다
+// («1000…» 이면 무작위 번호가 0 으로 시작하는 열여섯 번에 한 번 차례가 뒤집혀 떨어졌다).
 const fixtureId = () =>
-  `10000000-0000-4000-8000-${(++sequence).toString().padStart(12, "0")}`;
+  `00000000-0000-4000-8000-${(++sequence).toString().padStart(12, "0")}`;
 const ago = (days: number) => new Date(now.getTime() - days * day);
 const request = (
   path = coursePath,
